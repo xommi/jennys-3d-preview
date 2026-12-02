@@ -1,0 +1,557 @@
+/* ==========================================================================
+   Jenny's 3D Druckparadies — Produktion Startseite (Schritt 1)
+   Konzept A: Modernes 2026 Liquid-Glass Bento
+   Light Mode: Pure White · Pearl White · Champagne Gold · Premium Magenta
+   Dark Mode:  Carbon Black · Champagne Gold · Premium Magenta · Pure White
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+:root,
+[data-mode="light"] {
+  --site-display-font: 'Cormorant Garamond', Georgia, serif;
+  --site-body-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --card-radius: 28px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--site-body-font);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.wrap { width: min(100% - clamp(1.4rem, 5vw, 4.4rem), 1340px); margin-inline: auto; }
+
+/* Subtle Seasonal / Winter Particle Canvas */
+#home-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 46;
+}
+
+/* Header Navigation Pill */
+.home-nav-wrap {
+  position: sticky;
+  top: 0.85rem;
+  z-index: 60;
+  padding-inline: clamp(0.75rem, 2.5vw, 2rem);
+  margin-top: 0.85rem;
+}
+.home-nav {
+  max-width: 1340px;
+  margin-inline: auto;
+  border-radius: 999px;
+  padding: 0.52rem 0.72rem 0.52rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.home-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-brand strong {
+  font-family: var(--site-display-font);
+  font-size: 1.52rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.home-brand span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-gold);
+}
+.home-links {
+  display: flex;
+  align-items: center;
+  gap: 0.16rem;
+}
+.home-link {
+  border: 1px solid transparent;
+  background: transparent;
+  text-decoration: none;
+  padding: 0.44rem 0.82rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: transform 0.2s var(--ease-liquid), border-color 0.2s ease;
+}
+.home-link:hover { color: var(--text-main); background: var(--champagne-soft); }
+.home-link.is-active {
+  color: var(--text-main);
+  font-weight: 600;
+  background: var(--bg-elevated);
+  border-color: var(--border-gold);
+  box-shadow: var(--glass-rim);
+}
+[data-mode="dark"] .home-link {
+  color: rgba(242, 238, 230, 0.82);
+}
+[data-mode="dark"] .home-link:hover {
+  color: #ffffff;
+  background: rgba(233, 212, 162, 0.12);
+}
+[data-mode="dark"] .home-link.is-active {
+  background: rgba(233, 212, 162, 0.16);
+  color: #ffffff;
+  border-color: var(--border-gold);
+}
+.home-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+/* Instant crisp theme switching without half-light/half-dark color transition lag */
+.icon-pill,
+.s-btn-secondary,
+.btn-add,
+.cat-pill {
+  transition: transform 0.2s var(--ease-liquid), box-shadow 0.2s ease;
+}
+[data-mode="dark"] .s-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-color: rgba(233, 212, 162, 0.5);
+}
+[data-mode="dark"] .s-btn-secondary:hover {
+  background: rgba(233, 212, 162, 0.18);
+}
+[data-mode="dark"] .cart-pill {
+  background: linear-gradient(135deg, #e5c680, #b89143);
+  color: #111215;
+  border-color: rgba(255, 244, 214, 0.45);
+  font-weight: 700;
+}
+/* Gold-forward Light Mode badges (no heavy black tags in Light Mode) */
+[data-mode="light"] .prod-sku,
+[data-mode="light"] .cad-reveal-tag {
+  background: rgba(255, 252, 245, 0.88);
+  color: #7d5b1a;
+  border: 1px solid rgba(200, 164, 93, 0.62);
+  box-shadow: 0 6px 18px -8px rgba(154, 116, 43, 0.28);
+}
+[data-mode="dark"] .prod-sku,
+[data-mode="dark"] .cad-reveal-tag {
+  background: rgba(14, 16, 21, 0.86);
+  color: #e9d4a2;
+  border: 1px solid rgba(233, 212, 162, 0.48);
+}
+/* Keep toast floating cleanly at the bottom so it never overlaps the header */
+.site-toast {
+  top: auto;
+  bottom: 1.5rem;
+  transform: translate(-50%, 160%);
+  box-shadow: 0 18px 40px -14px rgba(17, 18, 21, 0.35);
+}
+.site-toast.is-visible {
+  transform: translate(-50%, 0);
+}
+.season-pill.is-winter {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 218, 178, 0.75));
+  border-color: var(--border-gold);
+  color: #7d5b1a;
+}
+[data-mode="dark"] .season-pill.is-winter {
+  background: rgba(233, 212, 162, 0.18);
+  color: #f3e2b7;
+}
+.mobile-menu-btn { display: none; }
+
+/* Section 1: Spatial Liquid-Glass Bento Hero */
+.home-hero {
+  padding: clamp(1.4rem, 3vw, 2.4rem) 0 clamp(2.2rem, 4.5vw, 3.6rem);
+}
+.bento-hero {
+  display: grid;
+  grid-template-columns: 1.36fr 0.64fr;
+  gap: 1.2rem;
+  align-items: stretch;
+}
+.bento-primary {
+  position: relative;
+  min-height: clamp(500px, 68vh, 620px);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(1.25rem, 2.6vw, 2.2rem);
+}
+.bento-primary > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 74% center;
+  transition: transform 0.8s var(--ease-liquid);
+}
+.bento-primary:hover > img { transform: scale(1.025); }
+.bento-primary .veil {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-veil);
+}
+.bento-hero-card {
+  position: relative;
+  z-index: 2;
+  max-width: 495px;
+  border-radius: 26px;
+  padding: clamp(1.35rem, 2.6vw, 2.05rem);
+}
+.bento-hero-card h1 {
+  margin: 0.65rem 0 0.8rem;
+  font-family: var(--site-display-font);
+  font-size: clamp(2.25rem, 4.1vw, 3.65rem);
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+}
+.bento-hero-card h1 em { font-style: italic; color: var(--text-gold); }
+.bento-hero-card p {
+  margin: 0 0 1.4rem;
+  font-size: clamp(0.94rem, 1.15vw, 1.04rem);
+  color: var(--text-muted);
+  max-width: 48ch;
+}
+.bento-side {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1.2rem;
+}
+.bento-feature {
+  position: relative;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  min-height: 280px;
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  cursor: pointer;
+}
+.bento-feature img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s var(--ease-liquid);
+}
+.bento-feature:hover img { transform: scale(1.04); }
+.bento-feature-foot {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  border-radius: 18px;
+  padding: 0.88rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+}
+.bento-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.bento-tile {
+  border-radius: 24px;
+  padding: 1.25rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: transform 0.28s var(--ease-liquid), box-shadow 0.28s ease;
+}
+.bento-tile:hover { transform: translateY(-3px); }
+.bento-tile.is-gold {
+  background: var(--gold-surface);
+  color: #ffffff;
+  box-shadow: 0 18px 38px -16px rgba(154, 116, 43, 0.45);
+}
+[data-mode="dark"] .bento-tile.is-gold {
+  background: linear-gradient(145deg, #2b2720, #171512);
+  border-color: var(--border-gold);
+  color: var(--champagne-light);
+}
+.bento-tile.is-magenta {
+  background: linear-gradient(145deg, #e0247a, #b8155e);
+  color: #ffffff;
+  box-shadow: 0 18px 38px -16px rgba(184, 21, 94, 0.45);
+}
+.bento-tile strong {
+  font-family: var(--site-display-font);
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 600;
+}
+
+/* Section 2: 4-Card Category Entry Grid */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+.cat-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 220px;
+  border: 1px solid var(--border-gold);
+  display: flex;
+  align-items: flex-end;
+  text-align: left;
+  padding: 0.9rem;
+  background: var(--bg-elevated);
+  transition: transform 0.3s var(--ease-liquid), border-color 0.25s ease;
+}
+.cat-card:hover { transform: translateY(-4px); border-color: var(--premium-magenta); }
+.cat-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s var(--ease-liquid);
+}
+.cat-card:hover img { transform: scale(1.06); }
+.cat-card-pill {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  border-radius: 16px;
+  padding: 0.72rem 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cat-card-pill strong { display: block; font-size: 0.92rem; }
+.cat-card-pill span { font-size: 0.72rem; color: var(--text-gold); }
+
+/* Section 3: Product Card Swatch Strip */
+.card-swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+.mini-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1.5px solid rgba(154, 116, 43, 0.42);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.mini-swatch.is-active {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 3.5px var(--champagne-gold);
+}
+
+/* Section 4: Behind-the-Scenes CAD Slider + Atelier Panel */
+.atelier-split {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+.atelier-panel {
+  border-radius: var(--card-radius);
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+.mini-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.mini-step {
+  padding: 0.85rem 0.95rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-line);
+  background: var(--bg-subtle);
+}
+.mini-step b {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-gold);
+  margin-bottom: 0.2rem;
+}
+.mini-step strong { display: block; font-size: 0.88rem; }
+.mini-step span { font-size: 0.76rem; color: var(--text-muted); }
+
+/* Section 5: Interactive 5-Color Atelier Matrix */
+.palette-showcase {
+  border-radius: var(--card-radius);
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.8rem;
+  align-items: center;
+}
+.color-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.color-chip-btn {
+  border-radius: 18px;
+  padding: 0.7rem 0.5rem;
+  border: 1.5px solid var(--border-line);
+  background: var(--bg-elevated);
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+  text-align: center;
+  transition: transform 0.22s var(--ease-liquid), border-color 0.22s ease;
+}
+.color-chip-btn:hover { transform: translateY(-2px); border-color: var(--border-gold); }
+.color-chip-btn.is-active {
+  border-color: var(--premium-magenta);
+  box-shadow: 0 12px 26px -14px rgba(184, 21, 94, 0.42);
+}
+.color-chip-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(154, 116, 43, 0.35);
+}
+.color-chip-btn small { font-size: 0.7rem; font-weight: 600; line-height: 1.2; }
+
+/* Section 5b: Trust Row */
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+.trust-box {
+  border-radius: 22px;
+  padding: 1.15rem 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.trust-box strong {
+  font-family: var(--site-display-font);
+  font-size: 1.55rem;
+  color: var(--text-gold);
+  line-height: 1.1;
+}
+.trust-box span { font-size: 0.8rem; color: var(--text-muted); }
+
+/* Mobile Overlay Menu */
+.mobile-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  background: var(--glass-menu-bg);
+  backdrop-filter: blur(36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.mobile-sheet.is-open { opacity: 1; pointer-events: auto; }
+.mobile-sheet-links {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+.mobile-sheet-links a,
+.mobile-sheet-links button {
+  text-align: left;
+  text-decoration: none;
+  padding: 0.9rem 1.1rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-gold);
+  background: var(--bg-elevated);
+  font-family: var(--site-display-font);
+  font-size: 1.55rem;
+}
+
+/* Roadmap Pill Bar (shows Step 1 of 6 transparently for Jenny) */
+.roadmap-bar {
+  margin-top: 1.4rem;
+  border-radius: 20px;
+  padding: 0.85rem 1.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+}
+.roadmap-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.rm-pill {
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-line);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.rm-pill.is-done {
+  background: linear-gradient(135deg, #e0247a, #b8155e);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* 3D Tilt & Magnetic Helpers */
+.fx-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.22s var(--ease-liquid), border-color 0.25s ease, box-shadow 0.3s ease;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .home-links { display: none; }
+  .mobile-menu-btn { display: inline-flex; }
+  .bento-hero, .atelier-split, .palette-showcase { grid-template-columns: 1fr; }
+  .cat-grid, .trust-strip { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 680px) {
+  .home-brand span { display: none; }
+  .home-brand strong { font-size: 1.28rem; }
+  .home-nav { padding: 0.42rem 0.52rem 0.42rem 0.85rem; gap: 0.4rem; }
+  .home-controls { gap: 0.24rem; }
+  .home-nav .icon-pill { padding: 0.32rem 0.54rem; font-size: 0.69rem; }
+  .cat-grid, .trust-strip, .mini-steps { grid-template-columns: 1fr; }
+  .color-pills-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; }
+  .color-chip-btn { padding: 0.5rem 0.25rem; border-radius: 14px; }
+  .color-chip-dot { width: 28px; height: 28px; }
+  .color-chip-btn small { font-size: 0.58rem; }
+}
