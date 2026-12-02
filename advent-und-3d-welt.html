@@ -28,27 +28,80 @@
     <div class="ambient-orb ambient-orb--magenta"></div>
   </div>
 
-  <!-- Floating Liquid-Glass Navigation Pill -->
-  <header class="home-nav-wrap">
-    <div class="home-nav s-glass">
-      <a href="./startseite.html" class="home-brand">
-        <strong>Jenny’s</strong>
-        <span>3D Druckparadies</span>
-      </a>
+  <!-- Approved 3+9 Flagship Header: Gold Promo + Live Search + Category Dropdowns -->
+  <header class="studio-header" id="studio-header" data-nav-page="advent">
+    <div class="sn-promo">
+      ❄ Advent-Special 2026 · Kostenlose Bodengravur · Gratis-Versand ab 120 € <span class="sn-promo-extra">· 100 % markenfreie Eigenentwürfe</span>
+    </div>
+    <div class="sn-glass-shell">
+      <div class="sn-tier1">
+        <a href="./startseite.html" class="home-brand">
+          <strong>Jenny’s</strong>
+          <span>3D Druckparadies</span>
+        </a>
 
-      <nav class="home-links" aria-label="Hauptnavigation">
-        <a href="./startseite.html" class="home-link">Startseite</a>
-        <a href="#advent-kollektion" class="home-link is-active">Advent-Beispiele</a>
-        <a href="#moeglichkeiten" class="home-link">Was 3D-Druck kann</a>
-        <a href="#x2d-atelier" class="home-link">X2D Technik</a>
-        <a href="#markenrecht" class="home-link">Markenrecht</a>
-      </nav>
+        <div class="sn-search-wrap">
+          <span class="sn-search-ico" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="studio-live-search"
+            class="sn-search-input"
+            placeholder="Suche z. B. Advent, Adventskranz, Vase, Carbon, X2D…"
+            aria-label="Produkte und Themen durchsuchen"
+            autocomplete="off"
+          />
+          <div class="sn-search-results" id="studio-search-results" role="listbox" aria-label="Suchtreffer"></div>
+        </div>
 
-      <div class="home-controls">
-        <button type="button" class="icon-pill season-pill is-winter" id="season-toggle-btn" title="Winter-Schnee / Gold-Funken / Aus wechseln">❄ Winter</button>
-        <button type="button" class="icon-pill" id="mode-toggle-btn" title="Gold Light / Carbon Dark umschalten">☾ Carbon</button>
-        <button type="button" class="icon-pill cart-pill" id="open-cart-btn">Korb (<span data-cart-count>1</span>)</button>
-        <button type="button" class="icon-pill mobile-menu-btn" id="open-mobile-btn" aria-label="Menü öffnen">☰</button>
+        <div class="home-controls">
+          <button type="button" class="icon-pill season-pill is-winter" id="season-toggle-btn" title="Winter-Schnee / Gold-Funken / Aus wechseln">❄ Winter</button>
+          <button type="button" class="icon-pill" id="mode-toggle-btn" title="Gold Light / Carbon Dark umschalten">☾ Carbon</button>
+          <button type="button" class="icon-pill cart-pill" id="open-cart-btn">Korb (<span data-cart-count>1</span>)</button>
+          <button type="button" class="icon-pill mobile-menu-btn" id="open-mobile-btn" aria-label="Menü öffnen">☰</button>
+        </div>
+      </div>
+
+      <div class="sn-tier2">
+        <div class="sn-tier2-inner">
+          <nav class="sn-nav-row" aria-label="Hauptnavigation">
+            <a href="./startseite.html" class="home-link">Startseite</a>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-shop" aria-expanded="false">Online-Shop ▾</button>
+              <div class="sn-dd-pop" id="dd-shop">
+                <a href="./startseite.html#bestseller" class="sn-dd-item"><strong>Alle Bestseller (6)</strong><span>Zur Atelier-Vorschau auf der Startseite</span></a>
+                <a href="./startseite.html#bestseller" class="sn-dd-item"><strong>Vasen &amp; Skulpturen</strong><span>ab 89 € · 0,08 mm Spiraldruck</span></a>
+                <a href="./startseite.html#bestseller" class="sn-dd-item"><strong>LED-Lichtobjekte</strong><span>Warmes 2700K Lichtspiel</span></a>
+                <a href="./startseite.html#bestseller" class="sn-dd-item"><strong>Carbon PA-CF Edition</strong><span>Tiefmatt &amp; hitzebeständig</span></a>
+              </div>
+            </div>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn is-active" data-sn-dd="dd-advent" aria-expanded="false">❄ Advent &amp; 3D-Welt ▾</button>
+              <div class="sn-dd-pop" id="dd-advent">
+                <a href="#advent-kollektion" class="sn-dd-item" data-sn-filter-advent="all"><strong>❄ Alle Advent-Beispiele (6)</strong><span>LED-Kranz, 24er Kalender, Leuchttanne &amp; Sterne</span></a>
+                <a href="#advent-kollektion" class="sn-dd-item" data-sn-filter-advent="Advent & Licht"><strong>Advent &amp; LED-Licht</strong><span>Kränze, Tannen &amp; Winter-Laternen</span></a>
+                <a href="#moeglichkeiten" class="sn-dd-item"><strong>Was 3D-Druck alles kann</strong><span>6 Erlebnis-Welten vom Alltag bis Carbon</span></a>
+                <a href="#x2d-atelier" class="sn-dd-item"><strong>Bambu Lab X2D Berater</strong><span>Dual-Nozzle, 256 mm Bauraum &amp; 65 °C Kammer</span></a>
+                <a href="#markenrecht" class="sn-dd-item"><strong>100 % Markenrechtsschutz</strong><span>Eigene Designs · Keine Fremdlogos</span></a>
+              </div>
+            </div>
+
+            <a href="#moeglichkeiten" class="home-link">Was 3D-Druck kann</a>
+            <a href="#x2d-atelier" class="home-link">X2D Technik</a>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-custom" aria-expanded="false">Markenrecht &amp; Anfrage ▾</button>
+              <div class="sn-dd-pop is-right" id="dd-custom">
+                <a href="#markenrecht" class="sn-dd-item"><strong>Marken- &amp; Urheberrecht</strong><span>Was wir drucken ✓ &amp; was bewusst nicht ✕</span></a>
+                <a href="#anfrage-check" class="sn-dd-item"><strong>Rechtssicher anfragen</strong><span>Wunschdruck &amp; STL-Rechte-Check</span></a>
+                <a href="./menue-ideen.html" class="sn-dd-item"><strong>Menü-Labor ansehen</strong><span>Alle 12 getesteten Menü-Ideen vergleichen</span></a>
+              </div>
+            </div>
+          </nav>
+
+          <span class="sn-tier2-badge">✓ BAMBU LAB X2D · 0,08 MM · 100 % MARKENFREI</span>
+        </div>
       </div>
     </div>
   </header>
@@ -504,5 +557,6 @@
   <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
 
   <script src="./scripts/advent-3d.js"></script>
+  <script src="./scripts/studio-nav.js"></script>
 </body>
 </html>

@@ -28,27 +28,80 @@
     <div class="ambient-orb ambient-orb--magenta"></div>
   </div>
 
-  <!-- 1. Floating Liquid-Glass Navigation Pill -->
-  <header class="home-nav-wrap">
-    <div class="home-nav s-glass">
-      <a href="#top" class="home-brand">
-        <strong>Jenny’s</strong>
-        <span>3D Druckparadies</span>
-      </a>
+  <!-- 1. Approved 3+9 Flagship Header: Gold Promo + Live Search + Category Dropdowns -->
+  <header class="studio-header" id="studio-header" data-nav-page="home">
+    <div class="sn-promo">
+      ❄ Advent-Special 2026 · Kostenlose Bodengravur · Gratis-Versand ab 120 € <span class="sn-promo-extra">· 100 % markenfreie Eigenentwürfe</span>
+    </div>
+    <div class="sn-glass-shell">
+      <div class="sn-tier1">
+        <a href="./startseite.html" class="home-brand">
+          <strong>Jenny’s</strong>
+          <span>3D Druckparadies</span>
+        </a>
 
-      <nav class="home-links" aria-label="Hauptnavigation">
-        <a href="#top" class="home-link is-active">Startseite</a>
-        <a href="./advent-und-3d-welt.html" class="home-link">Advent &amp; 3D-Welt</a>
-        <a href="#bestseller" class="home-link">Online-Shop</a>
-        <a href="#atelier-blick" class="home-link">Wie es entsteht</a>
-        <a href="#farbwelt" class="home-link">5 Farben</a>
-      </nav>
+        <div class="sn-search-wrap">
+          <span class="sn-search-ico" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="studio-live-search"
+            class="sn-search-input"
+            placeholder="Suche z. B. Advent, Adventskranz, Vase, Carbon, X2D…"
+            aria-label="Produkte und Themen durchsuchen"
+            autocomplete="off"
+          />
+          <div class="sn-search-results" id="studio-search-results" role="listbox" aria-label="Suchtreffer"></div>
+        </div>
 
-      <div class="home-controls">
-        <button type="button" class="icon-pill season-pill" id="season-toggle-btn" title="Saison-Effekt wechseln (Gold-Funken / Winter-Schnee / Aus)">✦ Gold</button>
-        <button type="button" class="icon-pill" id="mode-toggle-btn" title="Gold Light / Carbon Dark umschalten">☾ Carbon</button>
-        <button type="button" class="icon-pill cart-pill" id="open-cart-btn">Korb (<span data-cart-count>1</span>)</button>
-        <button type="button" class="icon-pill mobile-menu-btn" id="open-mobile-btn" aria-label="Menü öffnen">☰</button>
+        <div class="home-controls">
+          <button type="button" class="icon-pill season-pill" id="season-toggle-btn" title="Saison-Effekt wechseln (Gold-Funken / Winter-Schnee / Aus)">✦ Gold</button>
+          <button type="button" class="icon-pill" id="mode-toggle-btn" title="Gold Light / Carbon Dark umschalten">☾ Carbon</button>
+          <button type="button" class="icon-pill cart-pill" id="open-cart-btn">Korb (<span data-cart-count>1</span>)</button>
+          <button type="button" class="icon-pill mobile-menu-btn" id="open-mobile-btn" aria-label="Menü öffnen">☰</button>
+        </div>
+      </div>
+
+      <div class="sn-tier2">
+        <div class="sn-tier2-inner">
+          <nav class="sn-nav-row" aria-label="Hauptnavigation">
+            <a href="./startseite.html" class="home-link is-active">Startseite</a>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-shop" aria-expanded="false">Online-Shop ▾</button>
+              <div class="sn-dd-pop" id="dd-shop">
+                <a href="./startseite.html#bestseller" class="sn-dd-item" data-sn-filter-home="all"><strong>Alle Bestseller (6)</strong><span>Komplette Atelier-Vorschau</span></a>
+                <a href="./startseite.html#bestseller" class="sn-dd-item" data-sn-filter-home="Vasen"><strong>Vasen &amp; Skulpturen</strong><span>ab 89 € · 0,08 mm Spiraldruck</span></a>
+                <a href="./startseite.html#bestseller" class="sn-dd-item" data-sn-filter-home="Lichtobjekte"><strong>LED-Lichtobjekte</strong><span>Warmes 2700K Lichtspiel</span></a>
+                <a href="./startseite.html#bestseller" class="sn-dd-item" data-sn-filter-home="Kunstobjekte"><strong>Kunstobjekte &amp; Geschenke</strong><span>Limitierte Magenta- &amp; Gold-Editionen</span></a>
+                <a href="./startseite.html#bestseller" class="sn-dd-item" data-sn-filter-home="Carbon Edition"><strong>Carbon PA-CF Edition</strong><span>Tiefmatt &amp; hitzebeständig</span></a>
+              </div>
+            </div>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-advent" aria-expanded="false">❄ Advent &amp; 3D-Welt ▾</button>
+              <div class="sn-dd-pop" id="dd-advent">
+                <a href="./advent-und-3d-welt.html#advent-kollektion" class="sn-dd-item"><strong>❄ Advent-Testbeispiele (6)</strong><span>LED-Kranz, 24er Kalender, Leuchttanne &amp; Sterne</span></a>
+                <a href="./advent-und-3d-welt.html#moeglichkeiten" class="sn-dd-item"><strong>Was 3D-Druck alles kann</strong><span>Wohnen, Alltag, Organizer &amp; Ersatzteile</span></a>
+                <a href="./advent-und-3d-welt.html#x2d-atelier" class="sn-dd-item"><strong>Bambu Lab X2D Berater</strong><span>Dual-Nozzle, 256 mm Bauraum &amp; 65 °C Kammer</span></a>
+                <a href="./advent-und-3d-welt.html#markenrecht" class="sn-dd-item"><strong>100 % Markenrechtsschutz</strong><span>Eigene Designs · Keine Fremdlogos</span></a>
+              </div>
+            </div>
+
+            <a href="#atelier-blick" class="home-link">Wie es entsteht</a>
+            <a href="#farbwelt" class="home-link">5 Markenfarben</a>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-custom" aria-expanded="false">Sonderanfertigung ▾</button>
+              <div class="sn-dd-pop is-right" id="dd-custom">
+                <a href="#sonderanfertigung" class="sn-dd-item"><strong>Wunschmaß &amp; Kleinserie</strong><span>Individuelle Farb- &amp; Gravur-Anfrage</span></a>
+                <a href="./advent-und-3d-welt.html#anfrage-check" class="sn-dd-item"><strong>Auftragsdruck &amp; Rechte-Check</strong><span>Eigene STL-Datei rechtssicher prüfen lassen</span></a>
+                <a href="./menue-ideen.html" class="sn-dd-item"><strong>Menü-Labor ansehen</strong><span>Alle 12 getesteten Menü-Ideen vergleichen</span></a>
+              </div>
+            </div>
+          </nav>
+
+          <span class="sn-tier2-badge">✓ BAMBU LAB X2D · 0,08 MM · 100 % MARKENFREI</span>
+        </div>
       </div>
     </div>
   </header>
@@ -345,23 +398,36 @@
     </div>
   </footer>
 
-  <!-- Mobile Navigation Overlay -->
+  <!-- Mobile Navigation Overlay (with Category Accordions) -->
   <div class="mobile-sheet" id="mobile-sheet" role="dialog" aria-modal="true" aria-label="Mobiles Menü">
-    <div>
+    <div style="overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div class="home-brand"><strong>Jenny’s</strong><span>Menü</span></div>
         <button type="button" class="icon-pill" id="close-mobile-btn">Schließen ✕</button>
       </div>
       <div class="mobile-sheet-links">
-        <a href="#top" data-close-mobile>01 · Startseite</a>
-        <a href="./advent-und-3d-welt.html">02 · Advent &amp; 3D-Welt (X2D)</a>
-        <a href="#bestseller" data-close-mobile>03 · Online-Shop</a>
-        <a href="#atelier-blick" data-close-mobile>04 · Wie es entsteht</a>
-        <a href="#farbwelt" data-close-mobile>05 · 5 Markenfarben</a>
-        <a href="#sonderanfertigung" data-close-mobile>06 · Sonderanfertigung</a>
+        <a href="./startseite.html" data-close-mobile>01 · Startseite</a>
+        <div class="mob-acc-group is-open">
+          <button type="button" class="mob-acc-head" data-mob-acc><span>02 · Online-Shop</span><span>▾</span></button>
+          <div class="mob-acc-body">
+            <a href="#bestseller" data-close-mobile>Alle Bestseller (6)</a>
+            <a href="#atelier-blick" data-close-mobile>Wie es entsteht &amp; Gravur</a>
+            <a href="#farbwelt" data-close-mobile>5 Markenfarben</a>
+          </div>
+        </div>
+        <div class="mob-acc-group">
+          <button type="button" class="mob-acc-head" data-mob-acc><span>03 · ❄ Advent &amp; 3D-Welt</span><span>▾</span></button>
+          <div class="mob-acc-body">
+            <a href="./advent-und-3d-welt.html#advent-kollektion">Advent-Testbeispiele (6)</a>
+            <a href="./advent-und-3d-welt.html#moeglichkeiten">Was 3D-Druck alles kann</a>
+            <a href="./advent-und-3d-welt.html#x2d-atelier">Bambu Lab X2D Berater</a>
+            <a href="./advent-und-3d-welt.html#markenrecht">100 % Markenrechtsschutz</a>
+          </div>
+        </div>
+        <a href="#sonderanfertigung" data-close-mobile>04 · Sonderanfertigung</a>
       </div>
     </div>
-    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;padding-top:0.8rem;">
       <button type="button" class="icon-pill" id="mob-season-btn">✦ Effekt wechseln</button>
       <button type="button" class="icon-pill" id="mob-mode-btn">☾ Carbon Dark</button>
     </div>
@@ -406,5 +472,6 @@
 
   <script src="./scripts/designs-v2-data.js"></script>
   <script src="./scripts/studio-home.js"></script>
+  <script src="./scripts/studio-nav.js"></script>
 </body>
 </html>
