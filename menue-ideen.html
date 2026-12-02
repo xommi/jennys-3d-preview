@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="light" data-edition="v2">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenny’s 3D Druckparadies — Menü-Ideen Labor (12 Interaktive 2026 Menüs)</title>
+  <meta
+    name="description"
+    content="Interaktive Testseite mit 12 verschiedenen, sofort ausprobierbaren 2026 Menü-Ideen für Jenny's 3D Druckparadies in Gold, Weiß, Magenta & Carbon Dark — umschaltbar per Klick oder Pfeiltasten."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/brand-tokens.css" />
+  <link rel="stylesheet" href="./styles/websites.css" />
+  <link rel="stylesheet" href="./styles/v2-liquid-couture.css" />
+  <link rel="stylesheet" href="./styles/studio-2026.css" />
+  <link rel="stylesheet" href="./styles/menu-lab.css" />
+</head>
+<body class="menu-lab-body">
+  <div class="site-ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--gold"></div>
+    <div class="ambient-orb ambient-orb--magenta"></div>
+  </div>
+
+  <!-- Live Mounted Interactive Menu (01–12) -->
+  <div id="menu-stage"></div>
+  <div id="menu-overlay-host"></div>
+
+  <main>
+    <!-- Live Preview Hero so each Menu can be judged directly on Jenny's real Startseite -->
+    <section class="home-hero" style="padding-bottom:1.5rem;">
+      <div class="wrap">
+        <!-- Active Menu Explanation & Try-It Card -->
+        <div class="menu-brief s-glass">
+          <div>
+            <div class="menu-brief-meta">
+              <span class="mono" id="brief-num" style="font-size:0.72rem;font-weight:700;color:var(--text-gold);">MENÜ-IDEE 01 / 12</span>
+              <span class="mono" id="brief-badge" style="font-size:0.68rem;padding:0.18rem 0.62rem;border-radius:999px;background:var(--magenta-soft);color:var(--text-magenta);font-weight:600;">Mega-Menü</span>
+            </div>
+            <h1 id="brief-title" style="margin:0 0 0.45rem;font-family:var(--site-display-font);font-size:clamp(1.85rem,3.4vw,2.75rem);line-height:1.06;">
+              Floating Pill + Live-Foto Mega-Menü
+            </h1>
+            <p id="brief-desc" style="margin:0 0 0.75rem;color:var(--text-muted);font-size:0.9rem;"></p>
+            <ul id="brief-pros" style="margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:0.45rem 1.2rem;font-size:0.8rem;color:var(--text-main);"></ul>
+          </div>
+
+          <div class="menu-try-box">
+            <span class="mono" style="font-size:0.68rem;color:var(--text-gold);letter-spacing:0.1em;font-weight:700;">SO TESTEST DU DIESES MENÜ:</span>
+            <strong id="brief-try" style="font-size:0.86rem;line-height:1.4;"></strong>
+            <span style="font-size:0.76rem;color:var(--text-muted);">Ideal für: <strong id="brief-ideal" style="color:var(--text-main);"></strong></span>
+          </div>
+        </div>
+
+        <!-- Real Bento Hero Preview Stage underneath the active menu -->
+        <div class="bento-hero">
+          <div class="bento-primary">
+            <img src="./assets/liquid-glass-gold-hero.jpg" alt="Jenny's 3D Druckparadies Hero Vorschau" />
+            <div class="veil"></div>
+            <div class="bento-hero-card s-glass">
+              <span class="s-eyebrow">Live-Vorschau deiner Startseite · Menü-Test</span>
+              <h1>Skulpturale 3D-Kunst in <em>Gold, Weiß &amp; Magenta.</em></h1>
+              <p>
+                Hier siehst du live, wie das gewählte Menü über deiner echten Startseite wirkt —
+                schalte unten mit <strong>← / →</strong> alle 12 Ideen durch und klicke oben die Menüs direkt auf!
+              </p>
+              <div class="hero-btns">
+                <a href="#alle-menues" class="s-btn-primary" style="text-decoration:none;">Alle 12 Menüs vergleichen</a>
+                <a href="./startseite.html" class="s-btn-secondary" style="text-decoration:none;">Zur Startseite</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-side">
+            <div class="bento-feature">
+              <img src="./assets/advent-wreath.jpg" alt="Advent Testbeispiel" />
+              <div class="bento-feature-foot s-glass">
+                <div>
+                  <span class="mono" style="font-size:0.64rem;color:var(--text-gold);display:block;">ADVENT &amp; 3D-WELT</span>
+                  <strong style="font-size:0.94rem;">Nordic Spiral Adventskranz</strong>
+                </div>
+                <a href="./advent-und-3d-welt.html" class="btn-add" style="text-decoration:none;">Ansehen →</a>
+              </div>
+            </div>
+
+            <div class="bento-tiles">
+              <div class="bento-tile is-gold">
+                <span class="mono" style="font-size:0.64rem;opacity:0.88;">STEUERUNG</span>
+                <strong>← / →</strong>
+                <span style="font-size:0.73rem;opacity:0.94;">12 Menüs live durchschalten</span>
+              </div>
+              <div class="bento-tile is-magenta">
+                <span class="mono" style="font-size:0.64rem;opacity:0.88;">GEMERKT</span>
+                <strong><span id="fav-count-el">0</span> ★</strong>
+                <span style="font-size:0.73rem;opacity:0.94;">Deine Lieblings-Menüs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 12 Menu Ideas Interactive Directory -->
+    <section class="page-sec" id="alle-menues" style="padding-top:1.2rem;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="s-eyebrow">Direkt-Auswahl · Alle 12 Konzepte</span>
+            <h2>Welche Menü-Idee passt am besten zu euch?</h2>
+          </div>
+          <div class="cat-pills" id="menu-group-pills">
+            <button type="button" class="cat-pill is-active" data-mg="all">Alle (12)</button>
+            <button type="button" class="cat-pill" data-mg="mega">Mega- &amp; Bento-Menüs</button>
+            <button type="button" class="cat-pill" data-mg="klassisch">Boutique &amp; Klassisch</button>
+            <button type="button" class="cat-pill" data-mg="shop">E-Commerce Suche</button>
+            <button type="button" class="cat-pill" data-mg="minimal">Minimal &amp; Overlays</button>
+            <button type="button" class="cat-pill" data-mg="app">App, Dock &amp; ⌘K</button>
+          </div>
+        </div>
+
+        <div class="ideas-grid" id="ideas-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Menü-Labor Switcher Bar (auto-moves to top when #07 Bottom Dock is active!) -->
+  <div class="lab-bar" id="lab-bar" role="region" aria-label="Menü-Labor Steuerung">
+    <div class="lab-bar-group">
+      <button type="button" class="icon-pill" id="lab-prev-btn" aria-label="Vorheriges Menü">←</button>
+      <select class="lab-select" id="lab-select" aria-label="Menü-Idee direkt wählen"></select>
+      <button type="button" class="icon-pill" id="lab-next-btn" aria-label="Nächstes Menü">→</button>
+    </div>
+
+    <span class="lab-hint">← / → MENÜ WECHSELN · TASTE D = DARK</span>
+
+    <div class="lab-bar-group">
+      <button type="button" class="icon-pill lab-fav-btn" id="lab-fav-btn">☆ Favorit</button>
+      <button type="button" class="icon-pill lab-hide-sm" id="lab-mode-btn">☾ Carbon</button>
+      <a href="./startseite.html" class="icon-pill lab-hide-sm" style="text-decoration:none;">Startseite</a>
+    </div>
+  </div>
+
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/menu-lab.js"></script>
+</body>
+</html>
