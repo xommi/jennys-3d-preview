@@ -1,0 +1,820 @@
+/* ==========================================================================
+   Jenny's 3D Druckparadies — 20 Complete Finished Website Architectures
+   Strict 5 Colors · Full Light Mode & Dark Mode · 2026 Liquid Glass Craft
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+body {
+  margin: 0;
+  font-family: var(--site-body-font, 'Plus Jakarta Sans', -apple-system, sans-serif);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.6;
+  overflow-x: hidden;
+  padding-bottom: 5.5rem;
+  transition: background-color 0.45s var(--ease-liquid), color 0.4s var(--ease-liquid);
+}
+
+.site-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--ambient-bg);
+}
+.site-ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.wrap { width: min(100% - clamp(1.5rem, 5vw, 4.5rem), 1340px); margin-inline: auto; }
+
+/* Per-Design Typography & Corner Radius Personality */
+[data-design="01"], [data-design="06"], [data-design="19"], [data-design="20"] {
+  --site-display-font: 'Cormorant Garamond', Georgia, serif;
+  --site-body-font: 'Plus Jakarta Sans', sans-serif;
+  --card-radius: 26px;
+}
+[data-design="02"], [data-design="12"] {
+  --site-display-font: 'Plus Jakarta Sans', sans-serif;
+  --site-body-font: 'Plus Jakarta Sans', sans-serif;
+  --card-radius: 24px;
+}
+[data-design="03"], [data-design="09"] {
+  --site-display-font: 'Bodoni Moda', Georgia, serif;
+  --site-body-font: 'Space Grotesk', sans-serif;
+  --card-radius: 14px;
+}
+[data-design="04"], [data-design="10"], [data-design="15"], [data-design="18"] {
+  --site-display-font: 'Syne', sans-serif;
+  --site-body-font: 'Plus Jakarta Sans', sans-serif;
+  --card-radius: 22px;
+}
+[data-design="05"], [data-design="08"], [data-design="17"] {
+  --site-display-font: 'Instrument Serif', Georgia, serif;
+  --site-body-font: 'Plus Jakarta Sans', sans-serif;
+  --card-radius: 30px;
+}
+[data-design="07"], [data-design="13"] {
+  --site-display-font: 'Playfair Display', Georgia, serif;
+  --site-body-font: 'Plus Jakarta Sans', sans-serif;
+  --card-radius: 16px;
+}
+[data-design="11"], [data-design="14"] {
+  --site-display-font: 'Space Grotesk', sans-serif;
+  --site-body-font: 'Plus Jakarta Sans', sans-serif;
+  --card-radius: 20px;
+}
+[data-design="16"] {
+  --site-display-font: 'Space Grotesk', sans-serif;
+  --site-body-font: 'Space Grotesk', sans-serif;
+  --card-radius: 4px;
+}
+
+/* Shared Glass & Buttons */
+.s-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+.s-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-gold);
+}
+.s-eyebrow::before { content: ''; width: 22px; height: 1px; background: var(--champagne-gold); }
+
+.s-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(160deg, var(--magenta-luminous), var(--premium-magenta));
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 14px 30px -10px rgba(184, 21, 94, 0.5);
+  transition: transform 0.26s var(--ease-liquid), filter 0.24s ease;
+}
+.s-btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+[data-design="16"] .s-btn-primary,
+[data-design="16"] .s-btn-secondary { border-radius: 3px; }
+
+.s-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  color: var(--text-main);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+.s-btn-secondary:hover { background: var(--champagne-soft); transform: translateY(-1.5px); }
+
+/* ==========================================================================
+   Navigation Architectures (Distinct across the 20 Websites)
+   ========================================================================== */
+
+.promo-ribbon {
+  background: var(--carbon-black);
+  color: var(--champagne-light);
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  padding: 0.45rem 1rem;
+  border-bottom: 1px solid rgba(200, 164, 93, 0.35);
+}
+
+.site-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  transition: all 0.3s ease;
+}
+.site-nav-wrap.nav--pill {
+  top: 0.9rem;
+  padding-inline: clamp(0.75rem, 2.5vw, 2rem);
+  margin-top: 0.9rem;
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem clamp(1rem, 3vw, 2.5rem);
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-bottom: 1px solid var(--border-line);
+}
+.nav--pill .site-nav {
+  max-width: 1340px;
+  margin-inline: auto;
+  border-radius: 999px;
+  border: 1px solid var(--border-line);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  padding: 0.6rem 0.9rem 0.6rem 1.35rem;
+}
+.nav--couture .site-nav {
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.1rem 1.5rem 0.85rem;
+  border-bottom: 1px solid var(--border-gold);
+}
+.nav--masthead .site-nav {
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 2px solid var(--text-main);
+}
+.masthead-title {
+  font-family: var(--site-display-font);
+  font-size: clamp(2.1rem, 5vw, 3.8rem);
+  letter-spacing: 0.08em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.site-logo {
+  font-family: var(--site-display-font);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.site-logo small {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-gold);
+  font-weight: 500;
+}
+
+.site-links {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.site-links a {
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.site-links a:hover { color: var(--text-main); background: var(--champagne-soft); }
+
+.site-nav-right { display: flex; align-items: center; gap: 0.5rem; }
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-line);
+  background: var(--bg-elevated);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.icon-pill:hover { border-color: var(--border-gold); }
+.cart-pill {
+  background: var(--text-main);
+  color: var(--bg-page);
+  border-color: transparent;
+}
+
+/* Design 05: Fixed Left Vertical Gallery Sidebar */
+.has-sidebar-layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+}
+.left-rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 1.8rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid var(--border-line);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  z-index: 35;
+}
+.left-rail .site-links {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 2rem;
+}
+.left-rail .site-links a {
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+}
+
+/* Design 02: Floating Spatial Bottom Dock */
+.spatial-bottom-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 4.4rem;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--glass-rim), 0 22px 48px -14px rgba(17, 18, 21, 0.35);
+}
+.spatial-bottom-dock a {
+  text-decoration: none;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.spatial-bottom-dock a:hover,
+.spatial-bottom-dock a.is-hl {
+  background: var(--premium-magenta);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   20 Distinct Hero Compositions
+   ========================================================================== */
+
+.hero-sec { padding: clamp(2rem, 5vw, 4.5rem) 0; }
+.hero-h1 {
+  margin: 0.8rem 0 1rem;
+  font-family: var(--site-display-font);
+  font-size: clamp(2.5rem, 5.4vw, 4.9rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+.hero-h1 em { font-style: italic; color: var(--text-gold); }
+.hero-p { margin: 0 0 1.6rem; font-size: clamp(0.98rem, 1.25vw, 1.12rem); color: var(--text-muted); max-width: 56ch; }
+.hero-btns { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+/* 01 & 20: Full-Bleed Liquid Lens Hero */
+.hero-lens-frame {
+  position: relative;
+  min-height: clamp(500px, 72vh, 680px);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 3.8rem);
+  border: 1px solid var(--border-line);
+}
+.hero-lens-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-lens-frame .veil { position: absolute; inset: 0; background: var(--hero-veil); }
+.hero-lens-card {
+  position: relative;
+  z-index: 2;
+  max-width: 590px;
+  border-radius: 28px;
+  padding: clamp(1.6rem, 3.5vw, 2.8rem);
+}
+
+/* 02: Centered Halo with Flanking Specs */
+.hero-halo-grid {
+  display: grid;
+  grid-template-columns: 0.7fr 1.2fr 0.7fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+.halo-photo {
+  border-radius: 999px 999px 32px 32px;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--glass-shadow);
+  aspect-ratio: 4 / 4.5;
+}
+.halo-photo img { width: 100%; height: 100%; object-fit: cover; }
+.halo-chip { border-radius: 20px; padding: 1.25rem; display: grid; gap: 0.4rem; }
+.halo-chip strong { font-family: var(--site-display-font); font-size: 1.9rem; color: var(--text-gold); line-height: 1; }
+
+/* 03, 09, 10, 13, 14, 15: Split 50/50 & Statement Variants */
+.hero-split-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: clamp(490px, 68vh, 660px);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  border: 1px solid var(--border-line);
+  background: var(--bg-elevated);
+}
+.hero-split-copy {
+  padding: clamp(1.8rem, 4.5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hero-split-copy.is-magenta-panel {
+  background: linear-gradient(150deg, var(--magenta-luminous), var(--premium-magenta) 58%, var(--magenta-deep));
+  color: #ffffff;
+}
+.hero-split-copy.is-magenta-panel .hero-p,
+.hero-split-copy.is-magenta-panel .s-eyebrow { color: rgba(255, 255, 255, 0.88); }
+.hero-split-copy.is-magenta-panel .s-btn-primary { background: var(--pure-white); color: var(--carbon-black); box-shadow: none; }
+.hero-split-copy.is-magenta-panel .s-btn-secondary { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.52); color: #ffffff; }
+.hero-split-copy.is-carbon-panel {
+  background: var(--carbon-black);
+  color: #ffffff;
+}
+.hero-split-copy.is-carbon-panel .hero-p { color: #c8c5bd; }
+
+.hero-split-media { position: relative; min-height: 360px; overflow: hidden; }
+.hero-split-media img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 04: Double-Frame Layered Hero */
+.hero-double-frame {
+  position: relative;
+  min-height: 560px;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: end;
+  gap: 1.5rem;
+  padding: clamp(1.4rem, 3.5vw, 2.8rem);
+}
+.hero-double-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-double-frame .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(17, 18, 21, 0.1), rgba(17, 18, 21, 0.56)); }
+.double-card { position: relative; z-index: 2; border-radius: 24px; padding: 1.8rem; }
+
+/* 06: Couture Center Runway */
+.hero-couture-center {
+  position: relative;
+  min-height: clamp(540px, 76vh, 720px);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 2.5rem;
+}
+.hero-couture-center > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-couture-center .veil { position: absolute; inset: 0; background: var(--hero-veil-center); }
+.couture-inner { position: relative; z-index: 2; max-width: 760px; padding: clamp(1.8rem, 4vw, 3.2rem); border-radius: 28px; }
+.couture-inner .hero-p { margin-inline: auto; }
+.couture-inner .hero-btns { justify-content: center; }
+
+/* 07: Magazine 3-Column Cover */
+.hero-magazine {
+  display: grid;
+  grid-template-columns: 0.72fr 1.35fr 0.72fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+.mag-col {
+  border-top: 2px solid var(--text-main);
+  padding-top: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+.mag-photo { border-radius: 8px; overflow: hidden; height: 100%; min-height: 460px; }
+.mag-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 08: Salone Milano Passepartout */
+.hero-passepartout {
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border-radius: var(--card-radius);
+  border: 1px solid var(--border-gold);
+  background: var(--bg-elevated);
+}
+.passepartout-img { border-radius: calc(var(--card-radius) - 10px); overflow: hidden; aspect-ratio: 16 / 8.5; margin-bottom: 1.8rem; }
+.passepartout-img img { width: 100%; height: 100%; object-fit: cover; }
+.passepartout-foot { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: end; }
+
+/* 16: Swiss Precision Grid */
+.hero-swiss {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+}
+.swiss-cell { padding: clamp(1.6rem, 3.5vw, 3rem); border-right: 1px solid var(--border-strong); }
+.swiss-media-stack { display: grid; grid-template-rows: 1.3fr 0.7fr; }
+.swiss-media-stack img { width: 100%; height: 100%; object-fit: cover; min-height: 290px; }
+.swiss-specs { padding: 1.4rem; border-top: 1px solid var(--border-strong); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; }
+
+/* 17: Soft Ceramic Minimal */
+.hero-ceramic {
+  display: grid;
+  grid-template-columns: 1fr 0.95fr;
+  gap: 3rem;
+  align-items: center;
+}
+.ceramic-arch {
+  border-radius: 260px 260px 28px 28px;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  aspect-ratio: 4 / 4.6;
+}
+.ceramic-arch img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 18: Kinetic Typographic Poster */
+.hero-poster {
+  text-align: center;
+  padding: clamp(2rem, 5vw, 4rem) 0 1.5rem;
+}
+.poster-giant {
+  font-family: var(--site-display-font);
+  font-size: clamp(3rem, 8.8vw, 7.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin: 0.7rem 0 1.4rem;
+}
+.poster-inline-pill {
+  display: inline-block;
+  vertical-align: middle;
+  width: clamp(90px, 13vw, 185px);
+  height: clamp(54px, 7.5vw, 108px);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid var(--champagne-gold);
+  margin: 0 0.2em;
+}
+.poster-inline-pill img { width: 100%; height: 100%; object-fit: cover; }
+.marquee-band {
+  margin-top: 2.2rem;
+  padding: 0.78rem 0;
+  border-top: 1px solid var(--border-gold);
+  border-bottom: 1px solid var(--border-gold);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-gold);
+}
+
+/* 19: Architectural Trio Mosaic */
+.hero-mosaic {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  grid-template-rows: 260px 260px;
+  gap: 1rem;
+  position: relative;
+}
+.mosaic-tile { position: relative; border-radius: var(--card-radius); overflow: hidden; border: 1px solid var(--border-line); }
+.mosaic-tile:first-child { grid-row: 1 / 3; }
+.mosaic-tile img { width: 100%; height: 100%; object-fit: cover; }
+.mosaic-float {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  max-width: 470px;
+  padding: 1.5rem 1.75rem;
+  border-radius: 22px;
+}
+
+/* ==========================================================================
+   Full-Page Website Sections (Shop, 3D Configurator, Craft, Reviews, Footer)
+   ========================================================================== */
+
+.page-sec { padding: clamp(3rem, 6vw, 5.2rem) 0; }
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.2rem;
+  margin-bottom: 2.2rem;
+}
+.sec-head h2 {
+  margin: 0.5rem 0 0;
+  font-family: var(--site-display-font);
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+/* Shop Grid */
+.cat-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cat-pill {
+  padding: 0.46rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-line);
+  background: var(--bg-elevated);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.cat-pill.is-active { background: var(--premium-magenta); border-color: var(--premium-magenta); color: #ffffff; }
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.45rem;
+}
+[data-design="12"] .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prod-card {
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s var(--ease-liquid), border-color 0.3s ease;
+}
+.prod-card:hover { transform: translateY(-5px); border-color: var(--border-gold); }
+.prod-media { position: relative; aspect-ratio: 4 / 3.4; overflow: hidden; background: var(--bg-subtle); }
+.prod-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease-liquid); }
+.prod-card:hover .prod-media img { transform: scale(1.05); }
+.prod-sku {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(17, 18, 21, 0.76);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  backdrop-filter: blur(10px);
+}
+.prod-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.55rem; flex: 1; justify-content: space-between; }
+.prod-body h3 { margin: 0; font-family: var(--site-display-font); font-size: 1.42rem; font-weight: 500; line-height: 1.15; }
+.prod-meta { font-size: 0.8rem; color: var(--text-muted); }
+.prod-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding-top: 0.8rem; border-top: 1px solid var(--border-line); }
+.prod-price { font-family: 'JetBrains Mono', monospace; font-size: 1.12rem; font-weight: 600; }
+.btn-add {
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: var(--bg-elevated);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: all 0.22s ease;
+}
+.btn-add:hover { background: var(--premium-magenta); border-color: var(--premium-magenta); color: #ffffff; }
+
+/* Interactive 3D Vase Configurator Section */
+.config-box {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+.config-canvas-col {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 410px;
+  background: radial-gradient(64% 64% at 50% 42%, var(--bg-elevated), var(--bg-page));
+  cursor: grab;
+}
+.config-canvas-col:active { cursor: grabbing; }
+.config-canvas-col canvas { width: 100%; height: 100%; max-height: 430px; }
+.config-controls-col {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+  border-left: 1px solid var(--border-line);
+}
+.cfg-slider { display: grid; gap: 0.35rem; }
+.cfg-slider label { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 500; }
+.cfg-slider input { width: 100%; accent-color: var(--premium-magenta); }
+.swatch-row { display: flex; gap: 0.55rem; margin-top: 0.45rem; }
+.swatch-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(128, 128, 128, 0.32); padding: 0; transition: transform 0.2s ease; }
+.swatch-dot.is-active { transform: scale(1.15); box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 4px var(--champagne-gold); }
+.cfg-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; padding: 0.9rem; border-radius: 16px; background: var(--bg-subtle); border: 1px solid var(--border-line); }
+.cfg-metrics strong { display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; }
+.cfg-metrics span { font-size: 0.7rem; color: var(--text-muted); }
+
+/* Craft / 5-Color Atelier Band */
+.craft-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 2rem;
+  align-items: center;
+}
+.craft-photo { border-radius: var(--card-radius); overflow: hidden; border: 1px solid var(--border-line); }
+.craft-photo img { width: 100%; height: 100%; object-fit: cover; }
+.craft-points { display: grid; gap: 0.9rem; margin-top: 1.4rem; }
+.craft-point {
+  padding: 1rem 1.2rem;
+  border-radius: 18px;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.craft-num { font-family: 'JetBrains Mono', monospace; color: var(--text-gold); font-weight: 600; font-size: 0.82rem; padding-top: 0.15rem; }
+
+/* Live Ops Strip (Featured on Design 20 & available on Atelier) */
+.ops-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.8rem;
+}
+.ops-tile {
+  padding: 1rem;
+  border-radius: 18px;
+  text-align: center;
+}
+.ops-bar { height: 5px; border-radius: 999px; background: var(--border-line); margin: 0.5rem 0; overflow: hidden; }
+.ops-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--champagne-gold), var(--premium-magenta)); }
+
+/* Reviews & Dark Carbon Band */
+.carbon-band {
+  border-radius: var(--card-radius);
+  padding: clamp(2rem, 4.5vw, 3.8rem);
+  background: linear-gradient(150deg, #181a20, #0d0e11);
+  color: #ffffff;
+  border: 1px solid rgba(200, 164, 93, 0.32);
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 2rem;
+  align-items: center;
+}
+.carbon-band blockquote {
+  margin: 0.8rem 0 0;
+  font-family: var(--site-display-font);
+  font-size: clamp(1.45rem, 2.5vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+/* Footer */
+.site-footer {
+  margin-top: 2rem;
+  padding: 3rem 0 2.5rem;
+  border-top: 1px solid var(--border-line);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 2rem;
+  font-size: 0.86rem;
+}
+.footer-grid h4 { margin: 0 0 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-gold); }
+.footer-grid a { display: block; text-decoration: none; color: var(--text-muted); margin-bottom: 0.42rem; }
+.footer-grid a:hover { color: var(--text-main); }
+
+/* Live Shopping Cart Drawer */
+.cart-backdrop { position: fixed; inset: 0; background: rgba(17, 18, 21, 0.48); backdrop-filter: blur(8px); z-index: 85; opacity: 0; pointer-events: none; transition: opacity 0.28s ease; }
+.cart-backdrop.is-open { opacity: 1; pointer-events: auto; }
+.cart-drawer { position: fixed; top: 1rem; right: 1rem; bottom: 1rem; width: min(420px, calc(100vw - 2rem)); border-radius: 26px; padding: 1.4rem; z-index: 95; display: flex; flex-direction: column; gap: 1rem; transform: translateX(calc(100% + 2.5rem)); transition: transform 0.38s var(--ease-liquid); }
+.cart-drawer.is-open { transform: translateX(0); }
+.cart-items { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 0.65rem; }
+.cart-line { display: grid; grid-template-columns: 54px 1fr auto; gap: 0.75rem; align-items: center; padding: 0.65rem; border-radius: 14px; border: 1px solid var(--border-line); background: var(--bg-elevated); font-size: 0.83rem; }
+.cart-line img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; }
+
+/* ==========================================================================
+   Floating 20-Website Studio Switcher Bar (Pinned Cleanly at Bottom)
+   ========================================================================== */
+
+.studio-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  z-index: 80;
+  max-width: calc(100vw - 1.2rem);
+  border-radius: 999px;
+  padding: 0.36rem 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(17, 18, 21, 0.88);
+  color: #ffffff;
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(200, 164, 93, 0.45);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+}
+.studio-bar a,
+.studio-bar button,
+.studio-bar select {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  padding: 0.4rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.studio-bar select {
+  max-width: 215px;
+  background: rgba(26, 28, 34, 0.96);
+  cursor: pointer;
+}
+.studio-bar button:hover,
+.studio-bar a:hover { border-color: var(--champagne-gold); }
+.studio-bar .bar-fav[aria-pressed="true"] { background: var(--premium-magenta); border-color: var(--premium-magenta); }
+
+.site-toast { position: fixed; left: 50%; top: 1.2rem; transform: translate(-50%, -150%); opacity: 0; pointer-events: none; z-index: 120; padding: 0.65rem 1.2rem; border-radius: 999px; background: var(--carbon-black); color: #ffffff; border: 1px solid var(--border-gold); font-size: 0.82rem; transition: transform 0.32s var(--ease-spring), opacity 0.24s ease; }
+.site-toast.is-visible { transform: translate(-50%, 0); opacity: 1; }
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .has-sidebar-layout { grid-template-columns: 1fr; }
+  .left-rail { position: static; height: auto; flex-direction: row; align-items: center; padding: 0.9rem 1.2rem; }
+  .left-rail .site-links { flex-direction: row; margin-top: 0; }
+  .hero-halo-grid, .hero-magazine { grid-template-columns: 1fr; }
+  .shop-grid, .footer-grid { grid-template-columns: repeat(2, 1fr); }
+  .ops-strip { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 780px) {
+  .site-links, .site-logo small { display: none; }
+  .site-nav { padding: 0.58rem 0.8rem; gap: 0.45rem; }
+  .nav--pill .site-nav { padding: 0.5rem 0.65rem 0.5rem 0.95rem; }
+  .site-logo { font-size: 1.28rem; }
+  .icon-pill { padding: 0.36rem 0.65rem; font-size: 0.72rem; }
+  .hero-split-box, .hero-double-frame, .hero-swiss, .hero-ceramic, .hero-mosaic, .config-box, .craft-grid, .carbon-band, .passepartout-foot { grid-template-columns: 1fr; }
+  .hero-mosaic { grid-template-rows: auto 200px 200px; }
+  .mosaic-tile:first-child { grid-row: auto; min-height: 300px; }
+  .mosaic-float { left: 0.75rem; right: 0.75rem; bottom: 0.75rem; max-width: none; padding: 1.1rem; }
+  .shop-grid, .footer-grid { grid-template-columns: 1fr; }
+  .ops-strip { grid-template-columns: repeat(2, 1fr); }
+  .config-controls-col { border-left: 0; border-top: 1px solid var(--border-line); }
+  .studio-bar { overflow-x: auto; justify-content: flex-start; border-radius: 18px; }
+  .spatial-bottom-dock { display: none; }
+}

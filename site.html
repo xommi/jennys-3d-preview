@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="light" data-design="01">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenny’s 3D Druckparadies — Website-Entwurf</title>
+  <meta
+    name="description"
+    content="Vollständiger Website-Entwurf für Jenny's 3D Druckparadies in Pure White, Pearl White, Champagne Gold, Premium Magenta und Carbon Black — mit Light &amp; Dark Mode."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/brand-tokens.css" />
+  <link rel="stylesheet" href="./styles/websites.css" />
+</head>
+<body>
+  <div class="site-ambient" aria-hidden="true"></div>
+
+  <!-- Full Finished Website Root -->
+  <div id="website-root"></div>
+
+  <!-- Interactive Shopping Cart Drawer -->
+  <div class="cart-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer s-glass" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Warenkorb">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <span class="s-eyebrow">Atelier Warenkorb</span>
+        <h2 style="margin: 0.2rem 0 0; font-family: var(--site-display-font); font-size: 1.65rem;">Deine Auswahl</h2>
+      </div>
+      <button type="button" class="icon-pill" id="close-cart-btn">✕</button>
+    </div>
+
+    <div style="padding: 0.7rem 0.85rem; border-radius: 14px; background: var(--bg-subtle); border: 1px solid var(--border-line);">
+      <div style="display: flex; justify-content: space-between; font-size: 0.76rem; margin-bottom: 0.4rem;">
+        <span id="cart-ship-text">Noch 31,00 € bis zum kostenlosen Atelier-Versand</span>
+        <strong class="mono" id="cart-ship-pct">74%</strong>
+      </div>
+      <div class="ops-bar" style="margin: 0;"><i id="cart-ship-bar" style="width: 74%;"></i></div>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div style="padding-top: 0.85rem; border-top: 1px solid var(--border-line); display: grid; gap: 0.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-size: 0.82rem; color: var(--text-muted);">Gesamtsumme inkl. MwSt.</span>
+        <strong class="mono" style="font-size: 1.25rem;" id="cart-total">89,00 €</strong>
+      </div>
+      <button type="button" class="s-btn-primary" style="width: 100%;" id="cart-checkout-btn">Zur Kasse (Vorschau)</button>
+    </div>
+  </aside>
+
+  <!-- Floating 20-Website Studio Switcher Bar -->
+  <nav class="studio-bar" aria-label="Zwischen den 20 Webseiten wechseln">
+    <a href="./index.html" title="Zur Übersicht aller 20 Webseiten">☰ Alle 20</a>
+    <button type="button" id="bar-prev" aria-label="Vorherige Webseite">←</button>
+    <select id="bar-select" aria-label="Webseite direkt auswählen"></select>
+    <button type="button" id="bar-next" aria-label="Nächste Webseite">→</button>
+    <button type="button" id="bar-mode-btn">☾ Dark</button>
+    <button type="button" class="bar-fav" id="bar-fav-btn" aria-pressed="false">♡ Favorit</button>
+  </nav>
+
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/designs-data.js"></script>
+  <script src="./scripts/website-renderer.js"></script>
+</body>
+</html>

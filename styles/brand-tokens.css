@@ -1,0 +1,97 @@
+/* ==========================================================================
+   Jenny's 3D Druckparadies — Strict 5-Color Brand System (Light & Dark Mode)
+   ONLY: Pure White · Pearl White · Champagne Gold · Premium Magenta · Carbon Black
+   ========================================================================== */
+
+:root,
+[data-mode="light"] {
+  /* The 5 Requested Signature Colors */
+  --pure-white: #ffffff;
+  --pearl-white: #f6f4ef;
+  --pearl-warm: #ede9df;
+  --champagne-gold: #c8a45d;
+  --champagne-light: #e5d1a3;
+  --champagne-deep: #967330;
+  --champagne-soft: rgba(200, 164, 93, 0.16);
+  --premium-magenta: #b8155e;
+  --magenta-luminous: #d61f71;
+  --magenta-deep: #870c43;
+  --magenta-soft: rgba(184, 21, 94, 0.11);
+  --carbon-black: #111215;
+  --carbon-elevated: #181a1f;
+  --carbon-soft: #24272f;
+  --carbon-muted: #585c67;
+  --carbon-subtle: #828693;
+
+  /* Semantic Light Mode Surfaces (Pure White + Pearl White) */
+  --bg-page: var(--pearl-white);
+  --bg-elevated: var(--pure-white);
+  --bg-subtle: var(--pearl-warm);
+  --text-main: var(--carbon-black);
+  --text-muted: var(--carbon-muted);
+  --text-subtle: var(--carbon-subtle);
+  --text-gold: var(--champagne-deep);
+  --text-magenta: var(--premium-magenta);
+
+  --border-line: rgba(17, 18, 21, 0.1);
+  --border-strong: rgba(17, 18, 21, 0.18);
+  --border-gold: rgba(200, 164, 93, 0.44);
+
+  /* 2026 Liquid Glass Optics (Light) */
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-blur: 22px;
+  --glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 1px 0 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(200, 164, 93, 0.3);
+  --glass-shadow:
+    0 24px 56px -26px rgba(17, 18, 21, 0.18),
+    0 6px 18px -6px rgba(17, 18, 21, 0.07);
+
+  --ambient-bg:
+    radial-gradient(62% 46% at 10% 8%, rgba(255, 255, 255, 0.96) 0%, transparent 72%),
+    radial-gradient(48% 42% at 88% 12%, rgba(200, 164, 93, 0.15) 0%, transparent 70%),
+    radial-gradient(40% 38% at 80% 78%, rgba(184, 21, 94, 0.06) 0%, transparent 72%);
+
+  --hero-veil: linear-gradient(95deg, rgba(246, 244, 239, 0.9) 0%, rgba(246, 244, 239, 0.56) 50%, rgba(246, 244, 239, 0.12) 100%);
+  --hero-veil-center: radial-gradient(circle at 50% 45%, rgba(246, 244, 239, 0.72), rgba(246, 244, 239, 0.25));
+
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+[data-mode="dark"] {
+  /* Semantic Dark Mode Surfaces (Carbon Black + Smoked Liquid Glass) */
+  --bg-page: var(--carbon-black);
+  --bg-elevated: var(--carbon-elevated);
+  --bg-subtle: var(--carbon-soft);
+  --text-main: var(--pure-white);
+  --text-muted: #c8c5bd;
+  --text-subtle: #9094a0;
+  --text-gold: var(--champagne-light);
+  --text-magenta: #f04692;
+
+  --border-line: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-gold: rgba(229, 209, 163, 0.42);
+
+  /* 2026 Liquid Glass Optics (Dark Smoked Glass) */
+  --glass-bg: rgba(22, 24, 30, 0.72);
+  --glass-bg-strong: rgba(24, 26, 33, 0.9);
+  --glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(200, 164, 93, 0.34);
+  --glass-shadow:
+    0 30px 68px -22px rgba(0, 0, 0, 0.62),
+    0 6px 20px -6px rgba(0, 0, 0, 0.34);
+
+  --ambient-bg:
+    radial-gradient(56% 46% at 14% 10%, rgba(200, 164, 93, 0.13) 0%, transparent 72%),
+    radial-gradient(46% 40% at 86% 18%, rgba(184, 21, 94, 0.12) 0%, transparent 72%),
+    radial-gradient(58% 48% at 50% 94%, rgba(255, 255, 255, 0.04) 0%, transparent 75%);
+
+  --hero-veil: linear-gradient(95deg, rgba(17, 18, 21, 0.9) 0%, rgba(17, 18, 21, 0.62) 52%, rgba(17, 18, 21, 0.18) 100%);
+  --hero-veil-center: radial-gradient(circle at 50% 45%, rgba(17, 18, 21, 0.72), rgba(17, 18, 21, 0.35));
+}
