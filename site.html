@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jenny’s 3D Druckparadies — Website-Entwurf</title>
+  <title>Jenny’s 3D Druckparadies — 2026 Website-Entwurf</title>
   <meta
     name="description"
-    content="Vollständiger Website-Entwurf für Jenny's 3D Druckparadies in Pure White, Pearl White, Champagne Gold, Premium Magenta und Carbon Black — mit Light &amp; Dark Mode."
+    content="Vollständiger 2026 Multi-Page Website-Entwurf für Jenny's 3D Druckparadies in Pure White, Pearl White, Champagne Gold, Premium Magenta und Carbon Black — mit echtem Menü, Mega-Menu, Light &amp; Dark Mode."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,10 +18,114 @@
   <link rel="stylesheet" href="./styles/websites.css" />
 </head>
 <body>
-  <div class="site-ambient" aria-hidden="true"></div>
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true"></div>
+  <div class="site-ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--gold"></div>
+    <div class="ambient-orb ambient-orb--magenta"></div>
+  </div>
 
-  <!-- Full Finished Website Root -->
+  <!-- Full Multi-Page Website Root -->
   <div id="website-root"></div>
+
+  <!-- 2026 Liquid Glass Mega-Menu Dropdown -->
+  <div class="mega-panel" id="mega-panel" role="dialog" aria-label="Kollektionen Mega-Menü">
+    <div class="mega-grid">
+      <div>
+        <span class="s-eyebrow" style="margin-bottom: 0.75rem;">Bereiche &amp; Kollektionen</span>
+        <div class="mega-col-links">
+          <button type="button" class="mega-nav-item" data-go-page="shop" data-shop-cat="all"><span>Alle 3D-Objekte ansehen</span><span class="mono" style="color: var(--text-gold);">06 →</span></button>
+          <button type="button" class="mega-nav-item" data-go-page="shop" data-shop-cat="Vasen"><span>Vasen &amp; Skulpturen</span><span class="mono" style="color: var(--text-gold);">Pearl &amp; Gold →</span></button>
+          <button type="button" class="mega-nav-item" data-go-page="shop" data-shop-cat="Lichtobjekte"><span>Skulpturale Lichtobjekte</span><span class="mono" style="color: var(--text-magenta);">Magenta Glow →</span></button>
+          <button type="button" class="mega-nav-item" data-go-page="shop" data-shop-cat="Carbon Edition"><span>Carbon Black Edition</span><span class="mono" style="color: var(--text-gold);">PA-CF →</span></button>
+          <button type="button" class="mega-nav-item" data-go-page="konfigurator"><span>Live 3D-Konfigurator &amp; STL</span><span class="mono" style="color: var(--text-magenta);">Interaktiv →</span></button>
+          <button type="button" class="mega-nav-item" data-go-page="studio"><span>Warenverwaltung &amp; Live-Drucker</span><span class="mono" style="color: var(--text-gold);">Studio →</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <span class="s-eyebrow">Highlights 2026</span>
+          <button type="button" class="icon-pill" id="close-mega-btn">Schließen ✕</button>
+        </div>
+        <div class="mega-cards">
+          <button type="button" class="mega-card" data-mega-qv="aura-vase">
+            <img src="./assets/hero-sculpture.jpg" alt="Aura Spiral Vase" />
+            <div><strong>Aura Spiral Vase</strong><span>89,00 € · Pearl &amp; Gold</span></div>
+          </button>
+          <button type="button" class="mega-card" data-mega-qv="solis-lamp">
+            <img src="./assets/product-lamp.jpg" alt="Solis Tischleuchte" />
+            <div><strong>Solis Pleat Leuchte</strong><span>149,00 € · Magenta Core</span></div>
+          </button>
+          <button type="button" class="mega-card" data-mega-qv="ribbon-magenta">
+            <img src="./assets/product-magenta.jpg" alt="Velvet Ribbon Skulptur" />
+            <div><strong>Velvet Ribbon N°01</strong><span>179,00 € · Limitiert</span></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2026 Full-Screen Spatial Glass Overlay Menu (Desktop & Mobile) -->
+  <div class="fullmenu-overlay" id="fullmenu-overlay" role="dialog" aria-modal="true" aria-label="Hauptmenü">
+    <div class="fullmenu-inner">
+      <div class="fullmenu-top">
+        <span class="site-logo">Jenny’s <small>3D Druckparadies · Menü 2026</small></span>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="icon-pill" data-open-cmd>⌕ Suche</button>
+          <button type="button" class="icon-pill" data-inline-mode-btn>☾ Dark</button>
+          <button type="button" class="icon-pill" id="close-fullmenu-btn">Schließen ✕</button>
+        </div>
+      </div>
+
+      <div class="fullmenu-body">
+        <div class="fullmenu-links" id="fullmenu-links">
+          <button type="button" class="fullmenu-link" data-go-page="home" data-fm-img="./assets/atelier-showroom.jpg" data-fm-cap="Showroom &amp; Kollektion 2026">
+            <span class="fm-idx">01</span><span class="fm-title">Startseite</span><span class="fm-sub">Atelier-Übersicht</span>
+          </button>
+          <button type="button" class="fullmenu-link" data-go-page="shop" data-fm-img="./assets/product-lamp.jpg" data-fm-cap="Online-Shop mit Quick-View &amp; Warenkorb">
+            <span class="fm-idx">02</span><span class="fm-title">Online-Shop</span><span class="fm-sub">6 Objekte · Sofortkauf</span>
+          </button>
+          <button type="button" class="fullmenu-link" data-go-page="konfigurator" data-fm-img="./assets/hero-sculpture.jpg" data-fm-cap="Live 3D-Vasen-Konfigurator, Gravur &amp; STL">
+            <span class="fm-idx">03</span><span class="fm-title">3D-Konfigurator</span><span class="fm-sub">3D-Render &amp; Gravur</span>
+          </button>
+          <button type="button" class="fullmenu-link" data-go-page="atelier" data-fm-img="./assets/atelier-materials.jpg" data-fm-cap="5 Markenfarben, Makro-Lupe &amp; Handwerk">
+            <span class="fm-idx">04</span><span class="fm-title">Atelier &amp; Farben</span><span class="fm-sub">Material-Bibliothek</span>
+          </button>
+          <button type="button" class="fullmenu-link" data-go-page="studio" data-fm-img="./assets/product-carbon.jpg" data-fm-cap="Spulen-Lagerbestand, Drucker &amp; Auftrags-Kanban">
+            <span class="fm-idx">05</span><span class="fm-title">Warenverwaltung</span><span class="fm-sub">Live Studio-Ops</span>
+          </button>
+          <button type="button" class="fullmenu-link" data-go-page="kontakt" data-fm-img="./assets/product-magenta.jpg" data-fm-cap="Sonderanfertigung, Showroom &amp; FAQ">
+            <span class="fm-idx">06</span><span class="fm-title">Kontakt &amp; Auftrag</span><span class="fm-sub">Beratung anfragen</span>
+          </button>
+        </div>
+
+        <div class="fullmenu-preview">
+          <img src="./assets/atelier-showroom.jpg" alt="Vorschau" id="fm-preview-img" />
+          <div class="fullmenu-preview-cap">
+            <span id="fm-preview-cap" style="font-size: 0.86rem; font-weight: 500;">Showroom &amp; Kollektion 2026</span>
+            <span class="mono" style="font-size: 0.7rem; color: var(--text-gold);">2026 LIQUID GLASS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2026 Quick Search / Command Palette (⌘K) -->
+  <div class="cmd-backdrop" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Schnellsuche">
+    <div class="cmd-modal">
+      <div class="cmd-input-wrap">
+        <span style="color: var(--text-gold); font-size: 1.05rem;">⌕</span>
+        <input type="text" class="cmd-input" id="cmd-input" placeholder="Suche nach Objekten, Seiten oder Designs (z. B. Vase, Magenta, Shop, 11)…" />
+        <button type="button" class="icon-pill" id="close-cmd-btn">ESC</button>
+      </div>
+      <div class="cmd-results" id="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Product Quick-View Glass Lightbox -->
+  <div class="qv-backdrop" id="qv-backdrop" role="dialog" aria-modal="true" aria-label="Produkt Schnellansicht">
+    <div class="qv-modal" id="qv-modal"></div>
+  </div>
 
   <!-- Interactive Shopping Cart Drawer -->
   <div class="cart-backdrop" id="cart-backdrop"></div>
