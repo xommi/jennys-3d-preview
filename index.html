@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="pearl-magenta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenny's 3D Druckparadies — 20 Designideen &amp; 6 Farbkonzepte (2026 Liquid Glass)</title>
+  <meta
+    name="description"
+    content="Hochmoderne 2026 Liquid Glass Testseite für Jenny's 3D Druckparadies mit 6 umschaltbaren Farbkonzepten und 20 interaktiven Designideen für Website, Online-Shop, 3D-Konfigurator und Warenverwaltung."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div class="ambient-canvas" aria-hidden="true"></div>
+
+  <!-- Sticky Floating Liquid Glass Header with Live 6-Theme Switcher -->
+  <header class="site-header" id="site-header">
+    <div class="header-bar lg-glass lg-reactive">
+      <a href="#top" class="brand-lockup" id="brand-home-link">
+        <span class="brand-wordmark">Jenny’s</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-sub">3D Druckparadies · Lab 2026</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Bereiche der Testseite">
+        <a href="#concepts-section">6 Farbkonzepte</a>
+        <a href="#cat-brand">01–05 Marke</a>
+        <a href="#cat-shop">06–10 Shop</a>
+        <a href="#cat-config">11–15 Konfigurator</a>
+        <a href="#cat-ops">16–20 Studio &amp; UX</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="header-theme-dots" role="group" aria-label="Schnellwahl Farbkonzept">
+          <button type="button" class="theme-dot-btn is-active" data-set-theme="pearl-magenta" title="01 · Couture Pearl &amp; Magenta" style="background: linear-gradient(135deg, #F6F4EF 45%, #B8155E 55%);"></button>
+          <button type="button" class="theme-dot-btn" data-set-theme="obsidian-gold" title="02 · Obsidian Gold &amp; Silk" style="background: linear-gradient(135deg, #111215 45%, #D8B770 55%);"></button>
+          <button type="button" class="theme-dot-btn" data-set-theme="porcelain-sage" title="03 · Porcelain &amp; Matcha Sage" style="background: linear-gradient(135deg, #F1EFE8 45%, #3D6352 55%);"></button>
+          <button type="button" class="theme-dot-btn" data-set-theme="ice-cobalt" title="04 · Ice Glass &amp; Cobalt Titanium" style="background: linear-gradient(135deg, #EEF2F8 45%, #1D4ED8 55%);"></button>
+          <button type="button" class="theme-dot-btn" data-set-theme="terracotta-espresso" title="05 · Terracotta Silk &amp; Espresso" style="background: linear-gradient(135deg, #F6EFE7 45%, #B84930 55%);"></button>
+          <button type="button" class="theme-dot-btn" data-set-theme="cashmere-plum" title="06 · Cashmere Blush &amp; Plum" style="background: linear-gradient(135deg, #F5EFF3 45%, #7A1C52 55%);"></button>
+        </div>
+
+        <button type="button" class="brief-trigger" id="open-brief-btn" aria-haspopup="dialog">
+          <span>Merkliste</span>
+          <span class="brief-count" id="brief-count-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Editorial Opening Hero -->
+    <section class="lab-hero">
+      <div class="container">
+        <div class="lab-hero-grid">
+          <div>
+            <span class="eyebrow">Atelier Design Studio · 2026 Liquid Glass</span>
+            <h1>
+              20 moderne Designideen &amp; <em>6 Farbkonzepte</em> im 2026 Style
+            </h1>
+            <p class="lab-hero-lead">
+              Klicke unten auf eines der <strong>6 hochmodernen Farbkonzepte</strong> — die gesamte
+              Testseite inklusive Liquid Glass, 3D-Vasen-Konfigurator und Spulen-Inventar passt sich
+              sofort live an. Merke dir deine Favoriten und exportiere dein Design-Brief.
+            </p>
+          </div>
+
+          <aside class="lab-meta-panel lg-glass lg-reactive" aria-label="Überblick">
+            <div class="meta-stat-row">
+              <div class="meta-stat"><strong>20</strong><span>Designideen</span></div>
+              <div class="meta-stat"><strong>6</strong><span>Farbkonzepte</span></div>
+              <div class="meta-stat"><strong id="hero-starred-stat">0</strong><span>Favoriten</span></div>
+            </div>
+            <p class="meta-note">
+              Aktives Farbkonzept: <strong id="active-theme-label">01 · Couture Pearl &amp; Magenta</strong>
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Curated 2026 Color Concepts Studio -->
+    <section class="concepts-section" id="concepts-section" aria-label="6 Farbkonzepte 2026">
+      <div class="container">
+        <div class="concepts-header">
+          <div>
+            <span class="eyebrow">Farbwelten 2026 · 1-Klick Live-Umschaltung</span>
+            <h2>Wähle ein Farbkonzept für die gesamte Seite</h2>
+          </div>
+          <span class="mono" style="font-size: 0.74rem; color: var(--c-muted);" id="active-theme-mood">Haute-Couture 3D Atelier · Hell &amp; Skulptural</span>
+        </div>
+
+        <div class="concepts-grid" id="concepts-grid">
+          <button type="button" class="concept-card lg-reactive is-active" data-set-theme="pearl-magenta" id="concept-pearl-magenta">
+            <div class="concept-top">
+              <span class="concept-tag">Konzept 01 · Signatur</span>
+              <span class="concept-active-pill">Aktiv</span>
+            </div>
+            <div class="concept-bars" aria-hidden="true">
+              <span style="background: #FFFFFF;"></span>
+              <span style="background: #F6F4EF;"></span>
+              <span style="background: #C8A45D;"></span>
+              <span style="background: #B8155E;"></span>
+              <span style="background: #111215;"></span>
+            </div>
+            <div>
+              <strong>Couture Pearl &amp; Magenta</strong>
+              <small>Pure White · Pearl · Champagne Gold · Magenta · Carbon</small>
+            </div>
+          </button>
+
+          <button type="button" class="concept-card lg-reactive" data-set-theme="obsidian-gold" id="concept-obsidian-gold">
+            <div class="concept-top">
+              <span class="concept-tag">Konzept 02 · Noir Gallery</span>
+              <span class="concept-active-pill">Aktiv</span>
+            </div>
+            <div class="concept-bars" aria-hidden="true">
+              <span style="background: #0C0D10;"></span>
+              <span style="background: #1B1E26;"></span>
+              <span style="background: #D8B770;"></span>
+              <span style="background: #CF2A76;"></span>
+              <span style="background: #F8F7F3;"></span>
+            </div>
+            <div>
+              <strong>Obsidian Gold &amp; Silk</strong>
+              <small>Smoked Carbon Glass · Brushed Gold · Luminous Magenta</small>
+            </div>
+          </button>
+
+          <button type="button" class="concept-card lg-reactive" data-set-theme="porcelain-sage" id="concept-porcelain-sage">
+            <div class="concept-top">
+              <span class="concept-tag">Konzept 03 · Biophilic 2026</span>
+              <span class="concept-active-pill">Aktiv</span>
+            </div>
+            <div class="concept-bars" aria-hidden="true">
+              <span style="background: #FCFBF8;"></span>
+              <span style="background: #F1EFE8;"></span>
+              <span style="background: #B69454;"></span>
+              <span style="background: #3D6352;"></span>
+              <span style="background: #17201B;"></span>
+            </div>
+            <div>
+              <strong>Porcelain &amp; Matcha Sage</strong>
+              <small>Chalk White · Limestone · Brass · Mineral Sage · Forest</small>
+            </div>
+          </button>
+
+          <button type="button" class="concept-card lg-reactive" data-set-theme="ice-cobalt" id="concept-ice-cobalt">
+            <div class="concept-top">
+              <span class="concept-tag">Konzept 04 · Spatial Vision</span>
+              <span class="concept-active-pill">Aktiv</span>
+            </div>
+            <div class="concept-bars" aria-hidden="true">
+              <span style="background: #FFFFFF;"></span>
+              <span style="background: #EEF2F8;"></span>
+              <span style="background: #94A3B8;"></span>
+              <span style="background: #1D4ED8;"></span>
+              <span style="background: #0E1626;"></span>
+            </div>
+            <div>
+              <strong>Ice Glass &amp; Cobalt Titanium</strong>
+              <small>Pure Ice · Glacial Mist · Liquid Silver · Klein Cobalt · Ink</small>
+            </div>
+          </button>
+
+          <button type="button" class="concept-card lg-reactive" data-set-theme="terracotta-espresso" id="concept-terracotta-espresso">
+            <div class="concept-top">
+              <span class="concept-tag">Konzept 05 · Mailand Craft</span>
+              <span class="concept-active-pill">Aktiv</span>
+            </div>
+            <div class="concept-bars" aria-hidden="true">
+              <span style="background: #FDFAF6;"></span>
+              <span style="background: #F6EFE7;"></span>
+              <span style="background: #C49A56;"></span>
+              <span style="background: #B84930;"></span>
+              <span style="background: #211714;"></span>
+            </div>
+            <div>
+              <strong>Terracotta Silk &amp; Espresso</strong>
+              <small>Cream Linen · Travertine · Warm Gold · Terracotta · Espresso</small>
+            </div>
+          </button>
+
+          <button type="button" class="concept-card lg-reactive" data-set-theme="cashmere-plum" id="concept-cashmere-plum">
+            <div class="concept-top">
+              <span class="concept-tag">Konzept 06 · Paris Atelier</span>
+              <span class="concept-active-pill">Aktiv</span>
+            </div>
+            <div class="concept-bars" aria-hidden="true">
+              <span style="background: #FEFCFD;"></span>
+              <span style="background: #F5EFF3;"></span>
+              <span style="background: #CF9C86;"></span>
+              <span style="background: #7A1C52;"></span>
+              <span style="background: #1B1318;"></span>
+            </div>
+            <div>
+              <strong>Cashmere Blush &amp; Velvet Plum</strong>
+              <small>Silk White · Cashmere · Rosé Gold · Velvet Plum · Ink</small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live 5-Color Swatch Strip (syncs dynamically to active Color Concept!) -->
+    <section class="palette-section" id="palette-section" aria-label="Aktive 5-Farben Palette">
+      <div class="container">
+        <div class="palette-grid" id="live-palette-grid">
+          <!-- Populated dynamically by scripts/app.js based on active theme -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filter Bar -->
+    <section class="filter-toolbar" aria-label="Kategorien filtern">
+      <div class="container">
+        <div class="filter-shell lg-glass">
+          <div class="filter-tabs" role="tablist">
+            <button type="button" class="filter-tab is-active" data-filter="all">Alle 20 Ideen</button>
+            <button type="button" class="filter-tab" data-filter="brand">Marke &amp; Hero (5)</button>
+            <button type="button" class="filter-tab" data-filter="shop">Online-Shop (5)</button>
+            <button type="button" class="filter-tab" data-filter="config">3D-Konfigurator (5)</button>
+            <button type="button" class="filter-tab" data-filter="ops">Warenverwaltung &amp; UX (5)</button>
+            <button type="button" class="filter-tab" data-filter="starred">Nur Favoriten</button>
+          </div>
+          <span class="filter-status" id="filter-status-text">20 von 20 Konzepten sichtbar</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20 Curated Interactive Design Ideas -->
+    <section class="ideas-section" aria-label="20 Designideen Galerie">
+      <div class="container">
+        <div class="ideas-grid" id="ideas-grid">
+
+          <!-- KATEGORIE I -->
+          <div class="category-divider" id="cat-brand" data-cat-header="brand">
+            <h2>I. Markenauftritt &amp; Hero-Erlebnis</h2>
+            <span>Ideen 01 — 05</span>
+          </div>
+
+          <article class="idea-card is-wide lg-glass lg-reactive" data-idea="01" data-category="brand" data-title="Liquid Lens Editorial Hero">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>01 / 20</b> · Marke &amp; Hero</div>
+                <h3>Liquid Lens Editorial Hero</h3>
+                <p class="idea-desc">Vollflächige Atelier-Fotografie mit schwebender Liquid-Glass-Linse, die sich automatisch deinem aktiven Farbkonzept anpasst. Teste rechts unten die drei Glas-Dichten.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="01" aria-pressed="false" id="star-idea-01">♡ Merken</button>
+            </div>
+            <div class="idea-stage hero-demo">
+              <img src="./assets/hero-sculpture.jpg" alt="3D-gedruckte Skulpturvase im Atelier" class="hero-demo-bg" />
+              <div class="hero-demo-veil" aria-hidden="true"></div>
+              <div class="hero-liquid-lens" id="idea01-lens">
+                <span class="eyebrow">Kollektion 2026 · Handgefertigt im 3D-Atelier</span>
+                <h4>Skulpturale Präzision in Schicht für Schicht.</h4>
+                <p>Limitierte Lichtobjekte und architektonische Vasen — auf 0,08 mm genau gefertigt und farblich auf deine Markenwelt abgestimmt.</p>
+                <div class="hero-lens-actions">
+                  <button type="button" class="btn-accent" id="idea01-cta">Kollektion entdecken</button>
+                  <button type="button" class="btn-metal" id="idea01-secondary">3D-Konfigurator starten</button>
+                </div>
+              </div>
+              <div class="hero-lens-switcher" role="group" aria-label="Glas-Dichte">
+                <button type="button" data-lens-mode="crystal">Kristallklar</button>
+                <button type="button" class="is-active" data-lens-mode="silk">Seidenglas</button>
+                <button type="button" data-lens-mode="deep">Tiefenglas</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="02" data-category="brand" data-title="Spatial Liquid Glass Dock (2026 Nav)">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>02 / 20</b> · Navigation 2026</div>
+                <h3>Spatial Liquid Glass Dock</h3>
+                <p class="idea-desc">Schwebende Glas-Kapsel-Navigation im 2026 Spatial Stil mit gleitender Refraktions-Pille und Hell/Dunkel-Kontrasttest.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="02" aria-pressed="false" id="star-idea-02">♡ Merken</button>
+            </div>
+            <div class="idea-stage dock-stage" id="idea02-stage">
+              <div class="dock-preview-top">
+                <div class="dock-active-readout">
+                  <span class="eyebrow">Aktive Ansicht</span>
+                  <h4 id="dock-title">Atelier Startseite</h4>
+                  <p id="dock-subtitle">Editorial Galerie mit schwebender Glas-Navigation</p>
+                </div>
+                <button type="button" class="lg-pill" id="dock-backdrop-toggle">Dunkel testen</button>
+              </div>
+              <div class="spatial-dock" id="spatial-dock">
+                <div class="dock-glider" id="dock-glider" aria-hidden="true"></div>
+                <button type="button" class="dock-btn is-active" data-dock="Atelier Startseite|Editorial Galerie mit schwebender Glas-Navigation" id="dock-tab-atelier">Atelier</button>
+                <button type="button" class="dock-btn" data-dock="Online-Shop|Kuratierte 3D-Objekte mit Sofort-Finish" id="dock-tab-shop">Shop</button>
+                <button type="button" class="dock-btn" data-dock="3D-Konfigurator|Maße, Rippen &amp; Farbe live anpassen" id="dock-tab-config">Konfigurator</button>
+                <button type="button" class="dock-btn" data-dock="Material-Bibliothek|5 Signature-Filamente im Detail" id="dock-tab-mat">Materialien</button>
+                <button type="button" class="dock-btn" data-dock="Warenkorb (2)|Express-Fertigung ab 48h verfügbar" id="dock-tab-cart">Warenkorb</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="03" data-category="brand" data-title="Sculptural Lookbook Depth-Stack">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>03 / 20</b> · Editorial Galerie</div>
+                <h3>Sculptural Lookbook Depth-Stack</h3>
+                <p class="idea-desc">Dreiteiliger Kollektions-Auftritt mit schwebenden Liquid-Glass-Caption-Trays, Mikroschicht-Angaben und sanftem Tiefen-Zoom.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="03" aria-pressed="false" id="star-idea-03">♡ Merken</button>
+            </div>
+            <div class="idea-stage">
+              <div class="lookbook-grid">
+                <div class="lookbook-card" data-toast-msg="Kollektion „Vasen-Skulpturen“ geöffnet">
+                  <img src="./assets/hero-sculpture.jpg" alt="Vasen-Skulptur" />
+                  <div class="lookbook-tray"><strong>Vasen-Skulpturen</strong><span>0.08 mm · Pearl &amp; Gold</span></div>
+                </div>
+                <div class="lookbook-card" data-toast-msg="Kollektion „Lichtobjekte“ geöffnet">
+                  <img src="./assets/product-lamp.jpg" alt="Lichtobjekt" />
+                  <div class="lookbook-tray"><strong>Lichtobjekte</strong><span>Couture Accent Glow</span></div>
+                </div>
+                <div class="lookbook-card" data-toast-msg="Kollektion „Carbon Edition“ geöffnet">
+                  <img src="./assets/product-carbon.jpg" alt="Carbon Edition" />
+                  <div class="lookbook-tray"><strong>Carbon Edition</strong><span>Matte Carbon · Inlay</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card is-wide lg-glass lg-reactive" data-idea="04" data-category="brand" data-title="Dichroic Theme-to-Obsidian Split Reveal">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>04 / 20</b> · Hell vs. Dunkel Vergleich</div>
+                <h3>Dichroic Theme-to-Obsidian Split Reveal</h3>
+                <p class="idea-desc">Ziehe die optische Trennlinie hin und her, um dein aktives helles Farbkonzept direkt gegen die dunkle Obsidian-Galerie zu vergleichen.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="04" aria-pressed="false" id="star-idea-04">♡ Merken</button>
+            </div>
+            <div class="idea-stage split-stage" id="idea03-split" style="--split: 52%;">
+              <div class="split-layer split-layer--carbon">
+                <div class="split-copy">
+                  <span class="eyebrow">Obsidian Gallery Mode</span>
+                  <h4>Architektonische Tiefe in Carbon &amp; Rauchglas.</h4>
+                  <p>Kontraststarke Nacht-Galerie mit metallischen Akzentkanten für limitierte 3D-Sammlerstücke.</p>
+                  <span class="mono" style="color: var(--c-metal-light); font-size: 0.78rem;">#0C0D10 · Smoked Liquid Glass</span>
+                </div>
+                <img src="./assets/product-carbon.jpg" alt="Carbon 3D-Skulptur" class="split-photo" />
+              </div>
+              <div class="split-layer split-layer--pearl">
+                <div class="split-copy">
+                  <span class="eyebrow" id="split-left-eyebrow">Aktives Farbkonzept</span>
+                  <h4>Lichte Reinheit in deinem Atelier-Ton.</h4>
+                  <p>Luftige Tageslicht-Präsentation mit feiner Materialhaptik und klarem Akzent-Fokus.</p>
+                  <span class="mono" style="color: var(--c-metal-deep); font-size: 0.78rem;" id="split-left-hex">#FFFFFF · #F6F4EF · #C8A45D</span>
+                </div>
+                <img src="./assets/hero-sculpture.jpg" alt="Atelier Skulptur" class="split-photo" />
+              </div>
+              <div class="split-handle" aria-hidden="true"><div class="split-knob">⇆</div></div>
+              <input type="range" min="8" max="92" value="52" class="split-range" id="split-reveal-range" aria-label="Vergleichs-Slider" />
+            </div>
+          </article>
+
+          <article class="idea-card is-wide lg-glass lg-reactive" data-idea="05" data-category="brand" data-title="Atelier-Story Timeline mit Liquid-Filament">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>05 / 20</b> · Handwerk &amp; Storytelling</div>
+                <h3>Atelier-Story Timeline mit Liquid-Filament</h3>
+                <p class="idea-desc">Klickbare Produktionsreise vom digitalen Entwurf bis zum handpolierten Objekt — verbunden durch eine fließende Farblinie.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="05" aria-pressed="false" id="star-idea-05">♡ Merken</button>
+            </div>
+            <div class="idea-stage timeline-stage">
+              <div class="timeline-track">
+                <div class="timeline-rail" aria-hidden="true"><div class="timeline-rail-fill" id="timeline-fill" style="width: 33%;"></div></div>
+                <button type="button" class="timeline-step" data-step="0"><div class="timeline-dot">01</div><span>Parametrik</span></button>
+                <button type="button" class="timeline-step is-active" data-step="1"><div class="timeline-dot">02</div><span>Slicing</span></button>
+                <button type="button" class="timeline-step" data-step="2"><div class="timeline-dot">03</div><span>Präzisionsdruck</span></button>
+                <button type="button" class="timeline-step" data-step="3"><div class="timeline-dot">04</div><span>Handfinish</span></button>
+              </div>
+              <div class="timeline-detail">
+                <div>
+                  <h4 id="tl-title">02 · Mikrometer-Slicing &amp; Pfad-Choreografie</h4>
+                  <p id="tl-desc">Jede Außenkontur wird als nahtloser Spiralpfad berechnet, damit Licht fließend über die Oberfläche gleitet.</p>
+                </div>
+                <div class="timeline-spec" id="tl-spec">0.08 mm · Seam-Free</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- KATEGORIE II -->
+          <div class="category-divider" id="cat-shop" data-cat-header="shop">
+            <h2>II. Online-Shop &amp; Produktinszenierung</h2>
+            <span>Ideen 06 — 10</span>
+          </div>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="06" data-category="shop" data-title="Couture Product Card mit Live-Material-Swatches">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>06 / 20</b> · Produktkarte</div>
+                <h3>Couture Product Card mit Live-Finish</h3>
+                <p class="idea-desc">Sofortiger Finish-Wechsel inklusive Live-SKU, Lichtreflexion und Preis-Update direkt in der Produktkarte.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="06" aria-pressed="false" id="star-idea-06">♡ Merken</button>
+            </div>
+            <div class="idea-stage pdp-stage">
+              <div class="pdp-visual">
+                <img src="./assets/product-lamp.jpg" alt="Tischleuchte Solis Pleat" id="pdp-img" />
+                <div class="pdp-tint-sheen" id="pdp-sheen"></div>
+                <span class="pdp-edition-tag" id="pdp-sku">J3D-SOL-04</span>
+              </div>
+              <div class="pdp-body">
+                <div>
+                  <span class="eyebrow">Signatur-Leuchte</span>
+                  <h4>Solis Pleat N°04</h4>
+                  <div class="pdp-price-row">
+                    <span class="pdp-price" id="pdp-price">149,00 €</span>
+                    <span class="mono" style="font-size: 0.72rem; color: var(--c-muted);" id="pdp-finish-name">Signature Accent</span>
+                  </div>
+                </div>
+                <div>
+                  <span style="font-size: 0.73rem; color: var(--c-muted);">Finish wählen:</span>
+                  <div class="pdp-swatches" id="pdp-swatches">
+                    <button type="button" class="pdp-swatch" style="background: #FFFFFF;" data-pdp="Pure White Matte|139,00 €|J3D-SOL-PUR|rgba(255,255,255,0.45)|./assets/hero-sculpture.jpg" aria-label="Pure White"></button>
+                    <button type="button" class="pdp-swatch" style="background: #F6F4EF;" data-pdp="Pearl Silk|145,00 €|J3D-SOL-PRL|rgba(246,244,239,0.28)|./assets/hero-sculpture.jpg" aria-label="Pearl Silk"></button>
+                    <button type="button" class="pdp-swatch" style="background: #C8A45D;" data-pdp="Champagne Gold|159,00 €|J3D-SOL-GLD|rgba(200,164,93,0.45)|./assets/product-lamp.jpg" aria-label="Champagne Gold"></button>
+                    <button type="button" class="pdp-swatch is-active" style="background: var(--c-accent);" data-pdp="Signature Accent|149,00 €|J3D-SOL-ACC|transparent|./assets/product-lamp.jpg" aria-label="Signature Accent"></button>
+                    <button type="button" class="pdp-swatch" style="background: #111215;" data-pdp="Carbon Black|164,00 €|J3D-SOL-CRB|transparent|./assets/product-carbon.jpg" aria-label="Carbon Black"></button>
+                  </div>
+                </div>
+                <button type="button" class="btn-accent" id="pdp-add-btn">In den Warenkorb legen</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="07" data-category="shop" data-title="Liquid Glass Quick-Buy Mini-Cart">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>07 / 20</b> · Warenkorb &amp; Checkout</div>
+                <h3>Liquid Glass Quick-Buy Mini-Cart</h3>
+                <p class="idea-desc">Interaktiver Warenkorb mit dynamischer Versandfreigrenze (ab 120 €), Echtzeit-Mengensteuerung und Express-Checkout.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="07" aria-pressed="false" id="star-idea-07">♡ Merken</button>
+            </div>
+            <div class="idea-stage cart-stage">
+              <div class="shipping-meter">
+                <div class="shipping-meter-top">
+                  <span id="cart-shipping-msg">Noch 31,00 € bis zum kostenlosen Atelier-Versand</span>
+                  <strong class="mono" id="cart-shipping-pct">74%</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="cart-shipping-bar" style="width: 74%;"></div></div>
+              </div>
+              <div class="cart-list">
+                <div class="cart-row" data-cart-item="0" data-unit-price="89">
+                  <img src="./assets/hero-sculpture.jpg" alt="Aura Spiral Vase" class="cart-thumb" />
+                  <div><strong>Aura Spiral Vase · 240 mm</strong><small>Pearl Silk · Metallic Rim</small></div>
+                  <div class="qty-control">
+                    <button type="button" data-qty-delta="-1" aria-label="Weniger">−</button>
+                    <span class="mono" data-qty-val>1</span>
+                    <button type="button" data-qty-delta="1" aria-label="Mehr">+</button>
+                  </div>
+                </div>
+                <div class="cart-row" data-cart-item="1" data-unit-price="54">
+                  <img src="./assets/product-carbon.jpg" alt="Helix Kerzenhalter" class="cart-thumb" />
+                  <div><strong>Helix Kerzenhalter</strong><small>Carbon Black · Fine Inlay</small></div>
+                  <div class="qty-control">
+                    <button type="button" data-qty-delta="-1" aria-label="Weniger">−</button>
+                    <span class="mono" data-qty-val>0</span>
+                    <button type="button" data-qty-delta="1" aria-label="Mehr">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="cart-footer">
+                <div>
+                  <span style="font-size: 0.73rem; color: var(--c-muted); display: block;">Gesamtsumme inkl. MwSt.</span>
+                  <strong class="mono" style="font-size: 1.24rem;" id="cart-total-val">89,00 €</strong>
+                </div>
+                <button type="button" class="btn-accent" id="cart-checkout-btn">Express-Checkout</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="08" data-category="shop" data-title="Optische Makro-Lupe (Schichtlinien-Inspektor)">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>08 / 20</b> · Qualitäts-Beweis</div>
+                <h3>Optische Makro-Lupe (Schicht-Inspektor)</h3>
+                <p class="idea-desc">Bewege Maus oder Finger über die Skulptur: Eine geschliffene Glas-Lupe vergrößert die feinen 3D-Druck-Schichtlinien um das 2,8-Fache.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="08" aria-pressed="false" id="star-idea-08">♡ Merken</button>
+            </div>
+            <div class="idea-stage loupe-stage" id="loupe-stage">
+              <img src="./assets/hero-sculpture.jpg" alt="Makroansicht 3D-Druck Oberfläche" class="loupe-base" />
+              <div class="loupe-lens" id="loupe-lens" aria-hidden="true"></div>
+              <div class="loupe-hud">
+                <span class="mono" id="loupe-readout">2.8× Optik · 0.08 mm Seiden-Finish</span>
+                <button type="button" class="micro-pill is-active" id="loupe-mode-btn">Modus: 0.08 mm</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="09" data-category="shop" data-title="Morphing Kollektions-Filter &amp; Preis-Slider">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>09 / 20</b> · Katalog-UX</div>
+                <h3>Morphing Kollektions-Filter &amp; Preis-Slider</h3>
+                <p class="idea-desc">Ruhige Liquid-Glass-Filterkapseln kombiniert mit einem kompakten Budget-Regler — sofortige Treffer ohne Seiten-Reload.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="09" aria-pressed="false" id="star-idea-09">♡ Merken</button>
+            </div>
+            <div class="idea-stage catalog-stage">
+              <div class="catalog-controls">
+                <div class="micro-pills" id="micro-cat-pills">
+                  <button type="button" class="micro-pill is-active" data-mcat="all">Alle</button>
+                  <button type="button" class="micro-pill" data-mcat="vasen">Vasen</button>
+                  <button type="button" class="micro-pill" data-mcat="licht">Licht</button>
+                  <button type="button" class="micro-pill" data-mcat="carbon">Carbon</button>
+                </div>
+                <label class="mono" style="font-size: 0.73rem; display: flex; align-items: center; gap: 0.45rem;">
+                  Max: <span id="micro-price-label">180 €</span>
+                  <input type="range" min="60" max="180" value="180" step="10" class="atelier-range" style="width: 88px;" id="micro-price-range" />
+                </label>
+              </div>
+              <div class="micro-catalog-grid">
+                <div class="micro-item" data-mcat="vasen" data-mprice="89"><img src="./assets/hero-sculpture.jpg" alt="Aura Vase" /><div><strong>Aura Spiral Vase</strong><span>89 € · Pearl / Gold</span></div></div>
+                <div class="micro-item" data-mcat="licht" data-mprice="149"><img src="./assets/product-lamp.jpg" alt="Solis Lampe" /><div><strong>Solis Pleat Lampe</strong><span>149 € · Accent Core</span></div></div>
+                <div class="micro-item" data-mcat="carbon" data-mprice="124"><img src="./assets/product-carbon.jpg" alt="Noir Bowl" /><div><strong>Noir Cellular Bowl</strong><span>124 € · Carbon Matte</span></div></div>
+                <div class="micro-item" data-mcat="vasen" data-mprice="68"><img src="./assets/atelier-materials.jpg" alt="Sample Set" /><div><strong>5-Farben Sample Set</strong><span>68 € · Studio Edition</span></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card is-wide lg-glass lg-reactive" data-idea="10" data-category="shop" data-title="Architectural Contrast Testimonials">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>10 / 20</b> · Vertrauen &amp; Social Proof</div>
+                <h3>Architectural Contrast Testimonials</h3>
+                <p class="idea-desc">Kontraststarker Dark-Glass-Abschnitt im Shop mit metallischen Gravursternen und verifizierter Objekt-Zuordnung.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="10" aria-pressed="false" id="star-idea-10">♡ Merken</button>
+            </div>
+            <div class="idea-stage lg-carbon testimonial-stage">
+              <div>
+                <div class="testimonial-stars">★★★★★</div>
+                <blockquote class="testimonial-quote" id="testimonial-quote">„Man vergisst sofort, dass diese Vase 3D-gedruckt ist — das Finish schimmert wie handgedrehtes Porzellan, und die feine Kante wirkt wie aus einer Mailänder Galerie.“</blockquote>
+              </div>
+              <div class="testimonial-foot">
+                <div class="testimonial-author">
+                  <strong id="testimonial-name">Clara V. · Innenarchitektin, München</strong>
+                  <span id="testimonial-item">Verifizierter Kauf · Aura Spiral Vase (240 mm)</span>
+                </div>
+                <div class="carousel-btns">
+                  <button type="button" id="testi-prev" aria-label="Vorherige">←</button>
+                  <button type="button" id="testi-next" aria-label="Nächste">→</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- KATEGORIE III -->
+          <div class="category-divider" id="cat-config" data-cat-header="config">
+            <h2>III. 3D-Produktkonfigurator &amp; Personalisierung</h2>
+            <span>Ideen 11 — 15</span>
+          </div>
+
+          <article class="idea-card is-wide lg-glass lg-reactive" data-idea="11" data-category="config" data-title="Live 3D-Skulptur Parameter-Konfigurator (Canvas)">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>11 / 20</b> · Flaggschiff-Feature</div>
+                <h3>Live 3D-Skulptur Parameter-Konfigurator</h3>
+                <p class="idea-desc">Ziehe direkt auf der 3D-Vase zum Drehen und passe Höhe, Twist, Rippenzahl und Finish an — die Swatches synchronisieren sich live mit deinem aktiven Farbkonzept!</p>
+              </div>
+              <button type="button" class="star-btn" data-star="11" aria-pressed="false" id="star-idea-11">♡ Merken</button>
+            </div>
+            <div class="idea-stage config3d-stage">
+              <div class="config3d-canvas-wrap" id="vase-canvas-wrap">
+                <canvas id="vase-canvas" width="560" height="420" aria-label="Interaktive 3D-Vase"></canvas>
+                <span class="canvas-badge">3D Live-Render · Ziehen zum Drehen</span>
+              </div>
+              <div class="config3d-controls">
+                <div style="display: grid; gap: 0.88rem;">
+                  <div class="slider-group"><div class="slider-label"><span>Höhe</span><span id="cfg-height-out">240 mm</span></div><input type="range" min="140" max="320" value="240" class="atelier-range" id="cfg-height" /></div>
+                  <div class="slider-group"><div class="slider-label"><span>Spiral-Twist</span><span id="cfg-twist-out">125°</span></div><input type="range" min="0" max="240" value="125" class="atelier-range" id="cfg-twist" /></div>
+                  <div class="slider-group"><div class="slider-label"><span>Architektur-Rippen</span><span id="cfg-ribs-out">14</span></div><input type="range" min="6" max="24" value="14" class="atelier-range" id="cfg-ribs" /></div>
+                  <div>
+                    <span style="font-size: 0.77rem; font-weight: 500; display: block; margin-bottom: 0.42rem;">Filament-Finish (synchron zum Farbkonzept)</span>
+                    <div class="pdp-swatches" id="cfg-color-swatches"></div>
+                  </div>
+                </div>
+                <div class="config3d-metrics">
+                  <div><strong id="cfg-weight">200 g</strong><span>Filament</span></div>
+                  <div><strong id="cfg-time">7h 00m</strong><span>Druckzeit</span></div>
+                  <div><strong id="cfg-price" style="color: var(--c-accent);">99 €</strong><span>Atelier-Preis</span></div>
+                </div>
+                <button type="button" class="btn-accent" id="cfg-order-btn">Konfiguration anfragen</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="12" data-category="config" data-title="Refractive STL / 3MF Upload-Kammer">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>12 / 20</b> · Auftragsdruck</div>
+                <h3>Refractive STL / 3MF Upload-Kammer</h3>
+                <p class="idea-desc">Elegante Liquid-Glass-Uploadzone für eigene 3D-Dateien mit automatischer Volumen-, Druckzeit- und Sofortpreis-Analyse.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="12" aria-pressed="false" id="star-idea-12">♡ Merken</button>
+            </div>
+            <div class="idea-stage upload-stage">
+              <div class="upload-dropzone" id="stl-dropzone">
+                <strong style="display: block; font-size: 0.95rem;">STL, 3MF oder OBJ hier ablegen</strong>
+                <span style="font-size: 0.77rem; color: var(--c-muted);">Automatische Wandstärken- &amp; Slicing-Prüfung</span>
+                <div class="upload-presets">
+                  <button type="button" class="micro-pill" data-stl="Aura_Vase_240mm.stl|142 cm³|210 × 210 × 240|7h 15m|84 €">Aura_Vase.stl</button>
+                  <button type="button" class="micro-pill" data-stl="Solis_Shade.3mf|98 cm³|165 × 165 × 260|5h 20m|69 €">Solis_Shade.3mf</button>
+                  <button type="button" class="micro-pill" data-stl="Monogram_Relief.obj|34 cm³|120 × 45 × 18|1h 55m|34 €">Monogram.obj</button>
+                </div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 0.34rem;">
+                  <span class="mono" id="stl-filename">Aura_Vase_240mm.stl</span>
+                  <span class="mono" id="stl-status" style="color: var(--c-metal-deep);">Druckbar · 0 Fehler</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="stl-progress" style="width: 100%;"></div></div>
+              </div>
+              <div class="slicing-result">
+                <div><strong id="stl-vol">142 cm³</strong><span>Volumen</span></div>
+                <div><strong id="stl-dim">210×210</strong><span>Maße mm</span></div>
+                <div><strong id="stl-time">7h 15m</strong><span>Druckzeit</span></div>
+                <div><strong id="stl-price" style="color: var(--c-accent);">84 €</strong><span>Sofortpreis</span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="13" data-category="config" data-title="5-Farben Material- &amp; Finish-Matrix">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>13 / 20</b> · Materialkunde</div>
+                <h3>5-Farben Material- &amp; Finish-Matrix</h3>
+                <p class="idea-desc">Kombiniert reale Makro-Materialfotografie mit einem interaktiven Leistungsvergleich für alle fünf Atelier-Filamente.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="13" aria-pressed="false" id="star-idea-13">♡ Merken</button>
+            </div>
+            <div class="idea-stage matrix-stage">
+              <img src="./assets/atelier-materials.jpg" alt="Fünf 3D-Druck Filamente auf Liquid Glass Platte" class="matrix-banner" />
+              <div class="matrix-body">
+                <div class="micro-pills" id="matrix-tabs">
+                  <button type="button" class="micro-pill" data-mat="pure">Matte Weiß</button>
+                  <button type="button" class="micro-pill is-active" data-mat="pearl">Pearl Silk</button>
+                  <button type="button" class="micro-pill" data-mat="gold">Metallic</button>
+                  <button type="button" class="micro-pill" data-mat="magenta">Couture Gloss</button>
+                  <button type="button" class="micro-pill" data-mat="carbon">Carbon CF</button>
+                </div>
+                <div class="matrix-bars">
+                  <div class="bar-row"><span>Seidenglanz</span><div class="progress-track"><div class="progress-fill" id="mat-bar-luster" style="width: 88%;"></div></div><span class="mono" id="mat-val-luster">88%</span></div>
+                  <div class="bar-row"><span>Detail-Schärfe</span><div class="progress-track"><div class="progress-fill" id="mat-bar-detail" style="width: 96%;"></div></div><span class="mono" id="mat-val-detail">96%</span></div>
+                  <div class="bar-row"><span>Stabilität</span><div class="progress-track"><div class="progress-fill" id="mat-bar-strength" style="width: 78%;"></div></div><span class="mono" id="mat-val-strength">78%</span></div>
+                </div>
+                <p class="meta-note" id="mat-note"><strong>PLA Silk Pearl:</strong> Porzellanartiger Perlmutt-Schimmer, ideal für Vasen, Lichtobjekte &amp; Hochzeitsgeschenke.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="14" data-category="config" data-title="Live-Gravur &amp; Boden-Monogramm Studio">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>14 / 20</b> · Personalisierung</div>
+                <h3>Live-Gravur &amp; Boden-Monogramm Studio</h3>
+                <p class="idea-desc">Kundinnen geben Initialen oder Widmungen ein und sehen sofort die geprägte 3D-Plakette mit Schriftart- und Inlay-Auswahl.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="14" aria-pressed="false" id="star-idea-14">♡ Merken</button>
+            </div>
+            <div class="idea-stage engrave-stage">
+              <div class="engrave-plaque" id="engrave-plaque" data-finish="pearl" data-inlay="gold">
+                <div>
+                  <div class="engrave-text" id="engrave-output" style="font-family: var(--font-display);">Jenny’s · Edition 2026</div>
+                  <span class="mono" style="font-size: 0.65rem; opacity: 0.65; display: block; margin-top: 0.42rem;">TIEFE 0.8 MM · BODENSIGNATUR</span>
+                </div>
+              </div>
+              <input type="text" maxlength="28" value="Jenny’s · Edition 2026" class="engrave-input" id="engrave-input" aria-label="Wunschgravur" />
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.48rem;">
+                <div class="micro-pills" id="engrave-font-pills">
+                  <button type="button" class="micro-pill is-active" data-efont="serif">Editorial Serif</button>
+                  <button type="button" class="micro-pill" data-efont="sans">Modern Sans</button>
+                  <button type="button" class="micro-pill" data-efont="mono">Präzision</button>
+                </div>
+                <div class="micro-pills" id="engrave-style-pills">
+                  <button type="button" class="micro-pill is-active" data-estyle="pearl|gold">Hell / Metall</button>
+                  <button type="button" class="micro-pill" data-estyle="pearl|accent">Hell / Akzent</button>
+                  <button type="button" class="micro-pill" data-estyle="carbon|gold">Carbon / Metall</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="15" data-category="config" data-title="Transparente Atelier-Kalkulation (Glass Receipt)">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>15 / 20</b> · Preis-Transparenz</div>
+                <h3>Transparente Atelier-Kalkulation</h3>
+                <p class="idea-desc">Transluzenter Beleg im Glas-Look: Jede Veredelungs-Option aktualisiert Stückpreis und garantiertes Lieferdatum in Echtzeit.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="15" aria-pressed="false" id="star-idea-15">♡ Merken</button>
+            </div>
+            <div class="idea-stage calc-stage">
+              <div class="calc-toggles">
+                <label class="toggle-tile"><span>0.08 mm Ultra-Feindruck (+14 €)</span><input type="checkbox" checked data-calc-opt="fine" data-calc-price="14" id="calc-opt-fine" /></label>
+                <label class="toggle-tile"><span>Handpolitur &amp; Seiden-Siegel (+18 €)</span><input type="checkbox" checked data-calc-opt="polish" data-calc-price="18" id="calc-opt-polish" /></label>
+                <label class="toggle-tile"><span>Geschenkbox Atelier (+12 €)</span><input type="checkbox" data-calc-opt="box" data-calc-price="12" id="calc-opt-box" /></label>
+                <label class="toggle-tile"><span>48h Express-Fertigung (+22 €)</span><input type="checkbox" data-calc-opt="express" data-calc-price="22" id="calc-opt-express" /></label>
+              </div>
+              <div class="receipt-card">
+                <div class="eyebrow">Atelier-Beleg</div>
+                <div class="receipt-lines" id="calc-lines">
+                  <div class="receipt-line"><span>Basisdruck (Atelier Silk)</span><span class="mono">68,00 €</span></div>
+                  <div class="receipt-line"><span>0.08 mm Ultra-Feindruck</span><span class="mono">14,00 €</span></div>
+                  <div class="receipt-line"><span>Handpolitur &amp; Siegel</span><span class="mono">18,00 €</span></div>
+                </div>
+                <div class="receipt-total">
+                  <div>
+                    <span style="font-size: 0.71rem; color: var(--c-muted); display: block;" id="calc-eta">Lieferung in 4–5 Werktagen</span>
+                    <strong id="calc-total">100,00 €</strong>
+                  </div>
+                  <span class="mono" style="font-size: 0.71rem; color: var(--c-metal-deep);">inkl. MwSt.</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- KATEGORIE IV -->
+          <div class="category-divider" id="cat-ops" data-cat-header="ops">
+            <h2>IV. Warenverwaltung, Studio-Ops &amp; 2026 Micro-UX</h2>
+            <span>Ideen 16 — 20</span>
+          </div>
+
+          <article class="idea-card is-wide lg-glass lg-reactive" data-idea="16" data-category="ops" data-title="Filament-Spulen Lagerbestand (Visual Spools)">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>16 / 20</b> · Warenverwaltung</div>
+                <h3>Filament-Spulen Lagerbestand (Visual Spool Gauges)</h3>
+                <p class="idea-desc">Visuelle Spulen-Ringe für alle 5 Farben des aktiven Farbkonzepts mit automatischer Nachbestellwarnung unter 250 g.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="16" aria-pressed="false" id="star-idea-16">♡ Merken</button>
+            </div>
+            <div class="idea-stage spools-stage">
+              <div class="spools-grid" id="spools-grid"></div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.8rem;">
+                <span class="mono" id="spools-summary"></span>
+                <button type="button" class="btn-metal" id="spools-restock-all">Alle niedrigen Spulen auffüllen</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="17" data-category="ops" data-title="Drucker-Flotten Atelier-Monitor (Calm Ops)">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>17 / 20</b> · Produktion</div>
+                <h3>Drucker-Flotten Atelier-Monitor</h3>
+                <p class="idea-desc">Ruhige Dark-Glass-Statuskarten ohne Dashboard-Überladung: Live-Schichtfortschritt, Düsentemperatur und Pause-/Fortsetzen-Steuerung.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="17" aria-pressed="false" id="star-idea-17">♡ Merken</button>
+            </div>
+            <div class="idea-stage lg-carbon fleet-stage" id="fleet-stage"></div>
+          </article>
+
+          <article class="idea-card lg-glass lg-reactive" data-idea="18" data-category="ops" data-title="Produktions-Kanban mit Liquid-Status-Chips">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>18 / 20</b> · Auftragsverwaltung</div>
+                <h3>Produktions-Kanban mit Liquid-Chips</h3>
+                <p class="idea-desc">Klicke auf einen Auftrag, um ihn direkt eine Produktionsstufe weiterzubewegen (Neu → Slicing → Im Druck → Versand).</p>
+              </div>
+              <button type="button" class="star-btn" data-star="18" aria-pressed="false" id="star-idea-18">♡ Merken</button>
+            </div>
+            <div class="idea-stage kanban-stage" id="kanban-stage"></div>
+          </article>
+
+          <article class="idea-card is-wide lg-glass lg-reactive" data-idea="19" data-category="ops" data-title="Digitaler Atelier-Pass &amp; Paket-Tracking">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>19 / 20</b> · Post-Purchase Erlebnis</div>
+                <h3>Digitaler Atelier-Pass &amp; Echtheitszertifikat</h3>
+                <p class="idea-desc">Transluzenter Atelier-Pass mit Chargennummer, QR-Verifizierung und klickbarer Sendungsreise im aktiven Farbkonzept.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="19" aria-pressed="false" id="star-idea-19">♡ Merken</button>
+            </div>
+            <div class="idea-stage pass-stage">
+              <div class="pass-header">
+                <div>
+                  <span class="eyebrow">Atelier-Pass · Zertifikat #J3D-2026-084</span>
+                  <h4 style="margin: 0.35rem 0 0.2rem; font-family: var(--font-display); font-size: 1.78rem;">Aura Spiral Vase · Sonderedition</h4>
+                  <span class="mono" style="font-size: 0.73rem; color: var(--c-muted);">Charge: PRL-26B · 0.08 mm · Geprüft von Jenny</span>
+                </div>
+                <svg class="pass-qr" viewBox="0 0 36 36" aria-label="QR Authentifizierungs-Siegel">
+                  <rect width="36" height="36" fill="#FFFFFF" />
+                  <path fill="#111215" d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h4v4h-4V4zm0 8h2v4h-2v-4zm4 2h2v4h-2v-4zm-6 4h4v2h-4v-2zm-8 0h4v4H6v-4zm12 2h4v4h-4v-4zm8-4h4v4h-4v-4zm4 6h4v4h-4v-4zm-10 4h4v4h-4v-4zm6 2h6v2h-6v-2zm-10 4h4v4h-4v-4zm6 0h4v4h-4v-4zm8 0h4v4h-4v-4z" />
+                  <rect x="16" y="16" width="4" height="4" style="fill: var(--c-accent);" />
+                </svg>
+              </div>
+              <div class="pass-steps" id="pass-steps">
+                <button type="button" class="pass-step-btn is-done" data-pstep="0">01 · Gedruckt</button>
+                <button type="button" class="pass-step-btn is-done" data-pstep="1">02 · Qualitätsprüfung</button>
+                <button type="button" class="pass-step-btn is-current" data-pstep="2">03 · Atelier-Box verpackt</button>
+                <button type="button" class="pass-step-btn" data-pstep="3">04 · Zugestellt</button>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; font-size: 0.81rem;">
+                <span id="pass-status-msg">Status: Liebevoll in der Atelier-Box mit Echtheitskarte verpackt — Abholung durch DHL GoGreen heute 16:00 Uhr.</span>
+                <span class="mono" style="color: var(--c-metal-deep);">DHL · #00340434</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="idea-card is-wide lg-glass lg-reactive" data-idea="20" data-category="ops" data-title="Live Liquid-Glass &amp; Farbkonzept-Tuner">
+            <div class="idea-head">
+              <div class="idea-title-wrap">
+                <div class="idea-kicker"><b>20 / 20</b> · Design-System Studio</div>
+                <h3>Live Liquid-Glass &amp; Farbkonzept-Tuner</h3>
+                <p class="idea-desc">Stelle Glas-Unschärfe, Transparenz und Kanten-Glanz exakt nach deinem Geschmack ein — wende die Werte live an oder kopiere alle CSS-Tokens für dein aktives Farbkonzept.</p>
+              </div>
+              <button type="button" class="star-btn" data-star="20" aria-pressed="false" id="star-idea-20">♡ Merken</button>
+            </div>
+            <div class="idea-stage tuner-stage">
+              <div class="tuner-controls">
+                <div style="display: grid; gap: 0.88rem;">
+                  <div class="slider-group"><div class="slider-label"><span>Liquid Glass Blur</span><span id="tuner-blur-val">22 px</span></div><input type="range" min="8" max="36" value="22" class="atelier-range" id="tuner-blur" /></div>
+                  <div class="slider-group"><div class="slider-label"><span>Glas-Deckkraft</span><span id="tuner-alpha-val">64 %</span></div><input type="range" min="32" max="88" value="64" class="atelier-range" id="tuner-alpha" /></div>
+                  <div class="slider-group"><div class="slider-label"><span>Metall-Kanten-Glanz</span><span id="tuner-gold-val">40 %</span></div><input type="range" min="0" max="85" value="40" class="atelier-range" id="tuner-gold" /></div>
+                  <div>
+                    <span style="font-size: 0.77rem; font-weight: 500; display: block; margin-bottom: 0.42rem;">CTA-Stil testen</span>
+                    <div class="micro-pills" id="tuner-accent-pills">
+                      <button type="button" class="micro-pill is-active" data-taccent="accent">Akzentfarbe</button>
+                      <button type="button" class="micro-pill" data-taccent="metal">Metall-Glas</button>
+                      <button type="button" class="micro-pill" data-taccent="ink">Kontrast-Ink</button>
+                    </div>
+                  </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.52rem;">
+                  <button type="button" class="btn-accent" id="tuner-apply-page">Auf gesamte Seite anwenden</button>
+                  <button type="button" class="btn-metal" id="tuner-copy-css">CSS-Tokens kopieren</button>
+                </div>
+              </div>
+              <div class="tuner-preview" id="tuner-preview">
+                <div class="tuner-specimen" id="tuner-specimen">
+                  <span class="eyebrow">Live Optical Specimen</span>
+                  <h4 id="tuner-specimen-title">Couture Pearl &amp; Magenta</h4>
+                  <p>Kristalline Klarheit über echten 3D-Materialien — sanft gebrochenes Licht im gewählten 2026 Farbkonzept.</p>
+                  <button type="button" class="btn-accent" id="tuner-specimen-cta">Atelier entdecken</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Jenny’s 3D Druckparadies</strong> · 2026 Liquid Glass &amp; Farbkonzepte Testseite</div>
+      <div class="mono" style="font-size: 0.74rem;" id="footer-theme-summary">01 · Couture Pearl &amp; Magenta</div>
+    </div>
+  </footer>
+
+  <!-- Favorites / Design-Brief Drawer -->
+  <div class="drawer-backdrop" id="brief-backdrop" aria-hidden="true"></div>
+  <aside class="brief-drawer lg-glass" id="brief-drawer" role="dialog" aria-modal="true" aria-labelledby="brief-drawer-title">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <span class="eyebrow">Deine Auswahl</span>
+        <h2 id="brief-drawer-title" style="margin: 0.18rem 0 0; font-family: var(--font-display); font-size: 1.7rem;">Design-Brief Merkliste</h2>
+      </div>
+      <button type="button" class="lg-pill" id="close-brief-btn" aria-label="Schließen">✕</button>
+    </div>
+    <p style="margin: 0; font-size: 0.83rem; color: var(--c-muted);">
+      Speichert automatisch dein gewähltes <strong>Farbkonzept</strong> + deine gemerkten <strong>Designideen</strong> für den finalen Seitenaufbau.
+    </p>
+    <div class="brief-item" style="border-color: var(--border-metal); background: var(--c-metal-soft);">
+      <div>
+        <span class="mono" style="font-size: 0.68rem; display: block; color: var(--c-metal-deep);">GEWÄHLTES FARBKONZEPT</span>
+        <strong id="brief-active-theme">01 · Couture Pearl &amp; Magenta</strong>
+      </div>
+    </div>
+    <div class="brief-list" id="brief-list"></div>
+    <textarea class="brief-export-box" id="brief-export-box" readonly aria-label="Design-Brief Text"></textarea>
+    <div style="display: grid; gap: 0.52rem;">
+      <button type="button" class="btn-accent" id="copy-brief-btn">Farbkonzept &amp; Favoriten kopieren</button>
+      <button type="button" class="lg-pill" id="clear-brief-btn">Merkliste zurücksetzen</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/app.js"></script>
+</body>
+</html>
