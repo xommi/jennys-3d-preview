@@ -7,10 +7,11 @@
 (() => {
   'use strict';
 
-  const DESIGNS = window.JENNYS_DESIGNS || [];
-  const PRODUCTS = window.JENNYS_PRODUCTS || [];
-  const MODE_KEY = 'jennys3d_mode_v3';
-  const FAV_KEY = 'jennys3d_site_favs_v3';
+  const IS_V2 = document.documentElement.getAttribute('data-edition') === 'v2';
+  const DESIGNS = (IS_V2 ? window.JENNYS_DESIGNS_V2 : window.JENNYS_DESIGNS) || [];
+  const PRODUCTS = (IS_V2 ? window.JENNYS_PRODUCTS_V2 : window.JENNYS_PRODUCTS) || [];
+  const MODE_KEY = IS_V2 ? 'jennys3d_v2_mode_v1' : 'jennys3d_mode_v3';
+  const FAV_KEY = IS_V2 ? 'jennys3d_v2_favs_v1' : 'jennys3d_site_favs_v3';
 
   const PAGE_META = {
     home: { label: 'Startseite', num: '01' },
@@ -41,7 +42,7 @@
   const cartDrawer = document.getElementById('cart-drawer');
   const cartBackdrop = document.getElementById('cart-backdrop');
 
-  let activeDesignId = '01';
+  let activeDesignId = DESIGNS[0]?.id || '01';
   let activePage = 'home';
   let shopCategory = 'all';
   let shopQuery = '';
@@ -89,9 +90,12 @@
   function applyMode(mode, save = true) {
     currentMode = mode;
     document.documentElement.setAttribute('data-mode', mode);
-    barModeBtn.textContent = mode === 'light' ? '☾ Dark' : '☀ Light';
+    const lbl = IS_V2
+      ? (mode === 'light' ? '☾ Carbon' : '☀ Gold')
+      : (mode === 'light' ? '☾ Dark' : '☀ Light');
+    barModeBtn.textContent = lbl;
     document.querySelectorAll('[data-inline-mode-btn]').forEach((b) => {
-      b.textContent = mode === 'light' ? '☾ Dark' : '☀ Light';
+      b.textContent = lbl;
     });
     if (save) { try { localStorage.setItem(MODE_KEY, mode); } catch {} }
   }
@@ -179,12 +183,42 @@
     });
   });
 
-  // Global keyboard shortcuts (Escape & Ctrl/Cmd+K)
+  // Global keyboard shortcuts (Escape, Ctrl/Cmd+K, ArrowLeft/ArrowRight design switch, D mode, F favorite)
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAllOverlays();
+    if (e.key === 'Escape') {
+      closeAllOverlays();
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       toggleCmd(true);
+      return;
+    }
+
+    // Ignore arrow / letter shortcuts while typing in inputs, dragging sliders, or when an overlay is open
+    const tag = e.target?.tagName?.toLowerCase() || '';
+    const isEditing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
+    const overlayOpen =
+      cmdBackdrop.classList.contains('is-open') ||
+      qvBackdrop.classList.contains('is-open') ||
+      fullmenuOverlay.classList.contains('is-open') ||
+      cartDrawer.classList.contains('is-open');
+
+    if (isEditing || overlayOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepDesign(1, true);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepDesign(-1, true);
+    } else if (e.key.toLowerCase() === 'd') {
+      applyMode(currentMode === 'light' ? 'dark' : 'light', true);
+      showToast(currentMode === 'light'
+        ? (IS_V2 ? 'Light Mode · Champagne Gold, Weiß & Magenta' : 'Light Mode aktiviert')
+        : 'Dark Mode · Carbon Black aktiviert');
+    } else if (e.key.toLowerCase() === 'f') {
+      barFavBtn.click();
     }
   });
 
@@ -296,9 +330,9 @@
   }
 
   /* Live Cart State */
-  const cart = [
-    { id: PRODUCTS[0].id, name: PRODUCTS[0].name, finish: PRODUCTS[0].finish, price: PRODUCTS[0].price, img: PRODUCTS[0].img, qty: 1 },
-  ];
+  const cart = PRODUCTS.length
+    ? [{ id: PRODUCTS[0].id, name: PRODUCTS[0].name, finish: PRODUCTS[0].finish, price: PRODUCTS[0].price, img: PRODUCTS[0].img, qty: 1 }]
+    : [];
 
   function renderCart() {
     const list = document.getElementById('cart-items');
@@ -431,6 +465,11 @@
      Bespoke Heroes for Home Page (All 20 Distinct Designs!)
      ========================================================================== */
   function buildHero(d) {
+    if (typeof window.JENNYS_BUILD_V2_HERO === 'function') {
+      const v2Html = window.JENNYS_BUILD_V2_HERO(d, { fmtEuro, PRODUCTS, buildLivePrinterMarkup });
+      if (v2Html) return v2Html;
+    }
+
     const actions = `
       <div class="hero-btns">
         <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
@@ -1281,8 +1320,22 @@
           </div>
         </div></section>
 
-        <!-- Carbon Band -->
+        <!-- Signature Showcase Band (V2: Brushed Champagne Gold in Light Mode / Carbon Black in Dark Mode) -->
         <section class="page-sec"><div class="wrap">
+          ${IS_V2 ? `
+          <div class="v2-signature-band">
+            <div>
+              <div style="color:var(--text-gold);letter-spacing:0.2em;font-size:0.9rem;">★★★★★</div>
+              <blockquote>„Das Zusammenspiel aus Liquid Glass, warmem Champagne Gold, Pearl White und Premium Magenta wirkt wie eine internationale 2026 Design-Galerie.“</blockquote>
+              <div class="mono" style="margin-top:1rem;font-size:0.74rem;color:var(--text-gold);">CLARA V. · INNENARCHITEKTIN · VERIFIZIERTER KAUF</div>
+            </div>
+            <div class="v2-sig-card">
+              <span class="s-eyebrow">Maßanfertigung?</span>
+              <h3 style="margin:0.45rem 0;font-family:var(--site-display-font);font-size:1.65rem;">Projekt mit Jenny planen</h3>
+              <p style="margin:0 0 1rem;font-size:0.84rem;color:var(--text-muted);">Hochzeitsdeko, Hotel-Ausstattung oder individuelle Kleinserie in Gold, Weiß, Magenta oder Carbon.</p>
+              <button type="button" class="s-btn-primary" data-go-page="kontakt">Zur Kontaktseite →</button>
+            </div>
+          </div>` : `
           <div class="carbon-band">
             <div>
               <div style="color:var(--champagne-light);letter-spacing:0.2em;font-size:0.9rem;">★★★★★</div>
@@ -1295,7 +1348,7 @@
               <p style="margin:0 0 1rem;font-size:0.84rem;color:#c8c5bd;">Hochzeitsdeko, Hotel-Ausstattung oder individuelle Kleinserie in deinen 5 Wunschfarben.</p>
               <button type="button" class="s-btn-primary" data-go-page="kontakt">Zur Kontaktseite →</button>
             </div>
-          </div>
+          </div>`}
         </div></section>
       </div>`;
   }
@@ -2450,6 +2503,11 @@
       e.target.reset();
       showToast('Vielen Dank! Deine Anfrage wurde ans Atelier übermittelt.');
     });
+
+    // Testseite 2 bespoke hero widgets
+    if (typeof window.JENNYS_WIRE_V2_HEROES === 'function') {
+      window.JENNYS_WIRE_V2_HEROES();
+    }
   }
 
   /* Core Navigation Router & Full Render */
@@ -2467,8 +2525,9 @@
     if (dropTimerId) { clearInterval(dropTimerId); dropTimerId = null; }
 
     const d = DESIGNS.find((x) => x.id === activeDesignId) || DESIGNS[0];
-    document.title = `${PAGE_META[activePage].label} · Entwurf ${d.id}: ${d.name} — Jenny’s 3D Druckparadies`;
+    document.title = `${PAGE_META[activePage].label} · Design #${d.id}: ${d.name} — Jenny’s 3D Druckparadies`;
     root.innerHTML = buildFullWebsite(d);
+    applyMode(currentMode, false);
     renderCart();
     initVaseCanvas();
     initLivePrinterCanvas();
@@ -2479,7 +2538,7 @@
     root.querySelectorAll('[data-toggle-mega]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); toggleMega(); }));
     root.querySelectorAll('[data-open-fullmenu]').forEach((b) => b.addEventListener('click', () => toggleFullMenu(true)));
     root.querySelectorAll('[data-open-cmd]').forEach((b) => b.addEventListener('click', () => toggleCmd(true)));
-    root.querySelectorAll('[data-inline-mode-btn]').forEach((b) => b.addEventListener('click', () => applyMode(currentMode === 'light' ? 'dark' : 'light', true)));
+    root.querySelectorAll('[data-inline-mode-btn], [data-toggle-mode-card]').forEach((b) => b.addEventListener('click', () => applyMode(currentMode === 'light' ? 'dark' : 'light', true)));
     root.querySelectorAll('[data-open-cart]').forEach((b) => b.addEventListener('click', () => toggleCart(true)));
     root.querySelectorAll('[data-quick-add]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2524,17 +2583,20 @@
   barSelect.innerHTML = DESIGNS.map((d) => `<option value="${d.id}">${d.id} · ${d.name}</option>`).join('');
   barSelect.addEventListener('change', (e) => loadDesign(e.target.value, activePage, false));
 
-  function stepDesign(delta) {
+  function stepDesign(delta, showHint = false) {
     const idx = DESIGNS.findIndex((x) => x.id === activeDesignId);
     const next = DESIGNS[(idx + delta + DESIGNS.length) % DESIGNS.length];
     loadDesign(next.id, activePage, false);
+    if (showHint) {
+      showToast(`Design #${next.id} · ${next.name} (← / → · D: Light/Dark · F: Favorit)`);
+    }
   }
-  barPrev.addEventListener('click', () => stepDesign(-1));
-  barNext.addEventListener('click', () => stepDesign(1));
+  barPrev.addEventListener('click', () => stepDesign(-1, false));
+  barNext.addEventListener('click', () => stepDesign(1, false));
   barModeBtn.addEventListener('click', () => applyMode(currentMode === 'light' ? 'dark' : 'light', true));
   barFavBtn.addEventListener('click', () => {
-    if (favs.has(activeDesignId)) { favs.delete(activeDesignId); showToast(`Webseite #${activeDesignId} entfernt`); }
-    else { favs.add(activeDesignId); showToast(`Webseite #${activeDesignId} als Favorit gemerkt`); }
+    if (favs.has(activeDesignId)) { favs.delete(activeDesignId); showToast(`Design #${activeDesignId} entfernt`); }
+    else { favs.add(activeDesignId); showToast(`Design #${activeDesignId} als Favorit gemerkt`); }
     saveFavs();
     syncBarFav();
   });
@@ -2549,5 +2611,5 @@
   /* Init from URL (?id=XX&page=YY) */
   const params = new URLSearchParams(location.search);
   applyMode(currentMode, false);
-  loadDesign(params.get('id') || '01', params.get('page') || 'home', true);
+  loadDesign(params.get('id') || DESIGNS[0]?.id || '01', params.get('page') || 'home', true);
 })();

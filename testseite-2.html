@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="light" data-edition="v2">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenny’s 3D Druckparadies — Testseite 2: 40 Liquid Glass Designs (41–80 · Gold, Weiß, Magenta &amp; Carbon Dark)</title>
+  <meta
+    name="description"
+    content="Zweite Testseite mit 40 weiteren ultramodernen 2026 Liquid-Glass-Designs (41–80): Champagne Gold, Pure/Pearl White & Premium Magenta im Light Mode sowie Carbon Black im Dark Mode."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/brand-tokens.css" />
+  <link rel="stylesheet" href="./styles/gallery.css" />
+  <link rel="stylesheet" href="./styles/v2-liquid-couture.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <!-- Top Sticky Liquid Glass Header -->
+  <header class="top-header">
+    <div class="header-pill glass">
+      <a href="#top" class="brand">
+        <span class="brand-name">Jenny’s</span>
+        <span class="brand-line" aria-hidden="true"></span>
+        <span class="brand-tag">Testseite 2 · Designs 41–80</span>
+      </a>
+
+      <div class="header-controls">
+        <nav class="edition-switch" aria-label="Zwischen Testseite 1 und Testseite 2 wechseln">
+          <a href="./index.html">Testseite 1 (01–40)</a>
+          <a href="./testseite-2.html" class="is-current">Testseite 2 (41–80)</a>
+        </nav>
+
+        <div class="mode-switch" role="group" aria-label="Light (Gold) oder Dark (Carbon) Mode">
+          <button type="button" id="mode-light-btn" aria-pressed="true">☀ Light · Gold</button>
+          <button type="button" id="mode-dark-btn" aria-pressed="false">☾ Dark · Carbon</button>
+        </div>
+
+        <button type="button" class="fav-open-btn" id="open-fav-btn">
+          <span>Favoriten</span>
+          <span class="fav-badge" id="fav-count-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Intro & Light=Gold / Dark=Carbon Swatch Proof -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Testseite 2 · 40 Neue Liquid Glass Couture Designs (41–80)</span>
+          <h1>Modernes <em>Liquid Glass</em> in Gold, Weiß &amp; Magenta.</h1>
+          <p class="hero-sub">
+            Deine <strong>zweite Testseite</strong> mit <strong>40 weiteren hochmodernen 2026 Webseiten (#41–#80)</strong>:
+            im <strong>Light Mode</strong> luftig-edel mit <strong>Champagne Gold, Pure/Pearl White &amp; Premium Magenta</strong>
+            (ohne schwere schwarze Blöcke) — und im <strong>Dark Mode</strong> tiefes <strong>Carbon Black</strong> mit geräuchertem Liquid Glass!
+            Jede Webseite besitzt das echte <strong>7-Seiten-Menü</strong>, <strong>Live-3D-Druck</strong> &amp; <strong>3D-Konfigurator</strong>.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.35rem;">
+            <a href="./site-v2.html?id=42" class="btn-open">▶ Neu: Design #42 Liquid Glass Bento starten</a>
+            <a href="./site-v2.html?id=80" class="btn-star" style="text-decoration: none; padding: 0.62rem 1.15rem;">Masterpiece #80 →</a>
+            <a href="./index.html" class="btn-star" style="text-decoration: none; padding: 0.62rem 1.15rem;">← Testseite 1 (01–40)</a>
+          </div>
+        </div>
+
+        <aside class="palette-card glass" aria-label="Farblogik Testseite 2">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="eyebrow">Farblogik · Edition 2</span>
+            <span class="mono" style="font-size: 0.7rem; color: var(--text-gold);">Light = Gold · Dark = Carbon</span>
+          </div>
+          <div class="palette-strip">
+            <div class="p-dot"><span style="background: linear-gradient(135deg,#e5c680,#b58d3f);"></span><small>Gold (Light)</small></div>
+            <div class="p-dot"><span style="background: #FFFFFF;"></span><small>Pure White</small></div>
+            <div class="p-dot"><span style="background: #F6F4EF;"></span><small>Pearl White</small></div>
+            <div class="p-dot"><span style="background: linear-gradient(135deg,#e0247a,#b8155e);"></span><small>Magenta</small></div>
+            <div class="p-dot"><span style="background: #111215;"></span><small>Carbon (Dark)</small></div>
+          </div>
+          <p style="margin: 0; font-size: 0.79rem; color: var(--text-muted);">
+            <strong>Steuerung in jedem Design:</strong> Pfeiltasten <strong>← / →</strong> zum Durchschalten aller 40 Designs · Taste <strong>D</strong> = Gold/Carbon Mode · Taste <strong>F</strong> = Favorit!
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Style Filter Bar -->
+    <section class="filter-bar">
+      <div class="container">
+        <div class="filter-shell glass">
+          <div class="filter-tabs" role="tablist">
+            <button type="button" class="filter-tab is-active" data-group="all">Alle 40 Neu (41–80)</button>
+            <button type="button" class="filter-tab" data-group="liquid-gold">Liquid Glass &amp; Gold (8)</button>
+            <button type="button" class="filter-tab" data-group="magenta-couture">Magenta Couture (8)</button>
+            <button type="button" class="filter-tab" data-group="spatial-shop">Liquid Shop &amp; 3D (8)</button>
+            <button type="button" class="filter-tab" data-group="kinetic-glass">Kinetic Flash Glass (8)</button>
+            <button type="button" class="filter-tab" data-group="carbon-dark">Carbon Dark-Mode (8)</button>
+            <button type="button" class="filter-tab" data-group="favs">Nur Favoriten</button>
+          </div>
+          <span class="filter-count" id="filter-count">40 von 40 Webseiten</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 40 Complete Website Cards (41–80) -->
+    <section class="container">
+      <div class="sites-grid" id="sites-grid"></div>
+    </section>
+  </main>
+
+  <!-- Favorites Drawer -->
+  <div class="drawer-bg" id="fav-backdrop"></div>
+  <aside class="fav-drawer glass" id="fav-drawer" role="dialog" aria-modal="true" aria-label="Favorisierte Webseiten (Testseite 2)">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <span class="eyebrow">Deine Favoriten · Testseite 2</span>
+        <h2 style="margin: 0.2rem 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem;">Ausgewählte Designs (41–80)</h2>
+      </div>
+      <button type="button" class="btn-star" id="close-fav-btn">✕</button>
+    </div>
+    <p style="margin: 0; font-size: 0.83rem; color: var(--text-muted);">
+      Markiere deine Favoriten aus Testseite 2 (Designs 41–80) und kopiere die Nummern direkt in den Chat!
+    </p>
+    <div class="fav-list" id="fav-list"></div>
+    <button type="button" class="btn-open" style="justify-content: center; border: 0;" id="copy-fav-btn">Favoriten kopieren</button>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/designs-v2-data.js"></script>
+  <script src="./scripts/gallery-v2.js"></script>
+</body>
+</html>

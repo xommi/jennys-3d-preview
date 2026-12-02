@@ -2,20 +2,18 @@
 
 Premium 3D Design Studio – Website, Online-Shop, Produktkonfigurator und Warenverwaltung.
 
-## 40 Fertige Website-Entwürfe (2026 Liquid Glass · Flash · Making-of · Light & Dark Mode)
+## 80 Fertige Website-Entwürfe auf 2 Testseiten (Light = Gold/Weiß/Magenta · Dark = Carbon Black)
 
-Alle 40 vollständigen Multi-Page Website-Designs (`01`–`20` Basis-Kollektion + `21`–`40` Flash, Kinetic & Making-of Edition) nutzen strikt die 5 Markenfarben:
-- **Pure White** (`#FFFFFF`)
-- **Pearl White** (`#F6F4EF`)
-- **Champagne Gold** (`#C8A45D`)
+Alle 80 vollständigen Multi-Page Website-Designs nutzen strikt die 5 Markenfarben:
+- **Pure White** (`#FFFFFF`) & **Pearl White** (`#F6F4EF`)
+- **Champagne Gold** (`#C8A45D` — Hauptakzent im Light Mode auf Testseite 2)
 - **Premium Magenta** (`#B8155E`)
-- **Carbon Black** (`#111215`)
+- **Carbon Black** (`#111215` — Dark Mode)
 
-### Struktur
+### Struktur & Steuerung
 
-- `index.html` — Auswahl-Galerie aller 40 fertigen Webseiten mit Live-Miniaturvorschauen, Kategoriefiltern (inkl. **Flash 2026** & **Wie es entsteht & Vision**), Light/Dark-Modus & Favoritenliste
-- `site.html` — Vollständige interaktive Multi-Page Website (`?id=01` bis `?id=40` & `?page=home|shop|konfigurator|entstehung|atelier|studio|kontakt`) mit echtem 7-Seiten-Menü, Liquid-Glass Mega-Menu, Vollbild-Menü (`☰ Menü`), Schnellsuche (`⌘K`), Quick-View Lightbox, Warenkorb-Drawer, Live 3D-Vasen-Konfigurator, **Live 3D-Drucker Schicht-für-Schicht Simulation**, CAD-Vergleichs-Slider, 5-Phasen Making-of, 3 echten Fertigungsbeispielen, Makro-Lupe & Warenverwaltung
-- `styles/brand-tokens.css` — Strikte 5-Farben Light- & Dark-Mode Tokens + Liquid Glass Optik
-- `styles/gallery.css` & `styles/websites.css` — Galerie-Layout & 40 eigenständige Website-Architekturen inkl. Flash-Animationen & Making-of Modulen
-- `scripts/designs-data.js`, `scripts/gallery.js`, `scripts/website-renderer.js` — Daten, Rendering & Live-Canvas-Animationen aller 40 Webseiten
-- `assets/` — 8 generierte Studio- & Making-of-Fotografien im 5-Farben-Atelier-Look
+- **Testseite 1 (`index.html` + `site.html`)** — Designs `#01` bis `#40` (Liquid Glass, Luxus & Couture, Shop & 3D-Konfigurator, Architektur, Flash 2026 & „Wie es entsteht“)
+- **Testseite 2 (`testseite-2.html` + `site-v2.html`)** — 40 brandneue, ultramoderne 2026 Liquid-Glass-Couture Designs (`#41` bis `#80`): Gold-Weiß-Magenta im Light Mode (ohne schwere schwarze Blöcke) & Carbon Black im Dark Mode
+- **Pfeiltasten-Steuerung:** In jedem Design lassen sich alle 40 Entwürfe direkt per **Pfeiltasten `←` / `→`** durchschalten (`D` = Light/Dark umschalten, `F` = Favorit merken)
+- **Echtes 7-Seiten-Menü:** `Startseite`, `Online-Shop`, `3D-Konfigurator`, `Wie es entsteht` (inkl. Live-3D-Drucker-Canvas & CAD-Slider), `Atelier & Farben`, `Warenverwaltung` & `Kontakt`
+- **Assets (`assets/`):** 10 generierte Studio-, Liquid-Glass- & Making-of-Fotografien im 5-Farben-Atelier-Look

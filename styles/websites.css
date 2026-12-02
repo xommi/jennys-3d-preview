@@ -14,7 +14,6 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   padding-bottom: 5.5rem;
-  transition: background-color 0.45s var(--ease-liquid), color 0.4s var(--ease-liquid);
 }
 
 /* 2026 Scroll Progress Champagne-Gold Hairline */
@@ -124,13 +123,13 @@ button { cursor: pointer; }
   --card-radius: 4px;
 }
 
-/* 2026 Page Entrance Choreography */
+/* 2026 Snappy Page Entrance Choreography (instant for ← / → Arrow-Key browsing) */
 @keyframes pageMorphIn {
-  from { opacity: 0; transform: translateY(14px) scale(0.994); filter: blur(4px); }
-  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  from { opacity: 0.94; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .page-view {
-  animation: pageMorphIn 0.48s var(--ease-liquid) both;
+  animation: pageMorphIn 0.22s var(--ease-liquid) both;
 }
 
 /* Shared 2026 Machined Liquid Glass Surface + Specular Pointer Caustics */
