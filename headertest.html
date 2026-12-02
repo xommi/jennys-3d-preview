@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenny’s 3D Druckparadies — Headertest 2026 · 4 Spatial Header &amp; 30 Ideen</title>
+  <meta
+    name="description"
+    content="Interaktiver 2026 Headertest für Jenny's 3D Druckparadies: 4 ultramoderne Spatial Liquid-Glass Header mit echtem 3D-Drucker in Perspektive, ⌘K Spotlight-Suche & 30 kuratierten Header-Ideen."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/headertest-2026.css" />
+</head>
+<body>
+  <!-- Atmospheric Aurora & Subtle Optical Bokeh Canvas -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="aura-orb aura-orb--1"></div>
+    <div class="aura-orb aura-orb--2"></div>
+  </div>
+  <canvas id="fx-ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- LIVE MOUNTED 2026 HEADER (01 / 02 / 03 / 04) AT REAL VIEWPORT TOP -->
+  <div id="live-header-mount"></div>
+
+  <!-- MORPHING LIQUID-GLASS PHOTOGRAPHY MEGA-SHEET -->
+  <div id="mega-sheet" class="mega-sheet liquid-glass" role="dialog" aria-label="Kollektionen Vorschau">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;padding:0 0.25rem;">
+      <div>
+        <span class="mono" style="font-size:0.68rem;letter-spacing:0.16em;color:var(--gold);text-transform:uppercase;">Atelier Kollektionen · 2026</span>
+        <div class="serif" style="font-size:1.45rem;font-weight:500;">Skulpturale 3D-Welten in 0,08 mm</div>
+      </div>
+      <button type="button" id="mega-close-btn" class="act-btn act-btn--icon" aria-label="Schließen">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="mega-grid">
+      <button type="button" class="mega-card">
+        <img src="./assets/hero-sculpture.jpg" alt="Vasen & Skulpturen" />
+        <div class="mega-card-meta"><span>01 · SPIRALDRUCK</span><strong>Vasen &amp; Skulpturen</strong><small>ab 89 € · Pearl &amp; Gold</small></div>
+      </button>
+      <button type="button" class="mega-card">
+        <img src="./assets/advent-wreath.jpg" alt="Advent 2026 Unikate" />
+        <div class="mega-card-meta"><span>02 · SAISON 2026</span><strong>Advent &amp; Winter</strong><small>LED-Kranz · 24er Kalender</small></div>
+      </button>
+      <button type="button" class="mega-card">
+        <img src="./assets/product-lamp.jpg" alt="LED Lichtobjekte" />
+        <div class="mega-card-meta"><span>03 · 2700K GLOW</span><strong>LED-Lichtdesign</strong><small>ab 149 € · Warmweiß</small></div>
+      </button>
+      <button type="button" class="mega-card">
+        <img src="./assets/product-carbon.jpg" alt="Carbon PA-CF Edition" />
+        <div class="mega-card-meta"><span>04 · BAMBU X2D</span><strong>Carbon PA-CF</strong><small>Tiefmatt &amp; hitzebeständig</small></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- LIVE 3D-DRUCKER CHAMBER THEATER SHEET (UNFURLS FROM HEADER 01 & 04) -->
+  <div id="theater-sheet" class="theater-sheet liquid-glass" role="dialog" aria-label="Bambu Lab X2D Live 3D-Kammer">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;">
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <span class="live-dot"></span>
+        <strong style="font-size:0.9rem;">Bambu Lab X2D · Interaktive 3D-Druckkammer</strong>
+        <span class="mono" style="font-size:0.7rem;color:var(--gold);" id="theater-layer">SCHICHT 120 / 240</span>
+      </div>
+      <button type="button" id="theater-close-btn" class="act-btn act-btn--icon" aria-label="Schließen">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="theater-grid">
+      <div class="theater-canvas-wrap">
+        <canvas id="theater-3d-canvas"></canvas>
+        <div class="hud-top">
+          <span class="hud-tag">360° ZIEHEN ZUM DREHEN</span>
+          <span class="hud-tag">NOZZLE 215 °C · BETT 60 °C</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+        <div>
+          <span class="mono" style="font-size:0.68rem;letter-spacing:0.14em;color:var(--gold);text-transform:uppercase;">Echtzeit 3D-Perspektive</span>
+          <h3 class="serif" style="margin:0.3rem 0 0.5rem;font-size:1.55rem;font-weight:500;">Live-Schichtaufbau im Header.</h3>
+          <p style="margin:0;font-size:0.8rem;color:var(--ink-2);">
+            Ziehe mit der Maus über das Druckbett, um die CoreXY-Mechanik und die 0,08 mm Spiral-Schichten frei in 3D zu drehen.
+          </p>
+        </div>
+        <div style="display:grid;gap:0.6rem;">
+          <div class="seg-pills" style="width:fit-content;">
+            <button type="button" class="seg-btn is-active" data-shape="vase">Aura Vase</button>
+            <button type="button" class="seg-btn" data-shape="star">Stern</button>
+            <button type="button" class="seg-btn" data-shape="wreath">Kranz</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span class="mono" style="font-size:0.68rem;color:var(--ink-3);">FILAMENT:</span>
+            <button type="button" class="aura-dot is-active" data-aura-btn="0" style="background:#eddcb6;" title="Champagne Gold"></button>
+            <button type="button" class="aura-dot" data-aura-btn="1" style="background:#ef3387;" title="Premium Magenta"></button>
+            <button type="button" class="aura-dot" data-aura-btn="2" style="background:#ffffff;" title="Pure White"></button>
+            <button type="button" class="aura-dot" data-aura-btn="3" style="background:#e8e0cf;" title="Pearl Ivory"></button>
+            <button type="button" class="aura-dot" data-aura-btn="4" style="background:#9ea3b4;" title="Carbon Graphite"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-BLEED CINEMATIC 2026 HERO STAGE -->
+  <main>
+    <section class="hero-stage">
+      <div class="hero-backdrop" aria-hidden="true">
+        <img class="hero-bg-img is-active" src="./assets/liquid-glass-gold-hero.jpg" alt="" />
+        <img class="hero-bg-img" src="./assets/liquid-glass-magenta-couture.jpg" alt="" />
+        <img class="hero-bg-img" src="./assets/product-carbon.jpg" alt="" />
+        <img class="hero-bg-img" src="./assets/making-printer.jpg" alt="" />
+      </div>
+
+      <div class="wrap hero-inner">
+        <div>
+          <div class="hero-kicker">
+            <span class="hero-kicker-line"></span>
+            <span id="hero-kicker">Architektur 01 / 04 · Industrial Couture</span>
+          </div>
+          <h1 class="hero-title" id="hero-title">Kinetic <em>CoreXY</em> Filament Header.</h1>
+          <p class="hero-lead" id="hero-lead"></p>
+
+          <p class="mono" style="margin:1.1rem 0 0;font-size:0.76rem;color:var(--gold);" id="hero-try-hint"></p>
+
+          <div class="hero-actions">
+            <button type="button" id="hero-theater-btn" class="hero-cta mag-pull">
+              <svg class="ico" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m12 12 8-4.5M12 12v9M12 12 4 7.5"/></svg>
+              <span>3D-Drucker Theater öffnen</span>
+            </button>
+            <button type="button" id="hero-fav-btn" class="hero-cta hero-cta--ghost"></button>
+            <a href="#ideen-section" class="hero-cta hero-cta--ghost">Alle 30 Ideen ↓</a>
+          </div>
+
+          <div class="hero-specs" id="hero-specs"></div>
+        </div>
+
+        <!-- Interactive 3D Perspective Printer Studio Widget -->
+        <aside class="studio-3d-card liquid-glass" aria-label="Interaktiver 3D-Drucker in Echtzeit">
+          <div class="studio-3d-viewport">
+            <canvas id="hero-3d-canvas"></canvas>
+            <div class="hud-top">
+              <span class="hud-tag"><span class="live-dot" style="width:6px;height:6px;"></span>BAMBU X2D · 3D LIVE</span>
+              <span class="hud-tag" id="hero-3d-layer">LAYER 100 / 240</span>
+            </div>
+            <div class="hud-bottom">
+              <span class="hud-tag" id="hero-3d-gcode">X128.0 Y128.0 Z8.00</span>
+              <span class="hud-tag">360° ZIEHEN</span>
+            </div>
+          </div>
+
+          <div class="studio-3d-controls">
+            <div class="seg-pills" role="group" aria-label="3D-Objekt wählen">
+              <button type="button" class="seg-btn is-active" data-shape="vase">Aura Vase</button>
+              <button type="button" class="seg-btn" data-shape="star">Kristall-Stern</button>
+              <button type="button" class="seg-btn" data-shape="wreath">Nordic Kranz</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;" title="5 Markenfarben Filament">
+              <button type="button" class="aura-dot is-active" data-aura-btn="0" style="background:#eddcb6;" aria-label="Champagne Gold"></button>
+              <button type="button" class="aura-dot" data-aura-btn="1" style="background:#ef3387;" aria-label="Premium Magenta"></button>
+              <button type="button" class="aura-dot" data-aura-btn="2" style="background:#ffffff;" aria-label="Pure White"></button>
+              <button type="button" class="aura-dot" data-aura-btn="3" style="background:#e8e0cf;" aria-label="Pearl Ivory"></button>
+              <button type="button" class="aura-dot" data-aura-btn="4" style="background:#9ea3b4;" aria-label="Carbon Graphite"></button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- DIRECT 4-ARCHITECTURE SWITCH STRIP -->
+    <section class="section-pad" id="vier-architekturen">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <span class="mono" style="font-size:0.72rem;letter-spacing:0.16em;color:var(--gold);text-transform:uppercase;">Direktvergleich · Taste 1–4 oder ← / →</span>
+            <h2 class="section-title">Vier Wege, einen 2026 Header zu bauen.</h2>
+          </div>
+          <a href="./startseite.html" class="act-btn">Zur aktuellen Startseite →</a>
+        </div>
+
+        <div class="arch-grid">
+          <button type="button" class="arch-card liquid-glass is-selected" data-pick-header="1">
+            <div>
+              <span class="arch-card-num">01 / INDUSTRIAL COUTURE</span>
+              <h3>Kinetic CoreXY Bar</h3>
+              <p>Hauchdünner Laser-Extruder-Strahl im Auto-Collapse Top-Streifen + klickbares 3D-Mini-Badge direkt im Header.</p>
+            </div>
+            <span class="mono" style="font-size:0.7rem;color:var(--gold);">Oben live testen ↑</span>
+          </button>
+
+          <button type="button" class="arch-card liquid-glass" data-pick-header="2">
+            <div>
+              <span class="arch-card-num">02 / VISIONOS SPATIAL</span>
+              <h3>Floating Glass Capsule</h3>
+              <p>Schwebende Liquid-Glass-Pille mit Scroll-gekoppeltem Mini-Druckkopf auf der Oberkante &amp; 4-Foto Mega-Sheet.</p>
+            </div>
+            <span class="mono" style="font-size:0.7rem;color:var(--gold);">Oben live testen ↑</span>
+          </button>
+
+          <button type="button" class="arch-card liquid-glass" data-pick-header="3">
+            <div>
+              <span class="arch-card-num">03 / HIGH-FASHION</span>
+              <h3>Couture Split &amp; Aura</h3>
+              <p>Transparent über dem Hero, Rauchglas beim Scrollen, zentriertes Monogramm &amp; 5 klickbare Markenfarben-Orbs.</p>
+            </div>
+            <span class="mono" style="font-size:0.7rem;color:var(--gold);">Oben live testen ↑</span>
+          </button>
+
+          <button type="button" class="arch-card liquid-glass" data-pick-header="4">
+            <div>
+              <span class="arch-card-num">04 / TECH-LUXURY</span>
+              <h3>Live X2D Aperture</h3>
+              <p>Fotorealistische X2D-Bauraum-Linse mit Laser-Scan, Raycast ⌘K Command Bar &amp; 360° Kammer-Theater.</p>
+            </div>
+            <span class="mono" style="font-size:0.7rem;color:var(--gold);">Oben live testen ↑</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL 30 MODERN 2026 HEADER IDEAS -->
+    <section class="section-pad" id="ideen-section" style="padding-top:1rem;padding-bottom:8.5rem;">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <span class="mono" style="font-size:0.72rem;letter-spacing:0.16em;color:var(--mag);text-transform:uppercase;">Kuratierter 2026 Baukasten · 30 Konzepte</span>
+            <h2 class="section-title">30 Moderne Header-Ideen ohne 2011-Ballast.</h2>
+          </div>
+          <input type="search" id="ideas-search" class="idea-search-inp" placeholder="Ideen filtern (z. B. 3D, Scroll, Glas…)" aria-label="30 Header-Ideen filtern" />
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" role="tablist">
+            <button type="button" class="f-pill is-active" data-cat="all">Alle (30)</button>
+            <button type="button" class="f-pill" data-cat="printer">3D-Drucker (5)</button>
+            <button type="button" class="f-pill" data-cat="layout">Spatial Layout (5)</button>
+            <button type="button" class="f-pill" data-cat="shop">Shop &amp; ⌘K (5)</button>
+            <button type="button" class="f-pill" data-cat="interact">Micro-FX 2026 (5)</button>
+            <button type="button" class="f-pill" data-cat="season">Atmosphäre (5)</button>
+            <button type="button" class="f-pill" data-cat="mobile">Mobile &amp; Speed (5)</button>
+            <button type="button" class="f-pill" data-cat="favs">★ Favoriten (<span id="tab-fav-cnt">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="ideas-bento" id="ideas-bento"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING VISIONOS BOTTOM SWITCHER DOCK -->
+  <nav class="spatial-dock" aria-label="Header 01 bis 04 live umschalten">
+    <button type="button" class="dock-btn is-active" data-pick-header="1">01 CoreXY</button>
+    <button type="button" class="dock-btn" data-pick-header="2">02 Capsule</button>
+    <button type="button" class="dock-btn" data-pick-header="3">03 Couture</button>
+    <button type="button" class="dock-btn" data-pick-header="4">04 Aperture</button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" id="dock-mode-btn" class="dock-btn" title="Gold Light / Carbon Dark">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+      <span class="hide-sm">Gold</span>
+    </button>
+    <button type="button" id="dock-fx-btn" class="dock-btn" title="Partikel-Atmosphäre umschalten">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3 14.2 9.8 21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg>
+      <span id="dock-fx-lbl" class="hide-sm">Gold</span>
+    </button>
+    <button type="button" id="dock-pause-btn" class="dock-btn" title="Animationen pausieren / starten" aria-label="Pause">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+    </button>
+    <button type="button" id="dock-fav-btn" class="dock-btn" title="Merkliste öffnen">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
+      <span class="mono" id="dock-fav-cnt">0</span>
+    </button>
+  </nav>
+
+  <!-- ⌘K RAYCAST / SPOTLIGHT COMMAND PALETTE -->
+  <div id="cmd-backdrop" class="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Schnellsuche">
+    <div class="cmd-modal liquid-glass">
+      <div class="cmd-input-row">
+        <svg class="ico" viewBox="0 0 24 24" style="color:var(--gold);"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="cmd-input" placeholder="Produkte, Advent, Vasen, Carbon oder X2D suchen…" autocomplete="off" />
+        <button type="button" id="cmd-close-btn" class="kbd-chip" style="background:transparent;cursor:pointer;">ESC</button>
+      </div>
+      <div id="cmd-results" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- FAVORITES SLIDE-OVER DRAWER -->
+  <aside id="fav-drawer" class="fav-modal liquid-glass" role="dialog" aria-label="Deine Favoriten">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <span class="mono" style="font-size:0.68rem;letter-spacing:0.16em;color:var(--gold);text-transform:uppercase;">Deine Auswahl</span>
+        <h2 class="serif" style="margin:0.15rem 0 0;font-size:1.75rem;font-weight:500;">Gemerkt für Startseite</h2>
+      </div>
+      <button type="button" id="fav-close-btn" class="act-btn act-btn--icon" aria-label="Schließen">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="fav-list" style="flex:1;overflow-y:auto;display:grid;align-content:start;gap:0.5rem;"></div>
+    <button type="button" id="copy-fav-btn" class="hero-cta" style="width:100%;justify-content:center;">Auswahl für Chat kopieren</button>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/headertest-2026.js"></script>
+</body>
+</html>
