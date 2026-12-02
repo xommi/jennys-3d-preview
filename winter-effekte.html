@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="light" data-edition="v2" data-design="41" data-frost="on" data-tilt="on" data-cursor="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenny’s 3D Druckparadies — Seitenaufbau-Beispiele, 2026 Effekte &amp; Winter-Schnee</title>
+  <meta
+    name="description"
+    content="5 hochmoderne Seitenaufbau-Beispiele für Jenny's 3D Druckparadies mit Live-Schneeeffekten, Champagne-Gold Frost-Glas, 3D-Karten-Tilt, magnetischen Buttons & Light Gold / Dark Carbon Mode."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/brand-tokens.css" />
+  <link rel="stylesheet" href="./styles/websites.css" />
+  <link rel="stylesheet" href="./styles/v2-liquid-couture.css" />
+  <link rel="stylesheet" href="./styles/winter-effects.css" />
+</head>
+<body>
+  <!-- Live 60fps Winter Snow & Gold Sparkle Particle Canvas -->
+  <canvas id="fx-snow-canvas" aria-hidden="true"></canvas>
+  <div id="fx-cursor-glow" aria-hidden="true"></div>
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true"></div>
+  <div class="site-ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--gold"></div>
+    <div class="ambient-orb ambient-orb--magenta"></div>
+  </div>
+
+  <!-- Top Sticky Liquid Glass Header -->
+  <header class="arch-header-bar">
+    <div class="arch-header-pill s-glass">
+      <a href="#top" class="site-logo" style="text-decoration:none;">
+        Jenny’s <small>Aufbau &amp; Winter-Effekte 2026</small>
+      </a>
+
+      <nav class="arch-tabs" id="arch-tabs" aria-label="5 Seitenaufbau-Beispiele wählen">
+        <button type="button" class="arch-tab is-active" data-arch="0">01 Bento Flagship</button>
+        <button type="button" class="arch-tab" data-arch="1">02 Storytelling</button>
+        <button type="button" class="arch-tab" data-arch="2">03 Conversion Shop</button>
+        <button type="button" class="arch-tab" data-arch="3">04 3D &amp; Live-Druck</button>
+        <button type="button" class="arch-tab" data-arch="4">05 Winter-Kampagne ❄</button>
+      </nav>
+
+      <div class="site-nav-right">
+        <button type="button" class="icon-pill" id="top-mode-btn">☾ Carbon</button>
+        <button type="button" class="icon-pill cart-pill" id="open-cart-btn">Korb (<span data-cart-count>1</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Page Architecture Showcase -->
+  <main id="top">
+    <div id="arch-root"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="site-logo" style="margin-bottom:0.65rem;">Jenny’s <small>3D Druckparadies</small></div>
+        <p style="margin:0;color:var(--text-muted);font-size:0.84rem;max-width:34ch;">
+          5 konkrete Seitenaufbau-Beispiele mit 2026 Liquid-Glass-Effekten &amp; umschaltbaren Winter-Schnee-Animationen.
+        </p>
+      </div>
+      <div>
+        <h4>Aufbau-Beispiele</h4>
+        <button type="button" data-arch-jump="0">01 · Spatial Bento Flagship</button>
+        <button type="button" data-arch-jump="1">02 · Storytelling Scrolly-Journey</button>
+        <button type="button" data-arch-jump="2">03 · Conversion Flagship Shop</button>
+      </div>
+      <div>
+        <h4>Mehr Beispiele</h4>
+        <button type="button" data-arch-jump="3">04 · Interaktives 3D &amp; Live-Druck</button>
+        <button type="button" data-arch-jump="4">05 · Winter-Edition &amp; Geschenk-Finder</button>
+      </div>
+      <div>
+        <h4>Alle Testseiten</h4>
+        <a href="./index.html" style="display:block;color:var(--text-muted);margin-bottom:0.44rem;text-decoration:none;">Testseite 1 · Designs 01–40 →</a>
+        <a href="./testseite-2.html" style="display:block;color:var(--text-muted);margin-bottom:0.44rem;text-decoration:none;">Testseite 2 · Liquid Glass 41–80 →</a>
+        <span class="mono" style="font-size:0.7rem;color:var(--text-gold);">← / → Aufbau · S Schnee · D Mode</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Shopping Cart Drawer -->
+  <div class="cart-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer s-glass" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Warenkorb">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <span class="s-eyebrow">Winter-Atelier Warenkorb</span>
+        <h2 style="margin:0.2rem 0 0;font-family:var(--site-display-font);font-size:1.65rem;">Deine Auswahl</h2>
+      </div>
+      <button type="button" class="icon-pill" id="close-cart-btn">✕</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div style="padding-top:0.85rem;border-top:1px solid var(--border-line);display:grid;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:0.82rem;color:var(--text-muted);">Gesamtsumme inkl. MwSt.</span>
+        <strong class="mono" style="font-size:1.25rem;" id="cart-total">139,00 €</strong>
+      </div>
+      <button type="button" class="s-btn-primary fx-magnetic" style="width:100%;" id="cart-checkout-btn">Zur Kasse (Vorschau)</button>
+    </div>
+  </aside>
+
+  <!-- Floating 2026 Winter & Effects Control Dock -->
+  <nav class="fx-dock" aria-label="Seitenaufbau und Effekte live steuern">
+    <a href="./testseite-2.html" title="Zu Testseite 2 (Designs 41–80)">T2 (41–80)</a>
+    <a href="./index.html" class="desktop-only" title="Zu Testseite 1 (Designs 01–40)">T1</a>
+    <button type="button" id="arch-prev-btn" title="Vorheriges Aufbau-Beispiel (←)">←</button>
+    <select id="arch-select" aria-label="Aufbau-Beispiel auswählen">
+      <option value="0">01 · Spatial Bento Flagship</option>
+      <option value="1">02 · Storytelling Journey</option>
+      <option value="2">03 · Conversion Shop</option>
+      <option value="3">04 · 3D &amp; Live-Druck</option>
+      <option value="4">05 · Winter-Kampagne ❄</option>
+    </select>
+    <button type="button" id="arch-next-btn" title="Nächstes Aufbau-Beispiel (→)">→</button>
+    <select id="snow-mode-select" aria-label="Schnee- und Saison-Effekt wählen" title="Taste S wechselt den Effekt">
+      <option value="gold-snow" selected>❄ Gold &amp; Schnee</option>
+      <option value="gentle">❄ Leiser Schnee</option>
+      <option value="blizzard">🌨 3D-Schneesturm</option>
+      <option value="gold-sparkle">✦ Gold-Funken</option>
+      <option value="off">○ Effekt Aus</option>
+    </select>
+    <button type="button" id="fx-frost-btn" aria-pressed="true" title="Frost-Glas-Kanten umschalten">🧊 Frost</button>
+    <button type="button" id="fx-tilt-btn" aria-pressed="true" title="3D-Karten-Neigung umschalten">🎯 3D-Tilt</button>
+    <button type="button" id="dock-mode-btn" title="Taste D: Gold Light / Carbon Dark">☾ Carbon</button>
+  </nav>
+
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/designs-v2-data.js"></script>
+  <script src="./scripts/winter-effects.js"></script>
+</body>
+</html>
