@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Jenny's 3D Druckparadies — Advent-Beispiele, 3D-Druck-Welt, X2D & Markenrecht
+   Strict 5-Color Liquid Glass Bento Extension (Gold Light / Carbon Dark)
+   ========================================================================== */
+
+.ip-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--border-gold);
+  background: var(--gold-surface-soft);
+  color: var(--text-gold);
+  margin-bottom: 0.85rem;
+}
+
+.safety-banner {
+  margin-bottom: 1.35rem;
+  border-radius: 20px;
+  padding: 0.85rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--border-gold);
+  background: var(--gold-surface-soft);
+  font-size: 0.82rem;
+}
+.safety-banner strong { color: var(--text-gold); }
+[data-mode="dark"] .safety-banner {
+  background: rgba(233, 212, 162, 0.08);
+}
+
+/* What 3D Printing Can Do — 6 Interactive Capability Cards */
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.cap-card {
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-gold);
+}
+.cap-media {
+  position: relative;
+  aspect-ratio: 4 / 2.75;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+.cap-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s var(--ease-liquid);
+}
+.cap-card:hover .cap-media img { transform: scale(1.05); }
+.cap-tag {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(14px);
+}
+[data-mode="light"] .cap-tag {
+  background: rgba(255, 252, 245, 0.9);
+  color: #7d5b1a;
+  border: 1px solid rgba(200, 164, 93, 0.65);
+}
+[data-mode="dark"] .cap-tag {
+  background: rgba(14, 16, 21, 0.86);
+  color: #e9d4a2;
+  border: 1px solid rgba(233, 212, 162, 0.45);
+}
+.cap-body {
+  padding: 1.2rem 1.25rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+.cap-body h3 {
+  margin: 0;
+  font-family: var(--site-display-font);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.12;
+}
+.cap-body p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.cap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+}
+.cap-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-line);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+/* Bambu Lab X2D Tech & Interactive Project Advisor */
+.x2d-grid {
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 1.4rem;
+  align-items: stretch;
+}
+.x2d-panel {
+  border-radius: var(--card-radius);
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+.x2d-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.78rem;
+}
+.x2d-spec {
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--border-line);
+  background: var(--bg-subtle);
+}
+.x2d-spec b {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  color: var(--text-gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+.x2d-spec strong {
+  display: block;
+  font-family: var(--site-display-font);
+  font-size: 1.45rem;
+  line-height: 1.1;
+  margin-bottom: 0.2rem;
+}
+.x2d-spec span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.advisor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+.adv-tab {
+  padding: 0.44rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-line);
+  background: var(--bg-elevated);
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: transform 0.2s var(--ease-liquid), border-color 0.2s ease;
+}
+.adv-tab:hover {
+  border-color: var(--border-gold);
+  color: var(--text-main);
+}
+.adv-tab.is-active {
+  background: linear-gradient(135deg, #e0247a, #b8155e);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 10px 22px -10px rgba(184, 21, 94, 0.48);
+}
+
+.advisor-result {
+  border-radius: 20px;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--border-gold);
+  background: var(--bg-elevated);
+  display: grid;
+  gap: 0.85rem;
+}
+.advisor-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.advisor-metric {
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-line);
+}
+.advisor-metric strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--text-gold);
+}
+.advisor-metric span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.tech-note {
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+  line-height: 1.48;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-line);
+}
+
+/* Markenrecht & Urheberrecht Compliance Grid */
+.ip-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.35rem;
+}
+.ip-card {
+  border-radius: var(--card-radius);
+  padding: clamp(1.35rem, 2.8vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.ip-card.is-allowed {
+  border: 1px solid var(--border-gold);
+  background: var(--gold-surface-soft);
+}
+[data-mode="dark"] .ip-card.is-allowed {
+  background: linear-gradient(150deg, rgba(35, 33, 27, 0.9), rgba(18, 20, 26, 0.92));
+}
+.ip-card.is-blocked {
+  border: 1px solid rgba(184, 21, 94, 0.42);
+  background: var(--glass-bg-strong);
+}
+.ip-card h3 {
+  margin: 0;
+  font-family: var(--site-display-font);
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+.ip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.58rem;
+}
+.ip-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+.ip-list li b {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  margin-top: 0.08rem;
+}
+.ip-card.is-allowed .ip-list li b {
+  background: var(--gold-pill-bg);
+  color: #ffffff;
+}
+.ip-card.is-blocked .ip-list li b {
+  background: linear-gradient(135deg, #e0247a, #b8155e);
+  color: #ffffff;
+}
+
+.ip-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ip-pillar {
+  border-radius: 22px;
+  padding: 1.15rem 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.ip-pillar strong {
+  font-size: 0.95rem;
+  color: var(--text-gold);
+}
+.ip-pillar span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.legal-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 1.4;
+}
+.legal-check-row input[type="checkbox"] {
+  margin-top: 0.2rem;
+  accent-color: var(--premium-magenta);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .x2d-grid, .ip-compare, .ip-pillars { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .cap-grid, .x2d-specs, .advisor-metrics { grid-template-columns: 1fr; }
+}

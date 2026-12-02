@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="light" data-edition="v2">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenny’s 3D Druckparadies — Advent-Beispiele, 3D-Druck-Welt &amp; Dual-Nozzle X2D Atelier</title>
+  <meta
+    name="description"
+    content="Testbeispiele für Advent- & Weihnachtsdeko aus dem 3D-Druck, was mit moderner Dual-Nozzle-Technik (Bambu Lab X2D) möglich ist — 100 % Eigenentwürfe & rechtssicher ohne Markenrechtsverletzungen."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/brand-tokens.css" />
+  <link rel="stylesheet" href="./styles/websites.css" />
+  <link rel="stylesheet" href="./styles/v2-liquid-couture.css" />
+  <link rel="stylesheet" href="./styles/studio-2026.css" />
+  <link rel="stylesheet" href="./styles/advent-3d.css" />
+</head>
+<body>
+  <canvas id="home-fx-canvas" aria-hidden="true"></canvas>
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true"></div>
+  <div class="site-ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--gold"></div>
+    <div class="ambient-orb ambient-orb--magenta"></div>
+  </div>
+
+  <!-- Floating Liquid-Glass Navigation Pill -->
+  <header class="home-nav-wrap">
+    <div class="home-nav s-glass">
+      <a href="./startseite.html" class="home-brand">
+        <strong>Jenny’s</strong>
+        <span>3D Druckparadies</span>
+      </a>
+
+      <nav class="home-links" aria-label="Hauptnavigation">
+        <a href="./startseite.html" class="home-link">Startseite</a>
+        <a href="#advent-kollektion" class="home-link is-active">Advent-Beispiele</a>
+        <a href="#moeglichkeiten" class="home-link">Was 3D-Druck kann</a>
+        <a href="#x2d-atelier" class="home-link">X2D Technik</a>
+        <a href="#markenrecht" class="home-link">Markenrecht</a>
+      </nav>
+
+      <div class="home-controls">
+        <button type="button" class="icon-pill season-pill is-winter" id="season-toggle-btn" title="Winter-Schnee / Gold-Funken / Aus wechseln">❄ Winter</button>
+        <button type="button" class="icon-pill" id="mode-toggle-btn" title="Gold Light / Carbon Dark umschalten">☾ Carbon</button>
+        <button type="button" class="icon-pill cart-pill" id="open-cart-btn">Korb (<span data-cart-count>1</span>)</button>
+        <button type="button" class="icon-pill mobile-menu-btn" id="open-mobile-btn" aria-label="Menü öffnen">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Advent & 3D-Druck-Welt Bento Hero -->
+    <section class="home-hero">
+      <div class="wrap">
+        <div class="bento-hero">
+          <div class="bento-primary flash-shimmer">
+            <img src="./assets/advent-wreath.jpg" alt="3D-gedruckter Adventskranz in Pearl White und Champagne Gold für LED-Kerzen" />
+            <div class="veil"></div>
+            <div class="bento-hero-card s-glass fx-tilt">
+              <span class="ip-pill-badge">✓ 100 % Eigenentwürfe · Markenrechtsgeprüft</span>
+              <h1>Advent-Unikate &amp; die Welt des <em>3D-Drucks.</em></h1>
+              <p>
+                Wiederverwendbare Adventskränze, 24-Boxen-Kalender, leuchtende Spiral-Tannen,
+                Alltags-Organizer &amp; Carbon-Ersatzteile — präzise gefertigt mit moderner
+                Dual-Nozzle-Technik und garantiert ohne fremde Marken- oder Lizenzmotive.
+              </p>
+              <div class="hero-btns">
+                <a href="#advent-kollektion" class="s-btn-primary" style="text-decoration:none;">Advent-Beispiele ansehen</a>
+                <a href="#x2d-atelier" class="s-btn-secondary" style="text-decoration:none;">X2D Möglichkeiten</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-side">
+            <div class="bento-feature fx-tilt" data-qv-id="adv-tanne">
+              <img src="./assets/advent-tree-lantern.jpg" alt="3D-gedruckte LED-Leuchttanne und Schneeflocken-Laterne" />
+              <div class="bento-feature-foot s-glass">
+                <div>
+                  <span class="mono" style="font-size:0.64rem;color:var(--text-gold);display:block;">ADVENT-TESTBEISPIEL</span>
+                  <strong style="font-size:0.96rem;">Aurora LED-Leuchttanne</strong>
+                </div>
+                <button type="button" class="btn-add" data-quick-add="adv-tanne">+ 54 €</button>
+              </div>
+            </div>
+
+            <div class="bento-tiles">
+              <a href="#x2d-atelier" class="bento-tile is-gold fx-tilt">
+                <span class="mono" style="font-size:0.64rem;opacity:0.88;letter-spacing:0.12em;">DUAL-NOZZLE X2D</span>
+                <strong>0,08 mm</strong>
+                <span style="font-size:0.73rem;opacity:0.94;">256×256×260 mm · 65 °C Kammer</span>
+              </a>
+              <a href="#markenrecht" class="bento-tile is-magenta fx-tilt">
+                <span class="mono" style="font-size:0.64rem;opacity:0.88;letter-spacing:0.12em;">RECHTSSICHER</span>
+                <strong>100 %</strong>
+                <span style="font-size:0.73rem;opacity:0.94;">Eigene Designs · Keine Fremdlogos</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Advent-Testbeispiele 2026 (6 Markenrechtsfreie Originale) -->
+    <section class="page-sec" id="advent-kollektion" style="padding-top:1rem;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="s-eyebrow">Saison-Testbeispiele · 100 % Eigenentwürfe</span>
+            <h2>Advent &amp; Winter aus dem 3D-Atelier</h2>
+          </div>
+          <div class="cat-pills" id="advent-cat-pills">
+            <button type="button" class="cat-pill is-active" data-acat="all">Alle (6)</button>
+            <button type="button" class="cat-pill" data-acat="Advent & Licht">Advent &amp; Licht</button>
+            <button type="button" class="cat-pill" data-acat="Kalender & Tisch">Kalender &amp; Tisch</button>
+            <button type="button" class="cat-pill" data-acat="Anhänger & Gravur">Anhänger &amp; Gravur</button>
+          </div>
+        </div>
+
+        <div class="safety-banner s-glass">
+          <span><strong>LED-Sicherheit &amp; Nachhaltigkeit:</strong> Alle Adventskränze, Windlichter &amp; Leuchttannen sind speziell für sichere <strong>LED-Kerzen / LED-Teelichter</strong> konstruiert (kein offenes Feuer) — jedes Jahr wiederverwendbar!</span>
+          <span class="mono" style="font-size:0.72rem;color:var(--text-magenta);font-weight:600;">✓ 0 % FREMDMARKEN</span>
+        </div>
+
+        <div class="shop-grid" id="advent-products-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. Was man mit 3D-Druck alles machen kann (6 echte Anwendungs-Welten) -->
+    <section class="page-sec" id="moeglichkeiten">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="s-eyebrow">Inspiration &amp; Vielfalt</span>
+            <h2>Was man mit modernem 3D-Druck alles machen kann</h2>
+          </div>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap-card s-glass fx-tilt">
+            <div class="cap-media">
+              <img src="./assets/advent-wreath.jpg" alt="Advent- und Saison-Deko aus dem 3D-Drucker" />
+              <span class="cap-tag">01 · SAISON &amp; ADVENT</span>
+            </div>
+            <div class="cap-body">
+              <h3>Advent, Weihnachten &amp; Jahreszeiten</h3>
+              <p>Wiederverwendbare LED-Adventskränze, 24-Boxen-Kalender, leuchtende Spiral-Tannen, Schneeflocken-Sterne oder moderne Frühlings- &amp; Osterdeko in deinen Wunschfarben.</p>
+              <div class="cap-chips">
+                <span class="cap-chip">LED-Kränze</span>
+                <span class="cap-chip">24er Kalender</span>
+                <span class="cap-chip">Baum-Anhänger</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="cap-card s-glass fx-tilt">
+            <div class="cap-media">
+              <img src="./assets/product-lamp.jpg" alt="Skulpturale Vasen und LED-Lichtobjekte" />
+              <span class="cap-tag">02 · WOHNEN &amp; LICHT</span>
+            </div>
+            <div class="cap-body">
+              <h3>Wohnobjekte, Vasen &amp; LED-Lampen</h3>
+              <p>Seidenglatte Spiralvasen, indirekte Tischleuchten mit warmem 2700K-Lichtspiel, skulpturale Deko-Schalen, Übertopf-Rillen und moderne Buchstützen.</p>
+              <div class="cap-chips">
+                <span class="cap-chip">0,08 mm Spiraldruck</span>
+                <span class="cap-chip">LED-Lampen</span>
+                <span class="cap-chip">Vasen &amp; Schalen</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="cap-card s-glass fx-tilt">
+            <div class="cap-media">
+              <img src="./assets/advent-stars-table.jpg" alt="Personalisierte Geschenke und Tischdeko" />
+              <span class="cap-tag">03 · PERSONALISIERT</span>
+            </div>
+            <div class="cap-body">
+              <h3>Geschenke mit Name &amp; Wunschgravur</h3>
+              <p>Persönliche Boden-Monogramme, zweifarbige Namens-Schilder, Hochzeits-Tischkarten, festliche Serviettenringe oder Lithophane-Lampen aus deinen eigenen Fotos.</p>
+              <div class="cap-chips">
+                <span class="cap-chip">Gratis Gravur</span>
+                <span class="cap-chip">Tischkarten</span>
+                <span class="cap-chip">Eigene Fotolampe</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="cap-card s-glass fx-tilt">
+            <div class="cap-media">
+              <img src="./assets/print-world-functional.jpg" alt="Alltags-Organizer, Kopfhörer-Ständer und Halterungen" />
+              <span class="cap-tag">04 · ALLTAG &amp; ORDNUNG</span>
+            </div>
+            <div class="cap-body">
+              <h3>Schreibtisch, Kabel &amp; Smart-Organizer</h3>
+              <p>Passgenaue Kopfhörer-Ständer mit Gold-Akzent, Kabel-Caddys, Smartphone-Halter, modulare Schubladen-Boxen, Gewürz-Ständer und unauffällige Wandhalter.</p>
+              <div class="cap-chips">
+                <span class="cap-chip">Kopfhörer-Stand</span>
+                <span class="cap-chip">Kabel-Ordnung</span>
+                <span class="cap-chip">Maß-Einsätze</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="cap-card s-glass fx-tilt">
+            <div class="cap-media">
+              <img src="./assets/product-carbon.jpg" alt="Carbon PA-CF Funktions- und Ersatzteile" />
+              <span class="cap-tag">05 · TECHNIK &amp; CARBON</span>
+            </div>
+            <div class="cap-body">
+              <h3>Ersatzteile, Adapter &amp; Funktionsdruck</h3>
+              <p>Stabile Halterungen, Clips, Zahnräder, Gehäuse und Prototypen aus hitzebeständigem PETG, ASA oder Carbon-verstärktem PA-CF — auch als kleine Serie.</p>
+              <div class="cap-chips">
+                <span class="cap-chip">PA-CF Carbon</span>
+                <span class="cap-chip">65 °C Kammer</span>
+                <span class="cap-chip">Hitzestabil</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="cap-card s-glass fx-tilt">
+            <div class="cap-media">
+              <img src="./assets/advent-calendar.jpg" alt="Dual-Nozzle Mehrfarb- und Stützmaterial-Druck" />
+              <span class="cap-tag">06 · DUAL-NOZZLE</span>
+            </div>
+            <div class="cap-body">
+              <h3>Zweifarb-Details &amp; saubere Überhänge</h3>
+              <p>Zwei getrennte Düsen drucken Gold-Ziffern, Kontrastkanten oder spezielles Trenn-Stützmaterial in einem Durchgang — scharfe Kanten, kaum Abfall, glatte Unterseiten.</p>
+              <div class="cap-chips">
+                <span class="cap-chip">Saubere Supports</span>
+                <span class="cap-chip">Gold-Intarsien</span>
+                <span class="cap-chip">Wenig Abfall</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Atelier-Fertigung: Bambu Lab X2D + Interaktiver Machbarkeits-Berater -->
+    <section class="page-sec" id="x2d-atelier">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="s-eyebrow">Atelier-Maschinenpark · Dual-Nozzle Fertigung</span>
+            <h2>Präzision mit dem Bambu Lab X2D</h2>
+          </div>
+          <span class="mono" style="font-size:0.74rem;color:var(--text-gold);">KLICK AUF EINE IDEE FÜR MATERIAL-EMPFEHLUNG ↓</span>
+        </div>
+
+        <div class="x2d-grid">
+          <!-- Verified Technical Highlights of Bambu Lab X2D -->
+          <div class="x2d-panel s-glass">
+            <div>
+              <span class="s-eyebrow">Warum deine Drucke so sauber werden</span>
+              <h3 style="margin:0.35rem 0 0.85rem;font-family:var(--site-display-font);font-size:1.85rem;">Dual-Nozzle, Servo-Präzision &amp; 65 °C Kammer</h3>
+              <div class="x2d-specs">
+                <div class="x2d-spec">
+                  <b>Dual-Nozzle System</b>
+                  <strong>2 Düsen</strong>
+                  <span>Hauptdüse (Direct-Drive PMSM-Servo) + Hilfsdüse für saubere Stützmaterialien &amp; Zweifarb-Akzente.</span>
+                </div>
+                <div class="x2d-spec">
+                  <b>Bauraum</b>
+                  <strong>256 × 256 × 260 mm</strong>
+                  <span>Viel Platz für Adventskränze &amp; Vasen (Dual-Nozzle: 235,5 × 256 × 256 mm).</span>
+                </div>
+                <div class="x2d-spec">
+                  <b>Feinste Schichten</b>
+                  <strong>0,08 – 0,28 mm</strong>
+                  <span>Seidenglatte Oberflächen für Lichtobjekte, feine Sterne &amp; Gravuren.</span>
+                </div>
+                <div class="x2d-spec">
+                  <b>High-Temp &amp; Sensorik</b>
+                  <strong>300 °C / 65 °C</strong>
+                  <span>Aktiv beheizte Kammer für PLA, PETG, TPU, ABS, ASA &amp; PA-CF + 31 Sensoren &amp; 3-Stufen-Filter.</span>
+                </div>
+              </div>
+            </div>
+            <div class="tech-note">
+              Hinweis zur Marken-Transparenz: Die Nennung „Bambu Lab X2D“ dient ausschließlich der sachlichen Beschreibung der in unserem Atelier eingesetzten Fertigungstechnik. Es werden keine fremden Herstellerlogos verwendet; Jenny’s 3D Druckparadies ist ein unabhängiges Designstudio ohne offizielle Herstellerpartnerschaft.
+            </div>
+          </div>
+
+          <!-- Interactive Feasibility & Material Advisor -->
+          <div class="x2d-panel s-glass">
+            <div style="display:grid;gap:0.95rem;">
+              <div>
+                <span class="s-eyebrow">Interaktiver X2D-Berater</span>
+                <h3 style="margin:0.35rem 0 0.7rem;font-family:var(--site-display-font);font-size:1.85rem;">Was möchtest du drucken lassen?</h3>
+                <div class="advisor-tabs" id="x2d-advisor-tabs">
+                  <button type="button" class="adv-tab is-active" data-adv="advent">Advent-Deko</button>
+                  <button type="button" class="adv-tab" data-adv="licht">LED-Lampe</button>
+                  <button type="button" class="adv-tab" data-adv="geschenk">Geschenk + Name</button>
+                  <button type="button" class="adv-tab" data-adv="alltag">Alltags-Organizer</button>
+                  <button type="button" class="adv-tab" data-adv="ersatzteil">Ersatzteil / Carbon</button>
+                </div>
+              </div>
+
+              <div class="advisor-result">
+                <div>
+                  <strong id="adv-title" style="display:block;font-size:1.02rem;margin-bottom:0.35rem;"></strong>
+                  <p id="adv-desc" style="margin:0;font-size:0.84rem;color:var(--text-muted);"></p>
+                </div>
+                <div class="advisor-metrics">
+                  <div class="advisor-metric"><strong id="adv-mat"></strong><span>Empfohlenes Material</span></div>
+                  <div class="advisor-metric"><strong id="adv-dual"></strong><span>Dual-Nozzle Einsatz</span></div>
+                  <div class="advisor-metric"><strong id="adv-size"></strong><span>Max. Druckgröße</span></div>
+                </div>
+                <div id="adv-tip" style="font-size:0.78rem;color:var(--text-gold);padding-top:0.55rem;border-top:1px solid var(--border-line);"></div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.8rem;flex-wrap:wrap;padding-top:0.4rem;">
+              <span style="font-size:0.8rem;color:var(--text-muted);">Unsicher, ob deine Idee auf den X2D passt?</span>
+              <a href="#anfrage-check" class="s-btn-secondary" style="text-decoration:none;padding:0.55rem 1.15rem;font-size:0.8rem;">Kostenlos prüfen lassen →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Markenrecht, Urheberrecht & Produktsicherheit -->
+    <section class="page-sec" id="markenrecht">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="s-eyebrow">Fairness &amp; Rechtssicherheit im 3D-Druck</span>
+            <h2>Unser Marken- &amp; Urheberrechts-Versprechen</h2>
+          </div>
+        </div>
+
+        <div class="ip-compare">
+          <div class="ip-card is-allowed s-glass">
+            <span class="s-eyebrow">✓ 100 % Rechtssicher</span>
+            <h3>Das drucken wir gerne für dich</h3>
+            <ul class="ip-list">
+              <li><b>✓</b><span><strong>Eigene Studio-Entwürfe:</strong> Alle Advent-, Wohn- &amp; Lichtobjekte sind unsere eigenen geometrischen &amp; parametrischen Designs.</span></li>
+              <li><b>✓</b><span><strong>Kommerziell lizenzierte Modelle:</strong> Fremdentwürfe nur mit nachweisbarer, gültiger kommerzieller Händlerlizenz.</span></li>
+              <li><b>✓</b><span><strong>Persönliche Namen &amp; Daten:</strong> Individuelle Gravuren, Familiennamen, Hochzeitsdaten &amp; eigene private Fotomotive.</span></li>
+              <li><b>✓</b><span><strong>Eigene CAD- / STL-Dateien:</strong> Neutrale Ersatzhalter, Maß-Organizer &amp; technische Prototypen, an denen du die Rechte besitzt.</span></li>
+            </ul>
+          </div>
+
+          <div class="ip-card is-blocked s-glass">
+            <span class="s-eyebrow" style="color:var(--text-magenta);">✕ Bewusst ausgeschlossen</span>
+            <h3>Das drucken wir NICHT (Markenschutz)</h3>
+            <ul class="ip-list">
+              <li><b>✕</b><span><strong>Geschützte Markenlogos:</strong> Keine Auto-, Mode-, Sport-, Getränke- oder Technik-Logos (auch nicht „nur für privat“ im gewerblichen Shop).</span></li>
+              <li><b>✕</b><span><strong>Film-, Comic- &amp; Gaming-Figuren:</strong> Keine urheberrechtlich geschützten Charaktere, Fan-Art-Statuen oder geschützte Serien-Symbole.</span></li>
+              <li><b>✕</b><span><strong>Fremde Downloads ohne Lizenz:</strong> Keine kostenlosen Community-Dateien mit „Non-Commercial“-Lizenz für den gewerblichen Verkauf.</span></li>
+              <li><b>✕</b><span><strong>Geschützte Produkt-Repliken:</strong> Keine Nachbauten eingetragener Designs, geschützter Klemmbaustein-Figuren oder geschützter Markenschriftzüge.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ip-pillars">
+          <div class="ip-pillar s-glass">
+            <strong>01 · Prüfung vor dem Druck</strong>
+            <span>Jede Sonderanfertigung und jede hochgeladene STL-Datei wird vor dem Druck kurz auf Marken- &amp; Urheberrechte geprüft.</span>
+          </div>
+          <div class="ip-pillar s-glass">
+            <strong>02 · Keine Fremdlogos im Shop</strong>
+            <span>Alle gezeigten Produktfotos und Advent-Beispiele sind frei von Fremdmarken — Herstellerbezeichnungen erscheinen nur rein sachlich im Text.</span>
+          </div>
+          <div class="ip-pillar s-glass">
+            <strong>03 · Sicherheits-Transparenz</strong>
+            <span>Advent- &amp; Kerzenhalter sind klar als LED-Objekte gekennzeichnet (kein offenes Feuer); Deko-Artikel sind kein Kinderspielzeug unter 3 Jahren.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Wunsch- & Auftragsdruck-Anfrage mit Pflicht-Markenrechts-Check -->
+    <section class="page-sec" id="anfrage-check">
+      <div class="wrap">
+        <div class="v2-signature-band">
+          <div>
+            <span class="s-eyebrow">Individuelle Advent- oder 3D-Idee?</span>
+            <h2 style="margin:0.5rem 0 0.8rem;font-family:var(--site-display-font);font-size:clamp(1.9rem,3.4vw,2.75rem);line-height:1.08;">
+              Lass uns dein eigenes Unikat auf dem X2D fertigen.
+            </h2>
+            <p style="margin:0;color:var(--text-muted);font-size:0.92rem;max-width:46ch;">
+              Ob personalisiertes Advent-Set in Champagne Gold &amp; Pearl White, maßgefertigter Schreibtisch-Organizer oder technisches Ersatzteil in Carbon PA-CF — wir beraten dich ehrlich zu Material, Machbarkeit &amp; Markenrecht.
+            </p>
+          </div>
+
+          <div class="v2-sig-card">
+            <span class="s-eyebrow">Schnell-Anfrage inkl. Rechte-Check</span>
+            <h3 style="margin:0.4rem 0 0.85rem;font-family:var(--site-display-font);font-size:1.6rem;">Projekt unverbindlich anfragen</h3>
+            <form id="advent-inquiry-form" style="display:grid;gap:0.65rem;">
+              <input type="email" required class="contact-field" placeholder="deine@email.de" aria-label="E-Mail-Adresse" />
+              <select class="contact-field" aria-label="Kategorie wählen">
+                <option value="advent">Advent &amp; Saison-Deko (LED)</option>
+                <option value="geschenk">Personalisiertes Geschenk / Gravur</option>
+                <option value="alltag">Alltags- &amp; Schreibtisch-Organizer</option>
+                <option value="ersatzteil">Ersatzteil / Carbon PA-CF / Eigene STL</option>
+              </select>
+              <input type="text" required class="contact-field" placeholder="Deine Idee &amp; Wunschfarbe (z. B. Adventskranz Pearl &amp; Gold)" aria-label="Projektidee" />
+              <label class="legal-check-row">
+                <input type="checkbox" id="ip-confirm-check" required />
+                <span>Ich bestätige, dass meine Wunschidee bzw. Datei frei von fremden Markenlogos, geschützten Figuren oder Urheberrechten Dritter ist.</span>
+              </label>
+              <button type="submit" class="s-btn-primary" style="width:100%;">Rechtssicher anfragen →</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Production Footer -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="home-brand" style="margin-bottom:0.65rem;">
+          <strong>Jenny’s</strong><span>3D Druckparadies</span>
+        </div>
+        <p style="margin:0;color:var(--text-muted);font-size:0.84rem;max-width:35ch;">
+          Unabhängiges 3D-Designstudio — 100 % markenrechtsgeprüfte Eigenentwürfe in Pure White, Pearl White, Champagne Gold, Premium Magenta &amp; Carbon Black.
+        </p>
+      </div>
+      <div>
+        <h4>Seiten</h4>
+        <a href="./startseite.html" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">← Zur Startseite (Schritt 1)</a>
+        <a href="#advent-kollektion" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Advent-Testbeispiele</a>
+        <a href="#moeglichkeiten" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Was 3D-Druck kann</a>
+        <a href="#x2d-atelier" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Dual-Nozzle X2D Technik</a>
+      </div>
+      <div>
+        <h4>Recht &amp; Sicherheit</h4>
+        <a href="#markenrecht" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Marken- &amp; Urheberrecht</a>
+        <a href="#advent-kollektion" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">LED-Sicherheitshinweis</a>
+        <a href="#anfrage-check" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Rechte-Check Auftragsdruck</a>
+      </div>
+      <div>
+        <h4>Design-Labore</h4>
+        <a href="./testseite-2.html" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Testseite 2 (Designs 41–80) →</a>
+        <a href="./winter-effekte.html" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Winter- &amp; Aufbau-Demo →</a>
+        <a href="./index.html" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Testseite 1 (Designs 01–40) →</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Navigation Overlay -->
+  <div class="mobile-sheet" id="mobile-sheet" role="dialog" aria-modal="true" aria-label="Mobiles Menü">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="home-brand"><strong>Jenny’s</strong><span>Menü</span></div>
+        <button type="button" class="icon-pill" id="close-mobile-btn">Schließen ✕</button>
+      </div>
+      <div class="mobile-sheet-links">
+        <a href="./startseite.html">01 · Startseite</a>
+        <a href="#advent-kollektion" data-close-mobile>02 · Advent-Beispiele</a>
+        <a href="#moeglichkeiten" data-close-mobile>03 · Was 3D-Druck kann</a>
+        <a href="#x2d-atelier" data-close-mobile>04 · X2D Technik &amp; Berater</a>
+        <a href="#markenrecht" data-close-mobile>05 · Markenrecht &amp; Sicherheit</a>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <button type="button" class="icon-pill" id="mob-season-btn">❄ Winter</button>
+      <button type="button" class="icon-pill" id="mob-mode-btn">☾ Carbon Dark</button>
+    </div>
+  </div>
+
+  <!-- Quick-View Glass Lightbox -->
+  <div class="qv-backdrop" id="qv-backdrop" role="dialog" aria-modal="true" aria-label="Produkt Schnellansicht">
+    <div class="qv-modal" id="qv-modal"></div>
+  </div>
+
+  <!-- Live Shopping Cart Drawer -->
+  <div class="cart-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer s-glass" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Warenkorb">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <span class="s-eyebrow">Atelier Warenkorb</span>
+        <h2 style="margin:0.2rem 0 0;font-family:var(--site-display-font);font-size:1.65rem;">Deine Auswahl</h2>
+      </div>
+      <button type="button" class="icon-pill" id="close-cart-btn">✕</button>
+    </div>
+
+    <div style="padding:0.7rem 0.85rem;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-line);">
+      <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:0.4rem;">
+        <span id="cart-ship-text">Noch 51,00 € bis zum kostenlosen Versand</span>
+        <strong class="mono" id="cart-ship-pct">58%</strong>
+      </div>
+      <div class="ops-bar" style="margin:0;"><i id="cart-ship-bar" style="width:58%;"></i></div>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div style="padding-top:0.85rem;border-top:1px solid var(--border-line);display:grid;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:0.82rem;color:var(--text-muted);">Gesamtsumme inkl. MwSt.</span>
+        <strong class="mono" style="font-size:1.25rem;" id="cart-total">69,00 €</strong>
+      </div>
+      <button type="button" class="s-btn-primary" style="width:100%;" id="cart-checkout-btn">Zur Kasse (folgt in Schritt 2)</button>
+    </div>
+  </aside>
+
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/advent-3d.js"></script>
+</body>
+</html>
