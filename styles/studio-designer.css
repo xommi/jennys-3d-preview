@@ -1,0 +1,1062 @@
+/* ==========================================================================
+   Jenny's 3D Druckparadies — J3D Studio (3D-Druck-Designer Software)
+   2026 Carbon-Dark Smoked Liquid Glass · Brushed Silver · Champagne Gold · Magenta
+   ========================================================================== */
+
+body.j3d-studio-body #home-fx-canvas {
+  opacity: 0.24;
+  z-index: 1;
+}
+
+.j3d-page-main {
+  padding: 1.15rem 0 3.2rem;
+  position: relative;
+  z-index: 3;
+}
+
+.j3d-shell {
+  width: min(100% - clamp(1rem, 3vw, 3rem), 1520px);
+  margin-inline: auto;
+  display: grid;
+  gap: 0.9rem;
+}
+
+/* ---------- Top Studio Command Bar ---------- */
+.j3d-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.72rem 1rem;
+  border-radius: 22px;
+  border: 1px solid var(--silver-border);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+
+.j3d-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.j3d-brand-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-right: 0.85rem;
+  border-right: 1px solid var(--border-line);
+}
+
+.j3d-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-family: var(--site-display-font);
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: linear-gradient(135deg, rgba(231, 212, 168, 0.24), rgba(184, 21, 94, 0.28));
+  border: 1px solid var(--border-gold);
+  color: var(--champagne-light);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.j3d-brand-chip h1 {
+  margin: 0;
+  font-family: var(--site-display-font);
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
+.j3d-brand-chip small {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-subtle);
+  letter-spacing: 0.04em;
+}
+
+/* Mode Switcher (Kunden-Studio <-> Jenny Profi-CAD) */
+.j3d-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem;
+  border-radius: 999px;
+  background: rgba(8, 10, 16, 0.72);
+  border: 1px solid var(--silver-border);
+  gap: 0.2rem;
+}
+
+.j3d-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.77rem;
+  font-weight: 600;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  transition: all 0.25s var(--ease-liquid);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.j3d-mode-btn:hover {
+  color: var(--pure-white);
+}
+
+.j3d-mode-btn.is-active[data-studio-mode="customer"] {
+  background: linear-gradient(135deg, rgba(231, 212, 168, 0.24), rgba(200, 164, 93, 0.38));
+  color: #fff8e7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px -4px rgba(200, 164, 93, 0.45);
+}
+
+.j3d-mode-btn.is-active[data-studio-mode="pro"] {
+  background: linear-gradient(135deg, #d81f74, #9c0f4f);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 16px -4px rgba(219, 32, 117, 0.55);
+}
+
+.j3d-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.j3d-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.44rem 0.78rem;
+  border-radius: 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-line);
+  color: var(--text-main);
+  transition: all 0.2s var(--ease-liquid);
+  white-space: nowrap;
+}
+
+.j3d-tool-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--silver-border-strong);
+  transform: translateY(-1px);
+}
+
+.j3d-tool-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.j3d-tool-btn.is-gold {
+  background: rgba(200, 164, 93, 0.14);
+  border-color: var(--border-gold);
+  color: var(--champagne-light);
+}
+
+.j3d-tool-btn.is-gold:hover {
+  background: rgba(200, 164, 93, 0.24);
+}
+
+.j3d-tool-btn.is-primary {
+  background: linear-gradient(135deg, #e0247a, #b8155e);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow: 0 8px 22px -8px rgba(219, 32, 117, 0.65);
+}
+
+.j3d-tool-btn.is-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.j3d-tool-btn.is-danger {
+  color: #ff8aa8;
+  border-color: rgba(255, 102, 140, 0.28);
+}
+
+.j3d-tool-btn.is-danger:hover {
+  background: rgba(255, 72, 118, 0.16);
+}
+
+/* ---------- 3-Column CAD Workstation Grid ---------- */
+.j3d-workspace {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 334px;
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.j3d-panel {
+  border-radius: 22px;
+  border: 1px solid var(--silver-border);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 205px);
+  min-height: 600px;
+  overflow: hidden;
+}
+
+.j3d-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 0.35rem;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border-line);
+  background: rgba(8, 10, 16, 0.45);
+}
+
+.j3d-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-subtle);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.48rem 0.35rem;
+  border-radius: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.j3d-tab:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.j3d-tab.is-active {
+  background: rgba(231, 212, 168, 0.16);
+  color: var(--champagne-light);
+  border-color: var(--border-gold);
+}
+
+.j3d-panel-body {
+  padding: 0.9rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  flex: 1;
+}
+
+.j3d-panel-body::-webkit-scrollbar { width: 6px; }
+.j3d-panel-body::-webkit-scrollbar-thumb {
+  background: rgba(212, 222, 238, 0.22);
+  border-radius: 999px;
+}
+
+.j3d-tab-pane { display: none; gap: 0.8rem; align-content: start; }
+.j3d-tab-pane.is-active { display: grid; }
+
+.j3d-sec-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-gold);
+  margin: 0;
+}
+
+.j3d-sec-title small {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-subtle);
+}
+
+/* Template Cards */
+.j3d-preset-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.j3d-preset-card {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 0.65rem;
+  align-items: center;
+  text-align: left;
+  padding: 0.65rem 0.72rem;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-line);
+  transition: all 0.22s var(--ease-liquid);
+}
+
+.j3d-preset-card:hover {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: var(--silver-border-strong);
+  transform: translateY(-1px);
+}
+
+.j3d-preset-card.is-active {
+  background: linear-gradient(135deg, rgba(200, 164, 93, 0.17), rgba(184, 21, 94, 0.13));
+  border-color: var(--border-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.j3d-preset-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.j3d-preset-card strong {
+  display: block;
+  font-size: 0.83rem;
+  line-height: 1.25;
+}
+
+.j3d-preset-card span {
+  display: block;
+  font-size: 0.71rem;
+  color: var(--text-subtle);
+  line-height: 1.3;
+  margin-top: 0.12rem;
+}
+
+/* Primitives & Safe Motif Grids */
+.j3d-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.j3d-add-tile {
+  display: grid;
+  place-items: center;
+  gap: 0.22rem;
+  padding: 0.58rem 0.3rem;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-line);
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.18s var(--ease-liquid);
+}
+
+.j3d-add-tile b {
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: var(--champagne-light);
+  line-height: 1;
+}
+
+.j3d-add-tile:hover {
+  background: rgba(231, 212, 168, 0.14);
+  border-color: var(--border-gold);
+  color: var(--pure-white);
+  transform: translateY(-1px);
+}
+
+/* Upload Dropzone + Rights Box */
+.j3d-upload-box {
+  border: 1.5px dashed var(--border-gold);
+  border-radius: 16px;
+  padding: 0.85rem;
+  text-align: center;
+  background: rgba(200, 164, 93, 0.06);
+  display: grid;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.j3d-upload-box:hover {
+  background: rgba(200, 164, 93, 0.13);
+}
+
+.j3d-upload-box input[type="file"] {
+  display: none;
+}
+
+.j3d-rights-box {
+  padding: 0.72rem 0.78rem;
+  border-radius: 14px;
+  background: rgba(184, 21, 94, 0.09);
+  border: 1px solid rgba(242, 74, 150, 0.28);
+  font-size: 0.73rem;
+  line-height: 1.42;
+  color: var(--text-muted);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.j3d-rights-box label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  cursor: pointer;
+  color: var(--pure-white);
+  font-weight: 500;
+}
+
+.j3d-rights-box input[type="checkbox"] {
+  accent-color: #db2075;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.j3d-ip-alert {
+  padding: 0.62rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(255, 76, 110, 0.16);
+  border: 1px solid rgba(255, 102, 140, 0.48);
+  color: #ffd5df;
+  font-size: 0.73rem;
+  line-height: 1.38;
+  display: none;
+}
+
+.j3d-ip-alert.is-visible { display: block; }
+
+/* Scene Object Hierarchy Tree */
+.j3d-scene-list {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.j3d-scene-item {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-line);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.j3d-scene-item:hover {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.j3d-scene-item.is-selected {
+  background: rgba(200, 164, 93, 0.16);
+  border-color: var(--border-gold);
+}
+
+.j3d-scene-item.is-hidden {
+  opacity: 0.46;
+}
+
+.j3d-scene-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.j3d-scene-meta strong {
+  display: block;
+  font-size: 0.77rem;
+  line-height: 1.2;
+}
+
+.j3d-scene-meta small {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--text-subtle);
+}
+
+.j3d-scene-btns {
+  display: inline-flex;
+  gap: 0.22rem;
+}
+
+.j3d-icon-mini {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  padding: 0;
+}
+
+.j3d-icon-mini:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--pure-white);
+}
+
+/* ---------- Center 3D WebGL2 Viewport ---------- */
+.j3d-stage-card {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid var(--silver-border-strong);
+  background:
+    radial-gradient(64% 58% at 50% 42%, rgba(42, 47, 66, 0.56) 0%, rgba(12, 14, 21, 0.94) 72%),
+    #0a0b10;
+  box-shadow: var(--glass-rim), 0 36px 86px -22px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  min-height: 600px;
+  height: calc(100vh - 205px);
+  display: flex;
+  flex-direction: column;
+}
+
+#j3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#j3d-canvas:active {
+  cursor: grabbing;
+}
+
+.j3d-vp-top {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  right: 0.85rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.j3d-vp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  pointer-events: auto;
+}
+
+.j3d-vp-btn {
+  padding: 0.36rem 0.64rem;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 222, 238, 0.24);
+  background: rgba(12, 14, 22, 0.72);
+  backdrop-filter: blur(18px);
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 600;
+}
+
+.j3d-vp-btn:hover {
+  color: var(--pure-white);
+  border-color: var(--silver-border-strong);
+}
+
+.j3d-vp-btn.is-active {
+  background: rgba(200, 164, 93, 0.25);
+  border-color: var(--border-gold);
+  color: #fff6df;
+}
+
+.j3d-vp-btn.is-warn.is-active {
+  background: rgba(230, 62, 92, 0.28);
+  border-color: rgba(255, 118, 138, 0.65);
+  color: #ffe3e9;
+}
+
+.j3d-dim-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 12px;
+  background: rgba(12, 14, 22, 0.76);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--silver-border);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.j3d-bed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  background: rgba(46, 198, 134, 0.18);
+  border: 1px solid rgba(82, 230, 168, 0.42);
+  color: #9bf5cd;
+}
+
+.j3d-bed-badge.is-over {
+  background: rgba(255, 76, 110, 0.2);
+  border-color: rgba(255, 118, 144, 0.55);
+  color: #ffc2d0;
+}
+
+/* Bottom Layer-Slicer Scrub Bar */
+.j3d-vp-bottom {
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.58rem 0.82rem;
+  border-radius: 16px;
+  background: rgba(11, 13, 20, 0.78);
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--silver-border);
+  z-index: 4;
+}
+
+.j3d-slicer-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 240px;
+}
+
+.j3d-slicer-wrap label {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--champagne-light);
+  white-space: nowrap;
+}
+
+.j3d-vp-hint {
+  font-size: 0.68rem;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+/* ---------- Right Inspector Controls ---------- */
+.j3d-group {
+  display: grid;
+  gap: 0.62rem;
+  padding-bottom: 0.82rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.j3d-group:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.j3d-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.j3d-field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.j3d-field-head strong {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.73rem;
+  color: var(--champagne-light);
+}
+
+.j3d-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(212, 222, 238, 0.18);
+  outline: none;
+}
+
+.j3d-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f3e0b2, #c8a45d);
+  border: 2px solid #0e1017;
+  box-shadow: 0 0 0 1px rgba(231, 212, 168, 0.7);
+  cursor: pointer;
+}
+
+.j3d-input,
+.j3d-select {
+  width: 100%;
+  padding: 0.48rem 0.68rem;
+  border-radius: 11px;
+  border: 1px solid var(--border-line);
+  background: rgba(8, 10, 16, 0.72);
+  color: var(--pure-white);
+  font-size: 0.79rem;
+}
+
+.j3d-input:focus,
+.j3d-select:focus {
+  outline: none;
+  border-color: var(--border-gold);
+}
+
+.j3d-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  padding: 0.36rem 0.56rem;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-line);
+  cursor: pointer;
+}
+
+.j3d-toggle-row input {
+  accent-color: #c8a45d;
+  width: 15px;
+  height: 15px;
+}
+
+.j3d-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+}
+
+.j3d-chip {
+  padding: 0.34rem 0.62rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: all 0.18s;
+}
+
+.j3d-chip:hover {
+  border-color: var(--silver-border-strong);
+  color: var(--pure-white);
+}
+
+.j3d-chip.is-active {
+  background: rgba(200, 164, 93, 0.2);
+  border-color: var(--border-gold);
+  color: #fff6df;
+}
+
+/* Filament Swatches */
+.j3d-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.j3d-swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.4rem 0.48rem;
+  border-radius: 11px;
+  border: 1px solid var(--border-line);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: left;
+  transition: all 0.18s;
+}
+
+.j3d-swatch:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--pure-white);
+}
+
+.j3d-swatch.is-active {
+  border-color: var(--border-gold);
+  background: rgba(200, 164, 93, 0.16);
+  color: var(--pure-white);
+}
+
+.j3d-swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+}
+
+/* Transform 3-Axis Numeric Grid */
+.j3d-xyz-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.38rem;
+}
+
+.j3d-xyz-box {
+  display: grid;
+  gap: 0.16rem;
+}
+
+.j3d-xyz-box span {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+}
+
+.j3d-xyz-box input {
+  width: 100%;
+  padding: 0.35rem 0.42rem;
+  border-radius: 9px;
+  border: 1px solid var(--border-line);
+  background: rgba(8, 10, 16, 0.78);
+  color: var(--pure-white);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+}
+
+/* X2D Print Telemetry Box */
+.j3d-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.j3d-metric {
+  padding: 0.56rem 0.66rem;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-line);
+}
+
+.j3d-metric strong {
+  display: block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.92rem;
+  color: var(--pure-white);
+}
+
+.j3d-metric span {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--text-subtle);
+}
+
+.j3d-metric.is-price {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(200, 164, 93, 0.14), rgba(184, 21, 94, 0.12));
+  border-color: var(--border-gold);
+}
+
+.j3d-metric.is-price strong {
+  font-size: 1.15rem;
+  color: var(--champagne-light);
+}
+
+.j3d-export-stack {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.j3d-export-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+/* Pro-only visibility */
+[data-studio-view="customer"] .j3d-pro-only {
+  display: none !important;
+}
+
+[data-studio-view="pro"] .j3d-customer-only {
+  display: none !important;
+}
+
+/* ---------- Modal & Print Queue Drawer ---------- */
+.j3d-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.76);
+  backdrop-filter: blur(12px);
+  z-index: 120;
+  display: none;
+  place-items: center;
+  padding: 1rem;
+}
+
+.j3d-modal-backdrop.is-open {
+  display: grid;
+}
+
+.j3d-modal-card {
+  width: min(100%, 620px);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  border: 1px solid var(--border-gold);
+  background: rgba(16, 19, 28, 0.96);
+  box-shadow: var(--glass-rim), 0 36px 90px rgba(0, 0, 0, 0.85);
+  padding: 1.35rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.j3d-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.j3d-modal-head h2 {
+  margin: 0.15rem 0 0;
+  font-family: var(--site-display-font);
+  font-size: 1.7rem;
+  line-height: 1.08;
+}
+
+.j3d-preview-snap {
+  width: 100%;
+  height: 195px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid var(--silver-border);
+  background: #0b0d14;
+}
+
+.j3d-queue-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.j3d-queue-card {
+  padding: 0.72rem 0.82rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-line);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.j3d-queue-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.j3d-status-pill {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(200, 164, 93, 0.18);
+  color: var(--champagne-light);
+  border: 1px solid var(--border-gold);
+}
+
+.j3d-status-pill.is-ok {
+  background: rgba(46, 198, 134, 0.18);
+  color: #9ef5ce;
+  border-color: rgba(82, 230, 168, 0.45);
+}
+
+/* ---------- Info Feature Ribbon underneath Studio ---------- */
+.j3d-feature-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+}
+
+.j3d-feature-box {
+  padding: 0.95rem 1.05rem;
+  border-radius: 18px;
+  border: 1px solid var(--silver-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-rim);
+}
+
+.j3d-feature-box strong {
+  display: block;
+  font-size: 0.86rem;
+  margin-bottom: 0.25rem;
+  color: var(--champagne-light);
+}
+
+.j3d-feature-box p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1220px) {
+  .j3d-workspace {
+    grid-template-columns: 270px minmax(0, 1fr) 295px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .j3d-workspace {
+    grid-template-columns: 1fr;
+  }
+  .j3d-stage-card {
+    order: -1;
+    height: 460px;
+    min-height: 420px;
+  }
+  .j3d-panel {
+    max-height: none;
+    min-height: auto;
+  }
+  .j3d-feature-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .j3d-feature-strip {
+    grid-template-columns: 1fr;
+  }
+  .j3d-vp-hint {
+    display: none;
+  }
+}

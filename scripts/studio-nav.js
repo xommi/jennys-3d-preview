@@ -8,18 +8,21 @@
 
   /* Unified Live Search Catalog (Startseite Bestsellers + Advent & 3D-Welt) */
   const SEARCH_ITEMS = [
+    { id: 'j3d-designer-adv', name: '✦ 3D-Designer: Eigenen Adventskranz entwerfen', cat: 'J3D Studio · Live 3D', price: 'Kostenlos', img: './assets/advent-wreath.jpg', page: 'designer', url: './3d-designer.html?preset=adventskranz' },
+    { id: 'j3d-designer-pro', name: '🛠 Jenny Profi-CAD Software (STL & Mehrfarb-.3MF)', cat: 'J3D Studio · Bambu Lab X2D', price: 'Studio', img: './assets/making-cad.jpg', page: 'designer', url: './3d-designer.html?preset=frei&mode=pro' },
+    { id: 'j3d-designer-litho', name: '💡 Foto-Lithophan & Grafik-zu-3D Generator', cat: 'J3D Studio · Markenfrei', price: 'Live 3D', img: './assets/advent-tree-lantern.jpg', page: 'designer', url: './3d-designer.html?preset=leuchte' },
     { id: 'adv-kranz', name: 'Nordic Spiral Adventskranz (4-fach LED)', cat: 'Advent & Licht', price: '69,00 €', img: './assets/advent-wreath.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-kalender', name: 'Hexa-Pyramide Adventskalender (24 Boxen)', cat: 'Advent · Kalender & Tisch', price: '129,00 €', img: './assets/advent-calendar.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-tanne', name: 'Aurora Spiral-Leuchttanne (LED 2700K)', cat: 'Advent & Licht', price: '54,00 €', img: './assets/advent-tree-lantern.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-sterne', name: 'Kristall-Sternen-Set (6 Anhänger + Gravur)', cat: 'Advent · Gravur', price: '34,00 €', img: './assets/advent-stars-table.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-laterne', name: 'Winter-Frost LED-Laterne', cat: 'Advent & Licht', price: '49,00 €', img: './assets/winter-sculpture-snow.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-ringe', name: 'Fest-Tafel Serviettenringe (4er-Set)', cat: 'Advent · Tischdeko', price: '39,00 €', img: './assets/advent-stars-table.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
-    { id: 'lumiere-duo', name: 'Lumière Gold Plinth Duo', cat: 'Vasen & Skulpturen', price: '139,00 €', img: './assets/liquid-glass-gold-hero.jpg', page: 'home', url: './startseite.html#bestseller' },
-    { id: 'couture-trio', name: 'Couture Glass Console Set', cat: 'Kunstobjekte', price: '219,00 €', img: './assets/liquid-glass-magenta-couture.jpg', page: 'home', url: './startseite.html#bestseller' },
-    { id: 'aura-vase', name: 'Aura Spiral Vase (0,08 mm)', cat: 'Vasen & Skulpturen', price: '89,00 €', img: './assets/hero-sculpture.jpg', page: 'home', url: './startseite.html#bestseller' },
-    { id: 'solis-lamp', name: 'Solis Pleat Tischleuchte (LED)', cat: 'Lichtobjekte', price: '149,00 €', img: './assets/product-lamp.jpg', page: 'home', url: './startseite.html#bestseller' },
-    { id: 'velvet-ribbon', name: 'Velvet Ribbon N°01', cat: 'Kunstobjekte', price: '179,00 €', img: './assets/product-magenta.jpg', page: 'home', url: './startseite.html#bestseller' },
-    { id: 'noir-bowl', name: 'Noir Cellular Bowl (Carbon PA-CF)', cat: 'Carbon Edition', price: '119,00 €', img: './assets/product-carbon.jpg', page: 'home', url: './startseite.html#bestseller' },
+    { id: 'lumiere-duo', name: 'Lumière Gold Plinth Duo', cat: 'Vasen & Skulpturen', price: '139,00 €', img: './assets/liquid-glass-gold-hero.jpg', page: 'home', url: './index.html#bestseller' },
+    { id: 'couture-trio', name: 'Couture Glass Console Set', cat: 'Kunstobjekte', price: '219,00 €', img: './assets/liquid-glass-magenta-couture.jpg', page: 'home', url: './index.html#bestseller' },
+    { id: 'aura-vase', name: 'Aura Spiral Vase (0,08 mm)', cat: 'Vasen & Skulpturen', price: '89,00 €', img: './assets/hero-sculpture.jpg', page: 'home', url: './index.html#bestseller' },
+    { id: 'solis-lamp', name: 'Solis Pleat Tischleuchte (LED)', cat: 'Lichtobjekte', price: '149,00 €', img: './assets/product-lamp.jpg', page: 'home', url: './index.html#bestseller' },
+    { id: 'velvet-ribbon', name: 'Velvet Ribbon N°01', cat: 'Kunstobjekte', price: '179,00 €', img: './assets/product-magenta.jpg', page: 'home', url: './index.html#bestseller' },
+    { id: 'noir-bowl', name: 'Noir Cellular Bowl (Carbon PA-CF)', cat: 'Carbon Edition', price: '119,00 €', img: './assets/product-carbon.jpg', page: 'home', url: './index.html#bestseller' },
     { id: 'x2d-info', name: 'Bambu Lab X2D Dual-Nozzle & Material-Berater', cat: 'Technik & Möglichkeiten', price: 'Info', img: './assets/print-world-functional.jpg', page: 'advent', url: './advent-und-3d-welt.html#x2d-atelier' },
     { id: 'markenrecht-info', name: 'Markenrecht & Urheberrecht im 3D-Druck', cat: '100 % Rechtssicher', price: 'Info', img: './assets/atelier-materials.jpg', page: 'advent', url: './advent-und-3d-welt.html#markenrecht' },
   ];

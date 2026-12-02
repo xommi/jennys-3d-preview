@@ -13,19 +13,19 @@
     { name: 'Nordic Spiral Adventskranz (LED)', cat: 'Advent & Winter', price: '69,00 €', img: './assets/advent-wreath.jpg', target: './advent-und-3d-welt.html' },
     { name: 'Hexa-Pyramide Adventskalender (24 Boxen)', cat: 'Advent & Winter', price: '129,00 €', img: './assets/advent-calendar.jpg', target: './advent-und-3d-welt.html' },
     { name: 'Aurora Spiral-Leuchttanne (LED 2700K)', cat: 'Lichtobjekte', price: '54,00 €', img: './assets/advent-tree-lantern.jpg', target: './advent-und-3d-welt.html' },
-    { name: 'Lumière Gold Plinth Duo', cat: 'Vasen & Skulpturen', price: '139,00 €', img: './assets/liquid-glass-gold-hero.jpg', target: './startseite.html#bestseller' },
-    { name: 'Couture Glass Console Trio', cat: 'Kunstobjekte', price: '219,00 €', img: './assets/liquid-glass-magenta-couture.jpg', target: './startseite.html#bestseller' },
+    { name: 'Lumière Gold Plinth Duo', cat: 'Vasen & Skulpturen', price: '139,00 €', img: './assets/liquid-glass-gold-hero.jpg', target: './index.html#bestseller' },
+    { name: 'Couture Glass Console Trio', cat: 'Kunstobjekte', price: '219,00 €', img: './assets/liquid-glass-magenta-couture.jpg', target: './index.html#bestseller' },
     { name: 'Kristall-Sternen-Set (6 Anhänger)', cat: 'Geschenke & Gravur', price: '34,00 €', img: './assets/advent-stars-table.jpg', target: './advent-und-3d-welt.html' },
     { name: 'Carbon PA-CF Kopfhörer-Ständer & Organizer', cat: 'Alltag & Carbon X2D', price: '89,00 €', img: './assets/print-world-functional.jpg', target: './advent-und-3d-welt.html#moeglichkeiten' },
-    { name: 'Noir Cellular Bowl (Carbon Edition)', cat: 'Carbon Edition', price: '119,00 €', img: './assets/product-carbon.jpg', target: './startseite.html#bestseller' },
+    { name: 'Noir Cellular Bowl (Carbon Edition)', cat: 'Carbon Edition', price: '119,00 €', img: './assets/product-carbon.jpg', target: './index.html#bestseller' },
   ];
 
   const NAV_ITEMS = [
-    { id: 'start', num: '01', ico: '✦', label: 'Startseite', sub: 'Liquid-Glass Bento Überblick', img: './assets/liquid-glass-gold-hero.jpg', href: './startseite.html' },
+    { id: 'start', num: '01', ico: '✦', label: 'Startseite', sub: 'Liquid-Glass Bento Überblick', img: './assets/liquid-glass-gold-hero.jpg', href: './index.html' },
     { id: 'advent', num: '02', ico: '❄', label: 'Advent & 3D-Welt', sub: '6 Advent-Beispiele · X2D · Markenrecht', img: './assets/advent-wreath.jpg', href: './advent-und-3d-welt.html' },
-    { id: 'shop', num: '03', ico: '◈', label: 'Online-Shop', sub: 'Vasen, Lichtobjekte & Geschenke', img: './assets/liquid-glass-magenta-couture.jpg', href: './startseite.html#bestseller' },
+    { id: 'shop', num: '03', ico: '◈', label: 'Online-Shop', sub: 'Vasen, Lichtobjekte & Geschenke', img: './assets/liquid-glass-magenta-couture.jpg', href: './index.html#bestseller' },
     { id: 'x2d', num: '04', ico: '⚙', label: 'X2D & Entstehung', sub: 'Dual-Nozzle 0,08 mm & Live-Gravur', img: './assets/print-world-functional.jpg', href: './advent-und-3d-welt.html#x2d-atelier' },
-    { id: 'colors', num: '05', ico: '◉', label: '5 Markenfarben', sub: 'Weiß · Pearl · Gold · Magenta · Carbon', img: './assets/atelier-materials.jpg', href: './startseite.html#farbwelt' },
+    { id: 'colors', num: '05', ico: '◉', label: '5 Markenfarben', sub: 'Weiß · Pearl · Gold · Magenta · Carbon', img: './assets/atelier-materials.jpg', href: './index.html#farbwelt' },
     { id: 'custom', num: '06', ico: '✉', label: 'Sonderanfertigung', sub: 'Wunschmaß & rechtssicherer Auftragsdruck', img: './assets/advent-tree-lantern.jpg', href: './advent-und-3d-welt.html#anfrage-check' },
   ];
 
@@ -271,7 +271,7 @@
       html = `
         <header class="home-nav-wrap">
           <div class="home-nav s-glass">
-            <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
+            <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
             <nav class="home-links">
               <button type="button" class="home-link is-active" data-nav-toast="Startseite">Startseite</button>
               <button type="button" class="home-link" data-toggle-ov="mega-01">Online-Shop ▾</button>
@@ -319,7 +319,7 @@
               <button type="button" class="home-link" data-toggle-ov="mega-02">Kollektionen ▾</button>
               <button type="button" class="home-link" data-nav-toast="Advent-Special">Advent</button>
             </div>
-            <a href="./startseite.html" class="ml-split-center">
+            <a href="./index.html" class="ml-split-center">
               <strong>Jenny’s</strong>
               <span>3D Druckparadies · Atelier</span>
             </a>
@@ -345,7 +345,7 @@
       html = `
         <header class="ml-bar-full">
           <div class="ml-bar-inner">
-            <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>Shop</span></a>
+            <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>Shop</span></a>
             <div class="ml-shop-search-wrap">
               <span class="ml-search-ico">🔍</span>
               <input type="text" class="ml-shop-search" id="live-shop-search" placeholder="Suche z. B. Advent, Vase, Carbon, Sterne…" aria-label="Produktsuche" />
@@ -372,7 +372,7 @@
       html = `
         <header class="home-nav-wrap">
           <div class="home-nav s-glass">
-            <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
+            <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
             <nav class="home-links">
               <button type="button" class="home-link is-active" data-toggle-ov="mega-04">⊞ Entdecken ▾</button>
               <button type="button" class="home-link" data-nav-toast="Advent-Special">Advent-Beispiele</button>
@@ -415,7 +415,7 @@
       html = `
         <header class="home-nav-wrap">
           <div class="home-nav s-glass">
-            <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
+            <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
             <div class="home-controls">
               <button type="button" class="icon-pill" data-inline-mode>${modeLbl}</button>
               <button type="button" class="icon-pill cart-pill" data-nav-toast="Warenkorb (2)">Korb (2)</button>
@@ -451,7 +451,7 @@
         <aside class="ml-left-rail" id="rail-06">
           <div style="width:100%;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;padding-inline:0.2rem;">
-              <a href="./startseite.html" class="home-brand" style="gap:0.35rem;">
+              <a href="./index.html" class="home-brand" style="gap:0.35rem;">
                 <strong style="font-size:1.35rem;">J’s</strong>
                 <span class="rail-label">3D Studio</span>
               </a>
@@ -486,7 +486,7 @@
       labBar.classList.add('is-top-docked');
       html = `
         <div class="wrap" style="padding-top:0.65rem;display:flex;justify-content:space-between;align-items:center;">
-          <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
+          <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
           <span class="mono" style="font-size:0.7rem;color:var(--text-gold);">↓ SPATIAL DOCK UNTEN AM BILDSCHIRMRAND</span>
         </div>
         <nav class="ml-bottom-dock-wrap" aria-label="Spatial Bottom Dock">
@@ -503,7 +503,7 @@
       html = `
         <header class="home-nav-wrap">
           <div class="home-nav s-glass">
-            <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>3D Studio</span></a>
+            <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>3D Studio</span></a>
             <button type="button" class="icon-pill" data-open-cmd style="flex:1;min-width:0;max-width:420px;overflow:hidden;justify-content:space-between;padding:0.44rem 0.78rem;">
               <span style="color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔍 Suchen<span class="lab-hide-sm"> oder direkt springen…</span></span>
               <span class="mono" style="font-size:0.66rem;color:var(--text-gold);border:1px solid var(--border-gold);padding:0.08rem 0.36rem;border-radius:6px;flex-shrink:0;">⌘K</span>
@@ -521,7 +521,7 @@
         <div class="ml-promo-bar">❄ Advent-Special 2026 · Kostenlose Bodengravur &amp; Gratis-Versand ab 120 € · 100 % markenfreie Eigenentwürfe</div>
         <header class="ml-bar-full">
           <div class="ml-bar-inner">
-            <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
+            <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
             <nav class="home-links">
               <button type="button" class="home-link is-active" data-nav-toast="Startseite">Startseite</button>
               <div class="ml-dd-wrap">
@@ -558,7 +558,7 @@
       html = `
         <header class="home-nav-wrap">
           <div class="home-nav s-glass">
-            <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
+            <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
             <div class="home-controls">
               <button type="button" class="home-link lab-hide-sm" data-nav-toast="Advent-Special">Advent</button>
               <button type="button" class="home-link lab-hide-sm" data-nav-toast="Online-Shop">Shop</button>
@@ -603,7 +603,7 @@
     } else if (id === 11) {
       html = `
         <header class="ml-radial-stage">
-          <a href="./startseite.html" class="home-brand s-glass" style="padding:0.5rem 1.05rem;border-radius:999px;border:1px solid var(--border-gold);">
+          <a href="./index.html" class="home-brand s-glass" style="padding:0.5rem 1.05rem;border-radius:999px;border:1px solid var(--border-gold);">
             <strong>Jenny’s</strong><span>3D Studio</span>
           </a>
           <div class="ml-radial-wrap">
@@ -620,7 +620,7 @@
       html = `
         <header class="home-nav-wrap">
           <div class="home-nav s-glass">
-            <a href="./startseite.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
+            <a href="./index.html" class="home-brand"><strong>Jenny’s</strong><span>3D Druckparadies</span></a>
             <nav class="home-links">
               <button type="button" class="home-link is-active" data-nav-toast="Startseite">Startseite</button>
               <button type="button" class="home-link" data-toggle-ov="mega-12">Kollektion ▾</button>

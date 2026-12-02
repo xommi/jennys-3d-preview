@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="de" data-mode="light">
+<html lang="de" data-mode="dark" data-edition="v2" data-season="winter">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jenny’s 3D Druckparadies — 40 fertige 2026 Website-Designs (Flash, Making-of, Light &amp; Dark)</title>
+  <title>Jenny’s 3D Druckparadies — Premium 3D Design Studio &amp; Online-Atelier</title>
   <meta
     name="description"
-    content="40 komplett aufgebaute, mehrseitige 2026 Website-Designs inkl. Flash-Animationen, Live-3D-Druck-Simulation und Making-of Beispielen strikt in Pure White, Pearl White, Champagne Gold, Premium Magenta und Carbon Black."
+    content="Jenny's 3D Druckparadies: Skulpturale 3D-Objekte, Lichtdesign, personalisierte Geschenke mit Bodengravur und 0,08 mm Präzisionsdruck im Carbon-Dark Liquid-Glass Design mit Silber-, Gold- & Magenta-Akzenten."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,119 +15,546 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles/brand-tokens.css" />
-  <link rel="stylesheet" href="./styles/gallery.css" />
+  <link rel="stylesheet" href="./styles/websites.css" />
+  <link rel="stylesheet" href="./styles/v2-liquid-couture.css" />
+  <link rel="stylesheet" href="./styles/studio-2026.css" />
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"></div>
+  <!-- Upgraded 3-Layer Silver Snow Crystals & Gold Sparkles Canvas -->
+  <canvas id="home-fx-canvas" aria-hidden="true"></canvas>
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true"></div>
+  <div class="site-ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--gold"></div>
+    <div class="ambient-orb ambient-orb--magenta"></div>
+  </div>
 
-  <!-- Top Sticky Liquid Glass Header -->
-  <header class="top-header">
-    <div class="header-pill glass">
-      <a href="#top" class="brand">
-        <span class="brand-name">Jenny’s</span>
-        <span class="brand-line" aria-hidden="true"></span>
-        <span class="brand-tag">3D Druckparadies · 40 Webseiten</span>
-      </a>
+  <!-- 1. Approved 3+9 Flagship Header: Dark Silver-Gold Promo + Live Clock (with Seconds) + Live Search + Dropdowns -->
+  <header class="studio-header" id="studio-header" data-nav-page="home">
+    <div class="sn-promo">
+      <div class="sn-promo-inner">
+        <span class="sn-promo-msg">❄ Advent-Special 2026 · Gratis-Bodengravur · Versandkostenfrei ab 120 € <span class="sn-promo-extra">· 100 % markenfreie Eigenentwürfe</span></span>
+        <div class="sn-promo-right">
+          <span class="sn-xmas-pill" id="sn-xmas-days">🎄 Advent 2026</span>
+          <span class="sn-clock-pill" id="sn-live-clock" aria-live="off">--.--.---- · --:--:--</span>
+        </div>
+      </div>
+    </div>
+    <div class="sn-glass-shell">
+      <div class="sn-tier1">
+        <a href="./index.html" class="home-brand">
+          <strong>Jenny’s</strong>
+          <span>3D Druckparadies</span>
+        </a>
 
-      <div class="header-controls">
-        <div class="mode-switch" role="group" aria-label="Light oder Dark Mode">
-          <button type="button" id="mode-light-btn" aria-pressed="true">☀ Light</button>
-          <button type="button" id="mode-dark-btn" aria-pressed="false">☾ Dark</button>
+        <div class="sn-search-wrap">
+          <span class="sn-search-ico" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="studio-live-search"
+            class="sn-search-input"
+            placeholder="Suche z. B. 3D-Designer, Adventskranz, Vase, Lithophan, X2D…"
+            aria-label="Produkte und Themen durchsuchen"
+            autocomplete="off"
+          />
+          <div class="sn-search-results" id="studio-search-results" role="listbox" aria-label="Suchtreffer"></div>
         </div>
 
-        <button type="button" class="fav-open-btn" id="open-fav-btn">
-          <span>Favoriten</span>
-          <span class="fav-badge" id="fav-count-badge">0</span>
-        </button>
+        <div class="home-controls">
+          <button type="button" class="icon-pill season-pill is-winter" id="season-toggle-btn" title="Weihnachts-Design / Silber & Gold / Aus umschalten">🎄 Weihnacht</button>
+          <button type="button" class="icon-pill cart-pill" id="open-cart-btn">Korb (<span data-cart-count>1</span>)</button>
+          <button type="button" class="icon-pill mobile-menu-btn" id="open-mobile-btn" aria-label="Menü öffnen">☰</button>
+        </div>
+      </div>
+
+      <div class="sn-tier2">
+        <div class="sn-tier2-inner">
+          <nav class="sn-nav-row" aria-label="Hauptnavigation">
+            <a href="./index.html" class="home-link is-active">Startseite</a>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-designer" aria-expanded="false">✦ 3D-Designer ▾</button>
+              <div class="sn-dd-pop" id="dd-designer">
+                <a href="./3d-designer.html?preset=adventskranz" class="sn-dd-item"><strong>🎄 Adventskranz-Designer</strong><span>Ring, Welle, 4er-Balken &amp; 4× Steck-Segmente</span></a>
+                <a href="./3d-designer.html?preset=vase" class="sn-dd-item"><strong>🏺 Spiral-Vasen Studio</strong><span>Skulpturale Rillen, Twist &amp; Gold-Rand</span></a>
+                <a href="./3d-designer.html?preset=plakette" class="sn-dd-item"><strong>🏷 3D-Plakette &amp; Anhänger</strong><span>Echter 3D-Schriftzug mit Wunschtext</span></a>
+                <a href="./3d-designer.html?preset=leuchte" class="sn-dd-item"><strong>💡 LED-Leuchte &amp; Foto-Lithophan</strong><span>Eigenes Foto als leuchtender 3D-Schirm</span></a>
+                <a href="./3d-designer.html?preset=frei&amp;mode=pro" class="sn-dd-item"><strong>🛠 Jenny Profi-CAD Software</strong><span>Freier 3D-Baukasten · STL/3MF · X2D Queue</span></a>
+              </div>
+            </div>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-shop" aria-expanded="false">Online-Shop ▾</button>
+              <div class="sn-dd-pop" id="dd-shop">
+                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="all"><strong>Alle Bestseller (6)</strong><span>Komplette Atelier-Vorschau</span></a>
+                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Vasen"><strong>Vasen &amp; Skulpturen</strong><span>ab 89 € · 0,08 mm Spiraldruck</span></a>
+                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Lichtobjekte"><strong>LED-Lichtobjekte</strong><span>Warmes 2700K Lichtspiel</span></a>
+                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Kunstobjekte"><strong>Kunstobjekte &amp; Geschenke</strong><span>Limitierte Magenta- &amp; Gold-Editionen</span></a>
+                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Carbon Edition"><strong>Carbon PA-CF Edition</strong><span>Tiefmatt &amp; hitzebeständig</span></a>
+              </div>
+            </div>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-advent" aria-expanded="false">❄ Advent &amp; 3D-Welt ▾</button>
+              <div class="sn-dd-pop" id="dd-advent">
+                <a href="./advent-und-3d-welt.html#advent-kollektion" class="sn-dd-item"><strong>❄ Advent-Beispiele (6)</strong><span>LED-Kranz, 24er Kalender, Leuchttanne &amp; Sterne</span></a>
+                <a href="./advent-und-3d-welt.html#moeglichkeiten" class="sn-dd-item"><strong>Was 3D-Druck alles kann</strong><span>Wohnen, Alltag, Organizer &amp; Ersatzteile</span></a>
+                <a href="./advent-und-3d-welt.html#x2d-atelier" class="sn-dd-item"><strong>Bambu Lab X2D Berater</strong><span>Dual-Nozzle, 256 mm Bauraum &amp; 65 °C Kammer</span></a>
+                <a href="./advent-und-3d-welt.html#markenrecht" class="sn-dd-item"><strong>100 % Markenrechtsschutz</strong><span>Eigene Designs · Keine Fremdlogos</span></a>
+              </div>
+            </div>
+
+            <a href="#atelier-blick" class="home-link">Wie es entsteht</a>
+
+            <div class="sn-dd-wrap">
+              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-custom" aria-expanded="false">Sonderanfertigung ▾</button>
+              <div class="sn-dd-pop is-right" id="dd-custom">
+                <a href="#sonderanfertigung" class="sn-dd-item"><strong>Wunschmaß &amp; Kleinserie</strong><span>Individuelle Farb- &amp; Gravur-Anfrage</span></a>
+                <a href="./advent-und-3d-welt.html#anfrage-check" class="sn-dd-item"><strong>Auftragsdruck &amp; Rechte-Check</strong><span>Eigene STL-Datei rechtssicher prüfen lassen</span></a>
+                <a href="./headertest.html" class="sn-dd-item"><strong>Headertest 2026 (4 Spatial Header)</strong><span>3D-CoreXY Drucker &amp; 30 Header-Ideen</span></a>
+                <a href="./menue-ideen.html" class="sn-dd-item"><strong>Menü-Ideen Labor (12 Menüs)</strong><span>Klassisches Header-Vergleichslabor</span></a>
+              </div>
+            </div>
+          </nav>
+
+          <span class="sn-tier2-badge">✓ BAMBU LAB X2D · J3D STUDIO · 100 % MARKENFREI</span>
+        </div>
       </div>
     </div>
   </header>
 
+  <!-- Delicate Boutique Liquid-Silver, Champagne-Gold & Magenta Christmas Fairy-Light Garland -->
+  <div class="xmas-garland" aria-hidden="true">
+    <svg viewBox="0 0 1440 30" preserveAspectRatio="xMidYMin slice">
+      <defs>
+        <filter id="xmasGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="2.8" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <path d="M0,2 Q120,24 240,4 T480,4 T720,4 T960,4 T1200,4 T1440,2" fill="none" stroke="rgba(212,222,238,0.52)" stroke-width="1.25" />
+      <g filter="url(#xmasGlow)">
+        <circle class="xmas-bulb b1" cx="72" cy="11" r="3.3" fill="#E6EEF9" />
+        <circle class="xmas-bulb b2" cx="152" cy="15" r="3.5" fill="#F44A98" />
+        <circle class="xmas-bulb b3" cx="240" cy="7" r="3" fill="#E9D4A2" />
+        <circle class="xmas-bulb b4" cx="330" cy="15" r="3.6" fill="#F4F8FF" />
+        <circle class="xmas-bulb b1" cx="410" cy="12" r="3.2" fill="#DFBE78" />
+        <circle class="xmas-bulb b2" cx="480" cy="7" r="3.3" fill="#F44A98" />
+        <circle class="xmas-bulb b3" cx="565" cy="15" r="3.6" fill="#E6EEF9" />
+        <circle class="xmas-bulb b4" cx="655" cy="13" r="3.1" fill="#E9D4A2" />
+        <circle class="xmas-bulb b1" cx="720" cy="7" r="3.5" fill="#F4F8FF" />
+        <circle class="xmas-bulb b2" cx="805" cy="15" r="3.4" fill="#F44A98" />
+        <circle class="xmas-bulb b3" cx="890" cy="13" r="3.1" fill="#E6EEF9" />
+        <circle class="xmas-bulb b4" cx="960" cy="7" r="3.4" fill="#DFBE78" />
+        <circle class="xmas-bulb b1" cx="1045" cy="15" r="3.5" fill="#F4F8FF" />
+        <circle class="xmas-bulb b2" cx="1130" cy="13" r="3.3" fill="#F44A98" />
+        <circle class="xmas-bulb b3" cx="1200" cy="7" r="3.3" fill="#E9D4A2" />
+        <circle class="xmas-bulb b4" cx="1290" cy="15" r="3.5" fill="#E6EEF9" />
+        <circle class="xmas-bulb b1" cx="1372" cy="11" r="3.2" fill="#F4F8FF" />
+      </g>
+    </svg>
+  </div>
+
   <main id="top">
-    <!-- Hero Intro & Strict 5-Color Swatch Proof -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="eyebrow">40 Fertige 2026 Webseiten · Flash · Wie es entsteht · Echtes 7-Seiten-Menü</span>
-          <h1>40 fertige <em>2026 Webseiten</em> inkl. Flash &amp; Making-of.</h1>
-          <p class="hero-sub">
-            Alle <strong>20 bisherigen Designs (01–20)</strong> plus <strong>20 brandneue Flash-, Kinetic- &amp; Making-of-Webseiten (21–40)</strong>!
-            Jede Webseite besitzt ein echtes <strong>7-Seiten-Menü</strong>, <strong>Liquid-Glass-Mega-Menü</strong>,
-            <strong>Vollbild-Menü (☰)</strong>, <strong>Live-3D-Druck-Simulation</strong> und reale
-            <strong>„Wie es entsteht“-Beispiele</strong> — strikt in deinen <strong>5 Farben</strong> mit Light &amp; Dark Mode.
-          </p>
-          <div style="display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.35rem;">
-            <a href="./testseite-2.html" class="btn-open">✨ Testseite 2 — Liquid Glass (41–80) →</a>
-            <a href="./winter-effekte.html" class="btn-star" style="text-decoration: none; padding: 0.62rem 1.15rem;">❄ Aufbau-Beispiele &amp; Winter-Schnee →</a>
-            <a href="./site.html?id=26&page=entstehung" class="btn-star" style="text-decoration: none; padding: 0.62rem 1.15rem;">Wie ein 3D-Objekt entsteht →</a>
+    <!-- 2. Spatial Liquid-Glass Bento Hero (Konzept A) -->
+    <section class="home-hero">
+      <div class="wrap">
+        <div class="bento-hero">
+          <!-- Main Hero Liquid Glass Card -->
+          <div class="bento-primary flash-shimmer">
+            <img src="./assets/liquid-glass-gold-hero.jpg" alt="Jenny's 3D Druckparadies Skulptur auf Liquid Glass" id="hero-main-img" />
+            <div class="veil"></div>
+            <div class="bento-hero-card s-glass fx-tilt">
+              <span class="s-eyebrow" id="hero-eyebrow">Premium 3D Design Studio · 0,08 mm Handfinish</span>
+              <h1>Skulpturale 3D-Kunst in <em>Gold, Weiß &amp; Magenta.</em></h1>
+              <p>
+                Fein geschichtete Vasen, leuchtende Wohnobjekte und personalisierte Geschenke —
+                entworfen und im Atelier auf 0,08 mm präzisionsgedruckt.
+              </p>
+              <div class="hero-btns">
+                <a href="./3d-designer.html" class="s-btn-primary" style="text-decoration:none;">✦ 3D-Designer starten →</a>
+                <a href="#bestseller" class="s-btn-secondary" style="text-decoration:none;">Kollektion entdecken</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Bento Stack -->
+          <div class="bento-side">
+            <div class="bento-feature fx-tilt" data-qv-id="couture-trio">
+              <img src="./assets/liquid-glass-magenta-couture.jpg" alt="Couture Glass Console Set" />
+              <div class="bento-feature-foot s-glass">
+                <div>
+                  <span class="mono" style="font-size:0.64rem;color:var(--text-gold);display:block;">HIGHLIGHT 2026</span>
+                  <strong style="font-size:0.96rem;">Couture Console Trio</strong>
+                </div>
+                <button type="button" class="btn-add" data-quick-add="couture-trio">+ 219 €</button>
+              </div>
+            </div>
+
+            <div class="bento-tiles">
+              <a href="./3d-designer.html?preset=adventskranz" class="bento-tile is-gold fx-tilt">
+                <span class="mono" style="font-size:0.64rem;opacity:0.88;letter-spacing:0.12em;">NEU · LIVE 3D</span>
+                <strong>J3D Studio</strong>
+                <span style="font-size:0.75rem;opacity:0.92;">Eigenes 3D-Design · STL &amp; 3MF</span>
+              </a>
+              <a href="#farbwelt" class="bento-tile is-magenta fx-tilt">
+                <span class="mono" style="font-size:0.64rem;opacity:0.88;letter-spacing:0.12em;">MARKENPALETTE</span>
+                <strong>5 Farben</strong>
+                <span style="font-size:0.72rem;line-height:1.35;opacity:0.94;">Pure &amp; Pearl · Gold · Magenta · Carbon</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        <aside class="palette-card glass" aria-label="Deine 5 Markenfarben">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span class="eyebrow">Deine 5 Farben</span>
-            <span class="mono" style="font-size: 0.7rem; color: var(--text-muted);">40 Designs · Light/Dark</span>
+        <!-- Festive Christmas Countdown & Advent Direct-Link Ribbon (visible in Weihnacht mode) -->
+        <div class="xmas-ribbon s-glass">
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <span style="font-size:1.15rem;">🎄</span>
+            <div>
+              <strong style="display:block;font-size:0.9rem;">Weihnachts-Atelier 2026 · Eigenen Adventskranz in 3D gestalten</strong>
+              <span style="font-size:0.78rem;color:var(--text-muted);">LED-Adventskränze, Spiral-Vasen &amp; Foto-Lithophane — live in 3D entwerfen, 100 % markenfrei für den Bambu Lab X2D.</span>
+            </div>
           </div>
-          <div class="palette-strip">
-            <div class="p-dot"><span style="background: #FFFFFF;"></span><small>Pure White</small></div>
-            <div class="p-dot"><span style="background: #F6F4EF;"></span><small>Pearl White</small></div>
-            <div class="p-dot"><span style="background: linear-gradient(135deg,#e5d1a3,#c8a45d);"></span><small>Champagne</small></div>
-            <div class="p-dot"><span style="background: linear-gradient(135deg,#d61f71,#b8155e);"></span><small>Magenta</small></div>
-            <div class="p-dot"><span style="background: #111215;"></span><small>Carbon Black</small></div>
+          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <span class="xmas-ribbon-timer">⏳ <span id="xmas-countdown-full">-- T · -- Std · -- Min · -- Sek</span></span>
+            <a href="./3d-designer.html?preset=adventskranz" class="s-btn-primary" style="text-decoration:none;padding:0.55rem 1.15rem;font-size:0.8rem;">✦ Adventskranz entwerfen →</a>
           </div>
-          <p style="margin: 0; font-size: 0.79rem; color: var(--text-muted);">
-            Tipp: Filtere unten direkt auf <strong>NEU: Flash 2026 (21–35)</strong> oder
-            <strong>NEU: Wie es entsteht (26–40)</strong>!
-          </p>
-        </aside>
-      </div>
-    </section>
+        </div>
 
-    <!-- Style Filter Bar -->
-    <section class="filter-bar">
-      <div class="container">
-        <div class="filter-shell glass">
-          <div class="filter-tabs" role="tablist">
-            <button type="button" class="filter-tab is-active" data-group="all">Alle 40 Webseiten</button>
-            <button type="button" class="filter-tab" data-group="flash">NEU: Flash 2026 (10)</button>
-            <button type="button" class="filter-tab" data-group="making">NEU: Wie es entsteht &amp; Vision (10)</button>
-            <button type="button" class="filter-tab" data-group="glass">Liquid Glass (5)</button>
-            <button type="button" class="filter-tab" data-group="couture">Luxus &amp; Couture (5)</button>
-            <button type="button" class="filter-tab" data-group="shop">Shop &amp; Konfigurator (5)</button>
-            <button type="button" class="filter-tab" data-group="arch">Architektur (5)</button>
-            <button type="button" class="filter-tab" data-group="favs">Nur Favoriten</button>
+        <!-- Integrated J3D Studio 3D-Designer Launch Strip -->
+        <div class="s-glass" style="margin-top:0.9rem;padding:1.15rem 1.35rem;border-radius:24px;border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+          <div style="max-width:56ch;">
+            <span class="s-eyebrow">J3D Studio · Kunden-Konfigurator &amp; Jenny Profi-CAD</span>
+            <h2 style="margin:0.25rem 0 0.35rem;font-family:var(--site-display-font);font-size:clamp(1.45rem,2.4vw,2rem);line-height:1.1;">
+              Entwirf dein 3D-Unikat direkt im Browser — druckfertig für den Bambu Lab X2D.
+            </h2>
+            <p style="margin:0;font-size:0.83rem;color:var(--text-muted);">
+              Wähle aus sicheren Vorlagen oder wechsle in den <strong>Jenny Profi-CAD Modus</strong> mit freiem 3D-Baukasten, Grafik-/Foto-zu-3D, 4-Stufen-Markenrechtsschutz, Überhang-Check und echtem <strong>.STL / Mehrfarb-.3MF</strong>-Export.
+            </p>
           </div>
-          <span class="filter-count" id="filter-count">40 von 40 Webseiten</span>
+          <div style="display:flex;flex-wrap:wrap;gap:0.48rem;align-items:center;">
+            <a href="./3d-designer.html?preset=adventskranz" class="icon-pill" style="text-decoration:none;">🎄 Adventskranz</a>
+            <a href="./3d-designer.html?preset=vase" class="icon-pill" style="text-decoration:none;">🏺 Spiral-Vase</a>
+            <a href="./3d-designer.html?preset=plakette" class="icon-pill" style="text-decoration:none;">🏷 3D-Plakette</a>
+            <a href="./3d-designer.html?preset=leuchte" class="icon-pill" style="text-decoration:none;">💡 Foto-Lithophan</a>
+            <a href="./3d-designer.html?preset=frei&amp;mode=pro" class="s-btn-primary" style="text-decoration:none;padding:0.55rem 1.1rem;font-size:0.8rem;">🛠 Jenny Profi-CAD →</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 40 Complete Website Cards -->
-    <section class="container">
-      <div class="sites-grid" id="sites-grid"></div>
+    <!-- 3. 4-Kacheln Kategorie-Einstieg -->
+    <section class="page-sec" style="padding-top:1.2rem;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="s-eyebrow">Direkt einsteigen</span>
+            <h2>Vier Welten aus Jenny’s 3D-Atelier</h2>
+          </div>
+        </div>
+
+        <div class="cat-grid">
+          <button type="button" class="cat-card fx-tilt" data-jump-cat="Vasen">
+            <img src="./assets/hero-sculpture.jpg" alt="Vasen & Skulpturen" />
+            <div class="cat-card-pill s-glass">
+              <div><strong>Vasen &amp; Skulpturen</strong><span>ab 89 € · Pearl &amp; Gold</span></div>
+              <span>→</span>
+            </div>
+          </button>
+
+          <button type="button" class="cat-card fx-tilt" data-jump-cat="Lichtobjekte">
+            <img src="./assets/product-lamp.jpg" alt="Lichtobjekte" />
+            <div class="cat-card-pill s-glass">
+              <div><strong>Lichtobjekte</strong><span>ab 149 € · Magenta Glow</span></div>
+              <span>→</span>
+            </div>
+          </button>
+
+          <button type="button" class="cat-card fx-tilt" data-jump-cat="Kunstobjekte">
+            <img src="./assets/winter-sculpture-snow.jpg" alt="Geschenke & Editionen" />
+            <div class="cat-card-pill s-glass">
+              <div><strong>Geschenke &amp; Gravur</strong><span>Gratis Boden-Monogramm</span></div>
+              <span>→</span>
+            </div>
+          </button>
+
+          <button type="button" class="cat-card fx-tilt" data-jump-cat="Carbon Edition">
+            <img src="./assets/product-carbon.jpg" alt="Carbon Edition & Auftragsdruck" />
+            <div class="cat-card-pill s-glass">
+              <div><strong>Carbon &amp; Auftragsdruck</strong><span>PA-CF · Eigene STL-Datei</span></div>
+              <span>→</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Kuratierte Bestseller 2026 (mit Live 5-Farben-Swatches & Schnellansicht) -->
+    <section class="page-sec" id="bestseller">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="s-eyebrow">Online-Shop Vorschau</span>
+            <h2>Bestseller aus dem Atelier</h2>
+          </div>
+          <div class="cat-pills" id="home-cat-pills">
+            <button type="button" class="cat-pill is-active" data-hcat="all">Alle (6)</button>
+            <button type="button" class="cat-pill" data-hcat="Vasen">Vasen</button>
+            <button type="button" class="cat-pill" data-hcat="Lichtobjekte">Lichtobjekte</button>
+            <button type="button" class="cat-pill" data-hcat="Kunstobjekte">Kunstobjekte</button>
+            <button type="button" class="cat-pill" data-hcat="Carbon Edition">Carbon Edition</button>
+          </div>
+        </div>
+
+        <div class="shop-grid" id="home-products-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Interaktiver Blick hinter die Kulissen (CAD ↔ Original Slider + Live Gravur) -->
+    <section class="page-sec" id="atelier-blick">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="s-eyebrow">Wie dein Unikat entsteht</span>
+            <h2>Vom digitalen 3D-Netz zur echten Skulptur</h2>
+          </div>
+          <span class="mono" style="font-size:0.74rem;color:var(--text-gold);">GOLD-LINIE ZIEHEN ZUM VERGLEICHEN ↔</span>
+        </div>
+
+        <div class="atelier-split">
+          <!-- Interactive CAD vs Printed Sculpture Curtain -->
+          <div class="cad-reveal-box" data-cad-reveal style="--cad-split:50%;min-height:460px;">
+            <div class="cad-reveal-layer"><img src="./assets/hero-sculpture.jpg" alt="Gedruckte Aura Spiral Vase" /></div>
+            <div class="cad-reveal-layer cad-reveal-top"><img src="./assets/making-cad.jpg" alt="Parametrischer CAD-Entwurf" /></div>
+            <span class="cad-reveal-tag" style="left:1rem;">01 · CAD-ENTWURF</span>
+            <span class="cad-reveal-tag" style="right:1rem;">02 · 0,08 MM ORIGINAL</span>
+            <div class="cad-reveal-line"><div class="cad-reveal-knob">↔</div></div>
+            <input type="range" class="cad-reveal-input" min="10" max="90" value="50" aria-label="CAD-Entwurf und fertiges Original vergleichen" />
+          </div>
+
+          <!-- Atelier Process + Compact Live Engraving Tester -->
+          <div class="atelier-panel s-glass">
+            <div>
+              <span class="s-eyebrow">4 Schritte im Atelier</span>
+              <h3 style="margin:0.35rem 0 0.9rem;font-family:var(--site-display-font);font-size:1.85rem;">Handwerk trifft Präzision</h3>
+              <div class="mini-steps">
+                <div class="mini-step"><b>01 ENTWURF</b><strong>Parametrisches CAD</strong><span>Jede Welle wird für sanfte Lichtreflexe modelliert.</span></div>
+                <div class="mini-step"><b>02 SLICING</b><strong>Nahtloser Spiralpfad</strong><span>3.000 Mikroschichten ganz ohne Z-Naht.</span></div>
+                <div class="mini-step"><b>03 DRUCK</b><strong>Klimatisierte Kammer</strong><span>210–260 °C Extrusion für perfekte Maßhaltigkeit.</span></div>
+                <div class="mini-step"><b>04 FINISH</b><strong>Gold &amp; Gravur</strong><span>Handkontrolle, Gold-Akzent &amp; Pearl-Box.</span></div>
+              </div>
+            </div>
+
+            <div style="display:grid;gap:0.65rem;padding-top:0.8rem;border-top:1px solid var(--border-line);">
+              <span style="font-size:0.78rem;font-weight:600;">Gratis Bodengravur direkt ausprobieren:</span>
+              <div class="engrave-plaque" id="home-engrave-out" style="min-height:82px;font-size:1.35rem;padding:0.8rem;">Jenny’s · Edition 2026</div>
+              <input type="text" id="home-engrave-in" class="contact-field" maxlength="30" value="Jenny’s · Edition 2026" aria-label="Wunschgravur testen" placeholder="Name, Datum oder Gruß eingeben…" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Deine 5 Markenfarben + Vertrauen -->
+    <section class="page-sec" id="farbwelt">
+      <div class="wrap">
+        <div class="palette-showcase s-glass">
+          <div>
+            <span class="s-eyebrow">Deine kuratierte 5-Farben-Welt</span>
+            <h2 style="margin:0.45rem 0 0.7rem;font-family:var(--site-display-font);font-size:clamp(1.9rem,3.4vw,2.85rem);line-height:1.06;">
+              Fünf fein abgestimmte Atelier-Filamente.
+            </h2>
+            <p id="mat-detail-text" style="margin:0 0 1.2rem;font-size:0.9rem;color:var(--text-muted);">
+              <strong>Pearl White Silk (215 °C):</strong> Porzellanartiger Perlmutt-Schimmer — der harmonische Grundton für Vasen, Lichtobjekte und Hochzeitsgeschenke.
+            </p>
+            <div class="cfg-metrics">
+              <div><strong id="mat-temp" style="color:var(--text-gold);">215 °C</strong><span>Drucktemp.</span></div>
+              <div><strong id="mat-finish" style="color:var(--text-magenta);">Seidenmatt</strong><span>Oberfläche</span></div>
+              <div><strong id="mat-type">PLA Silk</strong><span>Material</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="color-pills-grid" id="home-color-pills">
+              <button type="button" class="color-chip-btn" data-hmat="pure">
+                <span class="color-chip-dot" style="background:#FFFFFF;"></span><small>Pure White</small>
+              </button>
+              <button type="button" class="color-chip-btn is-active" data-hmat="pearl">
+                <span class="color-chip-dot" style="background:#F6F4EF;"></span><small>Pearl White</small>
+              </button>
+              <button type="button" class="color-chip-btn" data-hmat="gold">
+                <span class="color-chip-dot" style="background:linear-gradient(135deg,#e5c680,#b58d3f);"></span><small>Champagne</small>
+              </button>
+              <button type="button" class="color-chip-btn" data-hmat="magenta">
+                <span class="color-chip-dot" style="background:linear-gradient(135deg,#e0247a,#b8155e);"></span><small>Magenta</small>
+              </button>
+              <button type="button" class="color-chip-btn" data-hmat="carbon">
+                <span class="color-chip-dot" style="background:#111215;"></span><small>Carbon</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="trust-strip">
+          <div class="trust-box s-glass"><strong>0,08 mm</strong><span>Feinste Atelier-Schichthöhe ohne sichtbare Nähte</span></div>
+          <div class="trust-box s-glass"><strong>0 € Gravur</strong><span>Persönliches Boden-Monogramm auf Wunsch inklusive</span></div>
+          <div class="trust-box s-glass"><strong>3–5 Tage</strong><span>Sorgfältige Fertigung &amp; Handfinish in Deutschland</span></div>
+          <div class="trust-box s-glass"><strong>Pearl-Box</strong><span>Bruchsicher verpackt mit nummerierter Echtheitskarte</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Gold Light / Carbon Dark Signature Band: Kundenstimme & Sonderanfertigung -->
+    <section class="page-sec" id="sonderanfertigung">
+      <div class="wrap">
+        <div class="v2-signature-band">
+          <div>
+            <div style="color:var(--text-gold);letter-spacing:0.22em;font-size:0.9rem;">★★★★★</div>
+            <blockquote>
+              „Man glaubt kaum, dass diese Vasen 3D-gedruckt sind — das seidige Pearl White mit dem Champagne-Gold-Rand sieht aus wie aus einer Mailänder Designgalerie.“
+            </blockquote>
+            <div class="mono" style="margin-top:1rem;font-size:0.74rem;color:var(--text-gold);">CLARA V. · INNENARCHITEKTIN · VERIFIZIERTER KAUF</div>
+          </div>
+
+          <div class="v2-sig-card">
+            <span class="s-eyebrow">Wunschmaß oder eigene 3D-Datei?</span>
+            <h3 style="margin:0.45rem 0;font-family:var(--site-display-font);font-size:1.7rem;">Individuelles Projekt anfragen</h3>
+            <p style="margin:0 0 1rem;font-size:0.84rem;color:var(--text-muted);">
+              Ob Hochzeitsdeko, personalisierte Geschenke oder Kleinserie in deinen 5 Markenfarben — schreib uns kurz deine Idee.
+            </p>
+            <form id="home-quick-inquiry" style="display:grid;gap:0.6rem;">
+              <input type="email" required class="contact-field" placeholder="deine@email.de" aria-label="E-Mail-Adresse" />
+              <input type="text" required class="contact-field" placeholder="Kurze Idee (z. B. 10 Vasen in Pearl & Gold)" aria-label="Projektidee" />
+              <button type="submit" class="s-btn-primary" style="width:100%;">Unverbindlich anfragen →</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Transparent Build-Step Indicator -->
+        <div class="roadmap-bar s-glass">
+          <span><strong>Ausbau-Fortschritt deiner Website:</strong> Wir bauen sauber Seite für Seite!</span>
+          <div class="roadmap-pills">
+            <span class="rm-pill is-done">✓ 01 Startseite (Fertig)</span>
+            <span class="rm-pill">02 Online-Shop</span>
+            <a href="./3d-designer.html" class="rm-pill is-done" style="text-decoration:none;">✓ 03 3D-Designer (LIVE)</a>
+            <span class="rm-pill">04 Wie es entsteht</span>
+            <span class="rm-pill">05 Kontakt &amp; Rechtliches</span>
+            <span class="rm-pill">06 Warenverwaltung</span>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- Favorites Drawer -->
-  <div class="drawer-bg" id="fav-backdrop"></div>
-  <aside class="fav-drawer glass" id="fav-drawer" role="dialog" aria-modal="true" aria-label="Favorisierte Webseiten">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
+  <!-- 8. Clean Production Footer -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
       <div>
-        <span class="eyebrow">Deine Favoriten</span>
-        <h2 style="margin: 0.2rem 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem;">Ausgewählte Webseiten</h2>
+        <div class="home-brand" style="margin-bottom:0.65rem;">
+          <strong>Jenny’s</strong><span>3D Druckparadies</span>
+        </div>
+        <p style="margin:0;color:var(--text-muted);font-size:0.84rem;max-width:34ch;">
+          Premium 3D Design Studio — skulpturale Wohnobjekte, Lichtdesign &amp; personalisierte Geschenke in Pure White, Pearl White, Champagne Gold, Premium Magenta &amp; Carbon Black.
+        </p>
       </div>
-      <button type="button" class="btn-star" id="close-fav-btn">✕</button>
+      <div>
+        <h4>Shop &amp; Studio</h4>
+        <a href="./3d-designer.html" style="display:block;color:var(--text-gold);font-weight:600;margin-bottom:0.42rem;text-decoration:none;">✦ 3D-Designer (J3D Studio) →</a>
+        <a href="./advent-und-3d-welt.html" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">❄ Advent &amp; 3D-Welt (X2D) →</a>
+        <a href="#bestseller" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Bestseller &amp; Vasen</a>
+        <a href="#atelier-blick" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Wie es entsteht</a>
+        <a href="#sonderanfertigung" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Sonderanfertigung</a>
+      </div>
+      <div>
+        <h4>Rechtliches</h4>
+        <button type="button" data-legal-note="Impressum">Impressum</button>
+        <button type="button" data-legal-note="Datenschutz">Datenschutz</button>
+        <button type="button" data-legal-note="AGB & Widerruf">AGB &amp; Widerrufsrecht</button>
+        <button type="button" data-legal-note="Versand & Zahlung">Versand &amp; Zahlung</button>
+      </div>
+      <div>
+        <h4>Header-Testseite</h4>
+        <a href="./headertest.html" style="display:block;color:var(--text-gold);font-weight:600;margin-bottom:0.42rem;text-decoration:none;">Headertest 2026 (4 Spatial Header) →</a>
+        <a href="./menue-ideen.html" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Menü-Ideen Labor (12 Header) →</a>
+      </div>
     </div>
-    <p style="margin: 0; font-size: 0.83rem; color: var(--text-muted);">
-      Markiere deine Favoriten aus allen 40 Webseiten und kopiere die Nummern direkt in den Chat!
-    </p>
-    <div class="fav-list" id="fav-list"></div>
-    <button type="button" class="btn-open" style="justify-content: center; border: 0;" id="copy-fav-btn">Favoriten kopieren</button>
+  </footer>
+
+  <!-- Mobile Navigation Overlay (with Category Accordions) -->
+  <div class="mobile-sheet" id="mobile-sheet" role="dialog" aria-modal="true" aria-label="Mobiles Menü">
+    <div style="overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="home-brand"><strong>Jenny’s</strong><span>Menü</span></div>
+        <button type="button" class="icon-pill" id="close-mobile-btn">Schließen ✕</button>
+      </div>
+      <div class="mobile-sheet-links">
+        <a href="./index.html" data-close-mobile>01 · Startseite</a>
+        <a href="./3d-designer.html">02 · ✦ 3D-Designer (J3D Studio)</a>
+        <div class="mob-acc-group is-open">
+          <button type="button" class="mob-acc-head" data-mob-acc><span>03 · Online-Shop</span><span>▾</span></button>
+          <div class="mob-acc-body">
+            <a href="#bestseller" data-close-mobile>Alle Bestseller (6)</a>
+            <a href="#atelier-blick" data-close-mobile>Wie es entsteht &amp; Gravur</a>
+            <a href="#farbwelt" data-close-mobile>5 Markenfarben</a>
+          </div>
+        </div>
+        <div class="mob-acc-group">
+          <button type="button" class="mob-acc-head" data-mob-acc><span>04 · ❄ Advent &amp; 3D-Welt</span><span>▾</span></button>
+          <div class="mob-acc-body">
+            <a href="./advent-und-3d-welt.html#advent-kollektion">Advent-Beispiele (6)</a>
+            <a href="./advent-und-3d-welt.html#moeglichkeiten">Was 3D-Druck alles kann</a>
+            <a href="./advent-und-3d-welt.html#x2d-atelier">Bambu Lab X2D Berater</a>
+            <a href="./advent-und-3d-welt.html#markenrecht">100 % Markenrechtsschutz</a>
+          </div>
+        </div>
+        <a href="#sonderanfertigung" data-close-mobile>05 · Sonderanfertigung</a>
+        <a href="./menue-ideen.html">06 · Header-Testseite (12 Menüs)</a>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;padding-top:0.8rem;">
+      <button type="button" class="icon-pill" id="mob-season-btn">🎄 Weihnacht</button>
+    </div>
+  </div>
+
+  <!-- Product Quick-View Glass Lightbox -->
+  <div class="qv-backdrop" id="qv-backdrop" role="dialog" aria-modal="true" aria-label="Produkt Schnellansicht">
+    <div class="qv-modal" id="qv-modal"></div>
+  </div>
+
+  <!-- Interactive Shopping Cart Drawer -->
+  <div class="cart-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer s-glass" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Warenkorb">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <span class="s-eyebrow">Atelier Warenkorb</span>
+        <h2 style="margin:0.2rem 0 0;font-family:var(--site-display-font);font-size:1.65rem;">Deine Auswahl</h2>
+      </div>
+      <button type="button" class="icon-pill" id="close-cart-btn">✕</button>
+    </div>
+
+    <div style="padding:0.7rem 0.85rem;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-line);">
+      <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:0.4rem;">
+        <span id="cart-ship-text">Kostenloser Atelier-Versand freigeschaltet!</span>
+        <strong class="mono" id="cart-ship-pct">100%</strong>
+      </div>
+      <div class="ops-bar" style="margin:0;"><i id="cart-ship-bar" style="width:100%;"></i></div>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div style="padding-top:0.85rem;border-top:1px solid var(--border-line);display:grid;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:0.82rem;color:var(--text-muted);">Gesamtsumme inkl. MwSt.</span>
+        <strong class="mono" style="font-size:1.25rem;" id="cart-total">139,00 €</strong>
+      </div>
+      <button type="button" class="s-btn-primary" style="width:100%;" id="cart-checkout-btn">Zur Kasse (folgt in Schritt 2)</button>
+    </div>
   </aside>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
 
-  <script src="./scripts/designs-data.js"></script>
-  <script src="./scripts/gallery.js"></script>
+  <script src="./scripts/designs-v2-data.js"></script>
+  <script src="./scripts/winter-snow-engine.js"></script>
+  <script src="./scripts/studio-home.js"></script>
+  <script src="./scripts/studio-nav.js"></script>
 </body>
 </html>

@@ -1,19 +1,15 @@
-# Jenny’s 3D Druckparadies
+# Jenny’s 3D Druckparadies — Website & J3D Studio 3D-Designer
 
-Premium 3D Design Studio – Website, Online-Shop, Produktkonfigurator und Warenverwaltung.
+Offizielle Live-Website im **2026 Carbon-Dark Smoked Liquid Glass & Brushed Silver** Design mit integriertem **J3D Studio 3D-Druck-Designer** (für den **Bambu Lab X2D**).
 
-## 80 Fertige Website-Entwürfe auf 2 Testseiten (Light = Gold/Weiß/Magenta · Dark = Carbon Black)
+## Live-Seiten
 
-Alle 80 vollständigen Multi-Page Website-Designs nutzen strikt die 5 Markenfarben:
-- **Pure White** (`#FFFFFF`) & **Pearl White** (`#F6F4EF`)
-- **Champagne Gold** (`#C8A45D` — Hauptakzent im Light Mode auf Testseite 2)
-- **Premium Magenta** (`#B8155E`)
-- **Carbon Black** (`#111215` — Dark Mode)
-
-### Struktur & Steuerung
-
-- **Testseite 1 (`index.html` + `site.html`)** — Designs `#01` bis `#40` (Liquid Glass, Luxus & Couture, Shop & 3D-Konfigurator, Architektur, Flash 2026 & „Wie es entsteht“)
-- **Testseite 2 (`testseite-2.html` + `site-v2.html`)** — 40 brandneue, ultramoderne 2026 Liquid-Glass-Couture Designs (`#41` bis `#80`): Gold-Weiß-Magenta im Light Mode (ohne schwere schwarze Blöcke) & Carbon Black im Dark Mode
-- **Pfeiltasten-Steuerung:** In jedem Design lassen sich alle 40 Entwürfe direkt per **Pfeiltasten `←` / `→`** durchschalten (`D` = Light/Dark umschalten, `F` = Favorit merken)
-- **Echtes 7-Seiten-Menü:** `Startseite`, `Online-Shop`, `3D-Konfigurator`, `Wie es entsteht` (inkl. Live-3D-Drucker-Canvas & CAD-Slider), `Atelier & Farben`, `Warenverwaltung` & `Kontakt`
-- **Assets (`assets/`):** 10 generierte Studio-, Liquid-Glass- & Making-of-Fotografien im 5-Farben-Atelier-Look
+- **Startseite:** `https://xommi.github.io/jennys-3d-preview/` (`index.html`)
+- **3D-Druck-Designer (J3D Studio):** `https://xommi.github.io/jennys-3d-preview/3d-designer.html`
+  - **Kunden-Studio (Geführt)** & **Jenny Profi-CAD Software**
+  - Parametrische Vorlagen (Adventskranz mit 4× Steck-Segmenten, Spiral-Vase, 3D-Plakette, LED-Leuchte & Foto-Lithophan, Stern/Schneeflocke/Möbius) + Freier 3D-Baukasten
+  - 12 markenfreie Atelier-Motive + PNG/JPG/SVG → 3D (Relief, Ausstanzung, Lithophan) inkl. 4-Stufen-Markenrechtsschutz
+  - Echtzeit-Überhang-Check (>45°), Z-Schicht-Vorschau, Bambu Lab X2D 256³ Bauraum-Prüfung, binärer `.STL`- & Mehrfarb-`.3MF`-Export sowie X2D-Druckwarteschlange
+- **Advent & 3D-Welt (X2D & Markenrecht):** `https://xommi.github.io/jennys-3d-preview/advent-und-3d-welt.html`
+- **Headertest 2026 (4 Spatial Header & 30 Ideen):** `https://xommi.github.io/jennys-3d-preview/headertest.html`
+- **Menü-Ideen Labor (12 Header-Varianten):** `https://xommi.github.io/jennys-3d-preview/menue-ideen.html`
