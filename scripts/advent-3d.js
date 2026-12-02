@@ -184,6 +184,7 @@
   function applyMode(mode, save = true, notify = false) {
     currentMode = mode;
     document.documentElement.setAttribute('data-mode', mode);
+    window.JennysWinterFX?.setDark(mode === 'dark');
     if (modeBtn) modeBtn.textContent = mode === 'light' ? '☾ Carbon' : '☀ Gold';
     if (mobModeBtn) mobModeBtn.textContent = mode === 'light' ? '☾ Carbon Dark' : '☀ Gold Light';
     if (save) { try { localStorage.setItem(MODE_KEY, mode); } catch {} }
@@ -196,100 +197,13 @@
   mobModeBtn?.addEventListener('click', () => applyMode(currentMode === 'light' ? 'dark' : 'light', true, true));
 
   /* ==========================================================================
-     Seasonal Winter Snow / Gold Sparkles Canvas
+     Upgraded Seasonal Mode (🎄 Weihnacht · ✦ Gold · ○ Aus) via JennysWinterFX
      ========================================================================== */
-  const fxCanvas = document.getElementById('home-fx-canvas');
-  const ctx = fxCanvas.getContext('2d');
-  let parts = [];
-  let wind = 0, windTarget = 0, lastX = window.innerWidth / 2;
-
-  function resizeFx() {
-    fxCanvas.width = window.innerWidth;
-    fxCanvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resizeFx, { passive: true });
-  resizeFx();
-
-  window.addEventListener('pointermove', (e) => {
-    const dx = e.clientX - lastX;
-    lastX = e.clientX;
-    windTarget = Math.max(-2, Math.min(2, windTarget + dx * 0.012));
-  }, { passive: true });
-
-  function spawnSeason(mode) {
-    parts = [];
-    if (mode === 'off') return;
-    const W = fxCanvas.width, H = fxCanvas.height;
-    const count = mode === 'winter' ? 92 : 38;
-    for (let i = 0; i < count; i++) {
-      const depth = Math.random();
-      const isSnow = mode === 'winter' && Math.random() < 0.72;
-      parts.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: isSnow ? (1.5 + depth * 3.1) : (1.1 + depth * 2.1),
-        depth,
-        isSnow,
-        isMag: !isSnow && Math.random() < 0.22,
-        vy: mode === 'winter' ? (0.4 + depth * 1.05) : -(0.15 + depth * 0.4),
-        vx: (Math.random() - 0.5) * 0.32,
-        ph: Math.random() * Math.PI * 2,
-        sp: 0.013 + Math.random() * 0.017,
-        rot: Math.random() * Math.PI * 2,
-        alpha: mode === 'winter' ? (0.38 + depth * 0.48) : (0.24 + depth * 0.36),
-      });
-    }
-  }
-
-  function tickFx() {
-    const W = fxCanvas.width, H = fxCanvas.height;
-    ctx.clearRect(0, 0, W, H);
-    if (seasonMode !== 'off' && parts.length) {
-      const dark = currentMode === 'dark';
-      wind += (windTarget - wind) * 0.04;
-      windTarget *= 0.94;
-      for (const p of parts) {
-        p.ph += p.sp;
-        p.rot += 0.012;
-        p.x += p.vx + Math.sin(p.ph) * 0.42 + (seasonMode === 'winter' ? wind * (0.4 + p.depth) : 0);
-        p.y += p.vy;
-        if (p.vy > 0 && p.y > H + 14) { p.y = -12; p.x = Math.random() * W; }
-        if (p.vy < 0 && p.y < -14) { p.y = H + 12; p.x = Math.random() * W; }
-        if (p.x > W + 14) p.x = -12;
-        if (p.x < -14) p.x = W + 12;
-
-        if (p.isSnow) {
-          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.1);
-          g.addColorStop(0, `rgba(255,255,255,${p.alpha})`);
-          g.addColorStop(0.55, dark ? `rgba(233,212,162,${p.alpha * 0.42})` : `rgba(200,164,93,${p.alpha * 0.35})`);
-          g.addColorStop(1, 'transparent');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2); ctx.fill();
-        } else {
-          const tw = 0.55 + Math.sin(p.ph * 2.1) * 0.45;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.globalAlpha = p.alpha * tw;
-          ctx.fillStyle = p.isMag ? (dark ? '#F44A98' : '#B8155E') : (dark ? '#F0DAA5' : '#C89E4A');
-          ctx.beginPath();
-          for (let i = 0; i < 8; i++) {
-            const ang = (i * Math.PI) / 4;
-            const rad = i % 2 === 0 ? p.r * 1.9 : p.r * 0.35;
-            if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-          }
-          ctx.closePath(); ctx.fill(); ctx.restore();
-        }
-      }
-    }
-    requestAnimationFrame(tickFx);
-  }
-
   function applySeason(mode, notify = false) {
     seasonMode = mode;
-    spawnSeason(mode);
-    const lbl = mode === 'winter' ? '❄ Winter' : (mode === 'gold' ? '✦ Gold' : '○ Aus');
+    document.documentElement.setAttribute('data-season', mode);
+    window.JennysWinterFX?.setMode(mode);
+    const lbl = mode === 'winter' ? '🎄 Weihnacht' : (mode === 'gold' ? '✦ Gold' : '○ Aus');
     if (seasonBtn) {
       seasonBtn.textContent = lbl;
       seasonBtn.classList.toggle('is-winter', mode === 'winter');
@@ -297,8 +211,8 @@
     if (mobSeasonBtn) mobSeasonBtn.textContent = `Effekt: ${lbl}`;
     if (notify) {
       showToast(mode === 'winter'
-        ? '❄ Winter-Schnee aktiviert'
-        : (mode === 'gold' ? '✦ Dezente Gold-Funken aktiviert' : '○ Saison-Effekte ausgeschaltet'));
+        ? '🎄 Weihnachts-Design & Schneekristalle aktiv!'
+        : (mode === 'gold' ? '✦ Ganzjahres-Design mit Gold-Funken' : '○ Saison-Effekte ausgeschaltet'));
     }
   }
   const SEASON_SEQ = ['winter', 'gold', 'off'];
@@ -308,7 +222,6 @@
   seasonBtn?.addEventListener('click', cycleSeason);
   mobSeasonBtn?.addEventListener('click', cycleSeason);
   applySeason('winter', false);
-  tickFx();
 
   /* ==========================================================================
      Cart Drawer & Quick-View Lightbox

@@ -132,6 +132,53 @@
     searchInp.addEventListener('input', () => renderSearch(searchInp.value));
   }
 
+  /* ---------- Live German Date + Time (with Seconds) & Christmas Countdown ---------- */
+  const clockEl = document.getElementById('sn-live-clock');
+  const xmasBadgeEl = document.getElementById('sn-xmas-days');
+  const xmasFullEl = document.getElementById('xmas-countdown-full');
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+
+  function updateClockAndCountdown() {
+    const now = new Date();
+    const dayName = WEEKDAYS[now.getDay()];
+    const dateStr = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
+    const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+
+    if (clockEl) {
+      clockEl.innerHTML = `<span class="sn-clock-day">${dayName}, </span>${dateStr} · <strong>${timeStr}</strong><span class="sn-clock-day"> Uhr</span>`;
+    }
+
+    // Target: Dec 24, 18:00 local time (rolls over cleanly after Dec 26)
+    let targetYear = now.getFullYear();
+    const dec26End = new Date(targetYear, 11, 26, 23, 59, 59);
+    if (now > dec26End) targetYear += 1;
+    const xmasTarget = new Date(targetYear, 11, 24, 18, 0, 0);
+    const diffMs = xmasTarget.getTime() - now.getTime();
+
+    if (diffMs <= 0) {
+      if (xmasBadgeEl) xmasBadgeEl.textContent = '🎄 Frohe Weihnachten!';
+      if (xmasFullEl) xmasFullEl.textContent = '🎄 Frohe Weihnachten aus Jenny’s 3D-Atelier!';
+    } else {
+      const totalSec = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (xmasBadgeEl) {
+        xmasBadgeEl.textContent = days === 0
+          ? `🎄 Noch ${pad2(hrs)}:${pad2(mins)}:${pad2(secs)} bis Heiligabend`
+          : `🎄 Noch ${days} ${days === 1 ? 'Tag' : 'Tage'} bis Weihnachten`;
+      }
+      if (xmasFullEl) {
+        xmasFullEl.textContent = `${days} T · ${pad2(hrs)} Std · ${pad2(mins)} Min · ${pad2(secs)} Sek`;
+      }
+    }
+  }
+  updateClockAndCountdown();
+  setInterval(updateClockAndCountdown, 1000);
+
   /* Mobile Accordion Sub-Groups inside #mobile-sheet */
   document.querySelectorAll('[data-mob-acc]').forEach((btn) => {
     btn.addEventListener('click', () => {
