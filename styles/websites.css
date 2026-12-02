@@ -80,38 +80,40 @@ button { cursor: pointer; }
 .mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
 .wrap { width: min(100% - clamp(1.5rem, 5vw, 4.5rem), 1340px); margin-inline: auto; }
 
-/* Per-Design Typography & Corner Radius Personality */
-[data-design="01"], [data-design="06"], [data-design="19"], [data-design="20"] {
+/* Per-Design Typography & Corner Radius Personality (01–40) */
+[data-design="01"], [data-design="06"], [data-design="19"], [data-design="20"],
+[data-design="25"], [data-design="26"], [data-design="30"], [data-design="32"], [data-design="38"], [data-design="40"] {
   --site-display-font: 'Cormorant Garamond', Georgia, serif;
   --site-body-font: 'Plus Jakarta Sans', sans-serif;
   --card-radius: 26px;
 }
-[data-design="02"], [data-design="12"] {
+[data-design="02"], [data-design="12"], [data-design="39"] {
   --site-display-font: 'Plus Jakarta Sans', sans-serif;
   --site-body-font: 'Plus Jakarta Sans', sans-serif;
   --card-radius: 24px;
 }
-[data-design="03"], [data-design="09"] {
+[data-design="03"], [data-design="09"], [data-design="23"], [data-design="37"] {
   --site-display-font: 'Bodoni Moda', Georgia, serif;
   --site-body-font: 'Space Grotesk', sans-serif;
   --card-radius: 14px;
 }
-[data-design="04"], [data-design="10"], [data-design="15"], [data-design="18"] {
+[data-design="04"], [data-design="10"], [data-design="15"], [data-design="18"],
+[data-design="21"], [data-design="24"], [data-design="31"], [data-design="35"], [data-design="36"] {
   --site-display-font: 'Syne', sans-serif;
   --site-body-font: 'Plus Jakarta Sans', sans-serif;
   --card-radius: 22px;
 }
-[data-design="05"], [data-design="08"], [data-design="17"] {
+[data-design="05"], [data-design="08"], [data-design="17"], [data-design="28"], [data-design="33"] {
   --site-display-font: 'Instrument Serif', Georgia, serif;
   --site-body-font: 'Plus Jakarta Sans', sans-serif;
   --card-radius: 30px;
 }
-[data-design="07"], [data-design="13"] {
+[data-design="07"], [data-design="13"], [data-design="29"] {
   --site-display-font: 'Playfair Display', Georgia, serif;
   --site-body-font: 'Plus Jakarta Sans', sans-serif;
   --card-radius: 16px;
 }
-[data-design="11"], [data-design="14"] {
+[data-design="11"], [data-design="14"], [data-design="22"], [data-design="27"], [data-design="34"] {
   --site-display-font: 'Space Grotesk', sans-serif;
   --site-body-font: 'Plus Jakarta Sans', sans-serif;
   --card-radius: 20px;
@@ -732,13 +734,13 @@ button { cursor: pointer; }
   gap: 1.5rem;
 }
 .breadcrumb {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.45rem;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.72rem;
   color: var(--text-muted);
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.55rem;
 }
 .breadcrumb button { border: 0; background: transparent; padding: 0; color: var(--text-gold); text-decoration: underline; }
 
@@ -904,6 +906,8 @@ button { cursor: pointer; }
 @media (max-width: 780px) {
   .site-links, .site-logo small, .desktop-only { display: none; }
   .site-nav { padding: 0.56rem 0.78rem; gap: 0.4rem; }
+  .nav--couture .site-nav { padding: 0.65rem 0.65rem; }
+  .nav--couture .site-logo { font-size: 1.24rem !important; }
   .nav--pill .site-nav { padding: 0.48rem 0.62rem 0.48rem 0.92rem; }
   .site-logo { font-size: 1.26rem; }
   .icon-pill { padding: 0.36rem 0.62rem; font-size: 0.72rem; }
@@ -916,4 +920,330 @@ button { cursor: pointer; }
   .config-controls-col { border-left: 0; border-top: 1px solid var(--border-line); }
   .studio-bar { overflow-x: auto; justify-content: flex-start; border-radius: 18px; }
   .spatial-bottom-dock { display: none; }
+}
+
+/* ==========================================================================
+   2026 Flash Kinetic Effects & „Wie es entsteht“ Making-Of Modules (21–40)
+   ========================================================================== */
+
+@keyframes flashSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); }
+  45%, 100% { transform: translateX(240%) skewX(-22deg); }
+}
+.flash-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.flash-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 44%,
+    rgba(229, 209, 163, 0.32) 52%,
+    transparent 100%
+  );
+  animation: flashSweep 4.8s var(--ease-liquid) infinite;
+  z-index: 3;
+}
+
+/* Live 3D Printer Layer-by-Layer Extrusion Canvas Box */
+.printer-sim-box {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+}
+.printer-sim-stage {
+  position: relative;
+  background: radial-gradient(65% 65% at 50% 42%, #1d2028, #0c0d10);
+  display: grid;
+  place-items: center;
+  min-height: 410px;
+  padding: 1rem;
+}
+.printer-sim-stage canvas { width: 100%; max-width: 560px; height: auto; display: block; }
+.printer-hud {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--champagne-light);
+  pointer-events: none;
+}
+.printer-sim-panel {
+  padding: clamp(1.4rem, 3vw, 2.3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--bg-elevated);
+}
+
+/* Spotlight Interactive Stage (Design 23) */
+.spotlight-stage {
+  position: relative;
+  min-height: 540px;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  padding: clamp(1.6rem, 4vw, 3.8rem);
+  background: #0d0e11;
+  color: #ffffff;
+  border: 1px solid var(--border-gold);
+  cursor: crosshair;
+}
+.spotlight-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.65;
+}
+.spotlight-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    320px circle at var(--sx, 62%) var(--sy, 46%),
+    rgba(229, 209, 163, 0.12) 0%,
+    rgba(17, 18, 21, 0.55) 45%,
+    rgba(11, 12, 15, 0.92) 82%
+  );
+  z-index: 1;
+}
+.spotlight-copy { position: relative; z-index: 2; max-width: 560px; }
+
+/* Holographic Flash Card Deck (Design 24) */
+.deck-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 2.2rem;
+  align-items: center;
+}
+.deck-stack {
+  position: relative;
+  min-height: 410px;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+}
+.deck-card {
+  position: absolute;
+  width: min(100%, 380px);
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  background: var(--bg-elevated);
+  box-shadow: 0 28px 60px -20px rgba(17, 18, 21, 0.38);
+  transition: transform 0.55s var(--ease-spring), opacity 0.4s ease, z-index 0.1s;
+  cursor: pointer;
+}
+.deck-card img { width: 100%; height: 270px; object-fit: cover; }
+.deck-card-cap { padding: 1rem 1.2rem; display: flex; justify-content: space-between; align-items: center; }
+
+/* CAD-Blueprint to Real Sculpture Reveal Slider (Design 27 + Entstehung Page) */
+.cad-reveal-box {
+  position: relative;
+  min-height: 430px;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  user-select: none;
+}
+.cad-reveal-layer {
+  position: absolute;
+  inset: 0;
+}
+.cad-reveal-layer img { width: 100%; height: 100%; object-fit: cover; }
+.cad-reveal-top {
+  clip-path: inset(0 calc(100% - var(--cad-split, 50%)) 0 0);
+}
+.cad-reveal-tag {
+  position: absolute;
+  top: 1rem;
+  padding: 0.34rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(17, 18, 21, 0.82);
+  color: #ffffff;
+  border: 1px solid rgba(200, 164, 93, 0.5);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  z-index: 3;
+}
+.cad-reveal-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--cad-split, 50%);
+  width: 2px;
+  background: var(--champagne-gold);
+  z-index: 4;
+}
+.cad-reveal-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111215;
+  border: 2px solid var(--champagne-gold);
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+.cad-reveal-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 5;
+  margin: 0;
+}
+
+/* Light-Dimmer Ambient Gallery (Design 33) */
+.dimmer-box {
+  position: relative;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  min-height: 520px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border-gold);
+  background: #111215;
+  color: #ffffff;
+}
+.dimmer-media { position: relative; overflow: hidden; }
+.dimmer-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(var(--dim-bright, 0.78)) contrast(var(--dim-contrast, 1.18)) saturate(var(--dim-sat, 1.25));
+  transition: filter 0.2s ease;
+}
+.dimmer-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, rgba(219, 32, 117, var(--dim-glow, 0.36)), transparent 62%);
+  mix-blend-mode: screen;
+}
+
+/* Orbital Glass Showcase (Design 36) */
+.orbital-box {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 2rem;
+  align-items: center;
+}
+.orbital-stage {
+  position: relative;
+  min-height: 430px;
+  border-radius: var(--card-radius);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.orbital-ring-line {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  border: 1px dashed var(--border-gold);
+}
+.orbital-center {
+  position: relative;
+  z-index: 2;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--champagne-gold);
+  box-shadow: 0 22px 54px -16px rgba(184, 21, 94, 0.35);
+}
+.orbital-center img { width: 100%; height: 100%; object-fit: cover; }
+.orbital-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  position: relative;
+  z-index: 3;
+}
+
+/* „Wie es entsteht“ Making-of 5-Phasen & 3 Praxis-Beispiele */
+.making-phases {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.phase-card {
+  border-radius: 20px;
+  padding: 1.15rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.phase-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-gold);
+  letter-spacing: 0.1em;
+}
+.phase-card h3 { margin: 0; font-size: 0.98rem; line-height: 1.25; }
+.phase-card p { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+
+.making-cases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+.case-card {
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.case-card img { width: 100%; height: 215px; object-fit: cover; }
+.case-body { padding: 1.25rem; display: grid; gap: 0.65rem; }
+.case-specs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border-line);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+}
+.case-specs strong { display: block; color: var(--text-gold); font-size: 0.78rem; }
+
+@media (max-width: 1080px) {
+  .making-phases { grid-template-columns: repeat(2, 1fr); }
+  .making-cases { grid-template-columns: 1fr; }
+}
+@media (max-width: 780px) {
+  .printer-sim-box, .deck-grid, .dimmer-box, .orbital-box { grid-template-columns: 1fr; }
+  .making-phases { grid-template-columns: 1fr; }
+  .deck-stack { overflow: hidden; min-height: 390px; padding: 1rem 0 2.5rem; }
+  .deck-card { width: calc(100% - 2.6rem); }
 }

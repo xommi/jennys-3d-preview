@@ -106,6 +106,18 @@
         </div>
         ${d.navStyle === 'dock' ? '<div class="mini-dock-pill"><span>Start</span><span>Shop</span><span style="color:var(--premium-magenta);">3D</span><span>Atelier</span></div>' : ''}`;
     }
+    if (d.heroStyle === 'cad-reveal' || d.heroStyle === 'live-printer-hero' || d.heroStyle === 'flash-curtain' || d.heroStyle === 'light-dimmer' || d.heroStyle === 'carbon-tech' || d.heroStyle === 'flash-drop' || d.heroStyle === 'brutalist-flash') {
+      const panelCls = d.heroStyle === 'brutalist-flash' ? 'is-magenta' : 'is-carbon';
+      return `
+        <div class="mini-split">
+          <div class="mini-split-left ${panelCls}">
+            <span style="font-size:0.56rem;letter-spacing:0.12em;text-transform:uppercase;color:${panelCls === 'is-magenta' ? '#fff' : 'var(--champagne-gold)'};">⚡ ${d.groupLabel}</span>
+            <h4 style="margin:0.22rem 0 0.38rem;font-family:'Cormorant Garamond',serif;font-size:1.12rem;line-height:1.08;">${d.name}</h4>
+            <span style="display:inline-block;width:fit-content;padding:0.2rem 0.55rem;border-radius:999px;background:${panelCls === 'is-magenta' ? '#fff' : 'var(--premium-magenta)'};color:${panelCls === 'is-magenta' ? '#111215' : '#fff'};font-size:0.58rem;font-weight:600;">${d.ctaPrimary}</span>
+          </div>
+          <div class="mini-split-right"><img src="${d.heroImage}" alt="${d.name}" /></div>
+        </div>`;
+    }
     return `
       <img src="${d.heroImage}" alt="${d.name}" class="mini-bg" />
       <div class="mini-overlay-lens">
@@ -142,7 +154,7 @@
             <div>
               <div class="card-top">
                 <div>
-                  <div class="card-kicker"><b>Webseite ${d.id} / 20</b> · ${d.groupLabel}</div>
+                  <div class="card-kicker"><b>Webseite ${d.id} / ${DESIGNS.length}</b> · ${d.groupLabel}</div>
                   <h2>${d.name}</h2>
                 </div>
                 <button type="button" class="btn-star" data-fav="${d.id}" aria-pressed="${isFav}">
@@ -160,7 +172,7 @@
         </article>`;
     }).join('');
 
-    filterCount.textContent = `${visible} von 20 Webseiten`;
+    filterCount.textContent = `${visible} von ${DESIGNS.length} Webseiten`;
 
     grid.querySelectorAll('[data-fav]').forEach((btn) => {
       btn.addEventListener('click', () => {

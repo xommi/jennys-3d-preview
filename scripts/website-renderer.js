@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Jenny's 3D Druckparadies — 20 Complete 2026 Multi-Page Websites Engine
-   Real 6-Page Navigation · Mega-Menu · Fullscreen Glass Menu · Quick-Search
-   Product Quick-View · Live 3D Vase · Macro Loupe · Warenverwaltung · Light/Dark
+   Jenny's 3D Druckparadies — 40 Complete 2026 Multi-Page Websites Engine
+   Real 7-Page Navigation · Flash Kinetic Effects · Live 3D-Printer Simulation
+   Mega-Menu · Fullscreen Glass Menu · Quick-Search · Quick-View · Light/Dark
    ========================================================================== */
 
 (() => {
@@ -16,9 +16,10 @@
     home: { label: 'Startseite', num: '01' },
     shop: { label: 'Online-Shop', num: '02' },
     konfigurator: { label: '3D-Konfigurator', num: '03' },
-    atelier: { label: 'Atelier & Farben', num: '04' },
-    studio: { label: 'Warenverwaltung', num: '05' },
-    kontakt: { label: 'Kontakt', num: '06' },
+    entstehung: { label: 'Wie es entsteht', num: '04' },
+    atelier: { label: 'Atelier & Farben', num: '05' },
+    studio: { label: 'Warenverwaltung', num: '06' },
+    kontakt: { label: 'Kontakt', num: '07' },
   };
 
   const root = document.getElementById('website-root');
@@ -350,11 +351,12 @@
   function buildNavButtons(swissStyle) {
     const pages = [
       { key: 'home', label: swissStyle ? '01 Start' : 'Start' },
-      { key: 'shop', label: swissStyle ? '02 Online-Shop' : 'Online-Shop' },
-      { key: 'konfigurator', label: swissStyle ? '03 3D-Konfigurator' : '3D-Konfigurator' },
-      { key: 'atelier', label: swissStyle ? '04 Atelier' : 'Atelier & Farben' },
-      { key: 'studio', label: swissStyle ? '05 Warenverwaltung' : 'Studio' },
-      { key: 'kontakt', label: swissStyle ? '06 Kontakt' : 'Kontakt' },
+      { key: 'shop', label: swissStyle ? '02 Shop' : 'Shop' },
+      { key: 'konfigurator', label: swissStyle ? '03 3D-Studio' : '3D-Studio' },
+      { key: 'entstehung', label: swissStyle ? '04 Entstehung' : 'Wie es entsteht' },
+      { key: 'atelier', label: swissStyle ? '05 Atelier' : 'Atelier' },
+      { key: 'studio', label: swissStyle ? '06 Lager' : 'Lager' },
+      { key: 'kontakt', label: swissStyle ? '07 Kontakt' : 'Kontakt' },
     ];
     return `
       <button type="button" class="nav-link" data-toggle-mega>Kollektionen ▾</button>
@@ -497,11 +499,12 @@
             <div class="mag-col">
               <div>
                 <span class="s-eyebrow">Seiten dieser Ausgabe</span>
-                <div style="display:grid;gap:0.65rem;margin-top:0.9rem;">
-                  <button type="button" class="mega-nav-item" data-go-page="shop"><span>01 · Online-Shop &amp; Kollektion</span><span>→</span></button>
-                  <button type="button" class="mega-nav-item" data-go-page="konfigurator"><span>02 · Live 3D-Konfigurator</span><span>→</span></button>
-                  <button type="button" class="mega-nav-item" data-go-page="atelier"><span>03 · Makro-Lupe &amp; 5 Farben</span><span>→</span></button>
-                  <button type="button" class="mega-nav-item" data-go-page="studio"><span>04 · Atelier Warenverwaltung</span><span>→</span></button>
+                <div style="display:grid;gap:0.6rem;margin-top:0.9rem;">
+                  <button type="button" class="mega-nav-item" data-go-page="shop"><span>02 · Online-Shop &amp; Kollektion</span><span>→</span></button>
+                  <button type="button" class="mega-nav-item" data-go-page="konfigurator"><span>03 · Live 3D-Konfigurator</span><span>→</span></button>
+                  <button type="button" class="mega-nav-item" data-go-page="entstehung"><span>04 · Wie es entsteht (Live-Druck)</span><span>→</span></button>
+                  <button type="button" class="mega-nav-item" data-go-page="atelier"><span>05 · Makro-Lupe &amp; 5 Farben</span><span>→</span></button>
+                  <button type="button" class="mega-nav-item" data-go-page="studio"><span>06 · Atelier Warenverwaltung</span><span>→</span></button>
                 </div>
               </div>
               <button type="button" class="s-btn-secondary" data-go-page="kontakt">Sonderanfertigung →</button>
@@ -587,7 +590,7 @@
               <div class="swiss-specs">
                 <div><strong style="display:block;color:var(--text-gold);">0.08 MM</strong>SCHICHT</div>
                 <div><strong style="display:block;color:var(--text-gold);">5 FARBEN</strong>PALETTE</div>
-                <div><strong style="display:block;color:var(--text-magenta);">6 SEITEN</strong>ECHTES MENÜ</div>
+                <div><strong style="display:block;color:var(--text-magenta);">7 SEITEN</strong>ECHTES MENÜ</div>
               </div>
             </div>
           </div></div></section>`;
@@ -619,6 +622,499 @@
             <div class="mosaic-tile"><img src="./assets/product-lamp.jpg" alt="Lichtobjekte" /></div>
             <div class="mosaic-tile"><img src="./assets/product-carbon.jpg" alt="Carbon Edition" /></div>
           </div></div></section>`;
+
+      /* ==================== 20 NEW FLASH & MAKING-OF HEROES (21–40) ==================== */
+      case 'flash-curtain':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-lens-frame flash-shimmer">
+            <img src="${d.heroImage}" alt="${d.name}" /><div class="veil"></div>
+            <div class="hero-lens-card s-glass">
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1">${d.headline}</h1>
+              <p class="hero-p">${d.sub}</p>
+              <div class="cfg-metrics" style="margin-bottom:1.25rem;">
+                <div><strong style="color:var(--text-gold);">0.08 mm</strong><span>Feindruck</span></div>
+                <div><strong style="color:var(--text-magenta);">Flash</strong><span>Licht-Sweep</span></div>
+                <div><strong>5 Farben</strong><span>Kuratiert</span></div>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+              </div>
+            </div>
+          </div></div></section>`;
+
+      case 'live-printer-hero':
+        return `
+          <section class="hero-sec"><div class="wrap">
+            <div style="margin-bottom:1.4rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem;">
+              <div>
+                <span class="s-eyebrow">${d.eyebrow}</span>
+                <h1 class="hero-h1" style="margin-bottom:0.35rem;font-size:clamp(2.2rem,4.3vw,3.8rem);">${d.headline}</h1>
+                <p class="hero-p" style="margin:0;">${d.sub}</p>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="konfigurator">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            ${buildLivePrinterMarkup(true)}
+          </div></section>`;
+
+      case 'flash-spotlight':
+        return `
+          <section class="hero-sec"><div class="wrap">
+            <div class="spotlight-stage" id="hero-spotlight-stage">
+              <img src="${d.heroImage}" alt="${d.name}" />
+              <div class="spotlight-mask"></div>
+              <div class="spotlight-copy">
+                <span class="s-eyebrow" style="color:var(--champagne-light);">${d.eyebrow}</span>
+                <h1 class="hero-h1" style="color:#ffffff;">${d.headline}</h1>
+                <p class="hero-p" style="color:#d6d2c8;">${d.sub}</p>
+                <div class="mono" style="margin-bottom:1.25rem;display:inline-flex;align-items:center;gap:0.5rem;padding:0.42rem 0.9rem;border-radius:999px;border:1px solid rgba(200,164,93,0.45);background:rgba(17,18,21,0.72);font-size:0.72rem;color:var(--champagne-light);">✦ Maus oder Finger über die Bühne bewegen</div>
+                <div class="hero-btns">
+                  <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                  <button type="button" class="s-btn-secondary" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);" data-go-page="entstehung">${d.ctaSecondary}</button>
+                </div>
+              </div>
+            </div>
+          </div></section>`;
+
+      case 'flash-deck': {
+        const deckItems = [
+          { img: './assets/hero-sculpture.jpg', title: 'Aura Spiral Vase', tag: '01 · Pearl & Gold', meta: '89,00 €' },
+          { img: './assets/making-printer.jpg', title: 'Live 0.08 mm 3D-Druck', tag: '02 · Wie es entsteht', meta: '215 °C Düse' },
+          { img: './assets/product-lamp.jpg', title: 'Solis Pleat Leuchte', tag: '03 · Magenta Glow', meta: '149,00 €' },
+          { img: './assets/atelier-showroom.jpg', title: 'Mailänder Showroom', tag: '04 · 5 Markenfarben', meta: 'Atelier 2026' },
+        ];
+        return `
+          <section class="hero-sec"><div class="wrap deck-grid">
+            <div>
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1">${d.headline}</h1>
+              <p class="hero-p">${d.sub}</p>
+              <div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:1.35rem;flex-wrap:wrap;">
+                <button type="button" class="icon-pill" id="deck-prev-btn">← Zurück</button>
+                <button type="button" class="icon-pill menu-btn" id="deck-next-btn">Nächste Karte →</button>
+                <span class="mono" id="deck-counter" style="font-size:0.76rem;color:var(--text-gold);margin-left:0.3rem;">01 / 04</span>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="deck-stack" id="hero-deck-stack">
+              ${deckItems.map((it, idx) => `
+                <div class="deck-card flash-shimmer" data-deck-idx="${idx}">
+                  <img src="${it.img}" alt="${it.title}" />
+                  <div class="deck-card-cap">
+                    <div><span class="mono" style="font-size:0.66rem;color:var(--text-gold);display:block;">${it.tag}</span><strong>${it.title}</strong></div>
+                    <span class="mono" style="font-size:0.78rem;color:var(--text-magenta);font-weight:600;">${it.meta}</span>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div></section>`;
+      }
+
+      case 'flash-cinema':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-lens-frame flash-shimmer" id="hero-cinema-frame">
+            <img src="./assets/making-printer.jpg" alt="${d.name}" id="cinema-bg-img" /><div class="veil"></div>
+            <div class="hero-lens-card s-glass">
+              <span class="s-eyebrow" id="cinema-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1">${d.headline}</h1>
+              <p class="hero-p" id="cinema-sub">${d.sub}</p>
+              <div class="cat-pills" id="cinema-scenes" style="margin-bottom:1.3rem;">
+                <button type="button" class="cat-pill" data-c-img="./assets/making-cad.jpg" data-c-eye="Szene 01 · Parametrisches CAD" data-c-sub="Jede Skulptur beginnt als mathematisch perfekte 3D-Geometrie auf dem Atelier-Tablet.">01 Entwurf</button>
+                <button type="button" class="cat-pill is-active" data-c-img="./assets/making-printer.jpg" data-c-eye="Szene 02 · 0.08 mm 3D-Druck" data-c-sub="Schicht für Schicht legt die Messingdüse das seidenmatte Pearl-White-Filament ohne Z-Naht.">02 3D-Druck</button>
+                <button type="button" class="cat-pill" data-c-img="./assets/atelier-showroom.jpg" data-c-eye="Szene 03 · Showroom &amp; Finish" data-c-sub="Nach Handfinish und Champagne-Gold-Veredelung bereit für außergewöhnliche Wohnräume.">03 Showroom</button>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+              </div>
+            </div>
+          </div></div></section>`;
+
+      case 'story-5steps':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-split-box">
+            <div class="hero-split-copy" style="gap:1rem;">
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1" style="font-size:clamp(2rem,3.6vw,3.2rem);margin:0;">${d.headline}</h1>
+              <p class="hero-p" style="margin:0;">${d.sub}</p>
+              <div style="display:grid;gap:0.42rem;" id="story5-buttons">
+                <button type="button" class="mega-nav-item is-active" style="border-color:var(--border-gold);background:var(--champagne-soft);" data-s5="0"><span>01 · Parametrischer CAD-Entwurf</span><span class="mono" style="color:var(--text-gold);">45 Min</span></button>
+                <button type="button" class="mega-nav-item" data-s5="1"><span>02 · 0.08 mm Spiral-Slicing</span><span class="mono" style="color:var(--text-gold);">3.000 Layer</span></button>
+                <button type="button" class="mega-nav-item" data-s5="2"><span>03 · Klimatisierter 3D-Druck</span><span class="mono" style="color:var(--text-gold);">6h 40m</span></button>
+                <button type="button" class="mega-nav-item" data-s5="3"><span>04 · Handfinish &amp; Champagne Gold</span><span class="mono" style="color:var(--text-gold);">Handarbeit</span></button>
+                <button type="button" class="mega-nav-item" data-s5="4"><span>05 · Siegel &amp; Pearl-Box Versand</span><span class="mono" style="color:var(--text-gold);">Zertifikat</span></button>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="entstehung">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="konfigurator">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="hero-split-media" style="display:flex;flex-direction:column;justify-content:flex-end;padding:1.4rem;">
+              <img src="./assets/making-cad.jpg" alt="Making-of Phase" id="story5-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />
+              <div class="s-glass" style="position:relative;z-index:2;border-radius:20px;padding:1.15rem 1.3rem;">
+                <span class="mono" id="story5-badge" style="font-size:0.7rem;color:var(--text-gold);">PHASE 01 / 05 · PARAMETRISCHES CAD</span>
+                <strong id="story5-title" style="display:block;font-size:1.15rem;margin:0.25rem 0;">Mathematische Spiral-Geometrie</strong>
+                <p id="story5-desc" style="margin:0;font-size:0.83rem;color:var(--text-muted);">Jede Flutungs-Welle wird auf 0,1 mm Wandstärke berechnet, damit Licht seidenweich über Pearl White gleitet.</p>
+              </div>
+            </div>
+          </div></div></section>`;
+
+      case 'cad-reveal':
+        return `
+          <section class="hero-sec"><div class="wrap" style="display:grid;gap:1.5rem;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem;">
+              <div>
+                <span class="s-eyebrow">${d.eyebrow}</span>
+                <h1 class="hero-h1" style="margin-bottom:0.35rem;font-size:clamp(2.2rem,4.3vw,3.7rem);">${d.headline}</h1>
+                <p class="hero-p" style="margin:0;">${d.sub}</p>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="konfigurator">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="shop">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="cad-reveal-box" data-cad-reveal style="--cad-split:50%;">
+              <div class="cad-reveal-layer"><img src="./assets/hero-sculpture.jpg" alt="Fertige 3D-Skulptur" /></div>
+              <div class="cad-reveal-layer cad-reveal-top"><img src="./assets/making-cad.jpg" alt="Digitaler CAD-Entwurf" /></div>
+              <span class="cad-reveal-tag" style="left:1rem;">01 · CAD-ENTWURF (TABLET)</span>
+              <span class="cad-reveal-tag" style="right:1rem;">02 · GEDRUCKTES ORIGINAL (0.08 MM)</span>
+              <div class="cad-reveal-line"><div class="cad-reveal-knob">↔</div></div>
+              <input type="range" class="cad-reveal-input" min="8" max="92" value="50" aria-label="CAD und Original vergleichen" />
+            </div>
+          </div></section>`;
+
+      case 'studio-behind':
+        return `
+          <section class="hero-sec"><div class="wrap" style="display:grid;gap:1.25rem;">
+            <div class="hero-lens-frame flash-shimmer" style="min-height:470px;">
+              <img src="${d.heroImage}" alt="${d.name}" /><div class="veil"></div>
+              <div class="hero-lens-card s-glass">
+                <span class="s-eyebrow">${d.eyebrow}</span>
+                <h1 class="hero-h1" style="font-size:clamp(2.1rem,3.9vw,3.4rem);">${d.headline}</h1>
+                <p class="hero-p">${d.sub}</p>
+                <div class="hero-btns">
+                  <button type="button" class="s-btn-primary" data-go-page="entstehung">${d.ctaPrimary}</button>
+                  <button type="button" class="s-btn-secondary" data-go-page="shop">${d.ctaSecondary}</button>
+                </div>
+              </div>
+            </div>
+            <div class="shop-grid">
+              <div class="s-glass" style="border-radius:20px;padding:1.15rem 1.3rem;"><span class="s-eyebrow">Live Extrusion</span><strong class="mono" style="display:block;font-size:1.45rem;color:var(--text-gold);margin-top:0.25rem;">215 °C · Aktiv</strong><span style="font-size:0.8rem;color:var(--text-muted);">Präzisions-Messingdüse · Bambu X1E</span></div>
+              <div class="s-glass" style="border-radius:20px;padding:1.15rem 1.3rem;"><span class="s-eyebrow">Schichthöhe</span><strong class="mono" style="display:block;font-size:1.45rem;color:var(--text-magenta);margin-top:0.25rem;">0.08 mm</strong><span style="font-size:0.8rem;color:var(--text-muted);">Nahtloser Spiral-Vasenpfad</span></div>
+              <div class="s-glass" style="border-radius:20px;padding:1.15rem 1.3rem;"><span class="s-eyebrow">Druckdauer</span><strong class="mono" style="display:block;font-size:1.45rem;margin-top:0.25rem;">6h 40m</strong><span style="font-size:0.8rem;color:var(--text-muted);">3.000 Mikroschichten · Aura Vase</span></div>
+            </div>
+          </div></section>`;
+
+      case 'loupe-hero':
+        return `
+          <section class="hero-sec"><div class="wrap two-col" style="align-items:center;">
+            <div>
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1">${d.headline}</h1>
+              <p class="hero-p">${d.sub}</p>
+              <div class="cfg-metrics" style="margin-bottom:1.35rem;">
+                <div><strong style="color:var(--text-gold);">2.8×</strong><span>Glas-Lupe</span></div>
+                <div><strong style="color:var(--text-magenta);">0.08 mm</strong><span>Schichthöhe</span></div>
+                <div><strong>0 Nähte</strong><span>Spiralpfad</span></div>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="atelier">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="shop">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="loupe-box" id="hero-loupe-box" style="min-height:450px;">
+              <img src="${d.heroImage}" alt="0.08 mm Makro-Qualität" />
+              <div class="loupe-glass" id="hero-loupe-glass"></div>
+              <span class="prod-sku" style="bottom:1rem;top:auto;">2.8× Makro-Lupe · Maus oder Finger bewegen</span>
+            </div>
+          </div></section>`;
+
+      case 'alchemy-hero':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-split-box">
+            <div class="hero-split-copy" style="gap:1rem;">
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1" style="margin:0;font-size:clamp(2.1rem,3.6vw,3.2rem);">${d.headline}</h1>
+              <p class="hero-p" style="margin:0;">${d.sub}</p>
+              <div class="cat-pills" id="alchemy-pills">
+                <button type="button" class="cat-pill" data-alch="pure">Pure White</button>
+                <button type="button" class="cat-pill is-active" data-alch="pearl">Pearl White</button>
+                <button type="button" class="cat-pill" data-alch="gold">Champagne Gold</button>
+                <button type="button" class="cat-pill" data-alch="magenta">Premium Magenta</button>
+                <button type="button" class="cat-pill" data-alch="carbon">Carbon Black</button>
+              </div>
+              <div class="cfg-metrics">
+                <div><strong id="alch-temp" style="color:var(--text-gold);">215 °C</strong><span>Düse</span></div>
+                <div><strong id="alch-gloss" style="color:var(--text-magenta);">Seidenmatt</strong><span>Finish</span></div>
+                <div><strong id="alch-mat">PLA Silk</strong><span>Polymer</span></div>
+              </div>
+              <p id="alch-desc" style="margin:0;font-size:0.86rem;color:var(--text-muted);"><strong>Pearl White Silk:</strong> Sanfter Porzellan-Perlmutt-Schimmer — der Signature-Ton für unsere Aura Vasen.</p>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="hero-split-media flash-shimmer"><img src="${d.heroImage}" alt="${d.name}" /></div>
+          </div></div></section>`;
+
+      case 'flash-runway': {
+        const p0 = PRODUCTS[0];
+        return `
+          <section class="hero-sec"><div class="wrap two-col" style="align-items:center;">
+            <div>
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1">${d.headline}</h1>
+              <p class="hero-p">${d.sub}</p>
+              <div style="display:flex;align-items:center;gap:0.55rem;margin-bottom:1.35rem;flex-wrap:wrap;">
+                <button type="button" class="icon-pill" id="runway-prev">← Vorheriges</button>
+                <button type="button" class="icon-pill menu-btn" id="runway-next">Nächstes Objekt →</button>
+                <span class="mono" id="runway-idx" style="font-size:0.76rem;color:var(--text-gold);">01 / ${String(PRODUCTS.length).padStart(2, '0')}</span>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="konfigurator">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <article class="prod-card s-glass flash-shimmer" id="runway-card">
+              <div class="prod-media" id="runway-media" style="aspect-ratio:4/3.1;">
+                <img src="${p0.img}" alt="${p0.name}" id="runway-img" />
+                <span class="prod-sku" id="runway-sku">${p0.sku}</span>
+                <span class="prod-qv-badge">Schnellansicht</span>
+              </div>
+              <div class="prod-body">
+                <div>
+                  <span class="mono" id="runway-cat" style="font-size:0.7rem;color:var(--text-gold);text-transform:uppercase;">${p0.category} · ${p0.spec}</span>
+                  <h3 id="runway-name" style="font-size:1.7rem;margin:0.2rem 0;">${p0.name}</h3>
+                  <div class="prod-meta" id="runway-fin">${p0.finish}</div>
+                </div>
+                <div class="prod-foot">
+                  <span class="prod-price" id="runway-price">${fmtEuro(p0.price)}</span>
+                  <button type="button" class="s-btn-primary" style="padding:0.55rem 1.15rem;font-size:0.8rem;" id="runway-add">+ Warenkorb</button>
+                </div>
+              </div>
+            </article>
+          </div></section>`;
+      }
+
+      case 'wedding-engrave':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-split-box">
+            <div class="hero-split-copy" style="gap:1rem;">
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1" style="margin:0;font-size:clamp(2.1rem,3.6vw,3.3rem);">${d.headline}</h1>
+              <p class="hero-p" style="margin:0;">${d.sub}</p>
+              <div class="engrave-plaque" id="hero-engrave-out" style="min-height:118px;">Anna &amp; Lukas · 12.09.2026</div>
+              <input type="text" id="hero-engrave-in" class="contact-field" maxlength="30" value="Anna & Lukas · 12.09.2026" aria-label="Wunschgravur testen" placeholder="Name oder Datum eingeben…" />
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="konfigurator">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="hero-split-media flash-shimmer"><img src="${d.heroImage}" alt="${d.name}" /></div>
+          </div></div></section>`;
+
+      case 'light-dimmer':
+        return `
+          <section class="hero-sec"><div class="wrap">
+            <div class="dimmer-box" id="hero-dimmer-box" style="--dim-bright:0.74;--dim-contrast:1.2;--dim-sat:1.28;--dim-glow:0.42;">
+              <div class="hero-split-copy is-carbon-panel" style="gap:1.1rem;">
+                <span class="s-eyebrow" style="color:var(--champagne-light);">${d.eyebrow}</span>
+                <h1 class="hero-h1" style="margin:0;color:#ffffff;">${d.headline}</h1>
+                <p class="hero-p" style="margin:0;">${d.sub}</p>
+                <div class="cfg-slider" style="padding:1rem;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(200,164,93,0.34);">
+                  <label style="color:#ffffff;"><span>Raumlicht dimmen</span><span class="mono" id="dimmer-label" style="color:var(--champagne-light);">Abendlicht · 32%</span></label>
+                  <input type="range" id="hero-dimmer-range" min="15" max="100" value="32" />
+                </div>
+                <div class="hero-btns">
+                  <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                  <button type="button" class="s-btn-secondary" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);" data-go-page="entstehung">${d.ctaSecondary}</button>
+                </div>
+              </div>
+              <div class="dimmer-media">
+                <img src="${d.heroImage}" alt="Solis Tischleuchte" />
+                <div class="dimmer-glow"></div>
+              </div>
+            </div>
+          </div></section>`;
+
+      case 'carbon-tech':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-swiss flash-shimmer">
+            <div class="swiss-cell" style="background:var(--carbon-black);color:#ffffff;">
+              <span class="s-eyebrow" style="color:var(--champagne-light);">${d.eyebrow}</span>
+              <h1 class="hero-h1" style="text-transform:uppercase;letter-spacing:-0.03em;color:#ffffff;">${d.headline}</h1>
+              <p class="hero-p" style="color:#c8c5bd;">${d.sub}</p>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(200,164,93,0.45);" data-go-page="konfigurator">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="swiss-media-stack">
+              <img src="${d.heroImage}" alt="${d.name}" />
+              <div class="swiss-specs">
+                <div><strong style="display:block;color:var(--text-gold);">260 °C</strong>PA-CF DÜSE</div>
+                <div><strong style="display:block;color:var(--text-magenta);">±0.05 MM</strong>TOLERANZ</div>
+                <div><strong style="display:block;color:var(--text-gold);">100%</strong>FORMSTABIL</div>
+              </div>
+            </div>
+          </div></div></section>`;
+
+      case 'flash-drop':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-split-box flash-shimmer">
+            <div class="hero-split-copy is-carbon-panel" style="gap:1rem;">
+              <span class="s-eyebrow" style="color:var(--champagne-light);">${d.eyebrow}</span>
+              <h1 class="hero-h1" style="margin:0;color:#ffffff;">${d.headline}</h1>
+              <p class="hero-p" style="margin:0;">${d.sub}</p>
+              <div style="padding:1rem 1.15rem;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(200,164,93,0.45);">
+                <span class="mono" style="font-size:0.68rem;color:var(--champagne-light);display:block;margin-bottom:0.35rem;">NÄCHSTER ATELIER-DROP SCHLIESST IN</span>
+                <strong class="mono" id="hero-drop-timer" style="font-size:clamp(1.25rem,2.4vw,1.8rem);letter-spacing:0.08em;color:#ffffff;">02T : 14H : 38M : 45S</strong>
+                <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#c8c5bd;margin-top:0.55rem;"><span>Noch 14 / 50 Stück verfügbar</span><span style="color:var(--magenta-luminous);">72% reserviert</span></div>
+                <div class="ops-bar" style="margin-top:0.35rem;"><i style="width:72%;"></i></div>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-quick-add="velvet-ribbon">${d.ctaPrimary} (179 €)</button>
+                <button type="button" class="s-btn-secondary" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);" data-go-page="shop">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="hero-split-media"><img src="${d.heroImage}" alt="${d.name}" /></div>
+          </div></div></section>`;
+
+      case 'orbital-ring':
+        return `
+          <section class="hero-sec"><div class="wrap orbital-box">
+            <div>
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1">${d.headline}</h1>
+              <p class="hero-p">${d.sub}</p>
+              <div class="s-glass" style="border-radius:18px;padding:1rem 1.2rem;margin-bottom:1.3rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+                <div><span class="mono" id="orb-sub" style="font-size:0.7rem;color:var(--text-gold);">ORBIT 01 · PEARL &amp; GOLD</span><strong id="orb-title" style="display:block;font-size:1.15rem;">Aura Spiral Vase</strong></div>
+                <strong class="mono" id="orb-price" style="color:var(--text-magenta);font-size:1.05rem;">89,00 €</strong>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div class="orbital-stage s-glass" style="padding:1.6rem;">
+              <div class="orbital-ring-line"></div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:1.1rem;position:relative;z-index:2;">
+                <div class="orbital-center flash-shimmer"><img src="./assets/hero-sculpture.jpg" alt="Orbital Fokus" id="orbital-center-img" /></div>
+                <div class="orbital-nodes" id="orbital-nodes">
+                  <button type="button" class="cat-pill is-active" data-orb="./assets/hero-sculpture.jpg|Aura Spiral Vase|ORBIT 01 · PEARL & GOLD|89,00 €">Aura Vase</button>
+                  <button type="button" class="cat-pill" data-orb="./assets/product-lamp.jpg|Solis Pleat Leuchte|ORBIT 02 · MAGENTA CORE|149,00 €">Solis Licht</button>
+                  <button type="button" class="cat-pill" data-orb="./assets/product-carbon.jpg|Noir Cellular Bowl|ORBIT 03 · CARBON PA-CF|119,00 €">Noir Bowl</button>
+                  <button type="button" class="cat-pill" data-orb="./assets/product-magenta.jpg|Velvet Ribbon N°01|ORBIT 04 · MAGENTA EDITION|179,00 €">Velvet Ribbon</button>
+                  <button type="button" class="cat-pill" data-orb="./assets/making-printer.jpg|Live 0.08 mm Druck|ORBIT 05 · WIE ES ENTSTEHT|215 °C Düse">3D-Drucker</button>
+                </div>
+              </div>
+            </div>
+          </div></section>`;
+
+      case 'brutalist-flash':
+        return `
+          <section class="hero-sec"><div class="wrap" style="display:grid;gap:1.25rem;">
+            <div class="hero-split-box flash-shimmer" style="border-width:2px;border-color:var(--text-main);">
+              <div class="hero-split-copy" style="justify-content:space-between;">
+                <span class="s-eyebrow">${d.eyebrow}</span>
+                <h1 class="hero-h1" style="font-size:clamp(3.2rem,6.8vw,6rem);line-height:0.9;margin:0.8rem 0;">${d.headline}</h1>
+                <div>
+                  <p class="hero-p" style="margin-bottom:1.15rem;">${d.sub}</p>
+                  <div class="hero-btns">
+                    <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                    <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+                  </div>
+                </div>
+              </div>
+              <div class="hero-split-media"><img src="${d.heroImage}" alt="${d.name}" /></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);height:14px;border-radius:999px;overflow:hidden;border:1px solid var(--border-line);">
+              <span style="background:#FFFFFF;" title="Pure White"></span>
+              <span style="background:#F6F4EF;" title="Pearl White"></span>
+              <span style="background:#C8A45D;" title="Champagne Gold"></span>
+              <span style="background:#B8155E;" title="Premium Magenta"></span>
+              <span style="background:#111215;" title="Carbon Black"></span>
+            </div>
+          </div></section>`;
+
+      case 'flip-book':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-split-box">
+            <div class="hero-split-media flash-shimmer"><img src="./assets/making-cad.jpg" alt="Lookbook Kapitel" id="book-img" /></div>
+            <div class="hero-split-copy" style="gap:1rem;">
+              <span class="s-eyebrow" id="book-chap">Kapitel I · Parametrische Form</span>
+              <h1 class="hero-h1" style="margin:0;font-size:clamp(2.1rem,3.6vw,3.2rem);" id="book-title">${d.headline}</h1>
+              <p class="hero-p" style="margin:0;" id="book-text">${d.sub}</p>
+              <div class="cat-pills" id="book-tabs">
+                <button type="button" class="cat-pill is-active" data-book="0">I · Form</button>
+                <button type="button" class="cat-pill" data-book="1">II · Druck</button>
+                <button type="button" class="cat-pill" data-book="2">III · Licht</button>
+                <button type="button" class="cat-pill" data-book="3">IV · Finish</button>
+              </div>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+              </div>
+            </div>
+          </div></div></section>`;
+
+      case 'vision-depth':
+        return `
+          <section class="hero-sec"><div class="wrap"><div class="hero-double-frame flash-shimmer" style="min-height:570px;">
+            <img src="${d.heroImage}" alt="${d.name}" /><div class="veil"></div>
+            <div class="double-card s-glass">
+              <span class="s-eyebrow">${d.eyebrow}</span>
+              <h1 class="hero-h1" style="font-size:clamp(2.2rem,4vw,3.6rem);">${d.headline}</h1>
+              <p class="hero-p">${d.sub}</p>
+              <div class="hero-btns">
+                <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                <button type="button" class="s-btn-secondary" data-go-page="konfigurator">${d.ctaSecondary}</button>
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;display:grid;gap:0.9rem;">
+              <div class="s-glass" style="border-radius:20px;padding:1.1rem 1.25rem;">
+                <div class="mono" style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-gold);margin-bottom:0.35rem;"><span>LIVE DRUCKER · ATELIER 01</span><span>78%</span></div>
+                <strong style="display:block;font-size:0.96rem;margin-bottom:0.45rem;">Aura Spiral Vase · 0.08 mm</strong>
+                <div class="ops-bar"><i style="width:78%;"></i></div>
+              </div>
+              <div class="s-glass" style="border-radius:20px;padding:1rem;display:grid;grid-template-columns:68px 1fr auto;gap:0.8rem;align-items:center;">
+                <img src="./assets/hero-sculpture.jpg" alt="Aura Vase" style="width:68px;height:68px;border-radius:12px;object-fit:cover;" />
+                <div><strong style="display:block;font-size:0.92rem;">Aura Spiral Vase</strong><span class="mono" style="font-size:0.76rem;color:var(--text-magenta);">89,00 €</span></div>
+                <button type="button" class="btn-add" data-quick-add="aura-vase">+ Korb</button>
+              </div>
+            </div>
+          </div></div></section>`;
+
+      case 'masterpiece-40':
+        return `
+          <section class="hero-sec"><div class="wrap" style="display:grid;gap:1.5rem;">
+            <div class="s-glass flash-shimmer" style="border-radius:var(--card-radius);padding:clamp(1.6rem,3.6vw,2.7rem);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.4rem;">
+              <div style="max-width:680px;">
+                <span class="s-eyebrow">${d.eyebrow}</span>
+                <h1 class="hero-h1" style="margin-bottom:0.65rem;font-size:clamp(2.2rem,4.5vw,3.9rem);">${d.headline}</h1>
+                <p class="hero-p" style="margin:0;">${d.sub}</p>
+              </div>
+              <div style="display:grid;gap:0.75rem;">
+                <div class="hero-btns">
+                  <button type="button" class="s-btn-primary" data-go-page="shop">${d.ctaPrimary}</button>
+                  <button type="button" class="s-btn-secondary" data-go-page="entstehung">${d.ctaSecondary}</button>
+                </div>
+                <div class="cat-pills">
+                  <button type="button" class="cat-pill" data-go-page="konfigurator">3D-Studio</button>
+                  <button type="button" class="cat-pill" data-go-page="atelier">Makro-Lupe</button>
+                  <button type="button" class="cat-pill" data-go-page="studio">Warenverwaltung</button>
+                  <button type="button" class="cat-pill" data-go-page="kontakt">Kontakt</button>
+                </div>
+              </div>
+            </div>
+            ${buildLivePrinterMarkup(true)}
+          </div></section>`;
 
       default:
         return `
@@ -667,8 +1163,63 @@
       </div>`;
   }
 
+  /* Reusable Live 3D-Printer Extrusion Simulation Markup */
+  function buildLivePrinterMarkup(inHero) {
+    return `
+      <div class="printer-sim-box s-glass">
+        <div class="printer-sim-stage">
+          <div class="printer-hud">
+            <span id="pr-hud-layer">SCHICHT 001 / 140 · 0.08 MM</span>
+            <span id="pr-hud-temp">DÜSE 215 °C · AKTIV</span>
+          </div>
+          <canvas id="live-printer-canvas" width="540" height="370"></canvas>
+        </div>
+        <div class="printer-sim-panel">
+          <div style="display:grid;gap:0.9rem;">
+            <div>
+              <span class="s-eyebrow">Live 3D-Druck Simulation · Echtzeit</span>
+              <h3 style="margin:0.3rem 0 0.35rem;font-family:var(--site-display-font);font-size:1.75rem;">Schicht für Schicht im Atelier</h3>
+              <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Beobachte den Druckkopf live beim Aufbau der geriffelten <em>Aura Spiral Vase</em> und wechsle jederzeit die Filament-Farbe:</p>
+            </div>
+            <div>
+              <span style="font-size:0.78rem;font-weight:600;">Filament live wechseln: <span id="pr-color-name" style="color:var(--text-gold);">Pearl White Silk</span></span>
+              <div class="swatch-row" id="pr-swatches">
+                <button type="button" class="swatch-dot" style="background:#FFFFFF;" data-pr-c="pure" title="Pure White"></button>
+                <button type="button" class="swatch-dot is-active" style="background:#F6F4EF;" data-pr-c="pearl" title="Pearl White"></button>
+                <button type="button" class="swatch-dot" style="background:#C8A45D;" data-pr-c="gold" title="Champagne Gold"></button>
+                <button type="button" class="swatch-dot" style="background:#B8155E;" data-pr-c="magenta" title="Premium Magenta"></button>
+                <button type="button" class="swatch-dot" style="background:#111215;" data-pr-c="carbon" title="Carbon Black"></button>
+              </div>
+            </div>
+            <div>
+              <div class="mono" style="display:flex;justify-content:space-between;font-size:0.74rem;margin-bottom:0.35rem;">
+                <span id="pr-status-label">Spiral-Extrusion läuft…</span>
+                <strong id="pr-pct-label" style="color:var(--text-magenta);">0%</strong>
+              </div>
+              <div class="ops-bar"><i id="pr-progress-bar" style="width:0%;"></i></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+              <button type="button" class="icon-pill" id="pr-toggle-btn">⏸ Pause</button>
+              <button type="button" class="icon-pill" id="pr-speed-btn">⚡ Tempo: 1×</button>
+              <button type="button" class="icon-pill" id="pr-reset-btn">↺ Neu drucken</button>
+            </div>
+          </div>
+          <div style="display:grid;gap:0.75rem;">
+            <div class="cfg-metrics">
+              <div><strong id="pr-m-layer">001</strong><span>Schicht</span></div>
+              <div><strong id="pr-m-temp" style="color:var(--text-gold);">215 °C</strong><span>Düse</span></div>
+              <div><strong style="color:var(--text-magenta);">0.08 mm</strong><span>Auflösung</span></div>
+            </div>
+            ${inHero
+              ? `<button type="button" class="s-btn-primary" data-go-page="entstehung">Ganze Making-of Seite öffnen →</button>`
+              : `<button type="button" class="s-btn-primary" data-go-page="konfigurator">Dieses Objekt in 3D konfigurieren →</button>`}
+          </div>
+        </div>
+      </div>`;
+  }
+
   /* ==========================================================================
-     6 REAL DEDICATED SUBPAGES PER WEBSITE (NO Anchor Scroll Jumps!)
+     7 REAL DEDICATED SUBPAGES PER WEBSITE (NO Anchor Scroll Jumps!)
      ========================================================================== */
 
   function buildHomeView(d) {
@@ -708,19 +1259,23 @@
         <!-- Real Multi-Page Portal Cards -->
         <section class="page-sec"><div class="wrap">
           <div class="sec-head">
-            <div><span class="s-eyebrow">Bereiche entdecken · Echtes Seitenmenü</span><h2>Mehr als ein Shop — dein 3D-Atelier</h2></div>
+            <div><span class="s-eyebrow">Bereiche entdecken · Echtes 7-Seiten-Menü</span><h2>Mehr als ein Shop — dein 3D-Atelier</h2></div>
           </div>
-          <div class="shop-grid">
+          <div class="two-col">
             <article class="prod-card s-glass" style="padding:1.5rem;justify-content:space-between;gap:1rem;">
               <div><span class="s-eyebrow">Seite 03</span><h3 style="margin:0.5rem 0;font-family:var(--site-display-font);font-size:1.7rem;">Live 3D-Konfigurator</h3><p style="margin:0;font-size:0.86rem;color:var(--text-muted);">Eigene Vase in 3D drehen, Bodengravur gestalten oder STL/3MF-Datei direkt kalkulieren.</p></div>
               <button type="button" class="s-btn-secondary" data-go-page="konfigurator">3D-Konfigurator öffnen →</button>
             </article>
+            <article class="prod-card s-glass" style="padding:1.5rem;justify-content:space-between;gap:1rem;border-color:var(--border-gold);">
+              <div><span class="s-eyebrow">Seite 04 · Neu</span><h3 style="margin:0.5rem 0;font-family:var(--site-display-font);font-size:1.7rem;">Wie es entsteht (Live-Druck)</h3><p style="margin:0;font-size:0.86rem;color:var(--text-muted);">Animierte 3D-Drucker-Simulation, CAD-Vergleichs-Slider, 5 Phasen &amp; 3 echte Praxis-Beispiele.</p></div>
+              <button type="button" class="s-btn-primary" data-go-page="entstehung">Entstehung ansehen →</button>
+            </article>
             <article class="prod-card s-glass" style="padding:1.5rem;justify-content:space-between;gap:1rem;">
-              <div><span class="s-eyebrow">Seite 04</span><h3 style="margin:0.5rem 0;font-family:var(--site-display-font);font-size:1.7rem;">Atelier &amp; Makro-Lupe</h3><p style="margin:0;font-size:0.86rem;color:var(--text-muted);">Inspektiere 0,08 mm Schichtlinien mit 2,8× Lupe und vergleiche alle 5 Marken-Filamente.</p></div>
+              <div><span class="s-eyebrow">Seite 05</span><h3 style="margin:0.5rem 0;font-family:var(--site-display-font);font-size:1.7rem;">Atelier &amp; Makro-Lupe</h3><p style="margin:0;font-size:0.86rem;color:var(--text-muted);">Inspektiere 0,08 mm Schichtlinien mit 2,8× Lupe und vergleiche alle 5 Marken-Filamente.</p></div>
               <button type="button" class="s-btn-secondary" data-go-page="atelier">Atelier entdecken →</button>
             </article>
             <article class="prod-card s-glass" style="padding:1.5rem;justify-content:space-between;gap:1rem;">
-              <div><span class="s-eyebrow">Seite 05</span><h3 style="margin:0.5rem 0;font-family:var(--site-display-font);font-size:1.7rem;">Warenverwaltung &amp; Ops</h3><p style="margin:0;font-size:0.86rem;color:var(--text-muted);">Live Filament-Spulen-Lager, Drucker-Flotten-Status &amp; interaktives Auftrags-Kanban.</p></div>
+              <div><span class="s-eyebrow">Seite 06</span><h3 style="margin:0.5rem 0;font-family:var(--site-display-font);font-size:1.7rem;">Warenverwaltung &amp; Ops</h3><p style="margin:0;font-size:0.86rem;color:var(--text-muted);">Live Filament-Spulen-Lager, Drucker-Flotten-Status &amp; interaktives Auftrags-Kanban.</p></div>
               <button type="button" class="s-btn-secondary" data-go-page="studio">Warenverwaltung öffnen →</button>
             </article>
           </div>
@@ -858,13 +1413,143 @@
       </div>`;
   }
 
+  /* 7th Real Subpage: „Wie es entsteht“ — Live 3D-Printer + CAD Slider + 5 Phases + 3 Real Examples */
+  function buildEntstehungView() {
+    return `
+      <div class="page-view">
+        <section class="subpage-hero"><div class="wrap subpage-hero-inner">
+          <div>
+            <div class="breadcrumb"><button type="button" data-go-page="home">Startseite</button><span>/</span><span>Wie es entsteht</span></div>
+            <span class="s-eyebrow">Seite 04 · Making-of &amp; Live 3D-Druck</span>
+            <h1 class="hero-h1" style="margin:0.45rem 0 0;font-size:clamp(2.2rem,4.2vw,3.8rem);">Wie dein <em>3D-Unikat entsteht.</em></h1>
+          </div>
+          <p class="hero-p" style="margin:0;max-width:46ch;font-size:0.9rem;">Von der ersten CAD-Kurve bis zur fertigen Skulptur in deinen 5 Markenfarben — erlebe den Druck live, vergleiche Entwurf &amp; Original und entdecke 3 echte Fertigungsbeispiele.</p>
+        </div></section>
+
+        <section class="wrap" style="display:grid;gap:3rem;padding-bottom:4.5rem;">
+          <!-- 1. Live 3D-Printer Extrusion Canvas -->
+          <div>
+            <div class="sec-head" style="margin-bottom:1.2rem;">
+              <div><span class="s-eyebrow">01 · Live-Animation</span><h2>Schicht-für-Schicht 3D-Druck Simulation</h2></div>
+              <span class="mono" style="font-size:0.74rem;color:var(--text-gold);">LIVE CANVAS · ALLE 5 FARBEN TESTBAR</span>
+            </div>
+            ${buildLivePrinterMarkup(false)}
+          </div>
+
+          <!-- 2. Interactive CAD Blueprint vs. Printed Sculpture Slider -->
+          <div>
+            <div class="sec-head" style="margin-bottom:1.2rem;">
+              <div><span class="s-eyebrow">02 · Vorher / Nachher Vergleich</span><h2>Vom digitalen CAD-Netz zur echten Skulptur</h2></div>
+              <span class="mono" style="font-size:0.74rem;color:var(--text-gold);">GOLD-LINIE ZIEHEN ZUM VERGLEICHEN ↔</span>
+            </div>
+            <div class="cad-reveal-box" data-cad-reveal style="--cad-split:50%;min-height:460px;">
+              <div class="cad-reveal-layer"><img src="./assets/hero-sculpture.jpg" alt="Fertige Aura Spiral Vase" /></div>
+              <div class="cad-reveal-layer cad-reveal-top"><img src="./assets/making-cad.jpg" alt="Digitaler CAD-Entwurf auf Tablet" /></div>
+              <span class="cad-reveal-tag" style="left:1rem;">LINKS · CAD-KONSTRUKTION (DIGITAL)</span>
+              <span class="cad-reveal-tag" style="right:1rem;">RECHTS · GEDRUCKTES ORIGINAL (0.08 MM)</span>
+              <div class="cad-reveal-line"><div class="cad-reveal-knob">↔</div></div>
+              <input type="range" class="cad-reveal-input" min="8" max="92" value="50" aria-label="CAD Entwurf und fertige Skulptur vergleichen" />
+            </div>
+          </div>
+
+          <!-- 3. 5-Phasen Making-of Schritt für Schritt -->
+          <div>
+            <div class="sec-head" style="margin-bottom:1.2rem;">
+              <div><span class="s-eyebrow">03 · Der 5-Schritte Atelier-Prozess</span><h2>Präzision in fünf Phasen</h2></div>
+            </div>
+            <div class="making-phases">
+              <article class="phase-card s-glass">
+                <span class="phase-num">PHASE 01</span>
+                <h3>Parametrisches CAD</h3>
+                <p>Jede Kurve, Wandstärke &amp; Lichtbrechung wird digital auf den Zehntelmillimeter konstruiert.</p>
+              </article>
+              <article class="phase-card s-glass">
+                <span class="phase-num">PHASE 02</span>
+                <h3>0,08 mm Slicing</h3>
+                <p>Kontinuierliche Spiral-Vasenpfade entfernen sichtbare Z-Nähte für seidenweiche Außenflächen.</p>
+              </article>
+              <article class="phase-card s-glass">
+                <span class="phase-num">PHASE 03</span>
+                <h3>Präzisionsdruck</h3>
+                <p>Klimatisierte Baukammer mit 215–260 °C Messing- &amp; gehärteten Düsen für perfekte Maßhaltigkeit.</p>
+              </article>
+              <article class="phase-card s-glass">
+                <span class="phase-num">PHASE 04</span>
+                <h3>Handfinish &amp; Gold</h3>
+                <p>Manuelle Lichtkontrolle, Kantenveredelung, Boden-Monogramm &amp; Champagne-Gold-Akzente.</p>
+              </article>
+              <article class="phase-card s-glass">
+                <span class="phase-num">PHASE 05</span>
+                <h3>Siegel &amp; Pearl-Box</h3>
+                <p>Nummerierte Echtheitskarte, maßgepolsterte Pearl-White-Box &amp; klimaneutraler Atelier-Versand.</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- 4. 3 Reale Praxis-Beispiele aus Jenny's Atelier -->
+          <div>
+            <div class="sec-head" style="margin-bottom:1.2rem;">
+              <div><span class="s-eyebrow">04 · Echte Fertigungs-Beispiele</span><h2>Drei Objekte — ihre Daten &amp; Entstehung</h2></div>
+              <button type="button" class="s-btn-secondary" data-go-page="shop">Alle 6 im Online-Shop →</button>
+            </div>
+            <div class="making-cases">
+              <article class="case-card s-glass">
+                <img src="./assets/hero-sculpture.jpg" alt="Aura Spiral Vase Beispiel" />
+                <div class="case-body">
+                  <span class="mono" style="font-size:0.68rem;color:var(--text-gold);">BEISPIEL 01 · SPIRAL-VASENMODUS</span>
+                  <h3 style="margin:0;font-family:var(--site-display-font);font-size:1.55rem;">Aura Spiral Vase (240 mm)</h3>
+                  <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Ohne einzigen Absetzpunkt in 3.000 Mikroschichten aus Pearl White Silk gedruckt, anschließend mit seidenmattem Champagne-Gold-Rand veredelt.</p>
+                  <div class="case-specs">
+                    <div><strong>195 g</strong>Filament</div>
+                    <div><strong>6h 40m</strong>Druckzeit</div>
+                    <div><strong>3.000</strong>Schichten</div>
+                  </div>
+                  <button type="button" class="s-btn-secondary" style="width:100%;" data-go-page="konfigurator">Selbst in 3D anpassen →</button>
+                </div>
+              </article>
+
+              <article class="case-card s-glass">
+                <img src="./assets/product-lamp.jpg" alt="Solis Pleat Tischleuchte Beispiel" />
+                <div class="case-body">
+                  <span class="mono" style="font-size:0.68rem;color:var(--text-magenta);">BEISPIEL 02 · DUAL-MATERIAL LICHT</span>
+                  <h3 style="margin:0;font-family:var(--site-display-font);font-size:1.55rem;">Solis Pleat Tischleuchte</h3>
+                  <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Zweistufige Fertigung: hauchdünner Plissee-Schirm aus transluzentem Pearl White über einem tiefen Premium-Magenta-Leuchtkern auf Gold-Sockel.</p>
+                  <div class="case-specs">
+                    <div><strong>220 g</strong>Filament</div>
+                    <div><strong>9h 15m</strong>Druckzeit</div>
+                    <div><strong>Dual</strong>Pearl/Mag</div>
+                  </div>
+                  <button type="button" class="s-btn-secondary" style="width:100%;" data-qv-id="solis-lamp">Schnellansicht öffnen →</button>
+                </div>
+              </article>
+
+              <article class="case-card s-glass">
+                <img src="./assets/product-carbon.jpg" alt="Noir Cellular Bowl Beispiel" />
+                <div class="case-body">
+                  <span class="mono" style="font-size:0.68rem;color:var(--text-gold);">BEISPIEL 03 · HIGH-TEMP CARBON</span>
+                  <h3 style="margin:0;font-family:var(--site-display-font);font-size:1.55rem;">Noir Cellular Bowl</h3>
+                  <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Bei 260 °C durch eine gehärtete Stahldüse aus kohlefaserverstärktem PA-CF Carbon Black gefertigt — tiefmatt, ultrasteif &amp; mit Gold-Akzentlinie.</p>
+                  <div class="case-specs">
+                    <div><strong>245 g</strong>PA-CF</div>
+                    <div><strong>8h 05m</strong>Druckzeit</div>
+                    <div><strong>260 °C</strong>Düse</div>
+                  </div>
+                  <button type="button" class="s-btn-secondary" style="width:100%;" data-qv-id="noir-bowl">Schnellansicht öffnen →</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>`;
+  }
+
   function buildAtelierView() {
     return `
       <div class="page-view">
         <section class="subpage-hero"><div class="wrap subpage-hero-inner">
           <div>
             <div class="breadcrumb"><button type="button" data-go-page="home">Startseite</button><span>/</span><span>Atelier &amp; Farben</span></div>
-            <span class="s-eyebrow">Seite 04 · Materialkunde &amp; Qualität</span>
+            <span class="s-eyebrow">Seite 05 · Materialkunde &amp; Qualität</span>
             <h1 class="hero-h1" style="margin:0.45rem 0 0;font-size:clamp(2.2rem,4.2vw,3.8rem);">Fünf Farben. <em>0,08 mm Handwerk.</em></h1>
           </div>
           <p class="hero-p" style="margin:0;max-width:44ch;font-size:0.9rem;">Bewege die optische Glas-Lupe über das Objekt links, um unsere feinen Mikroschichten im Detail zu prüfen.</p>
@@ -939,7 +1624,7 @@
         <section class="subpage-hero"><div class="wrap subpage-hero-inner">
           <div>
             <div class="breadcrumb"><button type="button" data-go-page="home">Startseite</button><span>/</span><span>Warenverwaltung</span></div>
-            <span class="s-eyebrow">Seite 05 · Atelier Warenverwaltung &amp; Live-Ops</span>
+            <span class="s-eyebrow">Seite 06 · Atelier Warenverwaltung &amp; Live-Ops</span>
             <h1 class="hero-h1" style="margin:0.45rem 0 0;font-size:clamp(2.2rem,4.2vw,3.8rem);">Lager, Drucker &amp; <em>Aufträge</em></h1>
           </div>
           <button type="button" class="s-btn-secondary" id="ops-restock-btn">Niedrige Spulen auffüllen</button>
@@ -974,7 +1659,7 @@
         <section class="subpage-hero"><div class="wrap subpage-hero-inner">
           <div>
             <div class="breadcrumb"><button type="button" data-go-page="home">Startseite</button><span>/</span><span>Kontakt &amp; Auftrag</span></div>
-            <span class="s-eyebrow">Seite 06 · Persönliche Beratung</span>
+            <span class="s-eyebrow">Seite 07 · Persönliche Beratung</span>
             <h1 class="hero-h1" style="margin:0.45rem 0 0;font-size:clamp(2.2rem,4.2vw,3.8rem);">Dein Projekt mit <em>Jenny’s Atelier</em></h1>
           </div>
           <p class="hero-p" style="margin:0;max-width:44ch;font-size:0.9rem;">Sondergrößen, Event-Dekoration, B2B-Kleinserien oder Fragen zur Bestellung — wir melden uns innerhalb von 24h.</p>
@@ -1022,6 +1707,7 @@
     let viewHtml = '';
     if (activePage === 'shop') viewHtml = buildShopView();
     else if (activePage === 'konfigurator') viewHtml = buildKonfiguratorView();
+    else if (activePage === 'entstehung') viewHtml = buildEntstehungView();
     else if (activePage === 'atelier') viewHtml = buildAtelierView();
     else if (activePage === 'studio') viewHtml = buildStudioView();
     else if (activePage === 'kontakt') viewHtml = buildKontaktView();
@@ -1033,7 +1719,7 @@
           <button type="button" class="site-logo" style="border:0;background:transparent;padding:0;margin-bottom:0.65rem;" data-go-page="home">Jenny’s <small>3D Druckparadies</small></button>
           <p style="margin:0;color:var(--text-muted);font-size:0.84rem;max-width:34ch;">Premium 3D Design Studio — Pure White, Pearl White, Champagne Gold, Premium Magenta &amp; Carbon Black.</p>
         </div>
-        <div><h4>Seiten</h4><button type="button" data-go-page="home">Startseite</button><button type="button" data-go-page="shop">Online-Shop</button><button type="button" data-go-page="konfigurator">3D-Konfigurator</button></div>
+        <div><h4>Seiten</h4><button type="button" data-go-page="home">Startseite</button><button type="button" data-go-page="shop">Online-Shop</button><button type="button" data-go-page="konfigurator">3D-Konfigurator</button><button type="button" data-go-page="entstehung">Wie es entsteht</button></div>
         <div><h4>Studio</h4><button type="button" data-go-page="atelier">Atelier &amp; 5 Farben</button><button type="button" data-go-page="studio">Warenverwaltung</button><button type="button" data-go-page="kontakt">Kontakt &amp; Auftrag</button></div>
         <div><h4>Entwurf</h4><button type="button" data-open-fullmenu>Vollbild-Menü öffnen</button><button type="button" data-open-cmd>Schnellsuche (⌘K)</button><span class="mono" style="font-size:0.7rem;color:var(--text-gold);">Design #${d.id} · ${d.name}</span></div>
       </div></footer>`;
@@ -1129,8 +1815,9 @@
     }
     function loop() { if (!st.drag) st.rot += 0.0055; draw(); vaseAnimId = requestAnimationFrame(loop); }
     wrap.addEventListener('pointerdown', (e) => { st.drag = true; st.lx = e.clientX; });
-    window.addEventListener('pointermove', (e) => { if (!st.drag) return; st.rot += (e.clientX - st.lx) * 0.012; st.lx = e.clientX; });
-    window.addEventListener('pointerup', () => { st.drag = false; });
+    wrap.addEventListener('pointermove', (e) => { if (!st.drag) return; st.rot += (e.clientX - st.lx) * 0.012; st.lx = e.clientX; });
+    wrap.addEventListener('pointerup', () => { st.drag = false; });
+    wrap.addEventListener('pointerleave', () => { st.drag = false; });
     document.getElementById('sv-h').addEventListener('input', (e) => { st.h = Number(e.target.value); upd(); });
     document.getElementById('sv-t').addEventListener('input', (e) => { st.t = Number(e.target.value); upd(); });
     document.getElementById('sv-r').addEventListener('input', (e) => { st.r = Number(e.target.value); upd(); });
@@ -1144,8 +1831,312 @@
     upd(); loop();
   }
 
-  /* Subpage-Specific Interactive Hydrators */
+  /* Live 3D-Printer Layer-by-Layer Extrusion Canvas Controller (Designs #22, #40 & page=entstehung) */
+  let printerAnimId = null;
+  function initLivePrinterCanvas() {
+    if (printerAnimId) cancelAnimationFrame(printerAnimId);
+    const canvas = document.getElementById('live-printer-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const FILAMENTS = {
+      pure: { label: 'Pure White Matte', temp: '210 °C', base: [250, 250, 253], mid: [222, 224, 232], shade: [148, 152, 165], rim: [212, 179, 108] },
+      pearl: { label: 'Pearl White Silk', temp: '215 °C', base: [248, 244, 235], mid: [224, 215, 198], shade: [142, 132, 114], rim: [212, 179, 108] },
+      gold: { label: 'Champagne Gold Silk', temp: '220 °C', base: [236, 208, 146], mid: [196, 158, 84], shade: [110, 82, 32], rim: [248, 234, 194] },
+      magenta: { label: 'Premium Magenta Gloss', temp: '230 °C', base: [228, 42, 128], mid: [176, 18, 88], shade: [82, 8, 42], rim: [226, 196, 134] },
+      carbon: { label: 'Carbon Black PA-CF', temp: '260 °C', base: [74, 79, 92], mid: [40, 43, 52], shade: [16, 18, 22], rim: [212, 179, 108] },
+    };
+
+    const TOTAL_LAYERS = 140;
+    const st = {
+      color: 'pearl',
+      progress: 42, // Start partially extruded for immediate visual wow
+      speed: 1,
+      paused: false,
+      holdFrames: 0,
+      phase: 0,
+    };
+
+    const hudLayer = document.getElementById('pr-hud-layer');
+    const hudTemp = document.getElementById('pr-hud-temp');
+    const colorNameEl = document.getElementById('pr-color-name');
+    const statusLabel = document.getElementById('pr-status-label');
+    const pctLabel = document.getElementById('pr-pct-label');
+    const progBar = document.getElementById('pr-progress-bar');
+    const mLayer = document.getElementById('pr-m-layer');
+    const mTemp = document.getElementById('pr-m-temp');
+    const toggleBtn = document.getElementById('pr-toggle-btn');
+    const speedBtn = document.getElementById('pr-speed-btn');
+    const resetBtn = document.getElementById('pr-reset-btn');
+
+    function vaseRadiusAt(t) {
+      return 56 + Math.sin(t * Math.PI) * 44 - Math.exp(-Math.pow((t - 0.78) / 0.14, 2)) * 24 + (t > 0.85 ? Math.pow((t - 0.85) / 0.15, 1.35) * 16 : 0);
+    }
+
+    function syncHud() {
+      const f = FILAMENTS[st.color];
+      const layerNum = Math.min(TOTAL_LAYERS, Math.max(1, Math.floor(st.progress)));
+      const pct = Math.min(100, Math.round((layerNum / TOTAL_LAYERS) * 100));
+      const padL = String(layerNum).padStart(3, '0');
+      if (hudLayer) hudLayer.textContent = `SCHICHT ${padL} / ${TOTAL_LAYERS} · 0.08 MM`;
+      if (hudTemp) hudTemp.textContent = `DÜSE ${f.temp} · ${st.paused ? 'PAUSIERT' : (pct >= 100 ? 'FERTIG' : 'AKTIV')}`;
+      if (colorNameEl) colorNameEl.textContent = f.label;
+      if (statusLabel) statusLabel.textContent = pct >= 100 ? 'Druck abgeschlossen · Handfinish bereit!' : (st.paused ? 'Druck pausiert' : 'Spiral-Extrusion läuft…');
+      if (pctLabel) pctLabel.textContent = `${pct}%`;
+      if (progBar) progBar.style.width = `${pct}%`;
+      if (mLayer) mLayer.textContent = padL;
+      if (mTemp) mTemp.textContent = f.temp;
+    }
+
+    function drawFrame() {
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W * 0.5;
+      const plateY = H * 0.84;
+      const vaseH = H * 0.57;
+      const f = FILAMENTS[st.color];
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Background subtle dark chamber vignette
+      const bg = ctx.createRadialGradient(cx, H * 0.45, 24, cx, H * 0.5, W * 0.65);
+      bg.addColorStop(0, '#222631');
+      bg.addColorStop(1, '#0b0c0f');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Left & Right precision Z-axis rails
+      ctx.fillStyle = '#181b22';
+      ctx.fillRect(28, 34, 14, H - 64);
+      ctx.fillRect(W - 42, 34, 14, H - 64);
+      ctx.strokeStyle = 'rgba(200, 164, 93, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(48, 40); ctx.lineTo(48, H - 38);
+      ctx.moveTo(W - 48, 40); ctx.lineTo(W - 48, H - 38);
+      ctx.stroke();
+
+      // Carbon Black Heated Perspective Build Plate
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(74, plateY - 12);
+      ctx.lineTo(W - 74, plateY - 12);
+      ctx.lineTo(W - 42, plateY + 32);
+      ctx.lineTo(42, plateY + 32);
+      ctx.closePath();
+      const bedGrad = ctx.createLinearGradient(0, plateY - 12, 0, plateY + 32);
+      bedGrad.addColorStop(0, '#1c1f27');
+      bedGrad.addColorStop(1, '#0e1015');
+      ctx.fillStyle = bedGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(200, 164, 93, 0.48)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Perspective calibration grid on build plate
+      ctx.strokeStyle = 'rgba(200, 164, 93, 0.13)';
+      ctx.lineWidth = 1;
+      for (let g = -4; g <= 4; g++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + g * 38, plateY - 11);
+        ctx.lineTo(cx + g * 48, plateY + 31);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(62, plateY + 4); ctx.lineTo(W - 62, plateY + 4);
+      ctx.moveTo(52, plateY + 18); ctx.lineTo(W - 52, plateY + 18);
+      ctx.stroke();
+      ctx.restore();
+
+      // Soft ambient shadow under vase
+      const sh = ctx.createRadialGradient(cx, plateY + 4, 14, cx, plateY + 4, 108);
+      sh.addColorStop(0, 'rgba(0,0,0,0.65)');
+      sh.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sh;
+      ctx.beginPath();
+      ctx.ellipse(cx, plateY + 4, 108, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw extruded layers from 0 up to current layer
+      const curL = Math.min(TOTAL_LAYERS, Math.floor(st.progress));
+      const frac = st.progress - curL;
+      const layerStep = vaseH / TOTAL_LAYERS;
+
+      for (let i = 0; i < curL; i++) {
+        const t = i / TOTAL_LAYERS;
+        const y = plateY - t * vaseH;
+        const r = vaseRadiusAt(t);
+        const isRim = t >= 0.87;
+        const baseRgb = isRim ? f.rim : f.base;
+        const midRgb = isRim ? [184, 146, 74] : f.mid;
+        const shRgb = isRim ? [122, 92, 38] : f.shade;
+
+        // Horizontal shaded slice with flute rib modulation
+        const grad = ctx.createLinearGradient(cx - r, y, cx + r, y);
+        grad.addColorStop(0, `rgb(${shRgb[0]},${shRgb[1]},${shRgb[2]})`);
+        grad.addColorStop(0.28, `rgb(${baseRgb[0]},${baseRgb[1]},${baseRgb[2]})`);
+        grad.addColorStop(0.55, `rgb(${midRgb[0]},${midRgb[1]},${midRgb[2]})`);
+        grad.addColorStop(0.84, `rgb(${shRgb[0]},${shRgb[1]},${shRgb[2]})`);
+        grad.addColorStop(1, `rgb(${Math.max(10, shRgb[0] - 24)},${Math.max(10, shRgb[1] - 24)},${Math.max(10, shRgb[2] - 24)})`);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(cx, y, r, 10.5, 0, 0, Math.PI);
+        ctx.lineTo(cx - r, y - layerStep - 0.8);
+        ctx.ellipse(cx, y - layerStep - 0.8, r, 10.5, 0, Math.PI, 0, true);
+        ctx.closePath();
+        ctx.fill();
+
+        // Spiral flute rib specular highlights every few degrees
+        if (!isRim && i % 2 === 0) {
+          for (let rib = -3; rib <= 3; rib++) {
+            const ang = (rib * 0.42) + t * 2.1;
+            const sx = Math.sin(ang);
+            if (Math.cos(ang) > -0.1) {
+              const rx = cx + sx * r * 0.94;
+              ctx.fillStyle = rib === -1 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.09)';
+              ctx.fillRect(rx - 2.2, y - layerStep, 4.4, layerStep + 0.5);
+            }
+          }
+        }
+      }
+
+      // Active top rim ellipse & nozzle position
+      const activeT = Math.min(1, curL / TOTAL_LAYERS);
+      const activeY = plateY - activeT * vaseH;
+      const activeR = vaseRadiusAt(activeT);
+
+      // Draw inner rim opening so vase looks hollow & genuinely 3D
+      if (curL > 2) {
+        ctx.beginPath();
+        ctx.ellipse(cx, activeY, activeR, 10.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(14, 15, 19, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = activeT >= 0.87 ? 'rgba(232, 206, 146, 0.9)' : 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // Compute smooth sweeping nozzle X across active layer circumference
+      const sweepAng = st.phase * 4.5 + frac * Math.PI * 2;
+      const isDone = curL >= TOTAL_LAYERS;
+      const nozzleX = isDone ? cx + 115 : cx + Math.cos(sweepAng) * activeR;
+      const nozzleY = isDone ? Math.max(66, activeY - 36) : activeY + Math.sin(sweepAng) * 8.5;
+
+      // X-Gantry horizontal beam climbing with Z
+      const gantryY = Math.max(46, nozzleY - 56);
+      ctx.fillStyle = '#252934';
+      ctx.fillRect(34, gantryY, W - 68, 12);
+      ctx.fillStyle = 'rgba(200, 164, 93, 0.45)';
+      ctx.fillRect(34, gantryY, W - 68, 2);
+
+      // Printhead carriage housing
+      ctx.save();
+      ctx.fillStyle = '#14161c';
+      ctx.strokeStyle = 'rgba(200, 164, 93, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(nozzleX - 24, gantryY - 12, 48, 42, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Status LED on printhead (Premium Magenta glow)
+      ctx.fillStyle = isDone ? '#C8A45D' : '#DB2075';
+      ctx.beginPath();
+      ctx.arc(nozzleX + 12, gantryY + 6, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brass/Champagne-Gold Extruder Heatblock & Tapered Nozzle
+      ctx.fillStyle = '#B89249';
+      ctx.fillRect(nozzleX - 9, gantryY + 30, 18, 12);
+      ctx.beginPath();
+      ctx.moveTo(nozzleX - 7, gantryY + 42);
+      ctx.lineTo(nozzleX + 7, gantryY + 42);
+      ctx.lineTo(nozzleX + 1.6, nozzleY);
+      ctx.lineTo(nozzleX - 1.6, nozzleY);
+      ctx.closePath();
+      const nGrad = ctx.createLinearGradient(nozzleX - 7, gantryY + 42, nozzleX + 7, nozzleY);
+      nGrad.addColorStop(0, '#E7D4A8');
+      nGrad.addColorStop(1, '#967330');
+      ctx.fillStyle = nGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Molten filament glow right at nozzle tip while printing
+      if (!isDone && !st.paused) {
+        const glow = ctx.createRadialGradient(nozzleX, nozzleY, 1, nozzleX, nozzleY, 26);
+        glow.addColorStop(0, 'rgba(255, 240, 200, 0.95)');
+        glow.addColorStop(0.35, 'rgba(219, 32, 117, 0.55)');
+        glow.addColorStop(1, 'rgba(219, 32, 117, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(nozzleX, nozzleY, 26, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (isDone) {
+        // Celebratory specular shimmer sweep across finished sculpture
+        const sweepX = ((st.holdFrames * 8) % (W + 140)) - 70;
+        const sGrad = ctx.createLinearGradient(sweepX - 35, 0, sweepX + 35, 0);
+        sGrad.addColorStop(0, 'rgba(255,255,255,0)');
+        sGrad.addColorStop(0.5, 'rgba(229,209,163,0.22)');
+        sGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sGrad;
+        ctx.fillRect(cx - 110, plateY - vaseH - 14, 220, vaseH + 24);
+      }
+    }
+
+    function step() {
+      if (!st.paused) {
+        st.phase += 0.032 * st.speed;
+        if (st.progress < TOTAL_LAYERS) {
+          st.progress = Math.min(TOTAL_LAYERS, st.progress + 0.16 * st.speed);
+        } else {
+          st.holdFrames++;
+          if (st.holdFrames > 140) {
+            st.progress = 1;
+            st.holdFrames = 0;
+          }
+        }
+      }
+      drawFrame();
+      syncHud();
+      printerAnimId = requestAnimationFrame(step);
+    }
+
+    document.querySelectorAll('#pr-swatches [data-pr-c]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#pr-swatches [data-pr-c]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        st.color = b.getAttribute('data-pr-c');
+        syncHud();
+        showToast(`Filament live gewechselt: ${FILAMENTS[st.color].label}`);
+      });
+    });
+    toggleBtn?.addEventListener('click', () => {
+      st.paused = !st.paused;
+      toggleBtn.textContent = st.paused ? '▶ Weiter' : '⏸ Pause';
+      syncHud();
+    });
+    speedBtn?.addEventListener('click', () => {
+      st.speed = st.speed === 1 ? 3 : 1;
+      speedBtn.textContent = `⚡ Tempo: ${st.speed}×`;
+    });
+    resetBtn?.addEventListener('click', () => {
+      st.progress = 1;
+      st.holdFrames = 0;
+      st.paused = false;
+      if (toggleBtn) toggleBtn.textContent = '⏸ Pause';
+      syncHud();
+    });
+
+    syncHud();
+    step();
+  }
+
+  /* Subpage & Bespoke Hero Interactive Hydrators */
+  let dropTimerId = null;
   function wireSubpageWidgets() {
+    if (dropTimerId) { clearInterval(dropTimerId); dropTimerId = null; }
+
     // Shop search, category, sort
     document.querySelectorAll('#shop-cat-pills [data-scat]').forEach((b) => b.addEventListener('click', () => {
       shopCategory = b.getAttribute('data-scat');
@@ -1162,9 +2153,12 @@
       renderCurrent();
     });
 
-    // Engraving live update
+    // Engraving live update (Konfigurator page + Design #32 Wedding Hero)
     document.getElementById('sub-engrave-in')?.addEventListener('input', (e) => {
       document.getElementById('sub-engrave-out').textContent = e.target.value.trim() || 'Jenny’s · Edition 2026';
+    });
+    document.getElementById('hero-engrave-in')?.addEventListener('input', (e) => {
+      document.getElementById('hero-engrave-out').textContent = e.target.value.trim() || 'Anna & Lukas · 12.09.2026';
     });
 
     // STL preset quote
@@ -1178,14 +2172,195 @@
       showToast(`STL-Analyse fertig: ${name} (${price})`);
     }));
 
-    // Atelier Macro Loupe & Material Matrix
-    const lb = document.getElementById('sub-loupe-box'), lg = document.getElementById('sub-loupe-glass');
-    lb?.addEventListener('pointermove', (e) => {
-      const r = lb.getBoundingClientRect();
-      const x = Math.max(8, Math.min(92, ((e.clientX - r.left) / r.width) * 100));
-      const y = Math.max(10, Math.min(88, ((e.clientY - r.top) / r.height) * 100));
-      lg.style.left = `${x}%`; lg.style.top = `${y}%`; lg.style.backgroundPosition = `${x}% ${y}%`;
+    // Reusable 2.8× Macro Loupe helper (Atelier page + Design #29 Hero)
+    function bindLoupe(boxId, glassId) {
+      const lb = document.getElementById(boxId), lg = document.getElementById(glassId);
+      if (!lb || !lg) return;
+      lb.addEventListener('pointermove', (e) => {
+        const r = lb.getBoundingClientRect();
+        const x = Math.max(8, Math.min(92, ((e.clientX - r.left) / r.width) * 100));
+        const y = Math.max(10, Math.min(88, ((e.clientY - r.top) / r.height) * 100));
+        lg.style.left = `${x}%`; lg.style.top = `${y}%`; lg.style.backgroundPosition = `${x}% ${y}%`;
+      });
+    }
+    bindLoupe('sub-loupe-box', 'sub-loupe-glass');
+    bindLoupe('hero-loupe-box', 'hero-loupe-glass');
+
+    // CAD Blueprint ↔ Real Sculpture Reveal Sliders (Design #27 + Entstehung Page)
+    document.querySelectorAll('[data-cad-reveal]').forEach((box) => {
+      const range = box.querySelector('.cad-reveal-input');
+      range?.addEventListener('input', (e) => {
+        box.style.setProperty('--cad-split', `${e.target.value}%`);
+      });
     });
+
+    // Design #23: Prismatic Spotlight Stage pointer tracking
+    const spotStage = document.getElementById('hero-spotlight-stage');
+    spotStage?.addEventListener('pointermove', (e) => {
+      const r = spotStage.getBoundingClientRect();
+      spotStage.style.setProperty('--sx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      spotStage.style.setProperty('--sy', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    });
+
+    // Design #24: Holographic Flash Card Deck
+    const deckStack = document.getElementById('hero-deck-stack');
+    if (deckStack) {
+      const cards = [...deckStack.querySelectorAll('.deck-card')];
+      let deckIdx = 0;
+      const counter = document.getElementById('deck-counter');
+      const layoutDeck = () => {
+        cards.forEach((c, i) => {
+          const offset = (i - deckIdx + cards.length) % cards.length;
+          c.style.zIndex = String(cards.length - offset);
+          c.style.opacity = offset > 3 ? '0' : String(1 - offset * 0.14);
+          c.style.transform = `translateY(${offset * 16}px) translateX(${offset * 12}px) scale(${1 - offset * 0.055}) rotate(${offset * 2.2 - 1}deg)`;
+        });
+        if (counter) counter.textContent = `${String(deckIdx + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+      };
+      document.getElementById('deck-next-btn')?.addEventListener('click', () => { deckIdx = (deckIdx + 1) % cards.length; layoutDeck(); });
+      document.getElementById('deck-prev-btn')?.addEventListener('click', () => { deckIdx = (deckIdx - 1 + cards.length) % cards.length; layoutDeck(); });
+      cards.forEach((c) => c.addEventListener('click', () => { deckIdx = (deckIdx + 1) % cards.length; layoutDeck(); }));
+      layoutDeck();
+    }
+
+    // Design #25: Cinema Flash Reel scene switcher
+    document.querySelectorAll('#cinema-scenes [data-c-img]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#cinema-scenes [data-c-img]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        const img = document.getElementById('cinema-bg-img');
+        if (img) img.src = b.getAttribute('data-c-img');
+        const eye = document.getElementById('cinema-eyebrow');
+        if (eye) eye.textContent = b.getAttribute('data-c-eye');
+        const sub = document.getElementById('cinema-sub');
+        if (sub) sub.textContent = b.getAttribute('data-c-sub');
+      });
+    });
+
+    // Design #26: Story 5-Steps Making-of Hero
+    const s5Btns = document.querySelectorAll('#story5-buttons [data-s5]');
+    if (s5Btns.length) {
+      const phases = [
+        { img: './assets/making-cad.jpg', badge: 'PHASE 01 / 05 · PARAMETRISCHES CAD', title: 'Mathematische Spiral-Geometrie', desc: 'Jede Flutungs-Welle wird auf 0,1 mm Wandstärke berechnet, damit Licht seidenweich über Pearl White gleitet.' },
+        { img: './assets/making-cad.jpg', badge: 'PHASE 02 / 05 · 0.08 MM SLICING', title: 'Nahtloser Spiral-Vasenpfad', desc: 'Statt 3.000 einzelner Absetzpunkte erzeugt unser Slicer eine einzige endlose Kurve ohne sichtbare Z-Naht.' },
+        { img: './assets/making-printer.jpg', badge: 'PHASE 03 / 05 · KLIMATISIERTER DRUCK', title: 'Präzision an der Messingdüse', desc: 'Bei konstanten 215 °C baut die Düse Schicht für Schicht auf dem Carbon-Heizbett das Original auf.' },
+        { img: './assets/atelier-materials.jpg', badge: 'PHASE 04 / 05 · HANDFINISH & GOLD', title: 'Kantenpolitur & Champagne-Gold-Rand', desc: 'Jedes Stück wird im Atelier unter Streiflicht geprüft, von Hand veredelt und mit Bodengravur signiert.' },
+        { img: './assets/atelier-showroom.jpg', badge: 'PHASE 05 / 05 · SIEGEL & PEARL-BOX', title: 'Bereit für dein Zuhause', desc: 'Verpackt in unserer maßgepolsterten Pearl-White-Box inklusive nummerierter Echtheitskarte.' },
+      ];
+      s5Btns.forEach((b) => b.addEventListener('click', () => {
+        s5Btns.forEach((x) => { x.classList.remove('is-active'); x.style.borderColor = 'transparent'; x.style.background = 'transparent'; });
+        b.classList.add('is-active'); b.style.borderColor = 'var(--border-gold)'; b.style.background = 'var(--champagne-soft)';
+        const p = phases[Number(b.getAttribute('data-s5'))];
+        document.getElementById('story5-img').src = p.img;
+        document.getElementById('story5-badge').textContent = p.badge;
+        document.getElementById('story5-title').textContent = p.title;
+        document.getElementById('story5-desc').textContent = p.desc;
+      }));
+    }
+
+    // Design #30: 5-Color Material Alchemy Hero
+    const alchInfo = {
+      pure: ['210 °C', 'Ultramatt', 'Matte PLA', '<strong>Pure White Matte:</strong> Samtig-ruhige Galerie-Oberfläche für minimalistische Architektur-Akzente.'],
+      pearl: ['215 °C', 'Seidenmatt', 'PLA Silk', '<strong>Pearl White Silk:</strong> Sanfter Porzellan-Perlmutt-Schimmer — der Signature-Ton für unsere Aura Vasen.'],
+      gold: ['220 °C', 'Metall-Seide', 'Silk Gold', '<strong>Champagne Gold Silk:</strong> Feiner champagnerfarbener Glanz für Ränder, Sockel und Gravuren.'],
+      magenta: ['230 °C', 'Hochglanz', 'PETG Gloss', '<strong>Premium Magenta Gloss:</strong> Tiefes Rubin-Magenta mit leuchtender Lichtbrechung für Statement-Objekte.'],
+      carbon: ['260 °C', 'Tiefmatt CF', 'PA-CF Carbon', '<strong>Carbon Black PA-CF:</strong> Kohlefaserverstärkt, hitzebeständig und extrem formstabil.'],
+    };
+    document.querySelectorAll('#alchemy-pills [data-alch]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#alchemy-pills [data-alch]').forEach((x) => x.classList.remove('is-active'));
+      b.classList.add('is-active');
+      const [temp, gloss, mat, desc] = alchInfo[b.getAttribute('data-alch')];
+      document.getElementById('alch-temp').textContent = temp;
+      document.getElementById('alch-gloss').textContent = gloss;
+      document.getElementById('alch-mat').textContent = mat;
+      document.getElementById('alch-desc').innerHTML = desc;
+    }));
+
+    // Design #31: Flash Runway Carousel
+    if (document.getElementById('runway-card')) {
+      let rIdx = 0;
+      const syncRunway = () => {
+        const p = PRODUCTS[rIdx];
+        document.getElementById('runway-img').src = p.img;
+        document.getElementById('runway-img').alt = p.name;
+        document.getElementById('runway-sku').textContent = p.sku;
+        document.getElementById('runway-cat').textContent = `${p.category} · ${p.spec}`;
+        document.getElementById('runway-name').textContent = p.name;
+        document.getElementById('runway-fin').textContent = p.finish;
+        document.getElementById('runway-price').textContent = fmtEuro(p.price);
+        document.getElementById('runway-idx').textContent = `${String(rIdx + 1).padStart(2, '0')} / ${String(PRODUCTS.length).padStart(2, '0')}`;
+      };
+      document.getElementById('runway-next')?.addEventListener('click', () => { rIdx = (rIdx + 1) % PRODUCTS.length; syncRunway(); });
+      document.getElementById('runway-prev')?.addEventListener('click', () => { rIdx = (rIdx - 1 + PRODUCTS.length) % PRODUCTS.length; syncRunway(); });
+      document.getElementById('runway-add')?.addEventListener('click', () => addToCart(PRODUCTS[rIdx]));
+      document.getElementById('runway-media')?.addEventListener('click', () => openQuickView(PRODUCTS[rIdx]));
+    }
+
+    // Design #33: Light-Dimmer Ambient Gallery
+    const dimRange = document.getElementById('hero-dimmer-range');
+    const dimBox = document.getElementById('hero-dimmer-box');
+    const dimLbl = document.getElementById('dimmer-label');
+    dimRange?.addEventListener('input', (e) => {
+      const v = Number(e.target.value); // 15 (evening) -> 100 (daylight)
+      const bright = (0.58 + (v / 100) * 0.56).toFixed(2);
+      const contrast = (1.3 - (v / 100) * 0.25).toFixed(2);
+      const sat = (1.42 - (v / 100) * 0.35).toFixed(2);
+      const glow = Math.max(0.06, (0.62 - (v / 100) * 0.52)).toFixed(2);
+      dimBox.style.setProperty('--dim-bright', bright);
+      dimBox.style.setProperty('--dim-contrast', contrast);
+      dimBox.style.setProperty('--dim-sat', sat);
+      dimBox.style.setProperty('--dim-glow', glow);
+      const mood = v < 40 ? 'Abendlicht' : (v < 75 ? 'Atelier-Dämmerung' : 'Tageslicht');
+      if (dimLbl) dimLbl.textContent = `${mood} · ${v}%`;
+    });
+
+    // Design #35: Flash-Drop Live Countdown Timer
+    const dropTimerEl = document.getElementById('hero-drop-timer');
+    if (dropTimerEl) {
+      let secs = 2 * 86400 + 14 * 3600 + 38 * 60 + 45;
+      const tickDrop = () => {
+        secs = Math.max(0, secs - 1);
+        const d = Math.floor(secs / 86400);
+        const h = Math.floor((secs % 86400) / 3600);
+        const m = Math.floor((secs % 3600) / 60);
+        const s = secs % 60;
+        dropTimerEl.textContent = `${String(d).padStart(2, '0')}T : ${String(h).padStart(2, '0')}H : ${String(m).padStart(2, '0')}M : ${String(s).padStart(2, '0')}S`;
+      };
+      dropTimerId = setInterval(tickDrop, 1000);
+    }
+
+    // Design #36: Orbital Glass Ring
+    document.querySelectorAll('#orbital-nodes [data-orb]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#orbital-nodes [data-orb]').forEach((x) => x.classList.remove('is-active'));
+      b.classList.add('is-active');
+      const [img, title, sub, price] = b.getAttribute('data-orb').split('|');
+      document.getElementById('orbital-center-img').src = img;
+      document.getElementById('orb-title').textContent = title;
+      document.getElementById('orb-sub').textContent = sub;
+      document.getElementById('orb-price').textContent = price;
+    }));
+
+    // Design #38: Interactive Glass Lookbook
+    const bookTabs = document.querySelectorAll('#book-tabs [data-book]');
+    if (bookTabs.length) {
+      const chapters = [
+        { img: './assets/making-cad.jpg', chap: 'Kapitel I · Parametrische Form', title: 'Blättere durch das <em>Atelier-Buch.</em>', text: 'Jede Skulptur entsteht als digitale Welle — millimetergenau für sanftes Lichtspiel optimiert.' },
+        { img: './assets/making-printer.jpg', chap: 'Kapitel II · 0.08 mm 3D-Druck', title: 'Schicht für Schicht <em>ohne Naht.</em>', text: 'Unsere präzisionskalibrierte Messingdüse baut bis zu 3.000 feinste Mikroschichten im Spiralmodus auf.' },
+        { img: './assets/product-lamp.jpg', chap: 'Kapitel III · Licht & Magenta', title: 'Transluzentes <em>Abendleuchten.</em>', text: 'Hauchdünne Plissee-Wände streuen das innere Premium-Magenta wie mundgeblasenes Kristallglas.' },
+        { img: './assets/atelier-showroom.jpg', chap: 'Kapitel IV · Showroom & Finish', title: 'Bereit für <em>deine Räume.</em>', text: 'Von Hand geprüft, mit Champagne-Gold-Rand veredelt und nummeriert in der Pearl-White-Box geliefert.' },
+      ];
+      bookTabs.forEach((b) => b.addEventListener('click', () => {
+        bookTabs.forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        const c = chapters[Number(b.getAttribute('data-book'))];
+        document.getElementById('book-img').src = c.img;
+        document.getElementById('book-chap').textContent = c.chap;
+        document.getElementById('book-title').innerHTML = c.title;
+        document.getElementById('book-text').textContent = c.text;
+      }));
+    }
+
+    // Atelier Material Matrix
     const mInfo = {
       pure: [42, 98, 80, '<strong>Pure White Matte PLA:</strong> Samtig-ruhige Galerie-Haptik mit hoher Konturenschärfe.'],
       pearl: [88, 96, 78, '<strong>PLA Silk Pearl White:</strong> Porzellanartiger Perlmutt-Schimmer, ideal für Vasen &amp; Lichtobjekte.'],
@@ -1287,11 +2462,16 @@
   }
 
   function renderCurrent() {
+    if (vaseAnimId) { cancelAnimationFrame(vaseAnimId); vaseAnimId = null; }
+    if (printerAnimId) { cancelAnimationFrame(printerAnimId); printerAnimId = null; }
+    if (dropTimerId) { clearInterval(dropTimerId); dropTimerId = null; }
+
     const d = DESIGNS.find((x) => x.id === activeDesignId) || DESIGNS[0];
     document.title = `${PAGE_META[activePage].label} · Entwurf ${d.id}: ${d.name} — Jenny’s 3D Druckparadies`;
     root.innerHTML = buildFullWebsite(d);
     renderCart();
     initVaseCanvas();
+    initLivePrinterCanvas();
     wireSubpageWidgets();
 
     // Wire real navigation, mega-menu, fullscreen menu, command palette, cart, quick-view
