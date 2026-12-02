@@ -27,9 +27,7 @@
   const cartBackdrop = document.getElementById('cart-backdrop');
   const mobileSheet = document.getElementById('mobile-sheet');
 
-  let currentMode = 'light';
-  try { currentMode = localStorage.getItem(MODE_KEY) || 'light'; } catch {}
-  let seasonMode = 'gold'; // 'gold' | 'winter' | 'off'
+  let seasonMode = 'winter'; // 'winter' | 'gold' | 'off'
   let activeCat = 'all';
 
   /* Toast & Format */
@@ -72,31 +70,18 @@
     });
   }
 
-  /* Light (Gold) <-> Dark (Carbon) Mode */
-  function applyMode(mode, save = true, notify = false) {
-    currentMode = mode;
-    document.documentElement.setAttribute('data-mode', mode);
-    window.JennysWinterFX?.setDark(mode === 'dark');
-    const lbl = mode === 'light' ? '☾ Carbon' : '☀ Gold';
-    if (modeBtn) modeBtn.textContent = lbl;
-    if (mobModeBtn) mobModeBtn.textContent = mode === 'light' ? '☾ Carbon Dark' : '☀ Gold Light';
-    if (save) { try { localStorage.setItem(MODE_KEY, mode); } catch {} }
-    if (notify) {
-      showToast(mode === 'light' ? 'Light Mode · Champagne Gold, Weiß & Magenta' : 'Dark Mode · Carbon Black & Gold');
-    }
-  }
-  applyMode(currentMode, false, false);
-  modeBtn?.addEventListener('click', () => applyMode(currentMode === 'light' ? 'dark' : 'light', true, true));
-  mobModeBtn?.addEventListener('click', () => applyMode(currentMode === 'light' ? 'dark' : 'light', true, true));
+  /* Pure Dark Mode (Carbon Black + Liquid Silver + Champagne Gold + Magenta) */
+  document.documentElement.setAttribute('data-mode', 'dark');
+  window.JennysWinterFX?.setDark(true);
 
   /* ==========================================================================
-     Upgraded Seasonal Mode (🎄 Weihnacht · ✦ Gold · ○ Aus) via JennysWinterFX
+     Upgraded Seasonal Mode (🎄 Weihnacht · ✦ Silber & Gold · ○ Aus)
      ========================================================================== */
   function applySeason(mode, notify = false) {
     seasonMode = mode;
     document.documentElement.setAttribute('data-season', mode);
     window.JennysWinterFX?.setMode(mode);
-    const lbl = mode === 'winter' ? '🎄 Weihnacht' : (mode === 'gold' ? '✦ Gold' : '○ Aus');
+    const lbl = mode === 'winter' ? '🎄 Weihnacht' : (mode === 'gold' ? '✦ Silber & Gold' : '○ Aus');
     if (seasonBtn) {
       seasonBtn.textContent = lbl;
       seasonBtn.classList.toggle('is-winter', mode === 'winter');
@@ -108,12 +93,12 @@
     if (heroEyebrow) {
       heroEyebrow.textContent = mode === 'winter'
         ? '🎄 Weihnachts-Edition 2026 · 0,08 mm Handfinish & Frost-Box'
-        : 'Premium 3D Design Studio · 0,08 mm Handfinish';
+        : 'Premium 3D Design Studio · Liquid Glass & 0,08 mm Handfinish';
     }
     if (notify) {
       showToast(mode === 'winter'
-        ? '🎄 Weihnachts-Design & Schneekristalle aktiv!'
-        : (mode === 'gold' ? '✦ Ganzjahres-Design mit dezenten Gold-Funken' : '○ Saison-Effekte ausgeschaltet'));
+        ? '🎄 Weihnachts-Design & Silber-Schneekristalle aktiv!'
+        : (mode === 'gold' ? '✦ Ganzjahres-Design mit Silber- & Gold-Funken' : '○ Saison-Effekte ausgeschaltet'));
     }
   }
   const SEASON_SEQ = ['winter', 'gold', 'off'];
@@ -373,9 +358,6 @@
       qvBackdrop.classList.remove('is-open');
       mobileSheet.classList.remove('is-open');
     }
-    const tag = e.target?.tagName?.toLowerCase() || '';
-    if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey) return;
-    if (e.key.toLowerCase() === 'd') applyMode(currentMode === 'light' ? 'dark' : 'light', true, true);
   });
 
   renderProducts();

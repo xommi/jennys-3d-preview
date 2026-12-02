@@ -12,7 +12,7 @@
   const ctx = canvas.getContext('2d');
 
   let mode = 'winter'; // 'winter' | 'gold' | 'off'
-  let isDark = document.documentElement.getAttribute('data-mode') === 'dark';
+  let isDark = true;
   let particles = [];
   let wind = 0;
   let windTarget = 0;
@@ -48,11 +48,11 @@
     const depth = Math.random(); // 0 = far background, 1 = close foreground
     if (m === 'winter') {
       const roll = Math.random();
-      // 38% crisp 6-pointed ice crystal, 42% soft bokeh flake, 20% champagne/magenta shimmer star
-      const kind = roll < 0.38 ? 'crystal' : (roll < 0.8 ? 'bokeh' : 'spark');
+      // 40% crisp 6-pointed silver/pearl ice crystal, 40% soft silver-gold bokeh, 20% shimmer star
+      const kind = roll < 0.4 ? 'crystal' : (roll < 0.8 ? 'bokeh' : 'spark');
       const r = kind === 'crystal'
         ? (3.2 + depth * 5.2)
-        : (kind === 'bokeh' ? (1.5 + depth * 3.8) : (1.1 + depth * 2.2));
+        : (kind === 'bokeh' ? (1.5 + depth * 3.8) : (1.1 + depth * 2.3));
       return {
         kind,
         depth,
@@ -66,17 +66,17 @@
         phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.022,
-        alpha: kind === 'crystal' ? (0.45 + depth * 0.45) : (0.32 + depth * 0.52),
-        isMagenta: kind === 'spark' && Math.random() < 0.28,
+        alpha: kind === 'crystal' ? (0.48 + depth * 0.46) : (0.34 + depth * 0.52),
+        tone: Math.random() < 0.52 ? 'silver' : (Math.random() < 0.72 ? 'gold' : 'magenta'),
       };
     }
-    // Subtle Year-Round Champagne Gold & Magenta Studio Sparkles
+    // Year-Round Liquid Silver, Champagne Gold & Magenta Studio Sparkles
     return {
       kind: 'spark',
       depth,
       x: Math.random() * width,
       y: fromTop ? (height + 16) : (Math.random() * height),
-      r: 1.1 + depth * 2.1,
+      r: 1.1 + depth * 2.2,
       vy: -(0.14 + depth * 0.36),
       vx: (Math.random() - 0.5) * 0.24,
       swayAmp: 0.28,
@@ -84,8 +84,8 @@
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2,
       rotSpeed: 0.012,
-      alpha: 0.24 + depth * 0.34,
-      isMagenta: Math.random() < 0.22,
+      alpha: 0.28 + depth * 0.38,
+      tone: Math.random() < 0.48 ? 'silver' : (Math.random() < 0.75 ? 'gold' : 'magenta'),
     };
   }
 
@@ -93,23 +93,23 @@
     particles = [];
     if (m === 'off') return;
     const isSmall = width < 700;
-    const count = m === 'winter' ? (isSmall ? 68 : 128) : (isSmall ? 24 : 42);
+    const count = m === 'winter' ? (isSmall ? 68 : 132) : (isSmall ? 26 : 46);
     for (let i = 0; i < count; i++) {
       particles.push(makeParticle(m, false));
     }
   }
 
-  /* Draw a crisp 6-pointed geometric snowflake crystal */
+  /* Draw a crisp 6-pointed geometric Silver / Pearl snowflake crystal */
   function drawCrystal(p) {
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
     ctx.globalAlpha = p.alpha;
     ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(0.75, p.r * 0.14);
-    ctx.strokeStyle = isDark
-      ? 'rgba(255, 252, 245, 0.92)'
-      : 'rgba(184, 146, 72, 0.68)';
+    ctx.lineWidth = Math.max(0.78, p.r * 0.14);
+    ctx.strokeStyle = p.tone === 'silver'
+      ? 'rgba(222, 232, 246, 0.94)'
+      : 'rgba(243, 224, 178, 0.86)';
 
     const arm = p.r;
     const branchPos = arm * 0.56;
@@ -123,7 +123,6 @@
       ctx.moveTo(0, 0);
       ctx.lineTo(ca * arm, sa * arm);
 
-      // Two delicate crystal side-branches per arm
       const bx = ca * branchPos;
       const by = sa * branchPos;
       const a1 = a + 0.56;
@@ -135,47 +134,43 @@
     }
     ctx.stroke();
 
-    // Inner pearl-white luminous crystal core
-    ctx.fillStyle = isDark ? '#FFF8E7' : '#FFFFFF';
+    // Luminous Platinum-Silver crystal core
+    ctx.fillStyle = p.tone === 'silver' ? '#F4F8FF' : '#FFF4D8';
     ctx.beginPath();
-    ctx.arc(0, 0, Math.max(0.9, p.r * 0.2), 0, Math.PI * 2);
+    ctx.arc(0, 0, Math.max(0.95, p.r * 0.21), 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  /* Draw soft backlit bokeh snowflake */
+  /* Draw soft backlit Silver-Pearl & Champagne-Gold bokeh snowflake */
   function drawBokeh(p) {
-    const rad = p.r * 2.15;
+    const rad = p.r * 2.2;
     const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
-    if (isDark) {
-      g.addColorStop(0, `rgba(255, 255, 255, ${p.alpha})`);
-      g.addColorStop(0.5, `rgba(233, 212, 162, ${p.alpha * 0.45})`);
-      g.addColorStop(1, 'transparent');
-    } else {
-      g.addColorStop(0, `rgba(255, 255, 255, ${Math.min(1, p.alpha * 1.15)})`);
-      g.addColorStop(0.48, `rgba(212, 177, 104, ${p.alpha * 0.44})`);
-      g.addColorStop(1, 'transparent');
-    }
+    g.addColorStop(0, `rgba(255, 255, 255, ${p.alpha})`);
+    g.addColorStop(0.5, p.tone === 'silver'
+      ? `rgba(205, 217, 236, ${p.alpha * 0.48})`
+      : `rgba(233, 212, 162, ${p.alpha * 0.44})`);
+    g.addColorStop(1, 'transparent');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  /* Draw 4-point diamond sparkle (Champagne Gold or Premium Magenta) */
+  /* Draw 4-point diamond sparkle (Liquid Silver, Champagne Gold or Premium Magenta) */
   function drawSpark(p) {
     const twinkle = 0.48 + Math.sin(p.phase * 2.2) * 0.52;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
     ctx.globalAlpha = p.alpha * twinkle;
-    ctx.fillStyle = p.isMagenta
-      ? (isDark ? '#F44A98' : '#B8155E')
-      : (isDark ? '#F3DFAC' : '#C89E4A');
+    ctx.fillStyle = p.tone === 'magenta'
+      ? '#F44A98'
+      : (p.tone === 'silver' ? '#E5ECF7' : '#F3DFAC');
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;
-      const r = i % 2 === 0 ? p.r * 2.1 : p.r * 0.34;
+      const r = i % 2 === 0 ? p.r * 2.15 : p.r * 0.34;
       if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
       else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
     }
