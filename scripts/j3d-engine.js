@@ -292,6 +292,21 @@
     return mb.finalize();
   }
 
+  function createHollowBox(w, d, h, wall = 3.2, floorH = 3.0) {
+    const mb = new MeshBuilder();
+    const wt = Math.max(1.2, Math.min(wall, Math.min(w, d) * 0.35));
+    const fh = Math.max(1.4, Math.min(floorH, h * 0.6));
+    // Solid floor slab
+    mb.append(createBox(w, d, fh, 0));
+    const wallH = Math.max(1, h - fh);
+    // 4 clean watertight perimeter walls
+    mb.append(createBox(w, wt, wallH, fh), [0, (d - wt) / 2, 0]);
+    mb.append(createBox(w, wt, wallH, fh), [0, -(d - wt) / 2, 0]);
+    mb.append(createBox(wt, Math.max(1, d - wt * 2), wallH, fh), [(w - wt) / 2, 0, 0]);
+    mb.append(createBox(wt, Math.max(1, d - wt * 2), wallH, fh), [-(w - wt) / 2, 0, 0]);
+    return mb.finalize();
+  }
+
   function createCylinder(rBot, rTop, h, segs = 36, z0 = 0) {
     const mb = new MeshBuilder();
     const z1 = z0 + h;
@@ -1530,6 +1545,11 @@ ${buildXml}  </build>
         sliceZ: 999,
         layerHeight: 0.12,
       };
+      this.toolMode = 'move'; // 'move' | 'orbit' | 'rotate' | 'scale'
+      this.snapMm = 5;
+      this.onTransformStart = null;
+      this.onTransformLive = null;
+      this.onTransformEnd = null;
       this.objects = [];
       this.selectedId = null;
       this.gpuCache = new WeakMap();
@@ -1784,57 +1804,7 @@ ${buildXml}  </build>
       return rec;
     }
 
-    _bindPointer() {
-      let mode = null, lastX = 0, lastY = 0, downX = 0, downY = 0;
-      const el = this.canvas;
-      el.addEventListener('contextmenu', (e) => e.preventDefault());
-      el.addEventListener('pointerdown', (e) => {
-        el.setPointerCapture(e.pointerId);
-        mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
-        lastX = downX = e.clientX;
-        lastY = downY = e.clientY;
-      });
-      el.addEventListener('pointermove', (e) => {
-        if (!mode) return;
-        const dx = e.clientX - lastX, dy = e.clientY - lastY;
-        lastX = e.clientX; lastY = e.clientY;
-        if (mode === 'orbit') {
-          this.cam.yaw -= dx * 0.0085;
-          this.cam.pitch = Math.max(-0.2, Math.min(1.52, this.cam.pitch + dy * 0.0075));
-        } else {
-          const panScale = this.cam.dist * 0.0014;
-          const cy = Math.cos(this.cam.yaw), sy = Math.sin(this.cam.yaw);
-          this.cam.target[0] += (-sy * dx) * panScale;
-          this.cam.target[1] += (cy * dx) * panScale;
-          this.cam.target[2] = Math.max(0, Math.min(200, this.cam.target[2] + dy * panScale));
-        }
-      });
-      el.addEventListener('pointerup', (e) => {
-        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-        mode = null;
-        if (moved < 5 && this.onSelect) this._pickObject(e.clientX, e.clientY);
-      });
-      el.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        this.cam.dist = Math.max(95, Math.min(720, this.cam.dist * (1 + Math.sign(e.deltaY) * 0.09)));
-      }, { passive: false });
-      el.addEventListener('dblclick', () => this.setCameraPreset('iso'));
-    }
-
-    _getCameraMatrices() {
-      const w = this.canvas.width || 800, h = this.canvas.height || 600;
-      const cp = Math.cos(this.cam.pitch), sp = Math.sin(this.cam.pitch);
-      const eye = [
-        this.cam.target[0] + this.cam.dist * cp * Math.cos(this.cam.yaw),
-        this.cam.target[1] + this.cam.dist * cp * Math.sin(this.cam.yaw),
-        this.cam.target[2] + this.cam.dist * sp,
-      ];
-      const view = M4.lookAt(eye, this.cam.target, [0, 0, 1]);
-      const proj = M4.perspective((38 * Math.PI) / 180, w / h, 1, 2500);
-      return { eye, view, proj, vp: M4.multiply(proj, view) };
-    }
-
-    _pickObject(clientX, clientY) {
+    _rayFromClient(clientX, clientY) {
       const r = this.canvas.getBoundingClientRect();
       const nx = ((clientX - r.left) / r.width) * 2 - 1;
       const ny = 1 - ((clientY - r.top) / r.height) * 2;
@@ -1850,8 +1820,20 @@ ${buildXml}  </build>
       const farPt = unproj(1);
       let dx = farPt[0] - eye[0], dy = farPt[1] - eye[1], dz = farPt[2] - eye[2];
       const dl = Math.hypot(dx, dy, dz) || 1;
-      dx /= dl; dy /= dl; dz /= dl;
+      return { eye, dir: [dx / dl, dy / dl, dz / dl] };
+    }
 
+    _intersectPlaneZ(clientX, clientY, planeZ) {
+      const { eye, dir } = this._rayFromClient(clientX, clientY);
+      if (Math.abs(dir[2]) < 1e-5) return null;
+      const t = (planeZ - eye[2]) / dir[2];
+      if (t < 0) return null;
+      return [eye[0] + dir[0] * t, eye[1] + dir[1] * t, planeZ];
+    }
+
+    _pickObjectId(clientX, clientY) {
+      const { eye, dir } = this._rayFromClient(clientX, clientY);
+      const [dx, dy, dz] = dir;
       let bestId = null, bestT = Infinity;
       for (const obj of this.objects) {
         if (obj.visible === false || !obj.mesh) continue;
@@ -1871,7 +1853,144 @@ ${buildXml}  </build>
           bestId = obj.id;
         }
       }
-      if (bestId) this.onSelect(bestId);
+      return bestId;
+    }
+
+    _bindPointer() {
+      let mode = null, lastX = 0, lastY = 0, downX = 0, downY = 0;
+      let dragObj = null, dragStartPos = null, dragStartRot = null, dragStartScale = null;
+      let dragStartHit = null, dragPlaneZ = 0, transformed = false;
+      const el = this.canvas;
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      el.addEventListener('pointerdown', (e) => {
+        el.setPointerCapture(e.pointerId);
+        lastX = downX = e.clientX;
+        lastY = downY = e.clientY;
+        transformed = false;
+        dragObj = null;
+
+        if (e.button === 2 || e.button === 1) {
+          mode = e.shiftKey ? 'pan' : 'orbit';
+          return;
+        }
+
+        const hitId = this._pickObjectId(e.clientX, e.clientY);
+        if (this.toolMode === 'orbit') {
+          mode = e.shiftKey ? 'pan' : 'orbit';
+          return;
+        }
+
+        // If user clicked an object (or already has one selected in rotate/scale mode)
+        const targetId = hitId || ((this.toolMode === 'rotate' || this.toolMode === 'scale') ? this.selectedId : null);
+        const obj = targetId ? this.objects.find((o) => o.id === targetId) : null;
+
+        if (obj) {
+          if (obj.id !== this.selectedId && this.onSelect) this.onSelect(obj.id);
+          dragObj = obj;
+          dragStartPos = [...obj.pos];
+          dragStartRot = [...obj.rot];
+          dragStartScale = [...obj.scale];
+          const b = getObjectWorldBounds(obj);
+          dragPlaneZ = (b.min[2] + b.max[2]) * 0.5;
+          dragStartHit = this._intersectPlaneZ(e.clientX, e.clientY, dragPlaneZ);
+          mode = this.toolMode; // 'move' | 'rotate' | 'scale'
+        } else {
+          mode = e.shiftKey ? 'pan' : 'orbit';
+        }
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!mode) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        const totalDx = e.clientX - downX, totalDy = e.clientY - downY;
+        lastX = e.clientX; lastY = e.clientY;
+
+        if (mode === 'orbit') {
+          this.cam.yaw -= dx * 0.0085;
+          this.cam.pitch = Math.max(-0.2, Math.min(1.52, this.cam.pitch + dy * 0.0075));
+          return;
+        }
+        if (mode === 'pan') {
+          const panScale = this.cam.dist * 0.0014;
+          const cy = Math.cos(this.cam.yaw), sy = Math.sin(this.cam.yaw);
+          this.cam.target[0] += (-sy * dx) * panScale;
+          this.cam.target[1] += (cy * dx) * panScale;
+          this.cam.target[2] = Math.max(0, Math.min(200, this.cam.target[2] + dy * panScale));
+          return;
+        }
+
+        if (!dragObj) return;
+        if (!transformed && Math.hypot(totalDx, totalDy) > 3) {
+          transformed = true;
+          if (this.onTransformStart) this.onTransformStart(dragObj);
+        }
+        if (!transformed) return;
+
+        const snap = (!e.altKey && this.snapMm > 0) ? this.snapMm : 0;
+        const snapVal = (v, step) => step > 0 ? Math.round(v / step) * step : Math.round(v * 10) / 10;
+
+        if (mode === 'move') {
+          if (e.shiftKey) {
+            // Shift + Drag = lift / lower vertically in Z!
+            const dz = -totalDy * (this.cam.dist * 0.0016);
+            dragObj.pos[2] = Math.max(0, snapVal(dragStartPos[2] + dz, snap ? Math.min(snap, 2) : 0));
+          } else {
+            const hit = this._intersectPlaneZ(e.clientX, e.clientY, dragPlaneZ);
+            if (hit && dragStartHit) {
+              const mx = dragStartPos[0] + (hit[0] - dragStartHit[0]);
+              const my = dragStartPos[1] + (hit[1] - dragStartHit[1]);
+              dragObj.pos[0] = Math.max(-145, Math.min(145, snapVal(mx, snap)));
+              dragObj.pos[1] = Math.max(-145, Math.min(145, snapVal(my, snap)));
+            }
+          }
+          if (this.onTransformLive) this.onTransformLive(dragObj);
+        } else if (mode === 'rotate') {
+          const deg = dragStartRot[2] + totalDx * 0.65;
+          dragObj.rot[2] = snap ? Math.round(deg / 15) * 15 : Math.round(deg);
+          if (this.onTransformLive) this.onTransformLive(dragObj);
+        } else if (mode === 'scale') {
+          const factor = Math.max(0.2, Math.min(3.5, 1 + (totalDx - totalDy) * 0.005));
+          dragObj.scale[0] = Number((dragStartScale[0] * factor).toFixed(2));
+          dragObj.scale[1] = Number((dragStartScale[1] * factor).toFixed(2));
+          dragObj.scale[2] = Number((dragStartScale[2] * factor).toFixed(2));
+          if (this.onTransformLive) this.onTransformLive(dragObj);
+        }
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        const wasTransformed = transformed;
+        const finishedObj = dragObj;
+        mode = null;
+        dragObj = null;
+        transformed = false;
+        if (wasTransformed && finishedObj && this.onTransformEnd) {
+          this.onTransformEnd(finishedObj);
+        } else if (moved < 5 && e.button === 0 && this.onSelect) {
+          const hitId = this._pickObjectId(e.clientX, e.clientY);
+          this.onSelect(hitId); // null if empty bed clicked
+        }
+      });
+
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        this.cam.dist = Math.max(95, Math.min(720, this.cam.dist * (1 + Math.sign(e.deltaY) * 0.09)));
+      }, { passive: false });
+      el.addEventListener('dblclick', () => this.setCameraPreset('iso'));
+    }
+
+    _getCameraMatrices() {
+      const w = this.canvas.width || 800, h = this.canvas.height || 600;
+      const cp = Math.cos(this.cam.pitch), sp = Math.sin(this.cam.pitch);
+      const eye = [
+        this.cam.target[0] + this.cam.dist * cp * Math.cos(this.cam.yaw),
+        this.cam.target[1] + this.cam.dist * cp * Math.sin(this.cam.yaw),
+        this.cam.target[2] + this.cam.dist * sp,
+      ];
+      const view = M4.lookAt(eye, this.cam.target, [0, 0, 1]);
+      const proj = M4.perspective((38 * Math.PI) / 180, w / h, 1, 2500);
+      return { eye, view, proj, vp: M4.multiply(proj, view) };
     }
 
     _drawLines(vp, posBuf, colBuf, count) {
@@ -1980,15 +2099,23 @@ ${buildXml}  </build>
         }
       }
 
-      // 4. Crisp Champagne-Gold wireframe selection bounding box
+      // 4. Crisp Champagne-Gold wireframe selection bounding box + 3D RGB Axis Gizmo
       if (selBounds) {
         const [x0, y0, z0] = selBounds.min;
         const [x1, y1, z1] = selBounds.max;
-        const p = [], c = [], sc = [0.95, 0.80, 0.45, 0.85];
-        const seg = (a, b) => { p.push(...a, ...b); c.push(...sc, ...sc); };
+        const p = [], c = [], sc = [0.95, 0.80, 0.45, 0.88];
+        const seg = (a, b, col = sc) => { p.push(...a, ...b); c.push(...col, ...col); };
         seg([x0,y0,z0],[x1,y0,z0]); seg([x1,y0,z0],[x1,y1,z0]); seg([x1,y1,z0],[x0,y1,z0]); seg([x0,y1,z0],[x0,y0,z0]);
         seg([x0,y0,z1],[x1,y0,z1]); seg([x1,y0,z1],[x1,y1,z1]); seg([x1,y1,z1],[x0,y1,z1]); seg([x0,y1,z1],[x0,y0,z1]);
         seg([x0,y0,z0],[x0,y0,z1]); seg([x1,y0,z0],[x1,y0,z1]); seg([x1,y1,z0],[x1,y1,z1]); seg([x0,y1,z0],[x0,y1,z1]);
+
+        // 3D RGB Axis Gizmo at object center
+        const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, cz = (z0 + z1) * 0.5;
+        const gLen = Math.max(24, Math.min(58, Math.max(x1 - x0, y1 - y0, z1 - z0) * 0.55 + 14));
+        seg([cx, cy, cz], [cx + gLen, cy, cz], [1.0, 0.32, 0.46, 0.98]); // +X Red
+        seg([cx, cy, cz], [cx, cy + gLen, cz], [0.30, 0.94, 0.64, 0.98]); // +Y Green
+        seg([cx, cy, cz], [cx, cy, cz + gLen], [0.40, 0.74, 1.0, 0.98]);  // +Z Blue
+
         gl.bindBuffer(gl.ARRAY_BUFFER, this.selPosBuf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.DYNAMIC_DRAW);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.selColBuf);
@@ -2020,6 +2147,281 @@ ${buildXml}  </build>
       };
       this._raf = requestAnimationFrame(tick);
     }
+  }
+
+  /* ========================================================================
+     9. Unified Live-Editable Object Factory & Decomposed Editable Presets
+     ======================================================================== */
+  function createSnowflakeMesh(diameter = 70, arms = 6, h = 10) {
+    const mb = new MeshBuilder();
+    const r = diameter * 0.5;
+    for (let i = 0; i < arms; i++) {
+      const a = (i / arms) * Math.PI * 2;
+      mb.append(createBox(r, 5.5, h * 0.72, 0), [Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, 0], a);
+      mb.append(createBox(r * 0.36, 4.0, h * 0.62, 0), [Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66, 0], a + 0.72);
+      mb.append(createBox(r * 0.36, 4.0, h * 0.62, 0), [Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66, 0], a - 0.72);
+    }
+    mb.append(createCylinder(r * 0.22, r * 0.16, h, arms, 0));
+    return mb.finalize();
+  }
+
+  function createWreathBaseMesh(p) {
+    const res = buildAdventskranzScene({
+      diameter: p.diameter ?? 220,
+      ringWidth: p.ringWidth ?? 46,
+      height: p.height ?? 30,
+      style: p.style || 'spiral',
+      ribs: p.ribs ?? 24,
+      twist: p.twist ?? 1.2,
+      showNumbers: false,
+      showDeco: false,
+      split4: false,
+      engraving: '',
+    });
+    return res[0].mesh;
+  }
+
+  function createMeshByKind(kind, params = {}, extraGrid = null) {
+    const p = params || {};
+    switch (kind) {
+      case 'box': {
+        const w = p.w ?? 42, d = p.d ?? 42, h = p.h ?? 26;
+        return p.hollow ? createHollowBox(w, d, h, p.wall ?? 3.2, p.floorH ?? 3.0) : createBox(w, d, h);
+      }
+      case 'cylinder': {
+        const rBot = (p.diameter ?? 44) * 0.5;
+        const rTop = (p.topDiameter ?? p.diameter ?? 44) * 0.5;
+        const h = p.h ?? 36;
+        const segs = p.segs ?? 40;
+        if (p.hollow) {
+          const wall = p.wall ?? 3.2;
+          return createHollowCylinder(rBot, Math.max(2, rBot - wall), h, segs, 0, p.floorH ?? 3.0);
+        }
+        return createCylinder(rBot, rTop, h, segs, 0);
+      }
+      case 'ring': {
+        const majorR = (p.diameter ?? 64) * 0.5;
+        const minorR = Math.max(2, (p.tube ?? 14) * 0.5);
+        return createTorus(majorR, minorR, 48, 22);
+      }
+      case 'sphere':
+        return createSphere((p.diameter ?? 40) * 0.5, 30, 20);
+      case 'cone':
+        return createCylinder((p.diameter ?? 42) * 0.5, 0.6, p.h ?? 46, 36, 0);
+      case 'hex': {
+        const r = (p.diameter ?? 48) * 0.5;
+        const h = p.h ?? 22;
+        return p.hollow ? createHollowCylinder(r, Math.max(2, r - (p.wall ?? 3.2)), h, 6, 0, 3.0) : createCylinder(r, r, h, 6, 0);
+      }
+      case 'star': {
+        const outerR = (p.diameter ?? 32) * 0.5;
+        return createStar(outerR, outerR * 0.44, p.points ?? 5, p.h ?? 9, Math.min(2.2, (p.h ?? 9) * 0.22));
+      }
+      case 'heart':
+        return createHeart(p.size ?? 40, p.h ?? 10);
+      case 'tree':
+        return createPineTree((p.diameter ?? 30) * 0.5, p.h ?? 42);
+      case 'snowflake':
+        return createSnowflakeMesh(p.diameter ?? 74, p.arms ?? 6, p.h ?? 10);
+      case 'eyelet':
+        return createHollowCylinder((p.diameter ?? 18) * 0.5, (p.diameter ?? 18) * 0.24, p.h ?? 5, 28, 0, 0);
+      case 'cup': {
+        const innerR = (p.innerD ?? 39.8) * 0.5;
+        const outerR = innerR + (p.wall ?? 4.2);
+        const h = p.h ?? 16;
+        const floorH = Math.max(3.5, Math.min(h - 4, p.floorH ?? 5.5));
+        const mb = new MeshBuilder();
+        mb.append(createHollowCylinder(outerR, innerR, h, 40, 0, floorH));
+        mb.append(createHollowCylinder(outerR + 1.6, innerR + 0.2, 2.6, 40, h - 2.0, 0));
+        return mb.finalize(true, true);
+      }
+      case 'wreath':
+        return createWreathBaseMesh(p);
+      case 'vase': {
+        const parts = buildVaseScene({
+          shape: p.shape || 'tulip',
+          height: p.h ?? 175,
+          radius: p.radius ?? 48,
+          wall: p.wall ?? 3.2,
+          flutes: p.flutes ?? 18,
+          twist: p.twist ?? 135,
+          goldRim: false,
+        });
+        return parts[0].mesh;
+      }
+      case 'plaque': {
+        const w = p.w ?? 128, d = p.d ?? 44, thick = p.thick ?? 4.6;
+        let base;
+        if (p.shape === 'oval') {
+          const pts = [];
+          for (let i = 0; i < 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            pts.push([Math.cos(a) * w * 0.5, Math.sin(a) * d * 0.5]);
+          }
+          base = createStarFanPrism(pts, 0, thick, [0, 0], 0.8);
+        } else if (p.shape === 'hex') {
+          const pts = [];
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            pts.push([Math.cos(a) * w * 0.5, Math.sin(a) * d * 0.56]);
+          }
+          base = createStarFanPrism(pts, 0, thick, [0, 0], 0.8);
+        } else if (p.shape === 'heart') {
+          base = createHeart(Math.max(w * 0.65, d * 1.4), thick);
+        } else {
+          base = createStarFanPrism(createRoundedRectPts(w, d, Math.min(11, d * 0.28)), 0, thick, [0, 0], 0.8);
+        }
+        const mb = new MeshBuilder();
+        mb.append(base);
+        if (p.keyring) mb.append(createHollowCylinder(9.5, 4.5, thick, 28, 0, 0), [-(w * 0.5) - 4, 0, 0]);
+        return mb.finalize();
+      }
+      case 'lamp': {
+        const parts = buildLampScene({
+          pattern: p.pattern || 'pleat',
+          height: p.h ?? 135,
+          radius: p.radius ?? 46,
+          pleats: p.pleats ?? 24,
+        }, extraGrid);
+        return parts[0].mesh;
+      }
+      case 'moebius': {
+        const parts = buildSculptureScene({ style: 'moebius', size: p.size ?? 110, thick: p.thick ?? 16 });
+        return parts[0].mesh;
+      }
+      case 'text':
+        return createText3D(p.text || 'JENNY 3D', p.size ?? 14, p.depth ?? 3.6);
+      case 'heightmap': {
+        if (extraGrid && extraGrid.data) {
+          return createMeshFromLuminance(extraGrid.data, extraGrid.w, extraGrid.h, p);
+        }
+        // Fallback star heightfield if grid missing
+        return createStar((p.sizeMm ?? 60) * 0.5, (p.sizeMm ?? 60) * 0.22, 5, p.depthH ?? 5, 1.0);
+      }
+      default:
+        return createBox(36, 36, 24);
+    }
+  }
+
+  /* Builds presets as INDIVIDUAL selectable, movable, live-editable 3D objects! */
+  function buildEditablePreset(presetKey, opts = {}, lithoGrid = null) {
+    let seq = 1;
+    const mk = (name, kind, params, filament, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], extraGrid = null) => ({
+      id: `${presetKey}-${seq++}-${Date.now().toString(36).slice(-3)}`,
+      name,
+      kind,
+      params: { ...params },
+      filament,
+      visible: true,
+      pos: [...pos],
+      rot: [...rot],
+      scale: [...scale],
+      extraGrid,
+      mesh: createMeshByKind(kind, params, extraGrid),
+    });
+
+    if (presetKey === 'adventskranz') {
+      const outerD = opts.diameter ?? 220;
+      const outerR = outerD * 0.5;
+      const ringW = opts.ringWidth ?? 46;
+      const midR = outerR - ringW * 0.5;
+      const h = opts.height ?? 30;
+      const style = opts.style || 'spiral';
+      const split4 = !!opts.split4;
+      const objs = [];
+
+      if (split4) {
+        const segParts = buildAdventskranzScene({
+          diameter: outerD, ringWidth: ringW, height: h, style, ribs: 24,
+          showNumbers: false, showDeco: false, split4: true, engraving: '',
+        }).slice(0, 4);
+        segParts.forEach((sp, i) => {
+          objs.push({
+            id: `kranz-seg-${i + 1}-${Date.now().toString(36).slice(-3)}`,
+            name: sp.name,
+            kind: 'mesh-static',
+            params: {},
+            filament: 'pearl',
+            visible: true,
+            pos: [...sp.pos], rot: [0, 0, 0], scale: [1, 1, 1],
+            mesh: sp.mesh,
+          });
+        });
+      } else {
+        objs.push(mk('Adventskranz-Ring', 'wreath', { diameter: outerD, ringWidth: ringW, height: h, style, ribs: 24, twist: 1.2 }, 'pearl', [0, 0, 0]));
+      }
+
+      // 4 individual movable/editable LED candle holders!
+      const explode = split4 ? 4.5 : 0;
+      for (let i = 0; i < 4; i++) {
+        const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        const r = midR + explode;
+        objs.push(mk(`Kerzenhalter #${i + 1}`, 'cup', { innerD: 39.8, wall: 4.2, h: 16, floorH: 5.5 }, 'gold', [
+          Number((Math.cos(ang) * r).toFixed(1)),
+          Number((Math.sin(ang) * r).toFixed(1)),
+          h - 1.2,
+        ]));
+      }
+      // 4 individual movable 3D Stars!
+      for (let i = 0; i < 4; i++) {
+        const ang = (i / 4) * Math.PI * 2;
+        const r = midR + explode;
+        objs.push(mk(`3D-Stern #${i + 1}`, 'star', { diameter: 28, points: 5, h: 7.5 }, 'magenta', [
+          Number((Math.cos(ang) * r).toFixed(1)),
+          Number((Math.sin(ang) * r).toFixed(1)),
+          h - 2.2,
+        ], [0, 0, Math.round((ang * 180) / Math.PI)]));
+      }
+      // 4 individual editable 3D Numbers 1-4!
+      for (let i = 0; i < 4; i++) {
+        const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        const nr = outerR + explode + 12;
+        objs.push(mk(`Adventszahl ${i + 1}`, 'text', { text: String(i + 1), size: 15, depth: 8 }, 'gold', [
+          Number((Math.cos(ang) * nr).toFixed(1)),
+          Number((Math.sin(ang) * nr).toFixed(1)),
+          0,
+        ], [0, 0, Math.round(((ang - Math.PI / 2) * 180) / Math.PI)]));
+      }
+      // Front editable 3D Engraving Plaque & Text!
+      objs.push(mk('Gravur-Plakette', 'plaque', { shape: 'rounded', w: 96, d: 22, thick: 4.2, keyring: false }, 'carbon', [0, -(outerR + 18), 0]));
+      objs.push(mk('3D-Schriftzug', 'text', { text: 'ADVENT 2026', size: 9.5, depth: 3.0 }, 'gold', [0, -(outerR + 18), 4.0]));
+      return objs;
+    }
+
+    if (presetKey === 'vase') {
+      const h = 175, radius = 48, wall = 3.2;
+      return [
+        mk('Skulpturale Spiral-Vase', 'vase', { shape: 'tulip', h, radius, wall, flutes: 18, twist: 135 }, 'pearl', [0, 0, 0]),
+        mk('Gold-Akzentrand', 'cup', { innerD: (radius * 0.87 - wall) * 2, wall: wall + 2.4, h: 8, floorH: 0.1 }, 'gold', [0, 0, h - 4]),
+      ];
+    }
+
+    if (presetKey === 'plakette') {
+      return [
+        mk('Plakette Basis', 'plaque', { shape: 'rounded', w: 136, d: 50, thick: 4.8, keyring: false }, 'carbon', [0, 0, 0]),
+        mk('Haupttext', 'text', { text: 'JENNY 3D', size: 14, depth: 3.2 }, 'gold', [0, 7, 4.6]),
+        mk('Untertitel', 'text', { text: 'ATELIER 2026', size: 8.5, depth: 2.6 }, 'magenta', [0, -10, 4.6]),
+      ];
+    }
+
+    if (presetKey === 'leuchte') {
+      return [
+        mk('LED-Leuchtschirm', 'lamp', { pattern: opts.pattern || 'pleat', h: 135, radius: 46, pleats: 24 }, 'pure', [0, 0, 0], [0, 0, 0], [1, 1, 1], lithoGrid),
+        mk('LED-Teelicht Sockel', 'cup', { innerD: 40, wall: 8.5, h: 8.5, floorH: 2.4 }, 'gold', [0, 0, 0]),
+      ];
+    }
+
+    if (presetKey === 'skulptur') {
+      return [
+        mk('Möbius-Skulptur', 'moebius', { size: 112, thick: 16 }, 'gold', [0, 0, 8]),
+        mk('Atelier-Sockel', 'cylinder', { diameter: 66, topDiameter: 60, h: 10, segs: 44, hollow: false }, 'carbon', [0, 0, 0]),
+      ];
+    }
+
+    // 'frei' — clean starter build plate with 1 plinth so user can immediately drag & add!
+    return [
+      mk('Atelier-Sockel', 'cylinder', { diameter: 90, topDiameter: 86, h: 12, segs: 48, hollow: false }, 'pearl', [0, 0, 0]),
+    ];
   }
 
   /* ---------- Bounds & Telemetry Helpers ---------- */
@@ -2065,16 +2467,15 @@ ${buildXml}  </build>
     }
 
     if (!totalTris) {
-      return { w: 0, d: 0, h: 0, volCm3: 0, grams: 0, minutes: 0, price: 0, tris: 0, colors: [], fitsX2D: true };
+      return { w: 0, d: 0, h: 0, minZ: 0, maxZ: 0, volCm3: 0, grams: 0, minutes: 0, price: 0, tris: 0, colors: [], fitsX2D: true };
     }
     const w = maxX - minX, d = maxY - minY, h = maxZ - minZ;
-    // Realistic 3D-print wall + 15 % gyroid infill factor (~42 % of solid volume)
     const effectiveCm3 = totalVolCm3 * 0.44;
     const grams = Math.max(4, effectiveCm3 * 1.24);
     const layerFactor = 0.16 / Math.max(0.08, layerHeight);
     const colorChanges = Math.max(0, colors.size - 1);
     const minutes = Math.round((grams * 1.45 * layerFactor) + colorChanges * 14 + 12);
-    const price = Math.max(24, Math.round((19 + grams * 0.24 + (minutes / 60) * 4.5 + colorChanges * 6) / 1) );
+    const price = Math.max(24, Math.round(19 + grams * 0.24 + (minutes / 60) * 4.5 + colorChanges * 6));
     const fitsX2D = w <= 256 && d <= 256 && h <= 256;
     return {
       w, d, h,
@@ -2097,6 +2498,7 @@ ${buildXml}  </build>
     MeshBuilder,
     J3DViewport,
     createBox,
+    createHollowBox,
     createCylinder,
     createHollowCylinder,
     createTorus,
@@ -2104,7 +2506,10 @@ ${buildXml}  </build>
     createStar,
     createHeart,
     createPineTree,
+    createSnowflakeMesh,
     createText3D,
+    createMeshByKind,
+    buildEditablePreset,
     buildAdventskranzScene,
     buildVaseScene,
     buildPlaqueScene,
