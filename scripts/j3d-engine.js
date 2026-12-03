@@ -10,12 +10,16 @@
 
   /* ---------- Official Atelier Filament Palette ---------- */
   const FILAMENTS = {
-    pure:    { id: 'pure',    name: 'Pure White',     short: 'Pure White',  hex: '#F8F9FB', rgb: [0.96, 0.97, 0.98], finish: 'matte',  metal: 0.04, rough: 0.42, density: 1.24, slot: 1, temp: 210 },
-    pearl:   { id: 'pearl',   name: 'Pearl White Silk', short: 'Pearl White', hex: '#F3EFE6', rgb: [0.94, 0.91, 0.86], finish: 'silk',   metal: 0.22, rough: 0.26, density: 1.24, slot: 1, temp: 215 },
-    gold:    { id: 'gold',    name: 'Champagne Gold', short: 'Champagne',   hex: '#D6B15E', rgb: [0.85, 0.69, 0.35], finish: 'metal',  metal: 0.72, rough: 0.22, density: 1.25, slot: 2, temp: 220 },
-    magenta: { id: 'magenta', name: 'Premium Magenta', short: 'Magenta',    hex: '#C91968', rgb: [0.80, 0.10, 0.42], finish: 'gloss',  metal: 0.18, rough: 0.18, density: 1.24, slot: 3, temp: 218 },
-    carbon:  { id: 'carbon',  name: 'Carbon PA-CF',   short: 'Carbon',      hex: '#22252D', rgb: [0.16, 0.18, 0.22], finish: 'carbon', metal: 0.12, rough: 0.62, density: 1.18, slot: 4, temp: 265 },
-    silver:  { id: 'silver',  name: 'Brushed Silver', short: 'Silber Silk', hex: '#C6D0DF', rgb: [0.78, 0.82, 0.89], finish: 'metal',  metal: 0.68, rough: 0.24, density: 1.25, slot: 2, temp: 218 },
+    pure:     { id: 'pure',     name: 'Pure White',      short: 'Pure White',  hex: '#F8F9FB', rgb: [0.96, 0.97, 0.98], finish: 'matte',  metal: 0.04, rough: 0.40, density: 1.24, slot: 1, temp: 210 },
+    pearl:    { id: 'pearl',    name: 'Pearl White Silk', short: 'Pearl Silk', hex: '#F3EFE6', rgb: [0.94, 0.91, 0.86], finish: 'silk',   metal: 0.24, rough: 0.24, density: 1.24, slot: 1, temp: 215 },
+    gold:     { id: 'gold',     name: 'Champagne Gold',  short: 'Champagne',   hex: '#DFC178', rgb: [0.87, 0.74, 0.42], finish: 'metal',  metal: 0.74, rough: 0.20, density: 1.25, slot: 2, temp: 220 },
+    metgold:  { id: 'metgold',  name: 'Metallic Gold',   short: 'Gold Silk',   hex: '#C8982A', rgb: [0.82, 0.60, 0.16], finish: 'metal',  metal: 0.86, rough: 0.16, density: 1.26, slot: 2, temp: 220 },
+    magenta:  { id: 'magenta',  name: 'Premium Magenta', short: 'Magenta',     hex: '#C50078', rgb: [0.78, 0.08, 0.44], finish: 'gloss',  metal: 0.22, rough: 0.16, density: 1.24, slot: 3, temp: 218 },
+    pink:     { id: 'pink',     name: 'Electric Pink',   short: 'Electric Pink', hex: '#F23A94', rgb: [0.94, 0.22, 0.58], finish: 'gloss', metal: 0.18, rough: 0.18, density: 1.24, slot: 3, temp: 218 },
+    silver:   { id: 'silver',   name: 'Brushed Silver',  short: 'Silber Silk', hex: '#C8D3E4', rgb: [0.78, 0.83, 0.90], finish: 'metal',  metal: 0.74, rough: 0.22, density: 1.25, slot: 2, temp: 218 },
+    carbon:   { id: 'carbon',   name: 'Carbon PA-CF',    short: 'Carbon',      hex: '#222630', rgb: [0.16, 0.18, 0.23], finish: 'carbon', metal: 0.14, rough: 0.58, density: 1.18, slot: 4, temp: 265 },
+    navy:     { id: 'navy',     name: 'Midnight Navy',   short: 'Midnight',    hex: '#1E335A', rgb: [0.14, 0.24, 0.46], finish: 'silk',   metal: 0.34, rough: 0.26, density: 1.24, slot: 4, temp: 215 },
+    emerald:  { id: 'emerald',  name: 'Emerald Silk',    short: 'Smaragd',     hex: '#18755C', rgb: [0.11, 0.52, 0.40], finish: 'silk',   metal: 0.42, rough: 0.22, density: 1.25, slot: 4, temp: 218 },
   };
 
   /* ---------- 12 100 % Markenfreie Atelier-Motive (Eigene Vektor-SVGs) ---------- */
@@ -1536,7 +1540,7 @@ ${buildXml}  </build>
       this.gl = canvas.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true, alpha: true })
         || canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true, alpha: true });
 
-      this.cam = { yaw: 0.72, pitch: 0.56, dist: 330, target: [0, 0, 26] };
+      this.cam = { yaw: 0.76, pitch: 0.58, dist: 455, target: [0, -6, 16] };
       this.opts = {
         turntable: false,
         wireframe: false,
@@ -1544,14 +1548,18 @@ ${buildXml}  </build>
         showCage: true,
         sliceZ: 999,
         layerHeight: 0.12,
+        lightPreset: 0, // 0=Atelier, 1=Gallery, 2=Warm Gold, 3=Neon Rim
+        shadows: true,
       };
       this.toolMode = 'move'; // 'move' | 'orbit' | 'rotate' | 'scale'
       this.snapMm = 5;
       this.onTransformStart = null;
       this.onTransformLive = null;
       this.onTransformEnd = null;
+      this.onRenderHud = null;
       this.objects = [];
       this.selectedId = null;
+      this.selectedIds = new Set();
       this.gpuCache = new WeakMap();
 
       if (this.gl) {
@@ -1611,17 +1619,22 @@ ${buildXml}  </build>
         uniform float uSliceZ;
         uniform float uLayerH;
         uniform float uWire;
+        uniform float uLightPreset;
+        uniform float uShadowPass;
         void main() {
+          if (uShadowPass > 0.5) {
+            gl_FragColor = vec4(0.01, 0.015, 0.03, 0.34);
+            return;
+          }
           if (vWorldPos.z > uSliceZ) discard;
 
           vec3 N = normalize(vWorldNorm);
           if (!gl_FrontFacing) N = -N;
           vec3 V = normalize(uCamPos - vWorldPos);
 
-          // Studio 3-point lighting (Warm key, brushed-silver fill, Champagne/Magenta rim)
-          vec3 L1 = normalize(vec3(0.55, -0.68, 0.88));
-          vec3 L2 = normalize(vec3(-0.75, 0.45, 0.55));
-          vec3 L3 = normalize(vec3(0.15, 0.88, 0.25));
+          vec3 L1 = normalize(vec3(0.52, -0.64, 0.90));
+          vec3 L2 = normalize(vec3(-0.78, 0.42, 0.58));
+          vec3 L3 = normalize(vec3(0.18, 0.88, 0.28));
 
           float d1 = max(dot(N, L1), 0.0);
           float d2 = max(dot(N, L2), 0.0);
@@ -1629,37 +1642,57 @@ ${buildXml}  </build>
 
           vec3 H1 = normalize(L1 + V);
           vec3 H2 = normalize(L2 + V);
-          float shininess = mix(96.0, 14.0, uRough);
+          float shininess = mix(108.0, 14.0, uRough);
           float s1 = pow(max(dot(N, H1), 0.0), shininess);
-          float s2 = pow(max(dot(N, H2), 0.0), shininess * 0.6);
+          float s2 = pow(max(dot(N, H2), 0.0), shininess * 0.55);
           float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
-          // Subtle realistic 3D-printed micro-layer striations
-          float layerWave = sin(vWorldPos.z * (6.28318 / max(0.35, uLayerH * 3.8))) * 0.025;
+          float layerWave = sin(vWorldPos.z * (6.28318 / max(0.35, uLayerH * 3.8))) * 0.022;
 
-          // Hemisphere studio ambient
-          vec3 hemi = mix(vec3(0.14, 0.15, 0.20), vec3(0.34, 0.36, 0.42), N.z * 0.5 + 0.5);
+          // 4 selectable 2026 Studio Lighting Moods
+          vec3 keyCol = vec3(0.98, 0.94, 0.88);
+          vec3 fillCol = vec3(0.36, 0.42, 0.54);
+          vec3 rimCol = mix(vec3(0.92, 0.83, 0.64), vec3(0.92, 0.24, 0.56), 0.34);
+          vec3 ambLow = vec3(0.14, 0.16, 0.22);
+          vec3 ambHigh = vec3(0.36, 0.38, 0.46);
+
+          if (uLightPreset > 0.5 && uLightPreset < 1.5) {
+            // Gallery Bright Studio
+            keyCol = vec3(1.12, 1.10, 1.08);
+            fillCol = vec3(0.58, 0.62, 0.68);
+            ambLow = vec3(0.28, 0.30, 0.34);
+            ambHigh = vec3(0.55, 0.57, 0.62);
+          } else if (uLightPreset >= 1.5 && uLightPreset < 2.5) {
+            // Warm Champagne Gold
+            keyCol = vec3(1.10, 0.94, 0.72);
+            fillCol = vec3(0.42, 0.34, 0.28);
+            rimCol = vec3(1.0, 0.82, 0.46);
+          } else if (uLightPreset >= 2.5) {
+            // Dramatic Neon Rim
+            keyCol = vec3(0.86, 0.90, 1.04);
+            fillCol = vec3(0.44, 0.16, 0.38);
+            rimCol = vec3(0.98, 0.22, 0.62);
+            ambLow = vec3(0.08, 0.09, 0.14);
+          }
+
+          vec3 hemi = mix(ambLow, ambHigh, N.z * 0.5 + 0.5);
           vec3 baseCol = uColor * (1.0 + layerWave);
-
-          vec3 diffuse = baseCol * (hemi + d1 * vec3(0.95, 0.91, 0.85) + d2 * vec3(0.34, 0.40, 0.50) + d3 * vec3(0.22, 0.14, 0.20));
-          vec3 specTint = mix(vec3(1.0, 0.98, 0.95), baseCol * 1.35, uMetal);
-          vec3 spec = specTint * (s1 * (0.42 + uMetal * 0.65) + s2 * 0.24);
-          vec3 rim = mix(vec3(0.92, 0.83, 0.64), vec3(0.90, 0.26, 0.55), 0.32) * fresnel * (0.28 + uMetal * 0.35);
+          vec3 diffuse = baseCol * (hemi + d1 * keyCol + d2 * fillCol + d3 * vec3(0.24, 0.15, 0.22));
+          vec3 specTint = mix(vec3(1.0, 0.98, 0.95), baseCol * 1.4, uMetal);
+          vec3 spec = specTint * (s1 * (0.46 + uMetal * 0.68) + s2 * 0.25);
+          vec3 rim = rimCol * fresnel * (0.30 + uMetal * 0.36);
 
           vec3 col = diffuse + spec + rim;
 
-          // Selection champagne-gold rim glow
           if (uSelected > 0.5) {
-            col += vec3(0.94, 0.78, 0.42) * (0.12 + fresnel * 0.48);
+            col += vec3(0.96, 0.82, 0.46) * (0.10 + fresnel * 0.46);
           }
 
-          // Real Overhang Analysis (> 45° downward face above bed Z > 0.7 mm)
           if (uOverhang > 0.5 && vWorldPos.z > 0.7 && N.z < -0.52) {
             float sev = clamp((-N.z - 0.52) / 0.36, 0.0, 1.0);
             col = mix(col, vec3(1.0, 0.24, 0.34), 0.55 + sev * 0.42);
           }
 
-          // Active Z-Slicer cut plane highlight band
           if (uSliceZ < 400.0 && (uSliceZ - vWorldPos.z) < 1.3) {
             col = mix(col, vec3(0.96, 0.28, 0.62), 0.85);
           }
@@ -1668,8 +1701,7 @@ ${buildXml}  </build>
             col = vec3(0.90, 0.78, 0.50);
           }
 
-          // Gentle tone mapping
-          col = col / (col + vec3(0.85)) * 1.48;
+          col = col / (col + vec3(0.84)) * 1.48;
           gl_FragColor = vec4(col, 1.0);
         }
       `;
@@ -1770,17 +1802,18 @@ ${buildXml}  </build>
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(col), gl.STATIC_DRAW);
     }
 
-    setObjects(objs, selectedId, exceedsBed = false) {
+    setObjects(objs, selectedId, exceedsBed = false, selectedIds = null) {
       this.objects = objs;
       this.selectedId = selectedId;
+      this.selectedIds = selectedIds instanceof Set ? selectedIds : (selectedId ? new Set([selectedId]) : new Set());
       if (this.gl) this._buildCage(exceedsBed);
     }
 
     setCameraPreset(name) {
-      if (name === 'iso')   { this.cam.yaw = 0.72; this.cam.pitch = 0.54; this.cam.dist = 320; this.cam.target = [0, 0, 26]; }
-      if (name === 'front') { this.cam.yaw = -Math.PI / 2; this.cam.pitch = 0.12; this.cam.dist = 310; this.cam.target = [0, 0, 32]; }
-      if (name === 'top')   { this.cam.yaw = -Math.PI / 2; this.cam.pitch = 1.48; this.cam.dist = 340; this.cam.target = [0, 0, 10]; }
-      if (name === 'side')  { this.cam.yaw = 0; this.cam.pitch = 0.16; this.cam.dist = 310; this.cam.target = [0, 0, 32]; }
+      if (name === 'iso')   { this.cam.yaw = 0.76; this.cam.pitch = 0.58; this.cam.dist = 455; this.cam.target = [0, -6, 16]; }
+      if (name === 'front') { this.cam.yaw = -Math.PI / 2; this.cam.pitch = 0.12; this.cam.dist = 330; this.cam.target = [0, 0, 32]; }
+      if (name === 'top')   { this.cam.yaw = -Math.PI / 2; this.cam.pitch = 1.48; this.cam.dist = 370; this.cam.target = [0, 0, 10]; }
+      if (name === 'side')  { this.cam.yaw = 0; this.cam.pitch = 0.16; this.cam.dist = 330; this.cam.target = [0, 0, 32]; }
     }
 
     captureSnapshot() {
@@ -1881,12 +1914,11 @@ ${buildXml}  </build>
           return;
         }
 
-        // If user clicked an object (or already has one selected in rotate/scale mode)
         const targetId = hitId || ((this.toolMode === 'rotate' || this.toolMode === 'scale') ? this.selectedId : null);
         const obj = targetId ? this.objects.find((o) => o.id === targetId) : null;
 
         if (obj) {
-          if (obj.id !== this.selectedId && this.onSelect) this.onSelect(obj.id);
+          if (obj.id !== this.selectedId && !e.shiftKey && this.onSelect) this.onSelect(obj.id, false);
           dragObj = obj;
           dragStartPos = [...obj.pos];
           dragStartRot = [...obj.rot];
@@ -1894,7 +1926,7 @@ ${buildXml}  </build>
           const b = getObjectWorldBounds(obj);
           dragPlaneZ = (b.min[2] + b.max[2]) * 0.5;
           dragStartHit = this._intersectPlaneZ(e.clientX, e.clientY, dragPlaneZ);
-          mode = this.toolMode; // 'move' | 'rotate' | 'scale'
+          mode = this.toolMode;
         } else {
           mode = e.shiftKey ? 'pan' : 'orbit';
         }
@@ -1932,7 +1964,6 @@ ${buildXml}  </build>
 
         if (mode === 'move') {
           if (e.shiftKey) {
-            // Shift + Drag = lift / lower vertically in Z!
             const dz = -totalDy * (this.cam.dist * 0.0016);
             dragObj.pos[2] = Math.max(0, snapVal(dragStartPos[2] + dz, snap ? Math.min(snap, 2) : 0));
           } else {
@@ -1969,7 +2000,7 @@ ${buildXml}  </build>
           this.onTransformEnd(finishedObj);
         } else if (moved < 5 && e.button === 0 && this.onSelect) {
           const hitId = this._pickObjectId(e.clientX, e.clientY);
-          this.onSelect(hitId); // null if empty bed clicked
+          this.onSelect(hitId, e.shiftKey);
         }
       });
 
@@ -2039,7 +2070,7 @@ ${buildXml}  </build>
       gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uMVP'), false, vp);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uModel'), false, M4.identity());
       gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uCamPos'), eye);
-      gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uColor'), [0.06, 0.07, 0.10]);
+      gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uColor'), this.opts.lightPreset === 1 ? [0.11, 0.12, 0.16] : [0.055, 0.065, 0.095]);
       setU('uMetal', 'uniform1f', 0.15);
       setU('uRough', 'uniform1f', 0.72);
       setU('uSelected', 'uniform1f', 0);
@@ -2047,6 +2078,8 @@ ${buildXml}  </build>
       setU('uSliceZ', 'uniform1f', 999);
       setU('uLayerH', 'uniform1f', 2.0);
       setU('uWire', 'uniform1f', 0);
+      setU('uLightPreset', 'uniform1f', this.opts.lightPreset || 0);
+      setU('uShadowPass', 'uniform1f', 0);
 
       gl.bindBuffer(gl.ARRAY_BUFFER, this.platePosBuf);
       gl.enableVertexAttribArray(pLoc);
@@ -2060,22 +2093,64 @@ ${buildXml}  </build>
       this._drawLines(vp, this.gridPosBuf, this.gridColBuf, this.gridCount);
       if (this.opts.showCage) this._drawLines(vp, this.cagePosBuf, this.cageColBuf, this.cageCount);
 
+      // 2b. Soft Projected Ground Contact Shadows on PEI Bed
+      if (this.opts.shadows) {
+        gl.useProgram(this.progMesh);
+        gl.depthMask(false);
+        setU('uShadowPass', 'uniform1f', 1);
+        const shadowProj = new Float32Array([
+          1, 0, 0, 0,
+          0, 1, 0, 0,
+          -0.26, 0.30, 0.002, 0,
+          0, 0, 0.12, 1,
+        ]);
+        const shadowVP = M4.multiply(vp, shadowProj);
+        for (const obj of this.objects) {
+          if (obj.visible === false || !obj.mesh || !obj.mesh.triCount) continue;
+          const model = M4.compose(obj.pos, obj.rot, obj.scale);
+          const gpu = this._getGpuMesh(obj.mesh);
+          gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uMVP'), false, M4.multiply(shadowVP, model));
+          gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uModel'), false, model);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.posBuf);
+          gl.enableVertexAttribArray(pLoc);
+          gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.normBuf);
+          gl.enableVertexAttribArray(nLoc);
+          gl.vertexAttribPointer(nLoc, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, gpu.count);
+        }
+        gl.depthMask(true);
+        setU('uShadowPass', 'uniform1f', 0);
+      }
+
       // 3. Render every visible 3D scene object
       gl.useProgram(this.progMesh);
       gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uCamPos'), eye);
       setU('uOverhang', 'uniform1f', this.opts.overhang ? 1 : 0);
       setU('uSliceZ', 'uniform1f', this.opts.sliceZ);
       setU('uLayerH', 'uniform1f', this.opts.layerHeight);
+      setU('uLightPreset', 'uniform1f', this.opts.lightPreset || 0);
 
       let selBounds = null;
+      const selSet = this.selectedIds && this.selectedIds.size ? this.selectedIds : (this.selectedId ? new Set([this.selectedId]) : new Set());
+
       for (const obj of this.objects) {
         if (obj.visible === false || !obj.mesh || !obj.mesh.triCount) continue;
         const fil = FILAMENTS[obj.filament] || FILAMENTS.pearl;
         const model = M4.compose(obj.pos, obj.rot, obj.scale);
         const mvp = M4.multiply(vp, model);
         const gpu = this._getGpuMesh(obj.mesh);
-        const isSel = obj.id === this.selectedId;
-        if (isSel) selBounds = getObjectWorldBounds(obj);
+        const isSel = selSet.has(obj.id);
+        if (isSel) {
+          const b = getObjectWorldBounds(obj);
+          if (!selBounds) selBounds = { min: [...b.min], max: [...b.max] };
+          else {
+            for (let k = 0; k < 3; k++) {
+              selBounds.min[k] = Math.min(selBounds.min[k], b.min[k]);
+              selBounds.max[k] = Math.max(selBounds.max[k], b.max[k]);
+            }
+          }
+        }
 
         gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uMVP'), false, mvp);
         gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uModel'), false, model);
@@ -2099,22 +2174,15 @@ ${buildXml}  </build>
         }
       }
 
-      // 4. Crisp Champagne-Gold wireframe selection bounding box + 3D RGB Axis Gizmo
+      // 4. Crisp Champagne-Gold wireframe selection bounding box
       if (selBounds) {
         const [x0, y0, z0] = selBounds.min;
         const [x1, y1, z1] = selBounds.max;
-        const p = [], c = [], sc = [0.95, 0.80, 0.45, 0.88];
+        const p = [], c = [], sc = [0.95, 0.82, 0.50, 0.72];
         const seg = (a, b, col = sc) => { p.push(...a, ...b); c.push(...col, ...col); };
         seg([x0,y0,z0],[x1,y0,z0]); seg([x1,y0,z0],[x1,y1,z0]); seg([x1,y1,z0],[x0,y1,z0]); seg([x0,y1,z0],[x0,y0,z0]);
         seg([x0,y0,z1],[x1,y0,z1]); seg([x1,y0,z1],[x1,y1,z1]); seg([x1,y1,z1],[x0,y1,z1]); seg([x0,y1,z1],[x0,y0,z1]);
         seg([x0,y0,z0],[x0,y0,z1]); seg([x1,y0,z0],[x1,y0,z1]); seg([x1,y1,z0],[x1,y1,z1]); seg([x0,y1,z0],[x0,y1,z1]);
-
-        // 3D RGB Axis Gizmo at object center
-        const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, cz = (z0 + z1) * 0.5;
-        const gLen = Math.max(24, Math.min(58, Math.max(x1 - x0, y1 - y0, z1 - z0) * 0.55 + 14));
-        seg([cx, cy, cz], [cx + gLen, cy, cz], [1.0, 0.32, 0.46, 0.98]); // +X Red
-        seg([cx, cy, cz], [cx, cy + gLen, cz], [0.30, 0.94, 0.64, 0.98]); // +Y Green
-        seg([cx, cy, cz], [cx, cy, cz + gLen], [0.40, 0.74, 1.0, 0.98]);  // +Z Blue
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this.selPosBuf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.DYNAMIC_DRAW);
@@ -2122,12 +2190,53 @@ ${buildXml}  </build>
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(c), gl.DYNAMIC_DRAW);
         this._drawLines(vp, this.selPosBuf, this.selColBuf, p.length / 3);
       }
+
+      // 5. Project 3D Interactive Handles & Live Dimension Callouts for 2026 SVG HUD Overlay
+      if (this.onRenderHud) {
+        const cssW = this.canvas.clientWidth || 1;
+        const cssH = this.canvas.clientHeight || 1;
+        const proj2D = (pt) => {
+          const x = vp[0] * pt[0] + vp[4] * pt[1] + vp[8] * pt[2] + vp[12];
+          const y = vp[1] * pt[0] + vp[5] * pt[1] + vp[9] * pt[2] + vp[13];
+          const w = vp[3] * pt[0] + vp[7] * pt[1] + vp[11] * pt[2] + vp[15];
+          if (w <= 0.1) return null;
+          return { x: (x / w * 0.5 + 0.5) * cssW, y: (0.5 - y / w * 0.5) * cssH };
+        };
+        if (selBounds) {
+          const [x0, y0, z0] = selBounds.min;
+          const [x1, y1, z1] = selBounds.max;
+          const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, cz = (z0 + z1) * 0.5;
+          const gLen = Math.max(26, Math.min(64, Math.max(x1 - x0, y1 - y0, z1 - z0) * 0.52 + 18));
+          this.onRenderHud({
+            bounds: selBounds,
+            dims: { w: x1 - x0, d: y1 - y0, h: z1 - z0 },
+            center: proj2D([cx, cy, cz]),
+            topHandle: proj2D([cx, y0, z1]),
+            topBase: proj2D([cx, y0, z0]),
+            axisX: proj2D([cx + gLen, cy, cz]),
+            axisY: proj2D([cx, cy + gLen, cz]),
+            axisZ: proj2D([cx, cy, cz + gLen]),
+            corners: [
+              { id: 'c0', pt: proj2D([x0, y0, z0]) },
+              { id: 'c1', pt: proj2D([x1, y0, z0]) },
+              { id: 'c2', pt: proj2D([x1, y1, z0]) },
+              { id: 'c3', pt: proj2D([x0, y1, z0]) },
+            ],
+            dimX: proj2D([cx, y0 - 8, z0]),
+            dimY: proj2D([x1 + 8, cy, z0]),
+            dimZ: proj2D([x1 + 6, y0 - 4, cz]),
+          });
+        } else {
+          this.onRenderHud(null);
+        }
+      }
     }
 
     _computeRenderSig() {
       const c = this.cam, o = this.opts;
+      const selStr = this.selectedIds ? Array.from(this.selectedIds).join(',') : String(this.selectedId);
       const objSig = this.objects.map((x) => `${x.id}:${x.visible}:${x.filament}:${x.pos}:${x.rot}:${x.scale}:${x.mesh?.triCount}`).join('|');
-      return `${this.canvas.clientWidth}x${this.canvas.clientHeight}|${c.yaw.toFixed(4)},${c.pitch.toFixed(4)},${c.dist.toFixed(2)},${c.target}|${o.wireframe},${o.overhang},${o.showCage},${o.sliceZ},${o.layerHeight}|${this.selectedId}|${objSig}`;
+      return `${this.canvas.clientWidth}x${this.canvas.clientHeight}|${c.yaw.toFixed(4)},${c.pitch.toFixed(4)},${c.dist.toFixed(2)},${c.target}|${o.wireframe},${o.overhang},${o.showCage},${o.sliceZ},${o.layerHeight},${o.lightPreset},${o.shadows}|${this.selectedId}|${selStr}|${objSig}`;
     }
 
     _startLoop() {
@@ -2181,12 +2290,95 @@ ${buildXml}  </build>
     return res[0].mesh;
   }
 
+  function createRoundedBoxMesh(w = 48, d = 48, h = 26, r = 8) {
+    return createStarFanPrism(createRoundedRectPts(w, d, r, 7), 0, h, [0, 0], Math.min(2.0, h * 0.14));
+  }
+
+  function createPyramidMesh(size = 46, h = 48) {
+    return createCylinder(size * 0.707, 0.5, h, 4, 0);
+  }
+
+  function createWedgeMesh(w = 50, d = 40, h = 30) {
+    const mb = new MeshBuilder();
+    const x = w / 2, y = d / 2;
+    const b0 = [-x, -y, 0], b1 = [x, -y, 0], b2 = [x, y, 0], b3 = [-x, y, 0];
+    const t0 = [-x, y, h], t1 = [x, y, h];
+    mb.addQuad(b0, b3, b2, b1); // bottom
+    mb.addQuad(b3, t0, t1, b2); // vertical back
+    mb.addQuad(b0, b1, t1, t0); // ramp slope
+    mb.addTri(b0, t0, b3);      // left triangle
+    mb.addTri(b1, b2, t1);      // right triangle
+    return mb.finalize();
+  }
+
+  function createHemisphereMesh(radius = 28) {
+    const mb = new MeshBuilder();
+    const uSegs = 32, vSegs = 14;
+    const pt = (u, v) => [radius * Math.sin(v) * Math.cos(u), radius * Math.sin(v) * Math.sin(u), radius * Math.cos(v)];
+    const cBot = [0, 0, 0];
+    for (let j = 0; j < vSegs; j++) {
+      const v0 = (j / vSegs) * (Math.PI * 0.5);
+      const v1 = ((j + 1) / vSegs) * (Math.PI * 0.5);
+      for (let i = 0; i < uSegs; i++) {
+        const u0 = (i / uSegs) * Math.PI * 2;
+        const u1 = ((i + 1) / uSegs) * Math.PI * 2;
+        if (j === 0) mb.addTri(pt(u0, v0), pt(u0, v1), pt(u1, v1));
+        else mb.addQuad(pt(u0, v0), pt(u0, v1), pt(u1, v1), pt(u1, v0));
+        if (j === vSegs - 1) mb.addTri(cBot, pt(u1, v1), pt(u0, v1));
+      }
+    }
+    return mb.finalize(true, true);
+  }
+
+  function createDiamondMesh(size = 44, h = 48) {
+    const mb = new MeshBuilder();
+    const r = size * 0.5;
+    mb.append(createCylinder(r * 0.55, r, h * 0.58, 8, 0));
+    mb.append(createCylinder(r, r * 0.42, h * 0.42, 8, h * 0.58));
+    return mb.finalize();
+  }
+
+  function createCurvedText3D(rawText, sizeMm = 14, depthMm = 3.4, arcRadius = 0) {
+    const flat = createText3D(rawText, sizeMm, depthMm);
+    if (!arcRadius || Math.abs(arcRadius) < 18) return flat;
+    // Wrap flat X coordinate cleanly along circular arc of radius arcRadius!
+    const src = flat.positions;
+    const mb = new MeshBuilder();
+    const warp = (x, y, z) => {
+      const ang = x / arcRadius;
+      const r = arcRadius + y;
+      return [Math.sin(ang) * r, Math.cos(ang) * r - arcRadius, z];
+    };
+    for (let i = 0; i < src.length; i += 9) {
+      mb.addTri(
+        warp(src[i], src[i + 1], src[i + 2]),
+        warp(src[i + 3], src[i + 4], src[i + 5]),
+        warp(src[i + 6], src[i + 7], src[i + 8])
+      );
+    }
+    return mb.finalize();
+  }
+
   function createMeshByKind(kind, params = {}, extraGrid = null) {
     const p = params || {};
     switch (kind) {
       case 'box': {
         const w = p.w ?? 42, d = p.d ?? 42, h = p.h ?? 26;
         return p.hollow ? createHollowBox(w, d, h, p.wall ?? 3.2, p.floorH ?? 3.0) : createBox(w, d, h);
+      }
+      case 'roundedbox':
+        return createRoundedBoxMesh(p.w ?? 48, p.d ?? 48, p.h ?? 26, p.radius ?? 9);
+      case 'pyramid':
+        return createPyramidMesh(p.diameter ?? 46, p.h ?? 48);
+      case 'wedge':
+        return createWedgeMesh(p.w ?? 52, p.d ?? 40, p.h ?? 30);
+      case 'dome':
+        return createHemisphereMesh((p.diameter ?? 52) * 0.5);
+      case 'diamond':
+        return createDiamondMesh(p.diameter ?? 44, p.h ?? 46);
+      case 'tube': {
+        const rOut = (p.diameter ?? 48) * 0.5;
+        return createHollowCylinder(rOut, Math.max(2, rOut - (p.wall ?? 4.5)), p.h ?? 44, 40, 0, 0);
       }
       case 'cylinder': {
         const rBot = (p.diameter ?? 44) * 0.5;
@@ -2211,7 +2403,7 @@ ${buildXml}  </build>
       case 'hex': {
         const r = (p.diameter ?? 48) * 0.5;
         const h = p.h ?? 22;
-        return p.hollow ? createHollowCylinder(r, Math.max(2, r - (p.wall ?? 3.2)), h, 6, 0, 3.0) : createCylinder(r, r, h, 6, 0);
+        return p.hollow ? createHollowCylinder(r, Math.max(2, r - (p.wall ?? 3.2)), h, p.sides ?? 6, 0, 3.0) : createCylinder(r, r, h, p.sides ?? 6, 0);
       }
       case 'star': {
         const outerR = (p.diameter ?? 32) * 0.5;
@@ -2290,12 +2482,11 @@ ${buildXml}  </build>
         return parts[0].mesh;
       }
       case 'text':
-        return createText3D(p.text || 'JENNY 3D', p.size ?? 14, p.depth ?? 3.6);
+        return createCurvedText3D(p.text || 'JENNY 3D', p.size ?? 14, p.depth ?? 3.6, p.arcRadius || 0);
       case 'heightmap': {
         if (extraGrid && extraGrid.data) {
           return createMeshFromLuminance(extraGrid.data, extraGrid.w, extraGrid.h, p);
         }
-        // Fallback star heightfield if grid missing
         return createStar((p.sizeMm ?? 60) * 0.5, (p.sizeMm ?? 60) * 0.22, 5, p.depthH ?? 5, 1.0);
       }
       default:
@@ -2490,6 +2681,99 @@ ${buildXml}  </build>
     };
   }
 
+  /* ---------- Advanced Pro CAD Helpers: Merge, Auto-Arrange, Exact Millimeter Sizing ---------- */
+  function mergeObjectsToMesh(objs) {
+    const mb = new MeshBuilder();
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    const bakedList = [];
+    for (const o of objs) {
+      if (!o || !o.mesh || o.visible === false) continue;
+      const p = bakeWorldPositions(o);
+      bakedList.push(p);
+      for (let i = 0; i < p.length; i += 3) {
+        if (p[i] < minX) minX = p[i]; if (p[i] > maxX) maxX = p[i];
+        if (p[i + 1] < minY) minY = p[i + 1]; if (p[i + 1] > maxY) maxY = p[i + 1];
+        if (p[i + 2] < minZ) minZ = p[i + 2]; if (p[i + 2] > maxZ) maxZ = p[i + 2];
+      }
+    }
+    if (!bakedList.length) return null;
+    const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = minZ;
+    for (const p of bakedList) {
+      for (let i = 0; i < p.length; i += 9) {
+        mb.addTri(
+          [p[i] - cx, p[i + 1] - cy, p[i + 2] - cz],
+          [p[i + 3] - cx, p[i + 4] - cy, p[i + 5] - cz],
+          [p[i + 6] - cx, p[i + 7] - cy, p[i + 8] - cz]
+        );
+      }
+    }
+    return { mesh: mb.finalize(false), pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), Number(Math.max(0, cz).toFixed(1))] };
+  }
+
+  function autoArrangeOnBed(objs, gapMm = 8) {
+    const visible = objs.filter((o) => o.visible !== false && o.mesh);
+    if (!visible.length) return;
+    const items = visible.map((o) => {
+      const b = getObjectWorldBounds(o);
+      return { o, w: b.max[0] - b.min[0], d: b.max[1] - b.min[1], minZ: b.min[2], cx: (b.min[0] + b.max[0]) * 0.5, cy: (b.min[1] + b.max[1]) * 0.5 };
+    }).sort((a, b) => Math.max(b.w, b.d) - Math.max(a.w, a.d));
+
+    const maxRowW = 240;
+    const rows = [];
+    let row = { items: [], w: 0, d: 0 };
+    for (const it of items) {
+      if (row.items.length && row.w + gapMm + it.w > maxRowW) {
+        rows.push(row);
+        row = { items: [], w: 0, d: 0 };
+      }
+      row.items.push(it);
+      row.w += (row.items.length > 1 ? gapMm : 0) + it.w;
+      row.d = Math.max(row.d, it.d);
+    }
+    if (row.items.length) rows.push(row);
+
+    const totalD = rows.reduce((s, r) => s + r.d, 0) + Math.max(0, rows.length - 1) * gapMm;
+    let curY = -totalD * 0.5;
+    for (const r of rows) {
+      let curX = -r.w * 0.5;
+      for (const it of r.items) {
+        const targetCx = curX + it.w * 0.5;
+        const targetCy = curY + r.d * 0.5;
+        it.o.pos[0] = Number((it.o.pos[0] + (targetCx - it.cx)).toFixed(1));
+        it.o.pos[1] = Number((it.o.pos[1] + (targetCy - it.cy)).toFixed(1));
+        it.o.pos[2] = Number((it.o.pos[2] - it.minZ).toFixed(1));
+        curX += it.w + gapMm;
+      }
+      curY += r.d + gapMm;
+    }
+  }
+
+  function getExactDimensions(obj) {
+    if (!obj || !obj.mesh) return { w: 0, d: 0, h: 0 };
+    const b = getObjectWorldBounds(obj);
+    return {
+      w: Number((b.max[0] - b.min[0]).toFixed(1)),
+      d: Number((b.max[1] - b.min[1]).toFixed(1)),
+      h: Number((b.max[2] - b.min[2]).toFixed(1)),
+    };
+  }
+
+  function setObjectDimension(obj, axisIdx, targetMm, lockRatio = true) {
+    if (!obj || !obj.mesh || targetMm < 2) return;
+    const b = getObjectWorldBounds(obj);
+    const cur = b.max[axisIdx] - b.min[axisIdx];
+    if (cur < 0.05) return;
+    const factor = targetMm / cur;
+    if (lockRatio) {
+      obj.scale[0] = Number((obj.scale[0] * factor).toFixed(4));
+      obj.scale[1] = Number((obj.scale[1] * factor).toFixed(4));
+      obj.scale[2] = Number((obj.scale[2] * factor).toFixed(4));
+    } else {
+      obj.scale[axisIdx] = Number((obj.scale[axisIdx] * factor).toFixed(4));
+    }
+  }
+
   /* Expose clean global API */
   window.J3DEngine = {
     FILAMENTS,
@@ -2508,6 +2792,7 @@ ${buildXml}  </build>
     createPineTree,
     createSnowflakeMesh,
     createText3D,
+    createCurvedText3D,
     createMeshByKind,
     buildEditablePreset,
     buildAdventskranzScene,
@@ -2522,5 +2807,9 @@ ${buildXml}  </build>
     exportMultiColor3MF,
     getObjectWorldBounds,
     computeSceneStats,
+    mergeObjectsToMesh,
+    autoArrangeOnBed,
+    getExactDimensions,
+    setObjectDimension,
   };
 })();
