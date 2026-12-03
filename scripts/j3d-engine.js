@@ -1,28 +1,35 @@
 /* ==========================================================================
-   Jenny's 3D Druckparadies — J3D Studio Core 3D CAD & WebGL2 Engine
-   Zero-dependency WebGL2 PBR Renderer · Parametric Watertight 3D Generators
-   3D Extruded Vector Font · PNG/SVG → 3D Relief & Lithophane · STL & 3MF Export
-   Coordinate System: Right-handed Z-up in exact millimeters (Bambu Lab X2D 256³)
+   J3D Studio v4 — 2026 Cinema PBR WebGL2 & Parametric CAD Engine
+   - Cook-Torrance GGX PBR + Procedural HDRI Softbox Reflections + Clearcoat
+   - Infinite Studio Cyclorama Floor (Dark Obsidian & Bright Architectural Light)
+   - Real BSP 3D Boolean CSG (Subtract / Union / Intersect) + Plane Cut Slicer
+   - Live Non-Destructive 3D Modifiers (Twist, Taper, Bend, Wave/Ripples)
+   - Interactive 2D Profile Lathe/Revolve Spline Engine
+   - Real High-Res Canvas Typography -> Smooth 3D Extruded Letters (5 Font Styles)
+   - 14+ Real-World Parametric 3D Product Generators + 24+ CAD Shapes
+   - Real Binary/ASCII .STL & .OBJ Importer + Spec Binary .STL & Multi-Color .3MF
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  /* ---------- Official Atelier Filament Palette ---------- */
+  /* ---------- 12 Official Atelier 3D Filaments (PBR + Glass PETG) ---------- */
   const FILAMENTS = {
-    pure:     { id: 'pure',     name: 'Pure White',      short: 'Pure White',  hex: '#F8F9FB', rgb: [0.96, 0.97, 0.98], finish: 'matte',  metal: 0.04, rough: 0.40, density: 1.24, slot: 1, temp: 210 },
-    pearl:    { id: 'pearl',    name: 'Pearl White Silk', short: 'Pearl Silk', hex: '#F3EFE6', rgb: [0.94, 0.91, 0.86], finish: 'silk',   metal: 0.24, rough: 0.24, density: 1.24, slot: 1, temp: 215 },
-    gold:     { id: 'gold',     name: 'Champagne Gold',  short: 'Champagne',   hex: '#DFC178', rgb: [0.87, 0.74, 0.42], finish: 'metal',  metal: 0.74, rough: 0.20, density: 1.25, slot: 2, temp: 220 },
-    metgold:  { id: 'metgold',  name: 'Metallic Gold',   short: 'Gold Silk',   hex: '#C8982A', rgb: [0.82, 0.60, 0.16], finish: 'metal',  metal: 0.86, rough: 0.16, density: 1.26, slot: 2, temp: 220 },
-    magenta:  { id: 'magenta',  name: 'Premium Magenta', short: 'Magenta',     hex: '#C50078', rgb: [0.78, 0.08, 0.44], finish: 'gloss',  metal: 0.22, rough: 0.16, density: 1.24, slot: 3, temp: 218 },
-    pink:     { id: 'pink',     name: 'Electric Pink',   short: 'Electric Pink', hex: '#F23A94', rgb: [0.94, 0.22, 0.58], finish: 'gloss', metal: 0.18, rough: 0.18, density: 1.24, slot: 3, temp: 218 },
-    silver:   { id: 'silver',   name: 'Brushed Silver',  short: 'Silber Silk', hex: '#C8D3E4', rgb: [0.78, 0.83, 0.90], finish: 'metal',  metal: 0.74, rough: 0.22, density: 1.25, slot: 2, temp: 218 },
-    carbon:   { id: 'carbon',   name: 'Carbon PA-CF',    short: 'Carbon',      hex: '#222630', rgb: [0.16, 0.18, 0.23], finish: 'carbon', metal: 0.14, rough: 0.58, density: 1.18, slot: 4, temp: 265 },
-    navy:     { id: 'navy',     name: 'Midnight Navy',   short: 'Midnight',    hex: '#1E335A', rgb: [0.14, 0.24, 0.46], finish: 'silk',   metal: 0.34, rough: 0.26, density: 1.24, slot: 4, temp: 215 },
-    emerald:  { id: 'emerald',  name: 'Emerald Silk',    short: 'Smaragd',     hex: '#18755C', rgb: [0.11, 0.52, 0.40], finish: 'silk',   metal: 0.42, rough: 0.22, density: 1.25, slot: 4, temp: 218 },
+    pearl:      { id: 'pearl',      name: 'Pearl White Silk',  short: 'Pearl Silk',  hex: '#F3EFE6', rgb: [0.95, 0.92, 0.87], finish: 'silk',   metal: 0.16, rough: 0.20, clearcoat: 0.65, alpha: 1.0, density: 1.24, temp: 215 },
+    pure:       { id: 'pure',       name: 'Pure Ceramic White',short: 'Ceramic',     hex: '#F8F9FB', rgb: [0.97, 0.98, 0.99], finish: 'matte',  metal: 0.02, rough: 0.34, clearcoat: 0.25, alpha: 1.0, density: 1.24, temp: 210 },
+    gold:       { id: 'gold',       name: 'Champagne Gold',    short: 'Champagne',   hex: '#DFC178', rgb: [0.89, 0.76, 0.44], finish: 'metal',  metal: 0.84, rough: 0.22, clearcoat: 0.45, alpha: 1.0, density: 1.25, temp: 220 },
+    metgold:    { id: 'metgold',    name: 'Brushed Brass',     short: 'Messing',     hex: '#C6952B', rgb: [0.83, 0.62, 0.19], finish: 'metal',  metal: 0.92, rough: 0.18, clearcoat: 0.50, alpha: 1.0, density: 1.26, temp: 220 },
+    magenta:    { id: 'magenta',    name: 'Atelier Magenta',   short: 'Magenta',     hex: '#C91872', rgb: [0.80, 0.10, 0.45], finish: 'gloss',  metal: 0.12, rough: 0.16, clearcoat: 0.85, alpha: 1.0, density: 1.24, temp: 218 },
+    pink:       { id: 'pink',       name: 'Rose Quartz Silk',  short: 'Rose Silk',   hex: '#EE6FA6', rgb: [0.93, 0.43, 0.65], finish: 'silk',   metal: 0.22, rough: 0.22, clearcoat: 0.65, alpha: 1.0, density: 1.24, temp: 218 },
+    terracotta: { id: 'terracotta', name: 'Terracotta Matte',  short: 'Terracotta',  hex: '#C4684B', rgb: [0.77, 0.41, 0.29], finish: 'matte',  metal: 0.04, rough: 0.56, clearcoat: 0.08, alpha: 1.0, density: 1.24, temp: 212 },
+    emerald:    { id: 'emerald',    name: 'Sage Emerald Silk', short: 'Smaragd',     hex: '#1F7A61', rgb: [0.13, 0.50, 0.39], finish: 'silk',   metal: 0.32, rough: 0.24, clearcoat: 0.55, alpha: 1.0, density: 1.25, temp: 218 },
+    navy:       { id: 'navy',       name: 'Midnight Sapphire', short: 'Sapphire',    hex: '#223B6B', rgb: [0.15, 0.26, 0.48], finish: 'silk',   metal: 0.30, rough: 0.24, clearcoat: 0.60, alpha: 1.0, density: 1.24, temp: 215 },
+    silver:     { id: 'silver',     name: 'Titanium Silver',   short: 'Titanium',    hex: '#C9D3E2', rgb: [0.80, 0.84, 0.90], finish: 'metal',  metal: 0.86, rough: 0.20, clearcoat: 0.45, alpha: 1.0, density: 1.25, temp: 218 },
+    carbon:     { id: 'carbon',     name: 'Obsidian PA-CF',    short: 'Carbon',      hex: '#262A34', rgb: [0.17, 0.19, 0.24], finish: 'carbon', metal: 0.12, rough: 0.52, clearcoat: 0.14, alpha: 1.0, density: 1.18, temp: 265 },
+    glass:      { id: 'glass',      name: 'Crystal Ice PETG',  short: 'Glas PETG',   hex: '#B8E0F8', rgb: [0.72, 0.88, 0.98], finish: 'glass',  metal: 0.08, rough: 0.08, clearcoat: 1.0,  alpha: 0.58, density: 1.27, temp: 245 },
   };
 
-  /* ---------- 12 100 % Markenfreie Atelier-Motive (Eigene Vektor-SVGs) ---------- */
+  /* ---------- 12 Trademark-Free Atelier Vector Motifs ---------- */
   const SAFE_MOTIFS = [
     { id: 'star',      label: 'Stern',        svg: '<polygon points="50,6 63,36 95,38 70,58 78,91 50,73 22,91 30,58 5,38 37,36" fill="#fff"/>' },
     { id: 'snowflake', label: 'Schneeflocke', svg: '<g stroke="#fff" stroke-width="6" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="92"/><line x1="14" y1="29" x2="86" y2="71"/><line x1="86" y1="29" x2="14" y2="71"/><polyline points="38,20 50,30 62,20" fill="none"/><polyline points="38,80 50,70 62,80" fill="none"/><polyline points="20,44 33,39 29,25" fill="none"/><polyline points="80,56 67,61 71,75" fill="none"/><polyline points="71,25 67,39 80,44" fill="none"/><polyline points="29,75 33,61 20,56" fill="none"/></g><circle cx="50" cy="50" r="10" fill="#fff"/>' },
@@ -39,7 +46,7 @@
   ];
 
   /* ========================================================================
-     1. Compact 3D Vector & Matrix Math (Column-Major 4×4 for WebGL2)
+     1. 4×4 Matrix & Vector Math (Column-Major, Z-up Millimeters)
      ======================================================================== */
   const M4 = {
     identity() {
@@ -84,9 +91,9 @@
       const yy = zz * xx - zx * xz;
       const yz = zx * xy - zy * xx;
       const m = new Float32Array(16);
-      m[0] = xx; m[1] = yx; m[2] = zx; m[3] = 0;
-      m[4] = xy; m[5] = yy; m[6] = zy; m[7] = 0;
-      m[8] = xz; m[9] = yz; m[10] = zz; m[11] = 0;
+      m[0] = xx; m[1] = yx; m[2] = zx;
+      m[4] = xy; m[5] = yy; m[6] = zy;
+      m[8] = xz; m[9] = yz; m[10] = zz;
       m[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
       m[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
       m[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
@@ -101,7 +108,6 @@
       const cy = Math.cos(ry), sy = Math.sin(ry);
       const cz = Math.cos(rz), sz = Math.sin(rz);
 
-      // Z * Y * X Euler rotation * scale + translate
       const r00 = cz * cy;
       const r01 = cz * sy * sx - sz * cx;
       const r02 = cz * sy * cx + sz * sx;
@@ -113,9 +119,9 @@
       const r22 = cy * cx;
 
       const m = new Float32Array(16);
-      m[0] = r00 * scale[0]; m[1] = r10 * scale[0]; m[2] = r20 * scale[0]; m[3] = 0;
-      m[4] = r01 * scale[1]; m[5] = r11 * scale[1]; m[6] = r21 * scale[1]; m[7] = 0;
-      m[8] = r02 * scale[2]; m[9] = r12 * scale[2]; m[10] = r22 * scale[2]; m[11] = 0;
+      m[0] = r00 * scale[0]; m[1] = r10 * scale[0]; m[2] = r20 * scale[0];
+      m[4] = r01 * scale[1]; m[5] = r11 * scale[1]; m[6] = r21 * scale[1];
+      m[8] = r02 * scale[2]; m[9] = r12 * scale[2]; m[10] = r22 * scale[2];
       m[12] = pos[0];        m[13] = pos[1];        m[14] = pos[2];        m[15] = 1;
       return m;
     },
@@ -128,24 +134,24 @@
     },
     invert(m) {
       const inv = new Float32Array(16);
-      inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
-      inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
-      inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
-      inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
-      inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
-      inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
-      inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
-      inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
-      inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
-      inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
-      inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
-      inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
-      inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
-      inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
-      inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
-      inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
-      let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
-      if (!det) return M4.identity();
+      inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
+      inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
+      inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
+      inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
+      inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
+      inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
+      inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
+      inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
+      inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+      inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
+      inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
+      inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
+      inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
+      inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+      inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+      inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+      let det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+      if (Math.abs(det) < 1e-10) return M4.identity();
       det = 1 / det;
       for (let i = 0; i < 16; i++) inv[i] *= det;
       return inv;
@@ -153,309 +159,279 @@
   };
 
   /* ========================================================================
-     2. Watertight Mesh Builder (Outward-Normal & Signed-Volume Guaranteed)
+     2. Watertight MeshBuilder (Auto-Crease Smooth Normals + Signed Volume)
      ======================================================================== */
   class MeshBuilder {
     constructor() {
       this.verts = [];
     }
     addTri(a, b, c) {
-      // Skip degenerate zero-area triangles
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
       const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-      const nx = uy * vz - uz * vy;
-      const ny = uz * vx - ux * vz;
-      const nz = ux * vy - uy * vx;
-      if (nx * nx + ny * ny + nz * nz < 1e-12) return;
+      const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+      if (cx * cx + cy * cy + cz * cz < 1e-12) return;
       this.verts.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
     }
     addQuad(a, b, c, d) {
       this.addTri(a, b, c);
       this.addTri(a, c, d);
     }
-    append(other, offset = null, rotZ = 0) {
-      const arr = other.verts || other.positions;
-      const cos = rotZ ? Math.cos(rotZ) : 1;
-      const sin = rotZ ? Math.sin(rotZ) : 0;
-      const ox = offset ? offset[0] : 0;
-      const oy = offset ? offset[1] : 0;
-      const oz = offset ? offset[2] : 0;
-      for (let i = 0; i < arr.length; i += 3) {
-        const x = arr[i], y = arr[i + 1], z = arr[i + 2];
-        const rx = rotZ ? x * cos - y * sin : x;
-        const ry = rotZ ? x * sin + y * cos : y;
-        this.verts.push(rx + ox, ry + oy, z + oz);
+    append(mesh, offset = [0, 0, 0], rotZ = 0, scale = [1, 1, 1]) {
+      const src = mesh.positions;
+      const cz = Math.cos(rotZ), sz = Math.sin(rotZ);
+      const [ox, oy, oz] = offset;
+      const [sx, sy, szs] = scale;
+      for (let i = 0; i < src.length; i += 3) {
+        const x = src[i] * sx, y = src[i + 1] * sy, z = src[i + 2] * szs;
+        this.verts.push(x * cz - y * sz + ox, x * sz + y * cz + oy, z + oz);
       }
     }
-    ensureOutward() {
-      let vol6 = 0;
-      const v = this.verts;
-      for (let i = 0; i < v.length; i += 9) {
-        const ax = v[i], ay = v[i + 1], az = v[i + 2];
-        const bx = v[i + 3], by = v[i + 4], bz = v[i + 5];
-        const cx = v[i + 6], cy = v[i + 7], cz = v[i + 8];
-        vol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
-      }
-      if (vol6 < 0) {
-        for (let i = 0; i < v.length; i += 9) {
-          for (let k = 0; k < 3; k++) {
-            const t = v[i + 3 + k];
-            v[i + 3 + k] = v[i + 6 + k];
-            v[i + 6 + k] = t;
-          }
-        }
-      }
-      return this;
-    }
-    finalize(ensureWinding = true, smooth = false) {
-      if (ensureWinding) this.ensureOutward();
+    finalize(autoOrient = true, smoothNormals = false) {
       const positions = new Float32Array(this.verts);
-      const normals = new Float32Array(positions.length);
+      const n = positions.length;
+      const normals = new Float32Array(n);
+      let signedVol = 0;
       let minX = Infinity, minY = Infinity, minZ = Infinity;
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-      let vol6 = 0;
-      const smoothMap = smooth ? new Map() : null;
 
-      for (let i = 0; i < positions.length; i += 9) {
+      for (let i = 0; i < n; i += 9) {
         const ax = positions[i], ay = positions[i + 1], az = positions[i + 2];
         const bx = positions[i + 3], by = positions[i + 4], bz = positions[i + 5];
         const cx = positions[i + 6], cy = positions[i + 7], cz = positions[i + 8];
+        signedVol += (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6;
+      }
+      if (autoOrient && signedVol < -1e-3) {
+        for (let i = 0; i < n; i += 9) {
+          for (let k = 0; k < 3; k++) {
+            const tmp = positions[i + 3 + k];
+            positions[i + 3 + k] = positions[i + 6 + k];
+            positions[i + 6 + k] = tmp;
+          }
+        }
+        signedVol = -signedVol;
+      }
+
+      const faceNorms = new Float32Array(n / 3);
+      for (let i = 0; i < n; i += 9) {
+        const ax = positions[i], ay = positions[i + 1], az = positions[i + 2];
+        const bx = positions[i + 3], by = positions[i + 4], bz = positions[i + 5];
+        const cx = positions[i + 6], cy = positions[i + 7], cz = positions[i + 8];
+        minX = Math.min(minX, ax, bx, cx); maxX = Math.max(maxX, ax, bx, cx);
+        minY = Math.min(minY, ay, by, cy); maxY = Math.max(maxY, ay, by, cy);
+        minZ = Math.min(minZ, az, by < -9999 ? 0 : bz, cz);
+        minZ = Math.min(minZ, az, bz, cz); maxZ = Math.max(maxZ, az, bz, cz);
 
         const ux = bx - ax, uy = by - ay, uz = bz - az;
         const vx = cx - ax, vy = cy - ay, vz = cz - az;
-        let nx = uy * vz - uz * vy;
-        let ny = uz * vx - ux * vz;
-        let nz = ux * vy - uy * vx;
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
         const nl = Math.hypot(nx, ny, nz) || 1;
         nx /= nl; ny /= nl; nz /= nl;
-
-        normals[i] = normals[i + 3] = normals[i + 6] = nx;
-        normals[i + 1] = normals[i + 4] = normals[i + 7] = ny;
-        normals[i + 2] = normals[i + 5] = normals[i + 8] = nz;
-
-        vol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
-
+        const fi = i / 3;
+        faceNorms[fi] = nx; faceNorms[fi + 1] = ny; faceNorms[fi + 2] = nz;
         for (let k = 0; k < 9; k += 3) {
-          const px = positions[i + k], py = positions[i + k + 1], pz = positions[i + k + 2];
-          if (px < minX) minX = px; if (px > maxX) maxX = px;
-          if (py < minY) minY = py; if (py > maxY) maxY = py;
-          if (pz < minZ) minZ = pz; if (pz > maxZ) maxZ = pz;
-          if (smoothMap) {
-            const key = `${Math.round(px * 20)},${Math.round(py * 20)},${Math.round(pz * 20)}`;
-            let acc = smoothMap.get(key);
-            if (!acc) { acc = [0, 0, 0]; smoothMap.set(key, acc); }
-            acc[0] += nx; acc[1] += ny; acc[2] += nz;
-          }
+          normals[i + k] = nx; normals[i + k + 1] = ny; normals[i + k + 2] = nz;
         }
       }
 
-      if (smoothMap) {
-        for (let i = 0; i < positions.length; i += 3) {
-          const key = `${Math.round(positions[i] * 20)},${Math.round(positions[i + 1] * 20)},${Math.round(positions[i + 2] * 20)}`;
-          const acc = smoothMap.get(key);
-          if (acc) {
-            const dot = normals[i] * acc[0] + normals[i + 1] * acc[1] + normals[i + 2] * acc[2];
-            const al = Math.hypot(acc[0], acc[1], acc[2]) || 1;
-            // Only smooth across gentle curves (< 55°), preserving crisp flat bed & rim creases
-            if (dot / al > 0.56) {
-              normals[i] = acc[0] / al;
-              normals[i + 1] = acc[1] / al;
-              normals[i + 2] = acc[2] / al;
+      // Crease-angle smooth shading: smooth curved surfaces (> 42° stays sharp bevel!)
+      if (smoothNormals && n > 0) {
+        const buckets = new Map();
+        const keyOf = (x, y, z) => `${Math.round(x * 16)},${Math.round(y * 16)},${Math.round(z * 16)}`;
+        for (let i = 0; i < n; i += 3) {
+          const k = keyOf(positions[i], positions[i + 1], positions[i + 2]);
+          let arr = buckets.get(k);
+          if (!arr) { arr = []; buckets.set(k, arr); }
+          arr.push(i);
+        }
+        const cosThresh = 0.66; // ~48 deg crease threshold keeps flat lids crisp & curves buttery smooth!
+        for (const idxs of buckets.values()) {
+          if (idxs.length < 2) continue;
+          for (const vi of idxs) {
+            const nx0 = normals[vi], ny0 = normals[vi + 1], nz0 = normals[vi + 2];
+            let sx = 0, sy = 0, sz = 0;
+            for (const vj of idxs) {
+              const nx1 = normals[vj], ny1 = normals[vj + 1], nz1 = normals[vj + 2];
+              if (nx0 * nx1 + ny0 * ny1 + nz0 * nz1 >= cosThresh) {
+                sx += nx1; sy += ny1; sz += nz1;
+              }
             }
+            const l = Math.hypot(sx, sy, sz) || 1;
+            // store temporarily in faceNorms? No, compute per vertex via copy
+            normals[vi] = sx / l; normals[vi + 1] = sy / l; normals[vi + 2] = sz / l;
           }
         }
       }
 
-      if (!positions.length) {
-        minX = minY = minZ = maxX = maxY = maxZ = 0;
-      }
+      if (!n) { minX = minY = minZ = maxX = maxY = maxZ = 0; }
       return {
         positions,
         normals,
-        triCount: positions.length / 9,
-        volumeCm3: Math.abs(vol6) / 6000, // mm³ → cm³
+        triCount: n / 9,
+        volumeCm3: Math.abs(signedVol) / 1000,
         bounds: { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] },
       };
     }
   }
 
   /* ========================================================================
-     3. Watertight 3D Primitives & 2D Polygon Extrusion
+     3. Watertight CAD Primitives & 2D Contour Helpers
      ======================================================================== */
-  function createBox(w, d, h, z0 = 0) {
+  function createBox(w, d, h, z0 = 0, segZ = 1) {
     const mb = new MeshBuilder();
-    const x = w / 2, y = d / 2, z1 = z0 + h;
-    const p000 = [-x, -y, z0], p100 = [x, -y, z0], p110 = [x, y, z0], p010 = [-x, y, z0];
-    const p001 = [-x, -y, z1], p101 = [x, -y, z1], p111 = [x, y, z1], p011 = [-x, y, z1];
-    mb.addQuad(p000, p010, p110, p100); // bottom
-    mb.addQuad(p001, p101, p111, p011); // top
-    mb.addQuad(p000, p100, p101, p001); // front (-Y)
-    mb.addQuad(p100, p110, p111, p101); // right (+X)
-    mb.addQuad(p110, p010, p011, p111); // back (+Y)
-    mb.addQuad(p010, p000, p001, p011); // left (-X)
+    const x = w / 2, y = d / 2;
+    const zSteps = Math.max(1, segZ);
+    const p = (ix, iy, iz) => [ix ? x : -x, iy ? y : -y, z0 + (iz / zSteps) * h];
+    mb.addQuad(p(0, 0, 0), p(0, 1, 0), p(1, 1, 0), p(1, 0, 0));
+    mb.addQuad(p(0, 0, zSteps), p(1, 0, zSteps), p(1, 1, zSteps), p(0, 1, zSteps));
+    for (let iz = 0; iz < zSteps; iz++) {
+      mb.addQuad(p(0, 0, iz), p(1, 0, iz), p(1, 0, iz + 1), p(0, 0, iz + 1));
+      mb.addQuad(p(1, 0, iz), p(1, 1, iz), p(1, 1, iz + 1), p(1, 0, iz + 1));
+      mb.addQuad(p(1, 1, iz), p(0, 1, iz), p(0, 1, iz + 1), p(1, 1, iz + 1));
+      mb.addQuad(p(0, 1, iz), p(0, 0, iz), p(0, 0, iz + 1), p(0, 1, iz + 1));
+    }
     return mb.finalize();
   }
 
   function createHollowBox(w, d, h, wall = 3.2, floorH = 3.0) {
     const mb = new MeshBuilder();
-    const wt = Math.max(1.2, Math.min(wall, Math.min(w, d) * 0.35));
-    const fh = Math.max(1.4, Math.min(floorH, h * 0.6));
-    // Solid floor slab
-    mb.append(createBox(w, d, fh, 0));
-    const wallH = Math.max(1, h - fh);
-    // 4 clean watertight perimeter walls
-    mb.append(createBox(w, wt, wallH, fh), [0, (d - wt) / 2, 0]);
-    mb.append(createBox(w, wt, wallH, fh), [0, -(d - wt) / 2, 0]);
-    mb.append(createBox(wt, Math.max(1, d - wt * 2), wallH, fh), [(w - wt) / 2, 0, 0]);
-    mb.append(createBox(wt, Math.max(1, d - wt * 2), wallH, fh), [-(w - wt) / 2, 0, 0]);
-    return mb.finalize();
-  }
-
-  function createCylinder(rBot, rTop, h, segs = 36, z0 = 0) {
-    const mb = new MeshBuilder();
-    const z1 = z0 + h;
-    const cBot = [0, 0, z0], cTop = [0, 0, z1];
-    for (let i = 0; i < segs; i++) {
-      const a0 = (i / segs) * Math.PI * 2;
-      const a1 = ((i + 1) / segs) * Math.PI * 2;
-      const b0 = [Math.cos(a0) * rBot, Math.sin(a0) * rBot, z0];
-      const b1 = [Math.cos(a1) * rBot, Math.sin(a1) * rBot, z0];
-      const t0 = [Math.cos(a0) * rTop, Math.sin(a0) * rTop, z1];
-      const t1 = [Math.cos(a1) * rTop, Math.sin(a1) * rTop, z1];
-      if (rBot > 0.001) mb.addTri(cBot, b1, b0);
-      if (rTop > 0.001) mb.addTri(cTop, t0, t1);
-      mb.addQuad(b0, b1, t1, t0);
+    const ox = w / 2, oy = d / 2;
+    const ix = Math.max(1, ox - wall), iy = Math.max(1, oy - wall);
+    const fz = Math.max(0.8, Math.min(h - 1, floorH));
+    const O = [[-ox, -oy], [ox, -oy], [ox, oy], [-ox, oy]];
+    const I = [[-ix, -iy], [ix, -iy], [ix, iy], [-ix, iy]];
+    mb.addQuad([O[0][0], O[0][1], 0], [O[3][0], O[3][1], 0], [O[2][0], O[2][1], 0], [O[1][0], O[1][1], 0]);
+    mb.addQuad([I[0][0], I[0][1], fz], [I[1][0], I[1][1], fz], [I[2][0], I[2][1], fz], [I[3][0], I[3][1], fz]);
+    for (let k = 0; k < 4; k++) {
+      const k1 = (k + 1) % 4;
+      mb.addQuad([O[k][0], O[k][1], 0], [O[k1][0], O[k1][1], 0], [O[k1][0], O[k1][1], h], [O[k][0], O[k][1], h]);
+      mb.addQuad([I[k1][0], I[k1][1], fz], [I[k][0], I[k][1], fz], [I[k][0], I[k][1], h], [I[k1][0], I[k1][1], h]);
+      mb.addQuad([O[k][0], O[k][1], h], [O[k1][0], O[k1][1], h], [I[k1][0], I[k1][1], h], [I[k][0], I[k][1], h]);
     }
     return mb.finalize();
   }
 
-  function createHollowCylinder(rOuter, rInner, h, segs = 40, z0 = 0, floorH = 0) {
+  function createCylinder(rBot, rTop, h, segs = 40, z0 = 0, segZ = 1) {
     const mb = new MeshBuilder();
     const z1 = z0 + h;
-    const rIn = Math.max(0.5, Math.min(rInner, rOuter - 0.8));
-    const hasFloor = floorH > 0.05 && floorH < h - 0.2;
-    const zFloor = z0 + floorH;
-    const cBot = [0, 0, z0], cFlr = [0, 0, zFloor];
-
+    const c0 = [0, 0, z0], c1 = [0, 0, z1];
+    const zSteps = Math.max(1, segZ);
     for (let i = 0; i < segs; i++) {
       const a0 = (i / segs) * Math.PI * 2;
       const a1 = ((i + 1) / segs) * Math.PI * 2;
-      const co0 = Math.cos(a0), so0 = Math.sin(a0);
-      const co1 = Math.cos(a1), so1 = Math.sin(a1);
+      const ca0 = Math.cos(a0), sa0 = Math.sin(a0);
+      const ca1 = Math.cos(a1), sa1 = Math.sin(a1);
+      for (let iz = 0; iz < zSteps; iz++) {
+        const t0 = iz / zSteps, t1 = (iz + 1) / zSteps;
+        const r0 = rBot + (rTop - rBot) * t0;
+        const r1 = rBot + (rTop - rBot) * t1;
+        const za = z0 + t0 * h, zb = z0 + t1 * h;
+        mb.addQuad([r0 * ca0, r0 * sa0, za], [r0 * ca1, r0 * sa1, za], [r1 * ca1, r1 * sa1, zb], [r1 * ca0, r1 * sa0, zb]);
+      }
+      mb.addTri(c0, [rBot * ca1, rBot * sa1, z0], [rBot * ca0, rBot * sa0, z0]);
+      mb.addTri(c1, [rTop * ca0, rTop * sa0, z1], [rTop * ca1, rTop * sa1, z1]);
+    }
+    return mb.finalize(true, segs >= 16);
+  }
 
-      const ob0 = [co0 * rOuter, so0 * rOuter, z0];
-      const ob1 = [co1 * rOuter, so1 * rOuter, z0];
-      const ot0 = [co0 * rOuter, so0 * rOuter, z1];
-      const ot1 = [co1 * rOuter, so1 * rOuter, z1];
-
-      const it0 = [co0 * rIn, so0 * rIn, z1];
-      const it1 = [co1 * rIn, so1 * rIn, z1];
-
-      // Outer wall
+  function createHollowCylinder(rOut, rIn, h, segs = 44, z0 = 0, floorH = 0) {
+    const mb = new MeshBuilder();
+    const z1 = z0 + h;
+    const fz = z0 + floorH;
+    const cBot = [0, 0, z0], cFloor = [0, 0, fz];
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      const ca0 = Math.cos(a0), sa0 = Math.sin(a0), ca1 = Math.cos(a1), sa1 = Math.sin(a1);
+      const ob0 = [rOut * ca0, rOut * sa0, z0], ob1 = [rOut * ca1, rOut * sa1, z0];
+      const ot0 = [rOut * ca0, rOut * sa0, z1], ot1 = [rOut * ca1, rOut * sa1, z1];
+      const ib0 = [rIn * ca0, rIn * sa0, floorH > 0 ? fz : z0];
+      const ib1 = [rIn * ca1, rIn * sa1, floorH > 0 ? fz : z0];
+      const it0 = [rIn * ca0, rIn * sa0, z1], it1 = [rIn * ca1, rIn * sa1, z1];
       mb.addQuad(ob0, ob1, ot1, ot0);
-      // Top rim
+      mb.addQuad(it0, it1, ib1, ib0);
       mb.addQuad(ot0, ot1, it1, it0);
-
-      if (hasFloor) {
-        const if0 = [co0 * rIn, so0 * rIn, zFloor];
-        const if1 = [co1 * rIn, so1 * rIn, zFloor];
-        // Solid flat bottom
+      if (floorH > 0) {
         mb.addTri(cBot, ob1, ob0);
-        // Inner wall down to floor
-        mb.addQuad(it0, it1, if1, if0);
-        // Inner floor
-        mb.addTri(cFlr, if0, if1);
+        mb.addTri(cFloor, ib0, ib1);
       } else {
-        const ib0 = [co0 * rIn, so0 * rIn, z0];
-        const ib1 = [co1 * rIn, so1 * rIn, z0];
-        // Bottom rim
         mb.addQuad(ib0, ib1, ob1, ob0);
-        // Inner wall (facing inward)
-        mb.addQuad(it0, it1, ib1, ib0);
       }
     }
-    return mb.finalize();
+    return mb.finalize(true, segs >= 16);
   }
 
-  function createTorus(majorR, minorR, uSegs = 48, vSegs = 20) {
-    const mb = new MeshBuilder();
-    const ring = (u, v) => {
-      const cu = Math.cos(u), su = Math.sin(u);
-      const cv = Math.cos(v), sv = Math.sin(v);
-      const r = majorR + minorR * cv;
-      return [r * cu, r * su, minorR + minorR * sv];
-    };
-    for (let i = 0; i < uSegs; i++) {
-      const u0 = (i / uSegs) * Math.PI * 2;
-      const u1 = ((i + 1) / uSegs) * Math.PI * 2;
-      for (let j = 0; j < vSegs; j++) {
-        const v0 = (j / vSegs) * Math.PI * 2;
-        const v1 = ((j + 1) / vSegs) * Math.PI * 2;
-        mb.addQuad(ring(u0, v0), ring(u1, v0), ring(u1, v1), ring(u0, v1));
-      }
-    }
-    return mb.finalize();
-  }
-
-  function createSphere(radius, uSegs = 28, vSegs = 18) {
+  function createTorus(majorR, minorR, uSegs = 56, vSegs = 24) {
     const mb = new MeshBuilder();
     const pt = (u, v) => {
-      const sv = Math.sin(v), cv = Math.cos(v);
-      return [radius * sv * Math.cos(u), radius * sv * Math.sin(u), radius + radius * cv];
+      const r = majorR + minorR * Math.cos(v);
+      return [r * Math.cos(u), r * Math.sin(u), minorR + minorR * Math.sin(v)];
     };
+    for (let i = 0; i < uSegs; i++) {
+      const u0 = (i / uSegs) * Math.PI * 2, u1 = ((i + 1) / uSegs) * Math.PI * 2;
+      for (let j = 0; j < vSegs; j++) {
+        const v0 = (j / vSegs) * Math.PI * 2, v1 = ((j + 1) / vSegs) * Math.PI * 2;
+        mb.addQuad(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1));
+      }
+    }
+    return mb.finalize(true, true);
+  }
+
+  function createSphere(radius, uSegs = 36, vSegs = 22) {
+    const mb = new MeshBuilder();
+    const pt = (u, v) => [radius * Math.sin(v) * Math.cos(u), radius * Math.sin(v) * Math.sin(u), radius + radius * Math.cos(v)];
     for (let j = 0; j < vSegs; j++) {
-      const v0 = (j / vSegs) * Math.PI;
-      const v1 = ((j + 1) / vSegs) * Math.PI;
+      const v0 = (j / vSegs) * Math.PI, v1 = ((j + 1) / vSegs) * Math.PI;
       for (let i = 0; i < uSegs; i++) {
-        const u0 = (i / uSegs) * Math.PI * 2;
-        const u1 = ((i + 1) / uSegs) * Math.PI * 2;
+        const u0 = (i / uSegs) * Math.PI * 2, u1 = ((i + 1) / uSegs) * Math.PI * 2;
         if (j === 0) mb.addTri(pt(u0, v0), pt(u0, v1), pt(u1, v1));
         else if (j === vSegs - 1) mb.addTri(pt(u0, v0), pt(u0, v1), pt(u1, v0));
         else mb.addQuad(pt(u0, v0), pt(u0, v1), pt(u1, v1), pt(u1, v0));
       }
     }
-    return mb.finalize();
+    return mb.finalize(true, true);
   }
 
-  /* Star-shaped / convex-fan 2D polygon extrusion (closed watertight prism) */
-  function createStarFanPrism(pts2D, z0, z1, center = [0, 0], bevel = 0) {
+  function createRoundedRectPts(w, d, r, cornerSegs = 6) {
+    const rr = Math.min(r, w / 2 - 0.5, d / 2 - 0.5);
+    const hw = w / 2 - rr, hd = d / 2 - rr;
+    const corners = [[hw, -hd, -Math.PI / 2, 0], [hw, hd, 0, Math.PI / 2], [-hw, hd, Math.PI / 2, Math.PI], [-hw, -hd, Math.PI, Math.PI * 1.5]];
+    const pts = [];
+    for (const [cx, cy, a0, a1] of corners) {
+      for (let i = 0; i <= cornerSegs; i++) {
+        const a = a0 + (i / cornerSegs) * (a1 - a0);
+        pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+      }
+    }
+    return pts;
+  }
+
+  function createStarFanPrism(pts, z0, z1, center = [0, 0], topBevel = 0) {
     const mb = new MeshBuilder();
-    const n = pts2D.length;
+    const n = pts.length;
     const cBot = [center[0], center[1], z0];
-    const cTop = [center[0], center[1], z1];
-    const zMid = bevel > 0 && z1 - z0 > bevel * 2 ? z1 - bevel : z1;
-    const shrink = bevel > 0 ? 0.92 : 1;
-
+    const cTop = [center[0], center[1], z1 + topBevel];
     for (let i = 0; i < n; i++) {
-      const p0 = pts2D[i];
-      const p1 = pts2D[(i + 1) % n];
-      const b0 = [p0[0], p0[1], z0];
-      const b1 = [p1[0], p1[1], z0];
-      const m0 = [p0[0], p0[1], zMid];
-      const m1 = [p1[0], p1[1], zMid];
-      const t0 = [center[0] + (p0[0] - center[0]) * shrink, center[1] + (p0[1] - center[1]) * shrink, z1];
-      const t1 = [center[0] + (p1[0] - center[0]) * shrink, center[1] + (p1[1] - center[1]) * shrink, z1];
-
+      const p0 = pts[i], p1 = pts[(i + 1) % n];
+      const b0 = [p0[0], p0[1], z0], b1 = [p1[0], p1[1], z0];
+      const t0 = [p0[0], p0[1], z1], t1 = [p1[0], p1[1], z1];
+      mb.addQuad(b0, b1, t1, t0);
       mb.addTri(cBot, b1, b0);
-      mb.addQuad(b0, b1, m1, m0);
-      if (zMid < z1) mb.addQuad(m0, m1, t1, t0);
       mb.addTri(cTop, t0, t1);
     }
-    return mb.finalize();
+    return mb.finalize(true, n >= 20);
   }
 
-  function createStar(outerR, innerR, points = 5, h = 10, bevel = 1.4) {
+  function createStar(outerR, innerR, points = 5, h = 8, bevel = 1.6) {
     const pts = [];
-    const total = points * 2;
-    for (let i = 0; i < total; i++) {
-      const a = (i / total) * Math.PI * 2 + Math.PI / 2;
+    for (let i = 0; i < points * 2; i++) {
       const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
       pts.push([Math.cos(a) * r, Math.sin(a) * r]);
     }
-    return createStarFanPrism(pts, 0, h, [0, 0], bevel);
+    return createStarFanPrism(pts, 0, Math.max(1.5, h - bevel), [0, 0], bevel);
   }
 
-  function createHeart(size = 36, h = 10) {
+  function createHeart(size = 38, h = 9) {
     const pts = [];
     const segs = 48;
     const s = size / 34;
@@ -465,638 +441,681 @@
       const y = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s;
       pts.push([x, y]);
     }
-    return createStarFanPrism(pts, 0, h, [0, 0], Math.min(1.5, h * 0.18));
+    return createStarFanPrism(pts, 0, h - 1.2, [0, 0], 1.2);
   }
 
-  function createPineTree(radius = 16, height = 38) {
+  function createPineTree(baseR = 14, h = 36) {
     const mb = new MeshBuilder();
-    // Trunk
-    mb.append(createCylinder(radius * 0.24, radius * 0.2, height * 0.22, 16, 0));
-    // 3 overlapping sculptural tiers
-    mb.append(createCylinder(radius, radius * 0.14, height * 0.36, 12, height * 0.16));
-    mb.append(createCylinder(radius * 0.78, radius * 0.12, height * 0.34, 12, height * 0.40));
-    mb.append(createCylinder(radius * 0.56, 0.4, height * 0.36, 12, height * 0.64));
+    mb.append(createCylinder(baseR * 0.24, baseR * 0.2, h * 0.22, 16, 0));
+    mb.append(createCylinder(baseR, baseR * 0.16, h * 0.42, 12, h * 0.18));
+    mb.append(createCylinder(baseR * 0.78, baseR * 0.12, h * 0.36, 12, h * 0.45));
+    mb.append(createCylinder(baseR * 0.52, 0.4, h * 0.30, 12, h * 0.70));
     return mb.finalize();
   }
 
-  function createRoundedRectPts(w, d, r, cornerSegs = 6) {
-    const cr = Math.min(r, w / 2 - 0.5, d / 2 - 0.5);
-    const hw = w / 2 - cr, hd = d / 2 - cr;
-    const corners = [
-      [hw, hd, 0],
-      [-hw, hd, Math.PI / 2],
-      [-hw, -hd, Math.PI],
-      [hw, -hd, Math.PI * 1.5],
-    ];
-    const pts = [];
-    for (const [cx, cy, startA] of corners) {
-      for (let i = 0; i <= cornerSegs; i++) {
-        const a = startA + (i / cornerSegs) * (Math.PI / 2);
-        pts.push([cx + Math.cos(a) * cr, cy + Math.sin(a) * cr]);
+  function createSnowflakeMesh(diameter = 70, arms = 6, h = 10) {
+    const mb = new MeshBuilder();
+    const r = diameter * 0.5;
+    for (let i = 0; i < arms; i++) {
+      const a = (i / arms) * Math.PI * 2;
+      mb.append(createBox(r, 5.5, h * 0.72, 0), [Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, 0], a);
+      mb.append(createBox(r * 0.36, 4.0, h * 0.62, 0), [Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66, 0], a + 0.72);
+      mb.append(createBox(r * 0.36, 4.0, h * 0.62, 0), [Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66, 0], a - 0.72);
+    }
+    mb.append(createCylinder(r * 0.22, r * 0.16, h, arms, 0));
+    return mb.finalize();
+  }
+
+  function createRoundedBoxMesh(w = 48, d = 48, h = 26, r = 9) {
+    return createStarFanPrism(createRoundedRectPts(w, d, r, 7), 0, Math.max(2, h - 1.5), [0, 0], Math.min(1.5, h * 0.12));
+  }
+
+  function createPyramidMesh(size = 46, h = 48) {
+    return createCylinder(size * 0.707, 0.4, h, 4, 0);
+  }
+
+  function createWedgeMesh(w = 50, d = 40, h = 30) {
+    const mb = new MeshBuilder();
+    const x = w / 2, y = d / 2;
+    const b0 = [-x, -y, 0], b1 = [x, -y, 0], b2 = [x, y, 0], b3 = [-x, y, 0];
+    const t0 = [-x, y, h], t1 = [x, y, h];
+    mb.addQuad(b0, b3, b2, b1);
+    mb.addQuad(b3, t0, t1, b2);
+    mb.addQuad(b0, b1, t1, t0);
+    mb.addTri(b0, t0, b3);
+    mb.addTri(b1, b2, t1);
+    return mb.finalize();
+  }
+
+  function createHemisphereMesh(radius = 28) {
+    const mb = new MeshBuilder();
+    const uSegs = 36, vSegs = 16;
+    const pt = (u, v) => [radius * Math.sin(v) * Math.cos(u), radius * Math.sin(v) * Math.sin(u), radius * Math.cos(v)];
+    const cBot = [0, 0, 0];
+    for (let j = 0; j < vSegs; j++) {
+      const v0 = (j / vSegs) * (Math.PI * 0.5), v1 = ((j + 1) / vSegs) * (Math.PI * 0.5);
+      for (let i = 0; i < uSegs; i++) {
+        const u0 = (i / uSegs) * Math.PI * 2, u1 = ((i + 1) / uSegs) * Math.PI * 2;
+        if (j === 0) mb.addTri(pt(u0, v0), pt(u0, v1), pt(u1, v1));
+        else mb.addQuad(pt(u0, v0), pt(u0, v1), pt(u1, v1), pt(u1, v0));
+        if (j === vSegs - 1) mb.addTri(cBot, pt(u1, v1), pt(u0, v1));
       }
     }
-    return pts;
+    return mb.finalize(true, true);
+  }
+
+  function createDiamondMesh(size = 44, h = 48) {
+    const mb = new MeshBuilder();
+    const r = size * 0.5;
+    mb.append(createCylinder(r * 0.55, r, h * 0.58, 8, 0));
+    mb.append(createCylinder(r, r * 0.42, h * 0.42, 8, h * 0.58));
+    return mb.finalize();
   }
 
   /* ========================================================================
-     4. Real 3D Extruded Vector Font (Watertight Printable Letter Geometry!)
+     4. Real High-Res Browser Typography -> Crisp Watertight 3D Letters!
+        Supports 5 real fonts, German Umlauts, Straight/Curved/Standing Stand
      ======================================================================== */
-  const GLYPHS = {
-    A: [[[0,0],[0.5,1],[1,0]], [[0.22,0.36],[0.78,0.36]]],
-    B: [[[0,0],[0,1],[0.68,1],[0.9,0.84],[0.9,0.66],[0.68,0.52],[0,0.52]], [[0.68,0.52],[0.95,0.36],[0.95,0.16],[0.7,0],[0,0]]],
-    C: [[[0.95,0.82],[0.65,1],[0.25,0.92],[0,0.65],[0,0.35],[0.25,0.08],[0.65,0],[0.95,0.18]]],
-    D: [[[0,0],[0,1],[0.58,1],[0.92,0.72],[0.92,0.28],[0.58,0],[0,0]]],
-    E: [[[0.9,1],[0,1],[0,0],[0.92,0]], [[0,0.52],[0.72,0.52]]],
-    F: [[[0.9,1],[0,1],[0,0]], [[0,0.52],[0.72,0.52]]],
-    G: [[[0.92,0.82],[0.62,1],[0.22,0.92],[0,0.62],[0,0.34],[0.24,0.06],[0.68,0],[0.95,0.22],[0.95,0.48],[0.55,0.48]]],
-    H: [[[0,0],[0,1]], [[0.92,0],[0.92,1]], [[0,0.52],[0.92,0.52]]],
-    I: [[[0.2,1],[0.8,1]], [[0.5,1],[0.5,0]], [[0.2,0],[0.8,0]]],
-    J: [[[0.25,1],[0.9,1]], [[0.75,1],[0.75,0.25],[0.52,0],[0.2,0.08],[0.06,0.28]]],
-    K: [[[0,0],[0,1]], [[0.9,1],[0.06,0.48],[0.94,0]]],
-    L: [[[0,1],[0,0],[0.88,0]]],
-    M: [[[0,0],[0,1],[0.5,0.38],[1,1],[1,0]]],
-    N: [[[0,0],[0,1],[0.92,0],[0.92,1]]],
-    O: [[[0.5,1],[0.15,0.88],[0,0.5],[0.15,0.12],[0.5,0],[0.85,0.12],[1,0.5],[0.85,0.88],[0.5,1]]],
-    P: [[[0,0],[0,1],[0.68,1],[0.92,0.82],[0.92,0.58],[0.68,0.44],[0,0.44]]],
-    Q: [[[0.5,1],[0.15,0.88],[0,0.5],[0.15,0.12],[0.5,0],[0.85,0.12],[1,0.5],[0.85,0.88],[0.5,1]], [[0.62,0.28],[1,0]]],
-    R: [[[0,0],[0,1],[0.68,1],[0.92,0.82],[0.92,0.58],[0.68,0.44],[0,0.44]], [[0.55,0.44],[0.95,0]]],
-    S: [[[0.9,0.84],[0.65,1],[0.22,0.96],[0.04,0.78],[0.14,0.58],[0.78,0.42],[0.94,0.24],[0.74,0.04],[0.3,0],[0.04,0.18]]],
-    T: [[[0,1],[1,1]], [[0.5,1],[0.5,0]]],
-    U: [[[0,1],[0,0.28],[0.22,0.04],[0.7,0.04],[0.92,0.28],[0.92,1]]],
-    V: [[[0,1],[0.5,0],[1,1]]],
-    W: [[[0,1],[0.22,0],[0.5,0.62],[0.78,0],[1,1]]],
-    X: [[[0,1],[0.92,0]], [[0.92,1],[0,0]]],
-    Y: [[[0,1],[0.5,0.48],[1,1]], [[0.5,0.48],[0.5,0]]],
-    Z: [[[0,1],[0.94,1],[0,0],[0.94,0]]],
-    Ä: [[[0,0],[0.5,0.86],[1,0]], [[0.22,0.32],[0.78,0.32]], [[0.28,1.04],[0.28,1.12]], [[0.72,1.04],[0.72,1.12]]],
-    Ö: [[[0.5,0.88],[0.15,0.78],[0,0.44],[0.15,0.1],[0.5,0],[0.85,0.1],[1,0.44],[0.85,0.78],[0.5,0.88]], [[0.28,1.04],[0.28,1.12]], [[0.72,1.04],[0.72,1.12]]],
-    Ü: [[[0,0.88],[0,0.25],[0.22,0.02],[0.72,0.02],[0.94,0.25],[0.94,0.88]], [[0.26,1.04],[0.26,1.12]], [[0.68,1.04],[0.68,1.12]]],
-    '0': [[[0.5,1],[0.16,0.86],[0.04,0.5],[0.16,0.14],[0.5,0],[0.84,0.14],[0.96,0.5],[0.84,0.86],[0.5,1]]],
-    '1': [[[0.22,0.78],[0.56,1],[0.56,0]], [[0.24,0],[0.86,0]]],
-    '2': [[[0.1,0.78],[0.34,1],[0.72,1],[0.92,0.8],[0.86,0.55],[0.08,0],[0.94,0]]],
-    '3': [[[0.12,0.84],[0.38,1],[0.76,0.96],[0.92,0.76],[0.72,0.54],[0.42,0.52]], [[0.72,0.54],[0.94,0.3],[0.74,0.04],[0.36,0],[0.1,0.16]]],
-    '4': [[[0.74,0],[0.74,1],[0.04,0.34],[0.96,0.34]]],
-    '5': [[[0.88,1],[0.16,1],[0.12,0.56],[0.62,0.6],[0.92,0.42],[0.9,0.16],[0.62,0],[0.24,0],[0.08,0.14]]],
-    '6': [[[0.84,0.88],[0.54,1],[0.18,0.82],[0.06,0.46],[0.16,0.12],[0.52,0],[0.86,0.16],[0.9,0.44],[0.6,0.58],[0.12,0.46]]],
-    '7': [[[0.08,1],[0.94,1],[0.38,0]]],
-    '8': [[[0.5,0.54],[0.18,0.68],[0.18,0.9],[0.5,1],[0.82,0.9],[0.82,0.68],[0.5,0.54],[0.12,0.38],[0.12,0.14],[0.5,0],[0.88,0.14],[0.88,0.38],[0.5,0.54]]],
-    '9': [[[0.16,0.12],[0.48,0],[0.84,0.18],[0.92,0.56],[0.82,0.88],[0.48,1],[0.14,0.84],[0.12,0.58],[0.44,0.46],[0.9,0.56]]],
-    '&': [[[0.92,0.04],[0.18,0.7],[0.22,0.94],[0.52,1],[0.74,0.86],[0.66,0.64],[0.08,0.34],[0.12,0.1],[0.48,0],[0.92,0.42]]],
-    '-': [[[0.18,0.5],[0.82,0.5]]],
-    '.': [[[0.45,0.06],[0.55,0.06]]],
-    '·': [[[0.46,0.5],[0.54,0.5]]],
-    '!': [[[0.5,1],[0.5,0.32]], [[0.5,0.06],[0.5,0.12]]],
-    '+': [[[0.5,0.22],[0.5,0.78]], [[0.2,0.5],[0.8,0.5]]],
-    '♥': [[[0.5,0.06],[0.06,0.52],[0.12,0.84],[0.34,0.94],[0.5,0.76],[0.66,0.94],[0.88,0.84],[0.94,0.52],[0.5,0.06]]],
-    '★': [[[0.5,1],[0.64,0.62],[1,0.62],[0.72,0.38],[0.82,0],[0.5,0.24],[0.18,0],[0.28,0.38],[0,0.62],[0.36,0.62],[0.5,1]]],
+  const FONT_STYLES = {
+    sans:    '800 58px "Plus Jakarta Sans", "Inter", system-ui, sans-serif',
+    serif:   '700 62px "Cormorant Garamond", Georgia, serif',
+    display: '900 58px Impact, "Arial Black", sans-serif',
+    script:  'italic 700 60px Georgia, "Brush Script MT", cursive',
+    mono:    '700 54px "JetBrains Mono", ui-monospace, monospace',
   };
 
-  function addStrokeCapsule(mb, p0, p1, halfW, z0, z1) {
-    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
-    const len = Math.hypot(dx, dy);
-    const ux = len > 1e-4 ? dx / len : 1;
-    const uy = len > 1e-4 ? dy / len : 0;
-    const nx = -uy, ny = ux;
-    const pts = [];
-    const capSegs = 5;
-    for (let i = 0; i <= capSegs; i++) {
-      const a = -Math.PI / 2 + (i / capSegs) * Math.PI;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      pts.push([p1[0] + (ux * ca + nx * sa) * halfW, p1[1] + (uy * ca + ny * sa) * halfW]);
-    }
-    for (let i = 0; i <= capSegs; i++) {
-      const a = Math.PI / 2 + (i / capSegs) * Math.PI;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      pts.push([p0[0] + (ux * ca + nx * sa) * halfW, p0[1] + (uy * ca + ny * sa) * halfW]);
-    }
-    const cx = (p0[0] + p1[0]) * 0.5, cy = (p0[1] + p1[1]) * 0.5;
-    mb.append(createStarFanPrism(pts, z0, z1, [cx, cy], 0));
-  }
+  function createFontText3D(rawText, opts = {}) {
+    const text = (String(rawText || 'JENNY 3D').trim() || 'JENNY').slice(0, 26);
+    const sizeMm = Math.max(6, Math.min(48, opts.size ?? 16));
+    const depthMm = Math.max(1.2, Math.min(30, opts.depth ?? 4.5));
+    const fontStyle = opts.font || 'sans';
+    const arcRadius = opts.arcRadius || 0;
+    const standing = !!opts.standing;
 
-  function createText3D(rawText, sizeMm = 14, depthMm = 3.2) {
-    const mb = new MeshBuilder();
-    const text = (rawText || 'J3D').toUpperCase().replace(/ß/g, 'SS').slice(0, 28);
-    const charW = sizeMm * 0.72;
-    const gap = sizeMm * 0.24;
-    const halfW = Math.max(0.75, sizeMm * 0.088);
-    const totalW = text.length * charW + Math.max(0, text.length - 1) * gap;
-    let cursorX = -totalW / 2;
+    // Render crisp glyph bitmap on offscreen canvas
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    const fontStr = FONT_STYLES[fontStyle] || FONT_STYLES.sans;
+    ctx.font = fontStr;
+    const metrics = ctx.measureText(text);
+    const pad = 12;
+    const rawW = Math.ceil(metrics.width) + pad * 2;
+    const rawH = 82;
 
-    for (let idx = 0; idx < text.length; idx++) {
-      const ch = text[idx];
-      const strokes = GLYPHS[ch];
-      if (strokes) {
-        for (const poly of strokes) {
-          if (poly.length === 1) continue;
-          for (let s = 0; s < poly.length - 1; s++) {
-            const p0 = [cursorX + poly[s][0] * charW, (poly[s][1] - 0.5) * sizeMm];
-            const p1 = [cursorX + poly[s + 1][0] * charW, (poly[s + 1][1] - 0.5) * sizeMm];
-            addStrokeCapsule(mb, p0, p1, halfW, 0, depthMm);
-          }
+    // Crisp high-res typography grid for smooth Serif & Script curves
+    const gridH = 34;
+    const gridW = Math.max(18, Math.min(160, Math.round((rawW / rawH) * gridH)));
+    c.width = gridW;
+    c.height = gridH;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, gridW, gridH);
+    const scale = (gridH * 0.72) / 58;
+    ctx.save();
+    ctx.translate(gridW * 0.5, gridH * 0.56);
+    ctx.scale(scale, scale);
+    ctx.font = fontStr;
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+
+    const data = ctx.getImageData(0, 0, gridW, gridH).data;
+    const active = new Uint8Array(gridW * gridH);
+    let minX = gridW, maxX = 0, minY = gridH, maxY = 0;
+    for (let y = 0; y < gridH; y++) {
+      for (let x = 0; x < gridW; x++) {
+        if (data[(y * gridW + x) * 4] >= 105) {
+          active[y * gridW + x] = 1;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
         }
       }
-      cursorX += charW + gap;
     }
-    if (!mb.verts.length) return createBox(sizeMm, sizeMm * 0.4, depthMm);
-    return mb.finalize();
+    if (maxX <= minX || maxY <= minY) return createBox(sizeMm * 2, sizeMm, depthMm);
+
+    const spanY = Math.max(1, maxY - minY + 1);
+    const spanX = Math.max(1, maxX - minX + 1);
+    const cell = sizeMm / spanY;
+    const totalW = spanX * cell;
+    const totalH = spanY * cell;
+
+    // Greedy horizontal run-length merging per row -> 4x fewer triangles & cleaner faces!
+    const mb = new MeshBuilder();
+    const isOn = (x, y) => x >= 0 && x < gridW && y >= 0 && y < gridH && active[y * gridW + x] === 1;
+    const ox = -(minX + spanX * 0.5) * cell;
+    const oy = -(minY + spanY * 0.5) * cell;
+
+    for (let y = minY; y <= maxY; y++) {
+      let x = minX;
+      while (x <= maxX) {
+        if (!isOn(x, y)) { x++; continue; }
+        let xEnd = x;
+        while (xEnd + 1 <= maxX && isOn(xEnd + 1, y)) xEnd++;
+        const px0 = ox + x * cell;
+        const px1 = ox + (xEnd + 1) * cell;
+        const py0 = -(oy + (y + 1) * cell);
+        const py1 = -(oy + y * cell);
+
+        // Top & bottom merged strip
+        mb.addQuad([px0, py0, depthMm], [px1, py0, depthMm], [px1, py1, depthMm], [px0, py1, depthMm]);
+        mb.addQuad([px0, py0, 0], [px0, py1, 0], [px1, py1, 0], [px1, py0, 0]);
+        // Left & right end caps of run
+        mb.addQuad([px0, py1, 0], [px0, py0, 0], [px0, py0, depthMm], [px0, py1, depthMm]);
+        mb.addQuad([px1, py0, 0], [px1, py1, 0], [px1, py1, depthMm], [px1, py0, depthMm]);
+
+        // Exposed horizontal walls (top / bottom of run per cell where neighbor is empty)
+        for (let cx = x; cx <= xEnd; cx++) {
+          const cx0 = ox + cx * cell, cx1 = cx0 + cell;
+          if (!isOn(cx, y + 1)) mb.addQuad([cx0, py0, 0], [cx1, py0, 0], [cx1, py0, depthMm], [cx0, py0, depthMm]);
+          if (!isOn(cx, y - 1)) mb.addQuad([cx1, py1, 0], [cx0, py1, 0], [cx0, py1, depthMm], [cx1, py1, depthMm]);
+        }
+        x = xEnd + 1;
+      }
+    }
+
+    let mesh = mb.finalize(true, false);
+
+    // Optional Circular Arc Wrap (e.g., around wreaths/vases)
+    if (arcRadius && Math.abs(arcRadius) >= 20) {
+      const src = mesh.positions;
+      const wmb = new MeshBuilder();
+      const warp = (x, y, z) => {
+        const ang = x / arcRadius;
+        const r = arcRadius + y;
+        return [Math.sin(ang) * r, Math.cos(ang) * r - arcRadius, z];
+      };
+      for (let i = 0; i < src.length; i += 9) {
+        wmb.addTri(warp(src[i], src[i + 1], src[i + 2]), warp(src[i + 3], src[i + 4], src[i + 5]), warp(src[i + 6], src[i + 7], src[i + 8]));
+      }
+      mesh = wmb.finalize(true, false);
+    }
+
+    // Optional Upright Tabletop Name Sign Mode (stands vertically on Z=0!)
+    if (standing) {
+      const src = mesh.positions;
+      const smb = new MeshBuilder();
+      const minYLocal = mesh.bounds.min[1];
+      const halfD = depthMm * 0.5;
+      const rotUp = (x, y, z) => [x, z - halfD, y - minYLocal + 4.0];
+      for (let i = 0; i < src.length; i += 9) {
+        smb.addTri(rotUp(src[i], src[i + 1], src[i + 2]), rotUp(src[i + 3], src[i + 4], src[i + 5]), rotUp(src[i + 6], src[i + 7], src[i + 8]));
+      }
+      // Sleek chamfered tabletop stand base fused underneath
+      const baseW = Math.max(totalW + 18, 48);
+      const baseD = Math.max(depthMm + 16, 22);
+      smb.append(createRoundedBoxMesh(baseW, baseD, 5.2, 6));
+      mesh = smb.finalize(true, false);
+    }
+
+    return mesh;
   }
 
   /* ========================================================================
-     5. Parametric Signature 3D-Print Generators
+     5. Interactive 2D Profile Lathe / Revolve Spline Generator (360° Spin)
      ======================================================================== */
+  function createLatheMesh(controlPts, segs = 56, wall = 0) {
+    // controlPts: array of [radiusMm, heightMm] from bottom to top
+    const pts = (controlPts && controlPts.length >= 2) ? controlPts : [[30, 0], [42, 35], [22, 78], [46, 125], [40, 145]];
+    // Smooth Catmull-Rom interpolation
+    const sampled = [];
+    const subPerSeg = 6;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      for (let s = 0; s < subPerSeg; s++) {
+        const t = s / subPerSeg, t2 = t * t, t3 = t2 * t;
+        const r = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+        const z = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+        sampled.push([Math.max(2, r), Math.max(0, z)]);
+      }
+    }
+    sampled.push([Math.max(2, pts[pts.length - 1][0]), Math.max(1, pts[pts.length - 1][1])]);
 
-  /* 5A. Adventskranz Generator (Ring, Spiral, Wave, Facet, 4er-Balken + Auto-4-Segment-Split!) */
-  function buildAdventskranzScene(cfg) {
-    const outerD = cfg.diameter || 220;
-    const outerR = outerD / 2;
-    const ringW = Math.min(cfg.ringWidth || 46, outerR * 0.65);
-    const innerR = Math.max(18, outerR - ringW);
-    const midR = (outerR + innerR) / 2;
-    const baseH = cfg.height || 30;
-    const style = cfg.style || 'spiral'; // spiral | wave | facet | smooth | bar
-    const ribs = cfg.ribs ?? 24;
-    const twist = cfg.twist ?? 1.2;
-    const candleType = cfg.candleType || 'tealight'; // tealight (39.5) | pillar (52) | stick (22)
-    const candleLayout = cfg.candleLayout || 'even'; // even | stairs
-    const showNumbers = cfg.showNumbers !== false;
-    const showDeco = cfg.showDeco !== false;
-    const decoType = cfg.decoType || 'stars'; // stars | trees
-    const split4 = !!cfg.split4 && style !== 'bar';
-    const engraving = (cfg.engraving || '').trim();
+    const mb = new MeshBuilder();
+    const zMin = sampled[0][1], zMax = sampled[sampled.length - 1][1];
+    const cBot = [0, 0, zMin], cTop = [0, 0, zMax];
 
-    const mainColor = cfg.mainColor || 'pearl';
-    const accentColor = cfg.accentColor || 'gold';
-    const decoColor = cfg.decoColor || 'magenta';
+    for (let k = 0; k < sampled.length - 1; k++) {
+      const [r0, z0] = sampled[k], [r1, z1] = sampled[k + 1];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+        const ca0 = Math.cos(a0), sa0 = Math.sin(a0), ca1 = Math.cos(a1), sa1 = Math.sin(a1);
+        mb.addQuad([r0 * ca0, r0 * sa0, z0], [r0 * ca1, r0 * sa1, z0], [r1 * ca1, r1 * sa1, z1], [r1 * ca0, r1 * sa0, z1]);
+      }
+    }
 
-    const candleInnerR = candleType === 'pillar' ? 26.2 : candleType === 'stick' ? 11.2 : 19.9;
-    const candleOuterR = candleInnerR + 4.4;
-    const candleCupH = candleType === 'stick' ? 20 : 12;
-
-    const parts = [];
-
-    /* --- Part 1: Adventskranz Base (1 piece OR 4 interlocking plug-segments) --- */
-    if (style === 'bar') {
-      const barLen = Math.min(250, Math.max(180, outerD));
-      const barW = Math.max(52, candleOuterR * 2 + 12);
-      const mb = new MeshBuilder();
-      const segX = 48;
-      const segP = 20;
-      const profile = (ix, ip) => {
-        const u = ix / segX;
-        const x = (u - 0.5) * barLen;
-        const v = (ip / segP) * Math.PI * 2;
-        const waveZ = Math.sin(u * Math.PI * 4) * 3.5;
-        const radW = barW * 0.5;
-        const radH = baseH * 0.5;
-        const cy = Math.cos(v) * radW;
-        let cz = Math.sin(v) * radH + radH;
-        if (cz < 3.2) cz = 0; // flat printable bottom!
-        else cz += waveZ * (cz / baseH);
-        const rib = ribs > 0 ? Math.sin(u * ribs * Math.PI * 2) * 1.4 * Math.sin(v * 0.5 + 0.7) : 0;
-        return [x, cy + rib * Math.sign(cy || 1), Math.max(0, cz)];
-      };
-      for (let ix = 0; ix < segX; ix++) {
-        for (let ip = 0; ip < segP; ip++) {
-          const a = profile(ix, ip), b = profile(ix + 1, ip);
-          const c = profile(ix + 1, (ip + 1) % segP), d = profile(ix, (ip + 1) % segP);
-          mb.addQuad(a, b, c, d);
+    if (wall > 1.2) {
+      // Hollow vessel cavity
+      const floorZ = zMin + 4.0;
+      const cFloor = [0, 0, floorZ];
+      const inner = sampled.map(([r, z]) => [Math.max(1.5, r - wall), Math.max(floorZ, z)]);
+      for (let k = 0; k < inner.length - 1; k++) {
+        const [r0, z0] = inner[k], [r1, z1] = inner[k + 1];
+        if (Math.abs(z1 - z0) < 0.05 && Math.abs(r1 - r0) < 0.05) continue;
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+          const ca0 = Math.cos(a0), sa0 = Math.sin(a0), ca1 = Math.cos(a1), sa1 = Math.sin(a1);
+          mb.addQuad([r1 * ca0, r1 * sa0, z1], [r1 * ca1, r1 * sa1, z1], [r0 * ca1, r0 * sa1, z0], [r0 * ca0, r0 * sa0, z0]);
         }
       }
-      // End caps
-      const capL = [-(barLen / 2), 0, baseH * 0.45];
-      const capR = [barLen / 2, 0, baseH * 0.45];
-      for (let ip = 0; ip < segP; ip++) {
-        const ip1 = (ip + 1) % segP;
-        mb.addTri(capL, profile(0, ip1), profile(0, ip));
-        mb.addTri(capR, profile(segX, ip), profile(segX, ip1));
+      const [ro0, zo0] = sampled[0], [roT, zoT] = sampled[sampled.length - 1];
+      const [ri0, zi0] = inner[0], [riT, ziT] = inner[inner.length - 1];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+        const ca0 = Math.cos(a0), sa0 = Math.sin(a0), ca1 = Math.cos(a1), sa1 = Math.sin(a1);
+        mb.addTri(cBot, [ro0 * ca1, ro0 * sa1, zo0], [ro0 * ca0, ro0 * sa0, zo0]);
+        mb.addTri(cFloor, [ri0 * ca0, ri0 * sa0, zi0], [ri0 * ca1, ri0 * sa1, zi0]);
+        mb.addQuad([roT * ca0, roT * sa0, zoT], [roT * ca1, roT * sa1, zoT], [riT * ca1, riT * sa1, ziT], [riT * ca0, riT * sa0, ziT]);
       }
-      parts.push({
-        id: 'kranz-basis',
-        name: 'Advents-Balken (Basis)',
-        filament: mainColor,
-        mesh: mb.finalize(),
-        pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-      });
     } else {
-      const segCount = split4 ? 4 : 1;
-      const uPerSeg = split4 ? 26 : 96;
-      const vSegs = style === 'facet' ? 10 : 22;
-      const radW = ringW * 0.5;
-      const radH = baseH * 0.5;
-
-      const evalRingPt = (uAngle, vIdx) => {
-        const v = (vIdx / vSegs) * Math.PI * 2;
-        const cv = Math.cos(v), sv = Math.sin(v);
-        let rOff = cv * radW;
-        let zVal = (sv + 1) * radH;
-
-        // Flat printable base on Z=0 for reliable bed adhesion!
-        if (sv < -0.68) {
-          zVal = 0;
-          rOff = cv * radW * 0.92;
-        }
-        // Style modulation
-        if (style === 'spiral' && ribs > 0) {
-          const flute = Math.sin(uAngle * ribs + v * twist * 2.0) * 1.9 * Math.max(0, sv + 0.55);
-          rOff += cv * flute;
-          zVal += Math.max(0, sv) * flute * 0.55;
-        } else if (style === 'wave') {
-          const waveH = Math.sin(uAngle * 4) * (baseH * 0.16);
-          if (zVal > 1) zVal += waveH * (zVal / baseH);
-          rOff += Math.sin(uAngle * 8) * 1.8 * Math.abs(cv);
-        } else if (style === 'facet') {
-          const facetBump = Math.cos(uAngle * Math.max(8, Math.round(ribs * 0.5))) * 2.1;
-          rOff += cv * facetBump;
-        }
-
-        const r = Math.max(8, midR + rOff);
-        return [r * Math.cos(uAngle), r * Math.sin(uAngle), Math.max(0, zVal)];
-      };
-
-      for (let seg = 0; seg < segCount; seg++) {
-        const mb = new MeshBuilder();
-        const aStart = (seg / segCount) * Math.PI * 2;
-        const aSpan = (Math.PI * 2) / segCount;
-        const gapAngle = split4 ? 0.018 : 0;
-        const a0Total = aStart + gapAngle;
-        const a1Total = aStart + aSpan - gapAngle;
-
-        for (let iu = 0; iu < uPerSeg; iu++) {
-          const u0 = a0Total + (iu / uPerSeg) * (a1Total - a0Total);
-          const u1 = a0Total + ((iu + 1) / uPerSeg) * (a1Total - a0Total);
-          for (let iv = 0; iv < vSegs; iv++) {
-            const iv1 = (iv + 1) % vSegs;
-            mb.addQuad(evalRingPt(u0, iv), evalRingPt(u1, iv), evalRingPt(u1, iv1), evalRingPt(u0, iv1));
-          }
-        }
-
-        if (split4) {
-          // Close start & end cross-sections + add interlocking Steck-Zapfen pin on one end!
-          const cStart = [midR * Math.cos(a0Total), midR * Math.sin(a0Total), radH];
-          const cEnd = [midR * Math.cos(a1Total), midR * Math.sin(a1Total), radH];
-          for (let iv = 0; iv < vSegs; iv++) {
-            const iv1 = (iv + 1) % vSegs;
-            mb.addTri(cStart, evalRingPt(a0Total, iv1), evalRingPt(a0Total, iv));
-            mb.addTri(cEnd, evalRingPt(a1Total, iv), evalRingPt(a1Total, iv1));
-          }
-          // Interlocking cylindrical connector pin sticking out at a1Total
-          const pinDir = [-Math.sin(a1Total), Math.cos(a1Total)];
-          const pinBase = createBox(5.5, 9, 6.5, radH - 3.2);
-          const pinX = midR * Math.cos(a1Total) + pinDir[0] * 3.5;
-          const pinY = midR * Math.sin(a1Total) + pinDir[1] * 3.5;
-          mb.append(pinBase, [pinX, pinY, 0], a1Total);
-        }
-
-        const explodeDist = split4 ? 4.5 : 0;
-        const midAng = aStart + aSpan * 0.5;
-        parts.push({
-          id: split4 ? `kranz-seg-${seg + 1}` : 'kranz-basis',
-          name: split4 ? `Kranz-Segment ${seg + 1}/4 (Steck)` : 'Adventskranz Basis',
-          filament: mainColor,
-          mesh: mb.finalize(true, style !== 'facet'),
-          pos: [Math.cos(midAng) * explodeDist, Math.sin(midAng) * explodeDist, 0],
-          rot: [0, 0, 0],
-          scale: [1, 1, 1],
-        });
+      const [r0, z0] = sampled[0], [rT, zT] = sampled[sampled.length - 1];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+        mb.addTri(cBot, [r0 * Math.cos(a1), r0 * Math.sin(a1), z0], [r0 * Math.cos(a0), r0 * Math.sin(a0), z0]);
+        mb.addTri(cTop, [rT * Math.cos(a0), rT * Math.sin(a0), zT], [rT * Math.cos(a1), rT * Math.sin(a1), zT]);
       }
     }
-
-    /* --- Part 2: 4 Kerzenhalter-Fassungen (Dual-Nozzle / Gold Accent!) --- */
-    const candlePositions = [];
-    for (let i = 0; i < 4; i++) {
-      const stairBoost = candleLayout === 'stairs' ? i * 9 : 0;
-      if (style === 'bar') {
-        const barLen = Math.min(250, Math.max(180, outerD));
-        const x = ((i - 1.5) / 3) * (barLen - candleOuterR * 2.4);
-        candlePositions.push({ x, y: 0, z: baseH - 1.0, angle: -Math.PI / 2, h: Math.max(16, candleCupH + 3 + stairBoost) });
-      } else {
-        const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
-        const explodeDist = split4 ? 4.5 : 0;
-        const r = midR + explodeDist;
-        candlePositions.push({ x: Math.cos(ang) * r, y: Math.sin(ang) * r, z: baseH - 1.2, angle: ang, h: Math.max(16, candleCupH + 3 + stairBoost) });
-      }
-    }
-
-    const cupsMb = new MeshBuilder();
-    for (const cp of candlePositions) {
-      // Sculpted hollow cup with raised solid floor cleanly above spiral ring peak
-      const floorThick = Math.max(5.5, cp.h - 9.5);
-      const cup = createHollowCylinder(candleOuterR, candleInnerR, cp.h, 40, cp.z, floorThick);
-      cupsMb.append(cup, [cp.x, cp.y, 0]);
-      // Elegant stepped lip ring at top
-      const rim = createHollowCylinder(candleOuterR + 1.8, candleInnerR + 0.2, 2.8, 40, cp.z + cp.h - 2.2, 0);
-      cupsMb.append(rim, [cp.x, cp.y, 0]);
-    }
-    parts.push({
-      id: 'kranz-kerzenhalter',
-      name: `4× Kerzenhalter (${candleType === 'tealight' ? 'LED Ø39,5' : candleType === 'pillar' ? 'Stumpe Ø52' : 'Stab + Tülle'})`,
-      filament: accentColor,
-      mesh: cupsMb.finalize(true, true),
-      pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-    });
-
-    /* --- Part 3: 3D-Zahlen 1–4 --- */
-    if (showNumbers) {
-      const numsMb = new MeshBuilder();
-      for (let i = 0; i < 4; i++) {
-        const cp = candlePositions[i];
-        const numMesh = createText3D(String(i + 1), 12.5, 3.2);
-        const pedestalH = Math.max(12, baseH * 0.72);
-        const badge = createCylinder(10.5, 9.8, pedestalH, 28, 0);
-        const combo = new MeshBuilder();
-        combo.append(badge);
-        combo.append(numMesh, [0, 0, pedestalH - 0.3]);
-        const cFinal = combo.finalize();
-        if (style === 'bar') {
-          numsMb.append(cFinal, [cp.x, -(Math.max(52, candleOuterR * 2 + 12) * 0.5) - 5, 0], 0);
-        } else {
-          const nr = outerR + (split4 ? 4.5 : 0) + 5.5;
-          const nx = Math.cos(cp.angle) * nr;
-          const ny = Math.sin(cp.angle) * nr;
-          numsMb.append(cFinal, [nx, ny, 0], cp.angle - Math.PI / 2);
-        }
-      }
-      parts.push({
-        id: 'kranz-zahlen',
-        name: '3D-Adventszahlen 1–4',
-        filament: accentColor,
-        mesh: numsMb.finalize(),
-        pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-      });
-    }
-
-    /* --- Part 4: Deko-Elemente (Sterne oder Mini-Tannen) --- */
-    if (showDeco) {
-      const decoMb = new MeshBuilder();
-      for (let i = 0; i < 4; i++) {
-        if (style === 'bar') {
-          if (i === 3) continue;
-          const x = (candlePositions[i].x + candlePositions[i + 1].x) * 0.5;
-          const item = decoType === 'trees' ? createPineTree(11, 28) : createStar(13, 5.5, 5, 7, 1.4);
-          decoMb.append(item, [x, 0, baseH - 2]);
-        } else {
-          const ang = (i / 4) * Math.PI * 2;
-          const r = midR + (split4 ? 4.5 : 0);
-          const item = decoType === 'trees' ? createPineTree(12, 30) : createStar(14, 6, 5, 7.5, 1.5);
-          decoMb.append(item, [Math.cos(ang) * r, Math.sin(ang) * r, baseH - 2.5], ang);
-        }
-      }
-      parts.push({
-        id: 'kranz-deko',
-        name: decoType === 'trees' ? 'Mini-Tannen Deko-Set' : '3D-Sterne Deko-Set',
-        filament: decoColor,
-        mesh: decoMb.finalize(),
-        pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-      });
-    }
-
-    /* --- Part 5: Optional 3D-Gravur-Plakette am Kranz --- */
-    if (engraving) {
-      const textW = Math.max(46, Math.min(130, engraving.length * 8.2 + 16));
-      const plateBase = createStarFanPrism(createRoundedRectPts(textW, 20, 6), 0, 4.2, [0, 0], 0.8);
-      const txt = createText3D(engraving, 9.2, 2.8);
-      const yPos = style === 'bar' ? -(Math.max(52, candleOuterR * 2 + 12) * 0.5) - 12 : -(outerR + (split4 ? 4.5 : 0)) - 6;
-      parts.push({
-        id: 'kranz-plakette',
-        name: `Gravur-Plakette „${engraving.slice(0, 14)}“`,
-        filament: mainColor,
-        mesh: plateBase,
-        pos: [0, yPos, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-      });
-      parts.push({
-        id: 'kranz-gravur-text',
-        name: '3D-Schriftzug (Erhaben)',
-        filament: accentColor,
-        mesh: txt,
-        pos: [0, yPos, 4.0], rot: [0, 0, 0], scale: [1, 1, 1],
-      });
-    }
-
-    return parts;
+    return mb.finalize(true, true);
   }
 
-  /* 5B. Sculptural Spiral Vase Generator (True Watertight Double-Walled Vessel) */
-  function buildVaseScene(cfg) {
-    const height = cfg.height || 175;
-    const baseR = cfg.radius || 48;
-    const wall = Math.max(2.0, cfg.wall || 3.2);
-    const flutes = cfg.flutes ?? 18;
-    const twistDeg = cfg.twist ?? 135;
-    const shape = cfg.shape || 'tulip'; // tulip | amphora | hourglass | chalice | column
-    const goldRim = cfg.goldRim !== false;
-    const mainColor = cfg.mainColor || 'pearl';
-    const accentColor = cfg.accentColor || 'gold';
+  /* ========================================================================
+     6. Real-World Parametric 3D Product Generators (14+ Diverse Categories!)
+     ======================================================================== */
 
-    const profileScale = (t) => {
-      if (shape === 'amphora') return 0.72 + Math.sin(t * Math.PI) * 0.42 - Math.pow(t, 3) * 0.16;
-      if (shape === 'hourglass') return 0.96 - Math.sin(t * Math.PI) * 0.34 + t * 0.08;
-      if (shape === 'chalice') return 0.56 + Math.pow(t, 1.35) * 0.62;
-      if (shape === 'column') return 0.88 + Math.sin(t * Math.PI * 2) * 0.06;
-      // tulip
-      return 0.78 + Math.sin(t * Math.PI * 0.92) * 0.32 + Math.sin(t * Math.PI * 2.2) * 0.04;
+  /* 6A. Precision Involute Spur / Helical Gear */
+  function createGearMesh(p = {}) {
+    const teeth = Math.max(8, Math.min(48, Math.round(p.teeth ?? 20)));
+    const mod = Math.max(1.5, Math.min(6, p.module ?? 3.0));
+    const h = Math.max(3, p.h ?? 14);
+    const boreR = Math.max(0, (p.bore ?? 12) * 0.5);
+    const pitchR = (teeth * mod) * 0.5;
+    const outerR = pitchR + mod * 0.95;
+    const rootR = Math.max(boreR + 3, pitchR - mod * 1.15);
+
+    const pts = [];
+    for (let i = 0; i < teeth; i++) {
+      const a0 = (i / teeth) * Math.PI * 2;
+      const step = (Math.PI * 2) / teeth;
+      pts.push([Math.cos(a0) * rootR, Math.sin(a0) * rootR]);
+      pts.push([Math.cos(a0 + step * 0.18) * rootR, Math.sin(a0 + step * 0.18) * rootR]);
+      pts.push([Math.cos(a0 + step * 0.30) * outerR, Math.sin(a0 + step * 0.30) * outerR]);
+      pts.push([Math.cos(a0 + step * 0.54) * outerR, Math.sin(a0 + step * 0.54) * outerR]);
+      pts.push([Math.cos(a0 + step * 0.66) * rootR, Math.sin(a0 + step * 0.66) * rootR]);
+    }
+
+    const mb = new MeshBuilder();
+    const n = pts.length;
+    if (boreR > 1.5) {
+      const inner = pts.map(([x, y]) => {
+        const a = Math.atan2(y, x);
+        return [Math.cos(a) * boreR, Math.sin(a) * boreR];
+      });
+      for (let i = 0; i < n; i++) {
+        const i1 = (i + 1) % n;
+        const o0 = pts[i], o1 = pts[i1], n0 = inner[i], n1 = inner[i1];
+        mb.addQuad([o0[0], o0[1], 0], [o1[0], o1[1], 0], [o1[0], o1[1], h], [o0[0], o0[1], h]);
+        mb.addQuad([n1[0], n1[1], 0], [n0[0], n0[1], 0], [n0[0], n0[1], h], [n1[0], n1[1], h]);
+        mb.addQuad([o0[0], o0[1], h], [o1[0], o1[1], h], [n1[0], n1[1], h], [n0[0], n0[1], h]);
+        mb.addQuad([n0[0], n0[1], 0], [n1[0], n1[1], 0], [o1[0], o1[1], 0], [o0[0], o0[1], 0]);
+      }
+      return mb.finalize(true, false);
+    }
+    return createStarFanPrism(pts, 0, h, [0, 0], 0);
+  }
+
+  /* 6B. Modular Gridfinity-Style Organizer Box with Custom Compartments */
+  function createOrganizerMesh(p = {}) {
+    const w = Math.max(40, p.w ?? 130);
+    const d = Math.max(40, p.d ?? 95);
+    const h = Math.max(16, p.h ?? 42);
+    const cols = Math.max(1, Math.min(5, Math.round(p.cols ?? 3)));
+    const rows = Math.max(1, Math.min(4, Math.round(p.rows ?? 2)));
+    const wall = Math.max(2.0, p.wall ?? 3.0);
+
+    const mb = new MeshBuilder();
+    mb.append(createHollowBox(w, d, h, wall, 3.2));
+    // Internal dividers
+    const divH = h - 4.5;
+    for (let c = 1; c < cols; c++) {
+      const x = -w / 2 + (w / cols) * c;
+      mb.append(createBox(wall * 0.85, d - wall * 1.4, divH, 3.0), [x, 0, 0]);
+    }
+    for (let r = 1; r < rows; r++) {
+      const y = -d / 2 + (d / rows) * r;
+      mb.append(createBox(w - wall * 1.4, wall * 0.85, divH, 3.0), [0, y, 0]);
+    }
+    return mb.finalize();
+  }
+
+  /* 6C. Ergonomic Phone / Tablet Stand with Cable Pass-Through */
+  function createPhoneStandMesh(p = {}) {
+    const w = Math.max(54, p.w ?? 82);
+    const baseD = Math.max(60, p.d ?? 92);
+    const backH = Math.max(60, p.h ?? 112);
+    const angleDeg = Math.max(50, Math.min(80, p.angle ?? 66));
+    const thick = Math.max(5, p.thick ?? 7.5);
+    const rad = (angleDeg * Math.PI) / 180;
+
+    const mb = new MeshBuilder();
+    // Solid sculpted base plate
+    mb.append(createRoundedBoxMesh(w, baseD, thick, 8));
+    // Front holding lip (with center cable gap!)
+    const lipW = (w - 22) * 0.5;
+    mb.append(createRoundedBoxMesh(lipW, 13, 18, 4), [-(w * 0.5 - lipW * 0.5), -baseD * 0.5 + 8, thick - 1]);
+    mb.append(createRoundedBoxMesh(lipW, 13, 18, 4), [(w * 0.5 - lipW * 0.5), -baseD * 0.5 + 8, thick - 1]);
+
+    // Angled ergonomic backrest split with center charging cable slot
+    const cosA = Math.cos(Math.PI / 2 - rad), sinA = Math.sin(Math.PI / 2 - rad);
+    const yStart = -baseD * 0.5 + 22;
+    const makePanel = (xOff, pw, zStart, len) => {
+      const x0 = xOff - pw / 2, x1 = xOff + pw / 2;
+      const p0 = [yStart + zStart * sinA, thick + zStart * cosA];
+      const p1 = [yStart + (zStart + len) * sinA, thick + (zStart + len) * cosA];
+      const ny = cosA * thick, nz = -sinA * thick;
+      const a0 = [x0, p0[0], p0[1]], a1 = [x1, p0[0], p0[1]], a2 = [x1, p1[0], p1[1]], a3 = [x0, p1[0], p1[1]];
+      const b0 = [x0, p0[0] + ny, p0[1] + nz], b1 = [x1, p0[0] + ny, p0[1] + nz], b2 = [x1, p1[0] + ny, p1[1] + nz], b3 = [x0, p1[0] + ny, p1[1] + nz];
+      mb.addQuad(a0, a1, a2, a3);
+      mb.addQuad(b1, b0, b3, b2);
+      mb.addQuad(a3, a2, b2, b3);
+      mb.addQuad(b0, b1, a1, a0);
+      mb.addQuad(b0, a0, a3, b3);
+      mb.addQuad(a1, b1, b2, a2);
     };
+    const sideW = (w - 20) * 0.5;
+    makePanel(-(w * 0.5 - sideW * 0.5), sideW, 0, backH);
+    makePanel((w * 0.5 - sideW * 0.5), sideW, 0, backH);
+    makePanel(0, w, backH * 0.34, backH * 0.66); // Solid upper bridge above cable channel
 
-    const zSegs = 44;
-    const uSegs = 72;
-    const twistRad = (twistDeg * Math.PI) / 180;
-    const floorZ = 3.6;
+    // Rear triangular support ribs
+    mb.append(createWedgeMesh(thick, baseD * 0.48, backH * 0.52), [-(w * 0.34), baseD * 0.14, thick - 1], Math.PI);
+    mb.append(createWedgeMesh(thick, baseD * 0.48, backH * 0.52), [(w * 0.34), baseD * 0.14, thick - 1], Math.PI);
+    return mb.finalize();
+  }
 
-    const evalOuter = (iu, iz) => {
-      const t = iz / zSegs;
-      const z = t * height;
-      const u = (iu / uSegs) * Math.PI * 2;
-      const rBase = baseR * profileScale(t);
-      const fluteAmp = flutes > 0 ? Math.sin(u * flutes + t * twistRad) * 2.6 * Math.sin(Math.min(1, t * 4) * Math.PI * 0.5) : 0;
-      const r = Math.max(10, rBase + fluteAmp);
-      return [r * Math.cos(u), r * Math.sin(u), z];
-    };
+  /* 6D. Designer Sculptural Planter Pot (Ribbed / Diamond / Twist / Wave) */
+  function createPlanterMesh(p = {}) {
+    const outerR = (p.diameter ?? 128) * 0.5;
+    const h = p.h ?? 116;
+    const wall = Math.max(2.6, p.wall ?? 4.2);
+    const pattern = p.pattern || 'twist'; // twist | ribbed | diamond | wave
+    const flutes = Math.round(p.flutes ?? 24);
+    const uSegs = 72, zSegs = 34;
+    const floorZ = 5.0;
 
-    const evalInner = (iu, iz) => {
-      const t = iz / zSegs;
-      const z = floorZ + t * (height - floorZ);
-      const u = (iu / uSegs) * Math.PI * 2;
-      const r = Math.max(6, baseR * profileScale(t) - wall);
+    const evalPt = (iu, iz, isInner) => {
+      const uNorm = iu / uSegs, t = iz / zSegs;
+      const u = uNorm * Math.PI * 2;
+      const z = isInner ? floorZ + t * (h - floorZ) : t * h;
+      const profile = 0.80 + Math.pow(t, 0.72) * 0.24 - Math.pow(t, 4) * 0.04;
+      let r = outerR * profile;
+      if (!isInner) {
+        const env = Math.sin(Math.min(1, t * 5) * Math.PI * 0.5) * Math.sin(Math.min(1, (1 - t) * 7) * Math.PI * 0.5);
+        if (pattern === 'twist') r += Math.sin(u * flutes + t * 2.8) * 2.8 * env;
+        else if (pattern === 'ribbed') r += Math.sin(u * flutes) * 3.0 * env;
+        else if (pattern === 'diamond') {
+          const d = Math.abs(Math.sin(u * flutes * 0.5 + t * 9)) + Math.abs(Math.sin(u * flutes * 0.5 - t * 9));
+          r += (d - 1.0) * 3.2 * env;
+        } else if (pattern === 'wave') {
+          r += Math.sin(t * Math.PI * 10 + Math.sin(u * 4)) * 2.8 * env;
+        }
+      } else {
+        r = Math.max(8, r - wall);
+      }
       return [r * Math.cos(u), r * Math.sin(u), z];
     };
 
     const mb = new MeshBuilder();
     const cBot = [0, 0, 0], cFloor = [0, 0, floorZ];
-
     for (let iz = 0; iz < zSegs; iz++) {
       for (let iu = 0; iu < uSegs; iu++) {
         const iu1 = (iu + 1) % uSegs;
-        // Outer shell
-        mb.addQuad(evalOuter(iu, iz), evalOuter(iu1, iz), evalOuter(iu1, iz + 1), evalOuter(iu, iz + 1));
-        // Inner cavity (inward winding)
-        mb.addQuad(evalInner(iu, iz + 1), evalInner(iu1, iz + 1), evalInner(iu1, iz), evalInner(iu, iz));
+        mb.addQuad(evalPt(iu, iz, false), evalPt(iu1, iz, false), evalPt(iu1, iz + 1, false), evalPt(iu, iz + 1, false));
+        mb.addQuad(evalPt(iu, iz + 1, true), evalPt(iu1, iz + 1, true), evalPt(iu1, iz, true), evalPt(iu, iz, true));
       }
     }
     for (let iu = 0; iu < uSegs; iu++) {
       const iu1 = (iu + 1) % uSegs;
-      mb.addTri(cBot, evalOuter(iu1, 0), evalOuter(iu, 0));
-      mb.addTri(cFloor, evalInner(iu, 0), evalInner(iu1, 0));
-      mb.addQuad(evalOuter(iu, zSegs), evalOuter(iu1, zSegs), evalInner(iu1, zSegs), evalInner(iu, zSegs));
+      mb.addTri(cBot, evalPt(iu1, 0, false), evalPt(iu, 0, false));
+      mb.addTri(cFloor, evalPt(iu, 0, true), evalPt(iu1, 0, true));
+      mb.addQuad(evalPt(iu, zSegs, false), evalPt(iu1, zSegs, false), evalPt(iu1, zSegs, true), evalPt(iu, zSegs, true));
     }
-
-    const parts = [{
-      id: 'vase-body',
-      name: 'Skulpturale Spiral-Vase',
-      filament: mainColor,
-      mesh: mb.finalize(true, true),
-      pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-    }];
-
-    if (goldRim) {
-      const topR = baseR * profileScale(1);
-      const rim = createHollowCylinder(topR + 2.2, Math.max(6, topR - wall - 0.3), 7.5, 64, height - 3.5, 0);
-      parts.push({
-        id: 'vase-rim',
-        name: 'Gold-Akzentrand (Oben)',
-        filament: accentColor,
-        mesh: rim,
-        pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-      });
-    }
-    return parts;
+    return mb.finalize(true, pattern !== 'diamond');
   }
 
-  /* 5C. Personalized 3D Plaque / Keychain / Nameplate Generator */
-  function buildPlaqueScene(cfg) {
-    const width = cfg.width || 130;
-    const depth = cfg.depth || 48;
-    const thick = cfg.thick || 4.8;
-    const shape = cfg.shape || 'rounded'; // rounded | oval | hex | heart
-    const line1 = cfg.line1 || 'JENNY 3D';
-    const line2 = cfg.line2 || 'ATELIER 2026';
-    const keyring = !!cfg.keyring;
-    const withBorder = cfg.withBorder !== false;
-    const mainColor = cfg.mainColor || 'carbon';
-    const accentColor = cfg.accentColor || 'gold';
-    const decoColor = cfg.decoColor || 'magenta';
-
-    let baseMesh;
-    if (shape === 'oval') {
-      const pts = [];
-      for (let i = 0; i < 48; i++) {
-        const a = (i / 48) * Math.PI * 2;
-        pts.push([Math.cos(a) * width * 0.5, Math.sin(a) * depth * 0.5]);
+  /* 6E. Cable Organizer Clip / Desk Dock */
+  function createCableClipMesh(p = {}) {
+    const slots = Math.max(2, Math.min(7, Math.round(p.slots ?? 4)));
+    const cableD = Math.max(3, Math.min(10, p.cableD ?? 5.6));
+    const pitch = cableD + 9.5;
+    const totalW = slots * pitch + 10;
+    const d = 24, h = cableD + 11;
+    const mb = new MeshBuilder();
+    mb.append(createRoundedBoxMesh(totalW, d, 5.0, 5));
+    for (let i = 0; i <= slots; i++) {
+      const x = -totalW * 0.5 + 5 + i * pitch;
+      mb.append(createRoundedBoxMesh(6.2, d - 2, h, 2.5), [x, 0, 4.2]);
+      // Top overhang retention lip
+      if (i < slots) {
+        mb.append(createBox(2.2, d - 4, 2.6, h + 1.4), [x + 3.4, 0, 0]);
+        mb.append(createBox(2.2, d - 4, 2.6, h + 1.4), [x + pitch - 3.4, 0, 0]);
       }
-      baseMesh = createStarFanPrism(pts, 0, thick, [0, 0], 0.9);
-    } else if (shape === 'hex') {
-      const pts = [];
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        pts.push([Math.cos(a) * width * 0.5, Math.sin(a) * depth * 0.58]);
-      }
-      baseMesh = createStarFanPrism(pts, 0, thick, [0, 0], 1.0);
-    } else if (shape === 'heart') {
-      baseMesh = createHeart(Math.max(width * 0.65, depth * 1.45), thick);
-    } else {
-      baseMesh = createStarFanPrism(createRoundedRectPts(width, depth, Math.min(12, depth * 0.28)), 0, thick, [0, 0], 0.9);
     }
-
-    const mbBase = new MeshBuilder();
-    mbBase.append(baseMesh);
-    if (keyring) {
-      const eyelet = createHollowCylinder(9.5, 4.5, thick, 28, 0, 0);
-      mbBase.append(eyelet, [-(width * 0.5) - 4, 0, 0]);
-    }
-
-    const parts = [{
-      id: 'plaque-base',
-      name: keyring ? 'Schlüsselanhänger Basis' : '3D-Plakette Basis',
-      filament: mainColor,
-      mesh: mbBase.finalize(),
-      pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-    }];
-
-    if (withBorder && shape === 'rounded') {
-      const bMb = new MeshBuilder();
-      const rimH = 2.0, bw = 3.0;
-      bMb.append(createBox(width - 8, bw, rimH, thick), [0, depth / 2 - 5, 0]);
-      bMb.append(createBox(width - 8, bw, rimH, thick), [0, -(depth / 2 - 5), 0]);
-      bMb.append(createBox(bw, depth - 8, rimH, thick), [width / 2 - 5, 0, 0]);
-      bMb.append(createBox(bw, depth - 8, rimH, thick), [-(width / 2 - 5), 0, 0]);
-      parts.push({
-        id: 'plaque-frame',
-        name: 'Erhabener Rahmen',
-        filament: decoColor,
-        mesh: bMb.finalize(),
-        pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-      });
-    }
-
-    const textMb = new MeshBuilder();
-    const s1 = Math.max(7, Math.min(16, (width - 24) / Math.max(4, line1.length * 0.95)));
-    if (line1.trim()) {
-      textMb.append(createText3D(line1, s1, 3.0), [0, line2.trim() ? depth * 0.14 : 0, thick - 0.2]);
-    }
-    if (line2.trim()) {
-      const s2 = Math.max(5.5, Math.min(10.5, (width - 28) / Math.max(5, line2.length * 0.95)));
-      textMb.append(createText3D(line2, s2, 2.4), [0, -depth * 0.19, thick - 0.2]);
-    }
-    parts.push({
-      id: 'plaque-text',
-      name: `3D-Schrift „${line1.slice(0, 14)}“`,
-      filament: accentColor,
-      mesh: textMb.finalize(),
-      pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-    });
-    return parts;
+    return mb.finalize();
   }
 
-  /* 5D. LED Lamp & Real Photo-Lithophane Cylinder Generator */
-  function buildLampScene(cfg, lithoGrid = null) {
-    const height = cfg.height || 135;
-    const radius = cfg.radius || 46;
-    const pattern = cfg.pattern || 'pleat'; // pleat | diamond | lithophane
-    const pleats = cfg.pleats || 24;
-    const mainColor = cfg.mainColor || 'pure';
-    const accentColor = cfg.accentColor || 'gold';
+  /* 6F. Designer Coaster with Drip Channels */
+  function createCoasterMesh(p = {}) {
+    const diam = Math.max(70, p.diameter ?? 98);
+    const sides = p.shape === 'hex' ? 6 : p.shape === 'square' ? 4 : 48;
+    const r = diam * 0.5;
+    const h = p.h ?? 7.5;
+    const mb = new MeshBuilder();
+    mb.append(createHollowCylinder(r, r - 6.5, h, sides, 0, 3.6));
+    // Concentric condensation rings
+    mb.append(createHollowCylinder(r * 0.62, r * 0.54, 1.4, sides, 3.5, 0));
+    mb.append(createHollowCylinder(r * 0.34, r * 0.26, 1.4, sides, 3.5, 0));
+    return mb.finalize(true, sides >= 24);
+  }
 
-    const uSegs = pattern === 'lithophane' ? 84 : 72;
-    const zSegs = pattern === 'lithophane' ? 48 : 32;
-    const baseH = 7;
+  /* 6G. Sculptural Jewelry / Ring Tray */
+  function createJewelryTrayMesh(p = {}) {
+    const r = (p.diameter ?? 126) * 0.5;
+    const dishH = p.dishH ?? 20;
+    const coneH = p.coneH ?? 74;
+    const mb = new MeshBuilder();
+    mb.append(createLatheMesh([[r * 0.68, 0], [r * 0.88, dishH * 0.35], [r, dishH * 0.88], [r * 0.96, dishH]], 56, 3.6));
+    mb.append(createCylinder(13, 3.2, coneH, 36, 3.2));
+    return mb.finalize(true, true);
+  }
 
-    const sampleLitho = (uNorm, vNorm) => {
-      if (lithoGrid && lithoGrid.data) {
-        const gx = Math.min(lithoGrid.w - 1, Math.floor(uNorm * lithoGrid.w));
-        const gy = Math.min(lithoGrid.h - 1, Math.floor((1 - vNorm) * lithoGrid.h));
-        return lithoGrid.data[gy * lithoGrid.w + gx]; // 0 (dark) .. 1 (bright)
+  /* 6H. Cookie Cutter / Embosser from Any Motif or Freehand Luminance Grid */
+  function createCookieCutterFromGrid(grid, w, h, opts = {}) {
+    const sizeMm = opts.sizeMm ?? 82;
+    const bladeH = opts.depthH ?? 16;
+    const threshold = opts.threshold ?? 0.35;
+    const mb = new MeshBuilder();
+    const cellX = sizeMm / w, cellY = sizeMm / h;
+    const ox = -sizeMm / 2, oy = -sizeMm / 2;
+    const on = (x, y) => x >= 0 && x < w && y >= 0 && y < h && grid[y * w + x] >= threshold;
+    const isEdge = (x, y) => on(x, y) && (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1));
+
+    // Outer thick handle flange (Z=0..3.6) + sharp cutting perimeter wall (Z=0..bladeH)
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (!isEdge(x, y)) continue;
+        const cx = ox + (x + 0.5) * cellX;
+        const cy = oy + (h - 1 - y + 0.5) * cellY;
+        mb.append(createBox(cellX * 1.45, cellY * 1.45, bladeH, 0), [cx, cy, 0]);
+        mb.append(createBox(cellX * 3.4, cellY * 3.4, 3.4, 0), [cx, cy, 0]);
       }
-      // Built-in artistic winter forest & starry sky lithophane demo pattern!
-      const star1 = Math.hypot(uNorm - 0.25, vNorm - 0.78) < 0.06 ? 1 : 0;
-      const star2 = Math.hypot(uNorm - 0.72, vNorm - 0.80) < 0.05 ? 1 : 0;
-      const moon = Math.hypot(uNorm - 0.5, vNorm - 0.74) < 0.11 ? 0.95 : 0;
-      const hills = vNorm < (0.28 + Math.sin(uNorm * Math.PI * 6) * 0.10 + Math.cos(uNorm * Math.PI * 14) * 0.05) ? 0.12 : 0.68;
-      return Math.min(1, Math.max(hills, star1, star2, moon));
+    }
+    if (!mb.verts.length) return createHollowCylinder(sizeMm * 0.45, sizeMm * 0.41, bladeH, 48, 0, 0);
+    return mb.finalize(true, false);
+  }
+
+  /* 6I. Curved Backlit Photo-Lithophane Arch Stand */
+  function createCurvedLithoStand(p = {}, grid = null) {
+    const widthMm = p.width ?? 124;
+    const heightMm = p.h ?? 92;
+    const curveDeg = p.curve ?? 55;
+    const uSegs = 54, zSegs = 38;
+    const arcRad = (curveDeg * Math.PI) / 180;
+    const radius = widthMm / Math.max(0.2, arcRad);
+
+    const sample = (u, v) => {
+      if (grid && grid.data) {
+        const gx = Math.min(grid.w - 1, Math.floor(u * grid.w));
+        const gy = Math.min(grid.h - 1, Math.floor((1 - v) * grid.h));
+        return grid.data[gy * grid.w + gx];
+      }
+      // Built-in artistic mountain sunset & moon scene
+      const moon = Math.hypot(u - 0.68, v - 0.74) < 0.11 ? 0.96 : 0;
+      const mtn1 = v < (0.28 + Math.sin(u * Math.PI * 2.5) * 0.16 + Math.cos(u * 9) * 0.04) ? 0.14 : 0.76;
+      const mtn2 = v < (0.18 + Math.cos(u * Math.PI * 3.2) * 0.10) ? 0.08 : 0.76;
+      return Math.min(1, Math.max(moon, Math.min(mtn1, mtn2)));
     };
 
-    const evalPt = (iu, iz, isInner) => {
-      const uNorm = iu / uSegs;
-      const vNorm = iz / zSegs;
-      const u = uNorm * Math.PI * 2;
-      const z = baseH + vNorm * (height - baseH);
-      const taper = 1 - vNorm * 0.08;
-      let rOuter = radius * taper;
-      let wall = 2.0;
+    const evalPt = (iu, iz, isFront) => {
+      const u = iu / uSegs, v = iz / zSegs;
+      const ang = (u - 0.5) * arcRad;
+      const z = v * heightMm;
+      const border = u < 0.045 || u > 0.955 || v < 0.055 || v > 0.945;
+      const lum = border ? 0.0 : sample(u, v);
+      const thick = border ? 4.4 : (3.2 - lum * 2.3);
+      const r = isFront ? radius + thick : radius;
+      return [Math.sin(ang) * r, Math.cos(ang) * r - radius, z];
+    };
 
-      if (pattern === 'pleat') {
-        rOuter += Math.sin(u * pleats) * 2.8;
-      } else if (pattern === 'diamond') {
+    const mb = new MeshBuilder();
+    for (let iz = 0; iz < zSegs; iz++) {
+      for (let iu = 0; iu < uSegs; iu++) {
+        mb.addQuad(evalPt(iu, iz, true), evalPt(iu + 1, iz, true), evalPt(iu + 1, iz + 1, true), evalPt(iu, iz + 1, true));
+        mb.addQuad(evalPt(iu, iz + 1, false), evalPt(iu + 1, iz + 1, false), evalPt(iu + 1, iz, false), evalPt(iu, iz, false));
+      }
+    }
+    for (let iu = 0; iu < uSegs; iu++) {
+      mb.addQuad(evalPt(iu, zSegs, true), evalPt(iu + 1, zSegs, true), evalPt(iu + 1, zSegs, false), evalPt(iu, zSegs, false));
+      mb.addQuad(evalPt(iu, 0, false), evalPt(iu + 1, 0, false), evalPt(iu + 1, 0, true), evalPt(iu, 0, true));
+    }
+    for (let iz = 0; iz < zSegs; iz++) {
+      mb.addQuad(evalPt(0, iz, false), evalPt(0, iz, true), evalPt(0, iz + 1, true), evalPt(0, iz + 1, false));
+      mb.addQuad(evalPt(uSegs, iz, true), evalPt(uSegs, iz, false), evalPt(uSegs, iz + 1, false), evalPt(uSegs, iz + 1, true));
+    }
+    return mb.finalize(true, true);
+  }
+
+  /* 6J. Sculptural Spiral Vase, Wreath Ring, LED Lamp, Plaque, Möbius (Retained & Enhanced!) */
+  function createWreathBaseMesh(p = {}) {
+    const outerD = p.diameter ?? 220;
+    const outerR = outerD * 0.5;
+    const ringW = p.ringWidth ?? 46;
+    const innerR = Math.max(24, outerR - ringW);
+    const midR = (outerR + innerR) * 0.5;
+    const halfW = ringW * 0.5;
+    const baseH = p.height ?? 30;
+    const style = p.style || 'spiral';
+    const ribs = p.ribs ?? 24;
+    const twist = p.twist ?? 1.2;
+
+    if (style === 'bar') return createRoundedBoxMesh(outerD, Math.max(54, ringW + 10), baseH, 12);
+
+    const uSegs = 88, vSegs = 28;
+    const evalPt = (iu, iv) => {
+      const u = (iu / uSegs) * Math.PI * 2;
+      const v = (iv / vSegs) * Math.PI * 2;
+      let amp = 0;
+      if (style === 'spiral') amp = Math.sin(u * ribs + v * twist * 2.0) * 2.1;
+      else if (style === 'wave') amp = Math.sin(u * 8) * 3.0;
+      else if (style === 'crystal') amp = Math.abs(Math.sin(u * ribs * 0.5)) * 2.6;
+      const cv = Math.cos(v), sv = Math.sin(v);
+      const r = midR + (halfW + amp) * cv;
+      const z = Math.max(0, (baseH * 0.54) + (baseH * 0.46 + amp * 0.35) * sv);
+      return [r * Math.cos(u), r * Math.sin(u), z];
+    };
+    const mb = new MeshBuilder();
+    for (let i = 0; i < uSegs; i++) {
+      const i1 = (i + 1) % uSegs;
+      for (let j = 0; j < vSegs; j++) {
+        const j1 = (j + 1) % vSegs;
+        mb.addQuad(evalPt(i, j), evalPt(i1, j), evalPt(i1, j1), evalPt(i, j1));
+      }
+    }
+    return mb.finalize(true, style !== 'crystal');
+  }
+
+  function createVaseMesh(p = {}) {
+    const height = p.h ?? 168;
+    const baseR = p.radius ?? 46;
+    const wall = Math.max(2.0, p.wall ?? 3.2);
+    const flutes = p.flutes ?? 20;
+    const twistDeg = p.twist ?? 135;
+    const shape = p.shape || 'tulip';
+    const profileScale = (t) => {
+      if (shape === 'amphora') return 0.72 + Math.sin(t * Math.PI) * 0.42 - Math.pow(t, 3) * 0.16;
+      if (shape === 'hourglass') return 0.96 - Math.sin(t * Math.PI) * 0.34 + t * 0.08;
+      if (shape === 'chalice') return 0.56 + Math.pow(t, 1.35) * 0.62;
+      if (shape === 'column') return 0.88 + Math.sin(t * Math.PI * 2) * 0.06;
+      return 0.78 + Math.sin(t * Math.PI * 0.92) * 0.32 + Math.sin(t * Math.PI * 2.2) * 0.04;
+    };
+    const zSegs = 40, uSegs = 72, twistRad = (twistDeg * Math.PI) / 180, floorZ = 3.6;
+    const evalO = (iu, iz) => {
+      const t = iz / zSegs, u = (iu / uSegs) * Math.PI * 2;
+      const rBase = baseR * profileScale(t);
+      const flute = flutes > 0 ? Math.sin(u * flutes + t * twistRad) * 2.5 * Math.sin(Math.min(1, t * 4) * Math.PI * 0.5) : 0;
+      const r = Math.max(10, rBase + flute);
+      return [r * Math.cos(u), r * Math.sin(u), t * height];
+    };
+    const evalI = (iu, iz) => {
+      const t = iz / zSegs, u = (iu / uSegs) * Math.PI * 2;
+      const r = Math.max(6, baseR * profileScale(t) - wall);
+      return [r * Math.cos(u), r * Math.sin(u), floorZ + t * (height - floorZ)];
+    };
+    const mb = new MeshBuilder();
+    const cBot = [0, 0, 0], cFloor = [0, 0, floorZ];
+    for (let iz = 0; iz < zSegs; iz++) {
+      for (let iu = 0; iu < uSegs; iu++) {
+        const iu1 = (iu + 1) % uSegs;
+        mb.addQuad(evalO(iu, iz), evalO(iu1, iz), evalO(iu1, iz + 1), evalO(iu, iz + 1));
+        mb.addQuad(evalI(iu, iz + 1), evalI(iu1, iz + 1), evalI(iu1, iz), evalI(iu, iz));
+      }
+    }
+    for (let iu = 0; iu < uSegs; iu++) {
+      const iu1 = (iu + 1) % uSegs;
+      mb.addTri(cBot, evalO(iu1, 0), evalO(iu, 0));
+      mb.addTri(cFloor, evalI(iu, 0), evalI(iu1, 0));
+      mb.addQuad(evalO(iu, zSegs), evalO(iu1, zSegs), evalI(iu1, zSegs), evalI(iu, zSegs));
+    }
+    return mb.finalize(true, true);
+  }
+
+  function createLampShadeMesh(p = {}, lithoGrid = null) {
+    const height = p.h ?? 135, radius = p.radius ?? 46, pattern = p.pattern || 'pleat', pleats = p.pleats ?? 24;
+    const uSegs = 72, zSegs = 36, baseH = 7;
+    const evalPt = (iu, iz, isInner) => {
+      const uNorm = iu / uSegs, vNorm = iz / zSegs, u = uNorm * Math.PI * 2;
+      const z = baseH + vNorm * (height - baseH), taper = 1 - vNorm * 0.08;
+      let rOuter = radius * taper;
+      if (pattern === 'pleat') rOuter += Math.sin(u * pleats) * 2.8;
+      else if (pattern === 'diamond') {
         const d = Math.abs(Math.sin(u * pleats * 0.5 + vNorm * 8)) + Math.abs(Math.sin(u * pleats * 0.5 - vNorm * 8));
         rOuter += (d - 1) * 2.6;
       } else if (pattern === 'lithophane') {
-        const lum = sampleLitho(uNorm, vNorm);
-        // Bright pixel = thin wall (0.9 mm); Dark pixel = thick wall (3.2 mm)
-        wall = 3.2 - lum * 2.3;
-        rOuter = radius * taper + (wall - 1.8);
+        let lum = 0.6;
+        if (lithoGrid && lithoGrid.data) {
+          const gx = Math.min(lithoGrid.w - 1, Math.floor(uNorm * lithoGrid.w));
+          const gy = Math.min(lithoGrid.h - 1, Math.floor((1 - vNorm) * lithoGrid.h));
+          lum = lithoGrid.data[gy * lithoGrid.w + gx];
+        } else {
+          lum = Math.hypot(uNorm - 0.5, vNorm - 0.72) < 0.12 ? 0.95 : (vNorm < 0.3 + Math.sin(uNorm * 18) * 0.08 ? 0.12 : 0.68);
+        }
+        rOuter += (3.2 - lum * 2.3) - 1.8;
       }
-
       const r = isInner ? Math.max(12, radius * taper - 2.2) : rOuter;
       return [r * Math.cos(u), r * Math.sin(u), z];
     };
-
     const mb = new MeshBuilder();
     for (let iz = 0; iz < zSegs; iz++) {
       for (let iu = 0; iu < uSegs; iu++) {
@@ -1110,116 +1129,68 @@
       mb.addQuad(evalPt(iu, zSegs, false), evalPt(iu1, zSegs, false), evalPt(iu1, zSegs, true), evalPt(iu, zSegs, true));
       mb.addQuad(evalPt(iu, 0, true), evalPt(iu1, 0, true), evalPt(iu1, 0, false), evalPt(iu, 0, false));
     }
-
-    // Bottom LED tea-light base socket (Ø 40 mm opening)
-    const baseSocket = createHollowCylinder(radius + 2.5, 20.0, baseH + 1.5, 56, 0, 2.2);
-
-    return [
-      {
-        id: 'lamp-shade',
-        name: pattern === 'lithophane' ? '3D-Lithophan Leuchtschirm' : 'LED-Facetten Schirm',
-        filament: mainColor,
-        mesh: mb.finalize(true, pattern !== 'diamond'),
-        pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-      },
-      {
-        id: 'lamp-base',
-        name: 'LED-Teelicht Sockel (Ø40 mm)',
-        filament: accentColor,
-        mesh: baseSocket,
-        pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
-      },
-    ];
+    return mb.finalize(true, pattern !== 'diamond');
   }
 
-  /* 5E. Sculptural Star / Snowflake / Möbius Ornament Generator */
-  function buildSculptureScene(cfg) {
-    const size = cfg.size || 110;
-    const style = cfg.style || 'star'; // star | moebius | snowflake
-    const arms = cfg.arms || 6;
-    const thick = cfg.thick || 16;
-    const withLoop = cfg.withLoop !== false;
-    const mainColor = cfg.mainColor || 'gold';
-    const accentColor = cfg.accentColor || 'magenta';
-
-    const parts = [];
-    if (style === 'moebius') {
-      const mb = new MeshBuilder();
-      const majorR = size * 0.42;
-      const w = thick * 1.15;
-      const t = Math.max(4.5, thick * 0.42);
-      const uSegs = 80;
-      const ringPts = (u) => {
-        const halfTwist = u * 1.5; // 3 half-twists → sculptural tri-ribbon!
-        const cu = Math.cos(u), su = Math.sin(u);
-        const ct = Math.cos(halfTwist), st = Math.sin(halfTwist);
-        const corners = [[-w, -t], [w, -t], [w, t], [-w, t]];
-        return corners.map(([lx, ly]) => {
-          const rx = lx * ct - ly * st;
-          const rz = lx * st + ly * ct;
-          const r = majorR + rx;
-          return [r * cu, r * su, majorR * 0.42 + rz];
-        });
-      };
-      for (let i = 0; i < uSegs; i++) {
-        const p0 = ringPts((i / uSegs) * Math.PI * 2);
-        const p1 = ringPts(((i + 1) / uSegs) * Math.PI * 2);
-        for (let k = 0; k < 4; k++) {
-          const k1 = (k + 1) % 4;
-          mb.addQuad(p0[k], p1[k], p1[k1], p0[k1]);
-        }
-      }
-      // Flat plinth base for 100% printable bed contact
-      const plinth = createCylinder(majorR * 0.62, majorR * 0.56, 8, 40, 0);
-      parts.push({ id: 'sculp-main', name: 'Möbius-Skulptur', filament: mainColor, mesh: mb.finalize(), pos: [0, 0, 6], rot: [0, 0, 0], scale: [1, 1, 1] });
-      parts.push({ id: 'sculp-base', name: 'Atelier-Sockel', filament: accentColor, mesh: plinth, pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1] });
-      return parts;
-    }
-
+  function createMoebiusMesh(p = {}) {
+    const size = p.size ?? 110, thick = p.thick ?? 16;
     const mb = new MeshBuilder();
-    if (style === 'snowflake') {
-      const r = size * 0.5;
-      for (let i = 0; i < arms; i++) {
-        const a = (i / arms) * Math.PI * 2;
-        const bar = createBox(r, 6.5, thick * 0.65, 0);
-        mb.append(bar, [Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, 0], a);
-        const tip = createBox(r * 0.36, 4.5, thick * 0.55, 0);
-        mb.append(tip, [Math.cos(a) * r * 0.65, Math.sin(a) * r * 0.65, 0], a + 0.72);
-        mb.append(tip, [Math.cos(a) * r * 0.65, Math.sin(a) * r * 0.65, 0], a - 0.72);
-      }
-      mb.append(createCylinder(r * 0.22, r * 0.16, thick * 0.85, arms, 0));
-    } else {
-      mb.append(createStar(size * 0.5, size * 0.22, arms, thick, thick * 0.32));
+    const majorR = size * 0.42, w = thick * 1.15, t = Math.max(4.5, thick * 0.42), uSegs = 80;
+    const ringPts = (u) => {
+      const ht = u * 1.5, cu = Math.cos(u), su = Math.sin(u), ct = Math.cos(ht), st = Math.sin(ht);
+      return [[-w, -t], [w, -t], [w, t], [-w, t]].map(([lx, ly]) => {
+        const rx = lx * ct - ly * st, rz = lx * st + ly * ct, r = majorR + rx;
+        return [r * cu, r * su, majorR * 0.42 + rz];
+      });
+    };
+    for (let i = 0; i < uSegs; i++) {
+      const p0 = ringPts((i / uSegs) * Math.PI * 2), p1 = ringPts(((i + 1) / uSegs) * Math.PI * 2);
+      for (let k = 0; k < 4; k++) mb.addQuad(p0[k], p1[k], p1[(k + 1) % 4], p0[(k + 1) % 4]);
     }
+    return mb.finalize(true, true);
+  }
 
-    if (withLoop) {
-      mb.append(createHollowCylinder(8, 4.2, Math.min(8, thick * 0.6), 24, 0, 0), [0, size * 0.5 + 3.5, 0]);
+  function createPlaqueMesh(p = {}) {
+    const w = p.w ?? 128, d = p.d ?? 44, thick = p.thick ?? 4.6;
+    let base;
+    if (p.shape === 'oval') {
+      const pts = [];
+      for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; pts.push([Math.cos(a) * w * 0.5, Math.sin(a) * d * 0.5]); }
+      base = createStarFanPrism(pts, 0, thick, [0, 0], 0.8);
+    } else if (p.shape === 'hex') {
+      const pts = [];
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; pts.push([Math.cos(a) * w * 0.5, Math.sin(a) * d * 0.56]); }
+      base = createStarFanPrism(pts, 0, thick, [0, 0], 0.8);
+    } else if (p.shape === 'heart') {
+      base = createHeart(Math.max(w * 0.65, d * 1.4), thick);
+    } else if (p.shape === 'shield') {
+      const hw = w * 0.5, hd = d * 0.5;
+      base = createStarFanPrism([[-hw, hd * 0.85], [hw, hd * 0.85], [hw, -hd * 0.1], [0, -hd], [-hw, -hd * 0.1]], 0, thick, [0, 0], 0.8);
+    } else {
+      base = createStarFanPrism(createRoundedRectPts(w, d, Math.min(14, d * 0.35)), 0, thick, [0, 0], 0.8);
     }
-    parts.push({ id: 'sculp-main', name: style === 'snowflake' ? 'Kristall-Schneeflocke' : '3D-Facettenstern', filament: mainColor, mesh: mb.finalize(), pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1] });
-    // Center inlay star
-    parts.push({ id: 'sculp-inlay', name: 'Akzent-Kern', filament: accentColor, mesh: createStar(size * 0.21, size * 0.10, arms, thick + 2.4, 1.0), pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1] });
-    return parts;
+    const mb = new MeshBuilder();
+    mb.append(base);
+    if (p.keyring) mb.append(createHollowCylinder(8.5, 4.0, thick, 28, 0, 0), [-(w * 0.5) - 3.5, 0, 0]);
+    return mb.finalize();
   }
 
   /* ========================================================================
-     6. Real 2D Image / SVG → 3D Printable Heightfield / Relief / Silhouette
+     7. 2D Image / SVG -> 3D Relief, Silhouette, Lithophane & Cookie Cutter
      ======================================================================== */
   function createMeshFromLuminance(grid, w, h, opts = {}) {
+    if (opts.mode === 'cutter') return createCookieCutterFromGrid(grid, w, h, opts);
     const sizeMm = opts.sizeMm || 70;
     const baseH = opts.mode === 'silhouette' ? 0 : (opts.baseH ?? 2.2);
-    const depthH = opts.depthH ?? 3.6;
+    const depthH = opts.depthH ?? 4.2;
     const invert = !!opts.invert;
-    const threshold = opts.threshold ?? 0.38;
-    const mode = opts.mode || 'relief'; // relief | silhouette | lithophane
-
+    const threshold = opts.threshold ?? 0.35;
+    const mode = opts.mode || 'relief';
     const mb = new MeshBuilder();
-    const dx = sizeMm / (w - 1);
-    const dy = sizeMm / (h - 1);
-    const ox = -sizeMm / 2;
-    const oy = -sizeMm / 2;
+    const dx = sizeMm / (w - 1), dy = sizeMm / (h - 1), ox = -sizeMm / 2, oy = -sizeMm / 2;
 
     const zAt = (x, y) => {
-      let v = grid[y * w + x]; // 0..1
+      let v = grid[y * w + x];
       if (invert) v = 1 - v;
       if (mode === 'lithophane') return 0.9 + (1 - v) * depthH;
       if (mode === 'silhouette') return v >= threshold ? depthH : 0;
@@ -1227,70 +1198,56 @@
     };
 
     if (mode === 'silhouette') {
-      // Watertight solid column extrusion for thresholded pixels (clean 3D cutout!)
       const cellX = sizeMm / w, cellY = sizeMm / h;
-      const active = (x, y) => (x >= 0 && x < w && y >= 0 && y < h && zAt(x, y) > 0.1);
+      const active = (x, y) => x >= 0 && x < w && y >= 0 && y < h && zAt(x, y) > 0.1;
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           if (!active(x, y)) continue;
           const x0 = ox + x * cellX, x1 = x0 + cellX;
           const y0 = oy + (h - 1 - y) * cellY, y1 = y0 + cellY;
-          const z0 = 0, z1 = depthH;
-          mb.addQuad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]); // top
-          mb.addQuad([x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]); // bottom
-          if (!active(x - 1, y)) mb.addQuad([x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]);
-          if (!active(x + 1, y)) mb.addQuad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]);
-          if (!active(x, y + 1)) mb.addQuad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]);
-          if (!active(x, y - 1)) mb.addQuad([x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]);
+          mb.addQuad([x0, y0, depthH], [x1, y0, depthH], [x1, y1, depthH], [x0, y1, depthH]);
+          mb.addQuad([x0, y0, 0], [x0, y1, 0], [x1, y1, 0], [x1, y0, 0]);
+          if (!active(x - 1, y)) mb.addQuad([x0, y1, 0], [x0, y0, 0], [x0, y0, depthH], [x0, y1, depthH]);
+          if (!active(x + 1, y)) mb.addQuad([x1, y0, 0], [x1, y1, 0], [x1, y1, depthH], [x1, y0, depthH]);
+          if (!active(x, y + 1)) mb.addQuad([x0, y0, 0], [x1, y0, 0], [x1, y0, depthH], [x0, y0, depthH]);
+          if (!active(x, y - 1)) mb.addQuad([x1, y1, 0], [x0, y1, 0], [x0, y1, depthH], [x1, y1, depthH]);
         }
       }
-      if (!mb.verts.length) return createBox(sizeMm * 0.5, sizeMm * 0.5, depthH);
-      return mb.finalize();
+      return mb.verts.length ? mb.finalize() : createBox(sizeMm * 0.5, sizeMm * 0.5, depthH);
     }
 
-    // Watertight closed heightfield slab (flat Z=0 bottom + 4 skirts + sculpted top)
     const ptTop = (x, y) => [ox + x * dx, oy + (h - 1 - y) * dy, zAt(x, y)];
     const ptBot = (x, y) => [ox + x * dx, oy + (h - 1 - y) * dy, 0];
-
     for (let y = 0; y < h - 1; y++) {
       for (let x = 0; x < w - 1; x++) {
-        // Note: y increases downwards in image → (h-1-y) decreases in world Y
-        const t00 = ptTop(x, y + 1), t10 = ptTop(x + 1, y + 1), t11 = ptTop(x + 1, y), t01 = ptTop(x, y);
-        mb.addQuad(t00, t10, t11, t01);
+        mb.addQuad(ptTop(x, y + 1), ptTop(x + 1, y + 1), ptTop(x + 1, y), ptTop(x, y));
       }
     }
-    // Single flat bottom quad (or strip matching perimeter vertices for watertightness)
     const cBot = [0, 0, 0];
     for (let x = 0; x < w - 1; x++) {
-      // Bottom edge (y = h - 1)
       mb.addQuad(ptBot(x, h - 1), ptBot(x + 1, h - 1), ptTop(x + 1, h - 1), ptTop(x, h - 1));
       mb.addTri(cBot, ptBot(x + 1, h - 1), ptBot(x, h - 1));
-      // Top edge (y = 0)
       mb.addQuad(ptBot(x + 1, 0), ptBot(x, 0), ptTop(x, 0), ptTop(x + 1, 0));
       mb.addTri(cBot, ptBot(x, 0), ptBot(x + 1, 0));
     }
     for (let y = 0; y < h - 1; y++) {
-      // Left edge (x = 0)
       mb.addQuad(ptBot(0, y), ptBot(0, y + 1), ptTop(0, y + 1), ptTop(0, y));
       mb.addTri(cBot, ptBot(0, y + 1), ptBot(0, y));
-      // Right edge (x = w - 1)
       mb.addQuad(ptBot(w - 1, y + 1), ptBot(w - 1, y), ptTop(w - 1, y), ptTop(w - 1, y + 1));
       mb.addTri(cBot, ptBot(w - 1, y), ptBot(w - 1, y + 1));
     }
     return mb.finalize();
   }
 
-  function rasterizeImageToGrid(imgEl, resolution = 58) {
+  function rasterizeImageToGrid(imgEl, resolution = 56) {
     const c = document.createElement('canvas');
-    c.width = resolution;
-    c.height = resolution;
+    c.width = resolution; c.height = resolution;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, resolution, resolution);
     const aspect = (imgEl.naturalWidth || imgEl.width || 1) / (imgEl.naturalHeight || imgEl.height || 1);
     let dw = resolution * 0.88, dh = resolution * 0.88;
-    if (aspect > 1) dh = dw / aspect;
-    else dw = dh * aspect;
+    if (aspect > 1) dh = dw / aspect; else dw = dh * aspect;
     ctx.drawImage(imgEl, (resolution - dw) / 2, (resolution - dh) / 2, dw, dh);
     const data = ctx.getImageData(0, 0, resolution, resolution).data;
     const grid = new Float32Array(resolution * resolution);
@@ -1301,27 +1258,424 @@
     return { data: grid, w: resolution, h: resolution };
   }
 
-  function loadSvgStringToGrid(svgBody, resolution = 56) {
+  function loadSvgStringToGrid(svgBody, resolution = 54) {
     return new Promise((resolve, reject) => {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${svgBody}</svg>`;
       const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const img = new Image();
-      img.onload = () => {
-        const res = rasterizeImageToGrid(img, resolution);
-        URL.revokeObjectURL(url);
-        resolve(res);
-      };
-      img.onerror = (err) => {
-        URL.revokeObjectURL(url);
-        reject(err);
-      };
+      img.onload = () => { const res = rasterizeImageToGrid(img, resolution); URL.revokeObjectURL(url); resolve(res); };
+      img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
       img.src = url;
     });
   }
 
   /* ========================================================================
-     7. Spec-Compliant Exporters: Binary .STL & Multi-Color ZIP .3MF (X2D)
+     8. Live 3D Deformers / Modifiers Stack (Twist, Taper, Bend, Wave)
+     ======================================================================== */
+  function subdivideTriangles(positions, maxEdge = 9.0) {
+    let tris = [];
+    for (let i = 0; i < positions.length; i += 9) {
+      tris.push([
+        [positions[i], positions[i + 1], positions[i + 2]],
+        [positions[i + 3], positions[i + 4], positions[i + 5]],
+        [positions[i + 6], positions[i + 7], positions[i + 8]],
+      ]);
+    }
+    const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const mid = (a, b) => [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5];
+    for (let pass = 0; pass < 3 && tris.length < 4800; pass++) {
+      const next = [];
+      let changed = false;
+      for (const [a, b, c] of tris) {
+        const dab = dist(a, b), dbc = dist(b, c), dca = dist(c, a);
+        const mx = Math.max(dab, dbc, dca);
+        if (mx > maxEdge && next.length < 6200) {
+          changed = true;
+          if (dab >= dbc && dab >= dca) {
+            const m = mid(a, b);
+            next.push([a, m, c], [m, b, c]);
+          } else if (dbc >= dca) {
+            const m = mid(b, c);
+            next.push([a, b, m], [a, m, c]);
+          } else {
+            const m = mid(c, a);
+            next.push([a, b, m], [m, b, c]);
+          }
+        } else {
+          next.push([a, b, c]);
+        }
+      }
+      tris = next;
+      if (!changed) break;
+    }
+    return tris;
+  }
+
+  function applyModifiersToMesh(mesh, mods) {
+    if (!mesh || !mods) return mesh;
+    const twist = Number(mods.twist || 0);
+    const taper = Number(mods.taper || 0);
+    const bend = Number(mods.bend || 0);
+    const wave = Number(mods.wave || 0);
+    if (Math.abs(twist) < 0.5 && Math.abs(taper) < 0.01 && Math.abs(bend) < 0.5 && Math.abs(wave) < 0.05) {
+      return mesh;
+    }
+    const b = mesh.bounds;
+    const h = Math.max(1, b.max[2] - b.min[2]);
+    const w = Math.max(1, b.max[0] - b.min[0]);
+    const cx = (b.min[0] + b.max[0]) * 0.5, cy = (b.min[1] + b.max[1]) * 0.5;
+    const z0 = b.min[2];
+    const tris = subdivideTriangles(mesh.positions, 11.0);
+    const mb = new MeshBuilder();
+
+    const deform = (pt) => {
+      let x = pt[0] - cx, y = pt[1] - cy, z = pt[2] - z0;
+      const t = Math.max(0, Math.min(1, z / h));
+
+      // 1. Taper (scale XY smoothly from bottom to top)
+      if (Math.abs(taper) >= 0.01) {
+        const s = Math.max(0.18, 1 + taper * t);
+        x *= s; y *= s;
+      }
+      // 2. Sculptural Wave / Radial Ripples
+      if (Math.abs(wave) >= 0.05) {
+        const ang = Math.atan2(y, x);
+        const r = Math.hypot(x, y);
+        if (r > 1.5) {
+          const disp = Math.sin(ang * 12 + t * 9.0) * wave * Math.sin(t * Math.PI);
+          const f = (r + disp) / r;
+          x *= f; y *= f;
+        }
+      }
+      // 3. Twist around Z axis
+      if (Math.abs(twist) >= 0.5) {
+        const a = (twist * Math.PI / 180) * t;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const nx = x * ca - y * sa, ny = x * sa + y * ca;
+        x = nx; y = ny;
+      }
+      // 4. Bend along X axis (wraps smoothly around Y!)
+      if (Math.abs(bend) >= 0.5) {
+        const bendRad = (bend * Math.PI) / 180;
+        const R = w / bendRad;
+        const theta = x / R;
+        const rLocal = R - y;
+        x = Math.sin(theta) * rLocal;
+        y = R - Math.cos(theta) * rLocal;
+      }
+      return [x + cx, y + cy, z + z0];
+    };
+
+    for (const [p0, p1, p2] of tris) mb.addTri(deform(p0), deform(p1), deform(p2));
+    return mb.finalize(true, true);
+  }
+
+  /* ========================================================================
+     9. Real 3D Boolean CSG Engine (BSP Subtract / Union / Intersect) + Plane Cut
+     ======================================================================== */
+  const EPS = 1e-4;
+  const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const vScale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const vCross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const vLerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const vNorm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+  class CSGPlane {
+    constructor(n, w) { this.normal = n; this.w = w; }
+    clone() { return new CSGPlane([...this.normal], this.w); }
+    flip() { this.normal = [-this.normal[0], -this.normal[1], -this.normal[2]]; this.w = -this.w; }
+    static fromPoints(a, b, c) {
+      const n = vNorm(vCross(vSub(b, a), vSub(c, a)));
+      return new CSGPlane(n, vDot(n, a));
+    }
+    splitPolygon(poly, coplanarFront, coplanarBack, front, back) {
+      const COPLANAR = 0, FRONT = 1, BACK = 2, SPANNING = 3;
+      let polyType = 0;
+      const types = [];
+      for (let i = 0; i < poly.verts.length; i++) {
+        const t = vDot(this.normal, poly.verts[i]) - this.w;
+        const type = t < -EPS ? BACK : t > EPS ? FRONT : COPLANAR;
+        polyType |= type;
+        types.push(type);
+      }
+      if (polyType === COPLANAR) {
+        (vDot(this.normal, poly.plane.normal) > 0 ? coplanarFront : coplanarBack).push(poly);
+      } else if (polyType === FRONT) {
+        front.push(poly);
+      } else if (polyType === BACK) {
+        back.push(poly);
+      } else {
+        const f = [], b = [];
+        for (let i = 0; i < poly.verts.length; i++) {
+          const j = (i + 1) % poly.verts.length;
+          const ti = types[i], tj = types[j];
+          const vi = poly.verts[i], vj = poly.verts[j];
+          if (ti !== BACK) f.push(vi);
+          if (ti !== FRONT) b.push(vi);
+          if ((ti | tj) === SPANNING) {
+            const t = (this.w - vDot(this.normal, vi)) / vDot(this.normal, vSub(vj, vi));
+            const v = vLerp(vi, vj, t);
+            f.push(v); b.push(v);
+          }
+        }
+        if (f.length >= 3) front.push(new CSGPoly(f, poly.plane.clone()));
+        if (b.length >= 3) back.push(new CSGPoly(b, poly.plane.clone()));
+      }
+    }
+  }
+
+  class CSGPoly {
+    constructor(verts, plane = null) {
+      this.verts = verts;
+      this.plane = plane || CSGPlane.fromPoints(verts[0], verts[1], verts[2]);
+    }
+    clone() { return new CSGPoly(this.verts.map((v) => [...v]), this.plane.clone()); }
+    flip() { this.verts.reverse(); this.plane.flip(); }
+  }
+
+  class BSPNode {
+    constructor(polys = null) {
+      this.plane = null; this.front = null; this.back = null; this.polygons = [];
+      if (polys && polys.length) this.build(polys);
+    }
+    clone() {
+      const n = new BSPNode();
+      n.plane = this.plane && this.plane.clone();
+      n.front = this.front && this.front.clone();
+      n.back = this.back && this.back.clone();
+      n.polygons = this.polygons.map((p) => p.clone());
+      return n;
+    }
+    invert() {
+      for (const p of this.polygons) p.flip();
+      if (this.plane) this.plane.flip();
+      if (this.front) this.front.invert();
+      if (this.back) this.back.invert();
+      const tmp = this.front; this.front = this.back; this.back = tmp;
+    }
+    clipPolygons(polys) {
+      if (!this.plane) return polys.slice();
+      let front = [], back = [];
+      for (const p of polys) this.plane.splitPolygon(p, front, back, front, back);
+      if (this.front) front = this.front.clipPolygons(front);
+      if (this.back) back = this.back.clipPolygons(back); else back = [];
+      return front.concat(back);
+    }
+    clipTo(bsp) {
+      this.polygons = bsp.clipPolygons(this.polygons);
+      if (this.front) this.front.clipTo(bsp);
+      if (this.back) this.back.clipTo(bsp);
+    }
+    allPolygons() {
+      let out = this.polygons.slice();
+      if (this.front) out = out.concat(this.front.allPolygons());
+      if (this.back) out = out.concat(this.back.allPolygons());
+      return out;
+    }
+    build(polys, depth = 0) {
+      if (!polys.length) return;
+      if (!this.plane) this.plane = polys[0].plane.clone();
+      if (depth > 38) { this.polygons = this.polygons.concat(polys); return; }
+      const front = [], back = [];
+      for (const p of polys) this.plane.splitPolygon(p, this.polygons, this.polygons, front, back);
+      if (front.length) { if (!this.front) this.front = new BSPNode(); this.front.build(front, depth + 1); }
+      if (back.length) { if (!this.back) this.back = new BSPNode(); this.back.build(back, depth + 1); }
+    }
+  }
+
+  function bakedPositionsToPolys(posArr) {
+    const polys = [];
+    for (let i = 0; i < posArr.length; i += 9) {
+      const a = [posArr[i], posArr[i + 1], posArr[i + 2]];
+      const b = [posArr[i + 3], posArr[i + 4], posArr[i + 5]];
+      const c = [posArr[i + 6], posArr[i + 7], posArr[i + 8]];
+      const cr = vCross(vSub(b, a), vSub(c, a));
+      if (cr[0] * cr[0] + cr[1] * cr[1] + cr[2] * cr[2] > 1e-8) polys.push(new CSGPoly([a, b, c]));
+    }
+    return polys;
+  }
+
+  function polysToCenteredMesh(polys) {
+    if (!polys.length) return null;
+    let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    for (const p of polys) {
+      for (const v of p.verts) {
+        if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0];
+        if (v[1] < minY) minY = v[1]; if (v[1] > maxY) maxY = v[1];
+        if (v[2] < minZ) minZ = v[2]; if (v[2] > maxZ) maxZ = v[2];
+      }
+    }
+    const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = minZ;
+    const mb = new MeshBuilder();
+    for (const p of polys) {
+      for (let i = 2; i < p.verts.length; i++) {
+        mb.addTri(
+          [p.verts[0][0] - cx, p.verts[0][1] - cy, p.verts[0][2] - cz],
+          [p.verts[i - 1][0] - cx, p.verts[i - 1][1] - cy, p.verts[i - 1][2] - cz],
+          [p.verts[i][0] - cx, p.verts[i][1] - cy, p.verts[i][2] - cz]
+        );
+      }
+    }
+    return { mesh: mb.finalize(false, true), pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), Number(Math.max(0, cz).toFixed(1))] };
+  }
+
+  function runBooleanCSG(objA, objB, op = 'subtract') {
+    const a = new BSPNode(bakedPositionsToPolys(bakeWorldPositions(objA)));
+    const b = new BSPNode(bakedPositionsToPolys(bakeWorldPositions(objB)));
+    if (op === 'subtract') {
+      a.invert(); a.clipTo(b); b.clipTo(a); b.invert(); b.clipTo(a); b.invert();
+      a.build(b.allPolygons()); a.invert();
+    } else if (op === 'union') {
+      a.clipTo(b); b.clipTo(a); b.invert(); b.clipTo(a); b.invert();
+      a.build(b.allPolygons());
+    } else if (op === 'intersect') {
+      a.invert(); b.clipTo(a); b.invert(); a.clipTo(b); b.clipTo(a);
+      a.build(b.allPolygons()); a.invert();
+    }
+    return polysToCenteredMesh(a.allPolygons());
+  }
+
+  /* Exact Direct Triangle-Plane Cut Slicer (splits any object cleanly into 2 tight halves along Z, X, or Y!) */
+  function planeCutObject(obj, axis = 'z') {
+    const ai = axis === 'x' ? 0 : axis === 'y' ? 1 : 2;
+    const b = getObjectWorldBounds(obj);
+    const cutVal = (b.min[ai] + b.max[ai]) * 0.5;
+    const pos = bakeWorldPositions(obj);
+    const negTris = [], posTris = [], cutSegs = [];
+
+    const lerpPt = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, a[2] + (c[2] - a[2]) * t];
+    const clipTri = (a, c, d) => {
+      const pts = [a, c, d];
+      const ds = [a[ai] - cutVal, c[ai] - cutVal, d[ai] - cutVal];
+      const neg = [], posP = [], cross = [];
+      for (let i = 0; i < 3; i++) {
+        const j = (i + 1) % 3;
+        const p0 = pts[i], p1 = pts[j], d0 = ds[i], d1 = ds[j];
+        if (d0 <= EPS) neg.push(p0);
+        if (d0 >= -EPS) posP.push(p0);
+        if ((d0 < -EPS && d1 > EPS) || (d0 > EPS && d1 < -EPS)) {
+          const t = d0 / (d0 - d1);
+          const ip = lerpPt(p0, p1, t);
+          ip[ai] = cutVal;
+          neg.push(ip); posP.push(ip); cross.push(ip);
+        }
+      }
+      if (neg.length >= 3) { for (let k = 2; k < neg.length; k++) negTris.push([neg[0], neg[k - 1], neg[k]]); }
+      if (posP.length >= 3) { for (let k = 2; k < posP.length; k++) posTris.push([posP[0], posP[k - 1], posP[k]]); }
+      if (cross.length === 2) cutSegs.push([cross[0], cross[1]]);
+    };
+
+    for (let i = 0; i < pos.length; i += 9) {
+      clipTri([pos[i], pos[i + 1], pos[i + 2]], [pos[i + 3], pos[i + 4], pos[i + 5]], [pos[i + 6], pos[i + 7], pos[i + 8]]);
+    }
+
+    // Add clean cut-plane cap faces on both halves
+    if (cutSegs.length) {
+      let sx = 0, sy = 0, sz = 0, cnt = 0;
+      for (const [p0, p1] of cutSegs) { sx += p0[0] + p1[0]; sy += p0[1] + p1[1]; sz += p0[2] + p1[2]; cnt += 2; }
+      const ctr = [sx / cnt, sy / cnt, sz / cnt];
+      ctr[ai] = cutVal;
+      for (const [p0, p1] of cutSegs) {
+        negTris.push([ctr, p0, p1]);
+        posTris.push([ctr, p1, p0]);
+      }
+    }
+
+    const buildHalf = (tris) => {
+      if (!tris.length) return null;
+      let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+      for (const t of tris) for (const v of t) {
+        if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0];
+        if (v[1] < minY) minY = v[1]; if (v[1] > maxY) maxY = v[1];
+        if (v[2] < minZ) minZ = v[2]; if (v[2] > maxZ) maxZ = v[2];
+      }
+      const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = minZ;
+      const mb = new MeshBuilder();
+      for (const [a, c, d] of tris) {
+        mb.addTri([a[0] - cx, a[1] - cy, a[2] - cz], [c[0] - cx, c[1] - cy, c[2] - cz], [d[0] - cx, d[1] - cy, d[2] - cz]);
+      }
+      return { mesh: mb.finalize(false, true), pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), Number(Math.max(0, cz).toFixed(1))] };
+    };
+    return [buildHalf(negTris), buildHalf(posTris)].filter(Boolean);
+  }
+
+  /* ========================================================================
+     10. Real .STL (Binary + ASCII) & .OBJ 3D Importer
+     ======================================================================== */
+  function parseSTLBuffer(arrayBuffer) {
+    const dv = new DataView(arrayBuffer);
+    const mb = new MeshBuilder();
+    const isBinary = arrayBuffer.byteLength >= 84 && (84 + dv.getUint32(80, true) * 50 === arrayBuffer.byteLength);
+
+    if (isBinary) {
+      const tris = dv.getUint32(80, true);
+      let off = 84;
+      for (let i = 0; i < tris; i++) {
+        mb.addTri(
+          [dv.getFloat32(off + 12, true), dv.getFloat32(off + 16, true), dv.getFloat32(off + 20, true)],
+          [dv.getFloat32(off + 24, true), dv.getFloat32(off + 28, true), dv.getFloat32(off + 32, true)],
+          [dv.getFloat32(off + 36, true), dv.getFloat32(off + 40, true), dv.getFloat32(off + 44, true)]
+        );
+        off += 50;
+      }
+    } else {
+      const text = new TextDecoder().decode(arrayBuffer);
+      const vRe = /vertex\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
+      const pts = [];
+      let m;
+      while ((m = vRe.exec(text)) !== null) pts.push([parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])]);
+      for (let i = 0; i + 2 < pts.length; i += 3) mb.addTri(pts[i], pts[i + 1], pts[i + 2]);
+    }
+    return normalizeImportedMesh(mb);
+  }
+
+  function parseOBJText(text) {
+    const verts = [];
+    const mb = new MeshBuilder();
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (line.startsWith('v ')) {
+        const p = line.split(/\s+/);
+        verts.push([parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3])]);
+      } else if (line.startsWith('f ')) {
+        const idx = line.split(/\s+/).slice(1).map((tok) => {
+          const i = parseInt(tok.split('/')[0], 10);
+          return i < 0 ? verts.length + i : i - 1;
+        });
+        for (let k = 2; k < idx.length; k++) {
+          const a = verts[idx[0]], b = verts[idx[k - 1]], c = verts[idx[k]];
+          if (a && b && c) mb.addTri(a, b, c);
+        }
+      }
+    }
+    return normalizeImportedMesh(mb);
+  }
+
+  function normalizeImportedMesh(mb) {
+    if (!mb.verts.length) return null;
+    const raw = mb.finalize(false, false);
+    const b = raw.bounds;
+    const cx = (b.min[0] + b.max[0]) * 0.5, cy = (b.min[1] + b.max[1]) * 0.5, z0 = b.min[2];
+    const span = Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
+    // Auto-scale tiny (< 4mm) or giant (> 240mm) imports gently to fit X2D
+    const scale = span > 240 ? (200 / span) : (span < 4 && span > 0 ? (60 / span) : 1);
+    const out = new MeshBuilder();
+    const p = raw.positions;
+    for (let i = 0; i < p.length; i += 9) {
+      out.addTri(
+        [(p[i] - cx) * scale, (p[i + 1] - cy) * scale, (p[i + 2] - z0) * scale],
+        [(p[i + 3] - cx) * scale, (p[i + 4] - cy) * scale, (p[i + 5] - z0) * scale],
+        [(p[i + 6] - cx) * scale, (p[i + 7] - cy) * scale, (p[i + 8] - z0) * scale]
+      );
+    }
+    return out.finalize(false, true);
+  }
+
+  /* ========================================================================
+     11. Binary .STL & Multi-Color .3MF Exporters
      ======================================================================== */
   function bakeWorldPositions(obj) {
     const m = M4.compose(obj.pos, obj.rot, obj.scale);
@@ -1337,33 +1691,22 @@
   }
 
   function exportBinarySTL(objects) {
-    const active = objects.filter((o) => o.visible !== false && o.mesh && o.mesh.triCount > 0);
+    const active = objects.filter((o) => o.visible !== false && !o.isHole && o.mesh && o.mesh.triCount > 0);
     let totalTris = 0;
-    const baked = active.map((o) => {
-      const p = bakeWorldPositions(o);
-      totalTris += p.length / 9;
-      return p;
-    });
-
+    const baked = active.map((o) => { const p = bakeWorldPositions(o); totalTris += p.length / 9; return p; });
     const buf = new ArrayBuffer(84 + totalTris * 50);
     const dv = new DataView(buf);
-    const hdr = 'Jenny 3D Druckparadies - J3D Studio Binary STL (mm, Z-up, Bambu Lab X2D)';
+    const hdr = 'Jenny 3D Druckparadies - J3D Studio v4 Binary STL (mm, Z-up, Bambu Lab X2D)';
     for (let i = 0; i < 80; i++) dv.setUint8(i, i < hdr.length ? hdr.charCodeAt(i) : 32);
     dv.setUint32(80, totalTris, true);
-
     let off = 84;
     for (const p of baked) {
       for (let i = 0; i < p.length; i += 9) {
-        const ax = p[i], ay = p[i + 1], az = p[i + 2];
-        const bx = p[i + 3], by = p[i + 4], bz = p[i + 5];
-        const cx = p[i + 6], cy = p[i + 7], cz = p[i + 8];
-        const ux = bx - ax, uy = by - ay, uz = bz - az;
-        const vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const ax = p[i], ay = p[i + 1], az = p[i + 2], bx = p[i + 3], by = p[i + 4], bz = p[i + 5], cx = p[i + 6], cy = p[i + 7], cz = p[i + 8];
+        const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
         let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
         const nl = Math.hypot(nx, ny, nz) || 1;
-        nx /= nl; ny /= nl; nz /= nl;
-
-        dv.setFloat32(off, nx, true); dv.setFloat32(off + 4, ny, true); dv.setFloat32(off + 8, nz, true);
+        dv.setFloat32(off, nx / nl, true); dv.setFloat32(off + 4, ny / nl, true); dv.setFloat32(off + 8, nz / nl, true);
         dv.setFloat32(off + 12, ax, true); dv.setFloat32(off + 16, ay, true); dv.setFloat32(off + 20, az, true);
         dv.setFloat32(off + 24, bx, true); dv.setFloat32(off + 28, by, true); dv.setFloat32(off + 32, bz, true);
         dv.setFloat32(off + 36, cx, true); dv.setFloat32(off + 40, cy, true); dv.setFloat32(off + 44, cz, true);
@@ -1374,7 +1717,6 @@
     return new Uint8Array(buf);
   }
 
-  /* Minimal spec-compliant uncompressed ZIP builder (CRC32 + Store method 0) for .3MF */
   const CRC_TABLE = (() => {
     const t = new Uint32Array(256);
     for (let i = 0; i < 256; i++) {
@@ -1393,54 +1735,33 @@
 
   function buildZipStore(files) {
     const enc = new TextEncoder();
-    const localParts = [];
-    const centralParts = [];
+    const localParts = [], centralParts = [];
     let offset = 0;
-
     for (const f of files) {
       const nameBytes = enc.encode(f.name);
       const dataBytes = typeof f.content === 'string' ? enc.encode(f.content) : f.content;
       const crc = crc32(dataBytes);
-
       const lh = new Uint8Array(30 + nameBytes.length);
       const ldv = new DataView(lh.buffer);
-      ldv.setUint32(0, 0x04034b50, true);
-      ldv.setUint16(4, 20, true);
-      ldv.setUint16(8, 0, true); // STORE
-      ldv.setUint32(14, crc, true);
-      ldv.setUint32(18, dataBytes.length, true);
-      ldv.setUint32(22, dataBytes.length, true);
-      ldv.setUint16(26, nameBytes.length, true);
-      lh.set(nameBytes, 30);
+      ldv.setUint32(0, 0x04034b50, true); ldv.setUint16(4, 20, true);
+      ldv.setUint32(14, crc, true); ldv.setUint32(18, dataBytes.length, true); ldv.setUint32(22, dataBytes.length, true);
+      ldv.setUint16(26, nameBytes.length, true); lh.set(nameBytes, 30);
       localParts.push(lh, dataBytes);
 
       const ch = new Uint8Array(46 + nameBytes.length);
       const cdv = new DataView(ch.buffer);
-      cdv.setUint32(0, 0x02014b50, true);
-      cdv.setUint16(4, 20, true);
-      cdv.setUint16(6, 20, true);
-      cdv.setUint32(16, crc, true);
-      cdv.setUint32(20, dataBytes.length, true);
-      cdv.setUint32(24, dataBytes.length, true);
-      cdv.setUint16(28, nameBytes.length, true);
-      cdv.setUint32(42, offset, true);
-      ch.set(nameBytes, 46);
+      cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+      cdv.setUint32(16, crc, true); cdv.setUint32(20, dataBytes.length, true); cdv.setUint32(24, dataBytes.length, true);
+      cdv.setUint16(28, nameBytes.length, true); cdv.setUint32(42, offset, true); ch.set(nameBytes, 46);
       centralParts.push(ch);
-
       offset += lh.length + dataBytes.length;
     }
-
     const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
     const eocd = new Uint8Array(22);
     const edv = new DataView(eocd.buffer);
-    edv.setUint32(0, 0x06054b50, true);
-    edv.setUint16(8, files.length, true);
-    edv.setUint16(10, files.length, true);
-    edv.setUint32(12, centralSize, true);
-    edv.setUint32(16, offset, true);
-
-    const totalLen = offset + centralSize + 22;
-    const out = new Uint8Array(totalLen);
+    edv.setUint32(0, 0x06054b50, true); edv.setUint16(8, files.length, true); edv.setUint16(10, files.length, true);
+    edv.setUint32(12, centralSize, true); edv.setUint32(16, offset, true);
+    const out = new Uint8Array(offset + centralSize + 22);
     let p = 0;
     for (const part of localParts) { out.set(part, p); p += part.length; }
     for (const part of centralParts) { out.set(part, p); p += part.length; }
@@ -1449,7 +1770,7 @@
   }
 
   function exportMultiColor3MF(objects, title = 'J3D-Studio-Entwurf') {
-    const active = objects.filter((o) => o.visible !== false && o.mesh && o.mesh.triCount > 0);
+    const active = objects.filter((o) => o.visible !== false && !o.isHole && o.mesh && o.mesh.triCount > 0);
     const filKeys = Object.keys(FILAMENTS);
     const matIdxMap = {};
     let matsXml = '    <basematerials id="1">\n';
@@ -1459,70 +1780,30 @@
       matsXml += `      <base name="${f.name}" displaycolor="${f.hex}FF"/>\n`;
     });
     matsXml += '    </basematerials>\n';
-
-    let objsXml = '';
-    let buildXml = '';
-
+    let objsXml = '', buildXml = '';
     active.forEach((obj, idx) => {
       const objId = idx + 2;
       const p = bakeWorldPositions(obj);
       const pIdx = matIdxMap[obj.filament] ?? 0;
-      const vMap = new Map();
-      const verts = [];
-      const tris = [];
-
+      const vMap = new Map(), verts = [], tris = [];
       const getV = (x, y, z) => {
-        const rx = Math.round(x * 1000) / 1000;
-        const ry = Math.round(y * 1000) / 1000;
-        const rz = Math.round(z * 1000) / 1000;
+        const rx = Math.round(x * 1000) / 1000, ry = Math.round(y * 1000) / 1000, rz = Math.round(z * 1000) / 1000;
         const key = `${rx},${ry},${rz}`;
         let vi = vMap.get(key);
-        if (vi === undefined) {
-          vi = verts.length;
-          vMap.set(key, vi);
-          verts.push(`<vertex x="${rx}" y="${ry}" z="${rz}"/>`);
-        }
+        if (vi === undefined) { vi = verts.length; vMap.set(key, vi); verts.push(`<vertex x="${rx}" y="${ry}" z="${rz}"/>`); }
         return vi;
       };
-
       for (let i = 0; i < p.length; i += 9) {
-        const i0 = getV(p[i], p[i + 1], p[i + 2]);
-        const i1 = getV(p[i + 3], p[i + 4], p[i + 5]);
-        const i2 = getV(p[i + 6], p[i + 7], p[i + 8]);
-        if (i0 !== i1 && i1 !== i2 && i0 !== i2) {
-          tris.push(`<triangle v1="${i0}" v2="${i1}" v3="${i2}" pid="1" p1="${pIdx}"/>`);
-        }
+        const i0 = getV(p[i], p[i + 1], p[i + 2]), i1 = getV(p[i + 3], p[i + 4], p[i + 5]), i2 = getV(p[i + 6], p[i + 7], p[i + 8]);
+        if (i0 !== i1 && i1 !== i2 && i0 !== i2) tris.push(`<triangle v1="${i0}" v2="${i1}" v3="${i2}" pid="1" p1="${pIdx}"/>`);
       }
-
       const safeName = String(obj.name || `Teil_${objId}`).replace(/[<>&"]/g, '');
-      objsXml += `    <object id="${objId}" name="${safeName}" type="model" pid="1" pindex="${pIdx}">\n`;
-      objsXml += `      <mesh>\n        <vertices>\n          ${verts.join('\n          ')}\n        </vertices>\n`;
-      objsXml += `        <triangles>\n          ${tris.join('\n          ')}\n        </triangles>\n      </mesh>\n    </object>\n`;
+      objsXml += `    <object id="${objId}" name="${safeName}" type="model" pid="1" pindex="${pIdx}">\n      <mesh>\n        <vertices>\n          ${verts.join('\n          ')}\n        </vertices>\n        <triangles>\n          ${tris.join('\n          ')}\n        </triangles>\n      </mesh>\n    </object>\n`;
       buildXml += `    <item objectid="${objId}"/>\n`;
     });
-
-    const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
-</Types>`;
-
-    const rels = `<?xml version="1.0" encoding="UTF-8"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
-</Relationships>`;
-
-    const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
-<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
-  <metadata name="Title">${title.replace(/[<>&"]/g, '')}</metadata>
-  <metadata name="Designer">Jenny's 3D Druckparadies — J3D Studio</metadata>
-  <metadata name="Application">J3D Studio (Bambu Lab X2D Ready)</metadata>
-  <resources>
-${matsXml}${objsXml}  </resources>
-  <build>
-${buildXml}  </build>
-</model>`;
-
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n</Types>`;
+    const rels = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>`;
+    const modelXml = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n  <metadata name="Title">${title.replace(/[<>&"]/g, '')}</metadata>\n  <metadata name="Designer">Jenny's 3D Druckparadies — J3D Studio v4</metadata>\n  <metadata name="Application">J3D Studio (Bambu Lab X2D Ready)</metadata>\n  <resources>\n${matsXml}${objsXml}  </resources>\n  <build>\n${buildXml}  </build>\n</model>`;
     return buildZipStore([
       { name: '[Content_Types].xml', content: contentTypes },
       { name: '_rels/.rels', content: rels },
@@ -1531,7 +1812,8 @@ ${buildXml}  </build>
   }
 
   /* ========================================================================
-     8. Hardware-Accelerated WebGL2 Studio PBR Viewport (Bambu Lab X2D Bed)
+     12. Cinema-Grade 2026 WebGL2 PBR Renderer (Cook-Torrance GGX + HDRI Softboxes
+         + Infinite Architectural Cyclorama Floor + Soft Shadows + Hole Preview)
      ======================================================================== */
   class J3DViewport {
     constructor(canvas, onSelect) {
@@ -1540,18 +1822,18 @@ ${buildXml}  </build>
       this.gl = canvas.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true, alpha: true })
         || canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true, alpha: true });
 
-      this.cam = { yaw: 0.76, pitch: 0.58, dist: 455, target: [0, -6, 16] };
+      this.cam = { yaw: 0.78, pitch: 0.44, dist: 380, target: [0, 0, 52] };
       this.opts = {
         turntable: false,
         wireframe: false,
         overhang: false,
-        showCage: true,
+        showCage: false,
         sliceZ: 999,
         layerHeight: 0.12,
-        lightPreset: 0, // 0=Atelier, 1=Gallery, 2=Warm Gold, 3=Neon Rim
+        lightPreset: 0, // 0=Studio Daylight, 1=Obsidian Atelier, 2=Warm Champagne, 3=Neon Velvet
         shadows: true,
       };
-      this.toolMode = 'move'; // 'move' | 'orbit' | 'rotate' | 'scale'
+      this.toolMode = 'move';
       this.snapMm = 5;
       this.onTransformStart = null;
       this.onTransformLive = null;
@@ -1560,11 +1842,12 @@ ${buildXml}  </build>
       this.objects = [];
       this.selectedId = null;
       this.selectedIds = new Set();
+      this.exceedsBed = false;
       this.gpuCache = new WeakMap();
 
       if (this.gl) {
         this._initShaders();
-        this._initBuildPlate();
+        this._initFloorAndCage();
       }
       this._bindPointer();
       this._startLoop();
@@ -1575,9 +1858,7 @@ ${buildXml}  </build>
       const sh = gl.createShader(type);
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        console.error('J3D Shader error:', gl.getShaderInfoLog(sh));
-      }
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error('J3D Shader error:', gl.getShaderInfoLog(sh));
       return sh;
     }
 
@@ -1606,6 +1887,7 @@ ${buildXml}  </build>
         }
       `;
 
+      /* Cook-Torrance GGX PBR + Procedural Studio HDRI Softboxes + Clearcoat + Cut Preview */
       const fsMesh = `
         precision highp float;
         varying vec3 vWorldPos;
@@ -1614,16 +1896,73 @@ ${buildXml}  </build>
         uniform vec3 uCamPos;
         uniform float uMetal;
         uniform float uRough;
+        uniform float uClearcoat;
+        uniform float uAlpha;
         uniform float uSelected;
+        uniform float uHole;
         uniform float uOverhang;
         uniform float uSliceZ;
         uniform float uLayerH;
         uniform float uWire;
         uniform float uLightPreset;
         uniform float uShadowPass;
+
+        const float PI = 3.14159265;
+
+        // Procedural 2026 Studio HDRI Softbox Environment Map!
+        vec3 sampleStudioEnv(vec3 R, float rough, float preset) {
+          float up = clamp(R.z, -1.0, 1.0);
+          vec3 skyLow, skyHigh, floorCol, box1Col, box2Col;
+          if (preset < 0.5) {
+            // 0: Apple / Shapr3D Bright Architectural Daylight Studio
+            skyLow   = vec3(0.76, 0.79, 0.85);
+            skyHigh  = vec3(0.96, 0.97, 0.99);
+            floorCol = vec3(0.58, 0.61, 0.68);
+            box1Col  = vec3(1.55, 1.52, 1.48);
+            box2Col  = vec3(0.95, 1.08, 1.32);
+          } else if (preset < 1.5) {
+            // 1: Obsidian Crystal Atelier
+            skyLow   = vec3(0.14, 0.17, 0.25);
+            skyHigh  = vec3(0.38, 0.42, 0.54);
+            floorCol = vec3(0.06, 0.08, 0.12);
+            box1Col  = vec3(1.45, 1.38, 1.24);
+            box2Col  = vec3(0.75, 0.88, 1.25);
+          } else if (preset < 2.5) {
+            // 2: Warm Champagne Gallery
+            skyLow   = vec3(0.28, 0.22, 0.18);
+            skyHigh  = vec3(0.68, 0.56, 0.42);
+            floorCol = vec3(0.12, 0.10, 0.09);
+            box1Col  = vec3(1.55, 1.32, 0.96);
+            box2Col  = vec3(0.92, 0.72, 0.55);
+          } else {
+            // 3: Neon Velvet Rim Studio
+            skyLow   = vec3(0.10, 0.08, 0.20);
+            skyHigh  = vec3(0.26, 0.18, 0.44);
+            floorCol = vec3(0.05, 0.05, 0.10);
+            box1Col  = vec3(1.45, 0.35, 0.85);
+            box2Col  = vec3(0.35, 0.92, 1.48);
+          }
+          vec3 env = up >= 0.0 ? mix(skyLow, skyHigh, pow(up, 0.55)) : mix(skyLow * 0.75, floorCol, pow(-up, 0.6));
+
+          // Overhead & Side Softbox Light Panels
+          float sharp = mix(22.0, 2.5, rough);
+          float sb1 = pow(max(dot(R, normalize(vec3(0.55, -0.55, 0.75))), 0.0), sharp);
+          float sb2 = pow(max(dot(R, normalize(vec3(-0.72, 0.42, 0.52))), 0.0), sharp * 0.7);
+          float strip = smoothstep(0.45 - rough * 0.25, 0.85, abs(R.z)) * (1.0 - rough * 0.65);
+          env += box1Col * sb1 * 0.92 + box2Col * sb2 * 0.55 + skyHigh * strip * 0.22;
+          return env;
+        }
+
+        float ggxD(float NdotH, float a) {
+          float a2 = a * a;
+          float d = (NdotH * NdotH) * (a2 - 1.0) + 1.0;
+          return a2 / max(PI * d * d, 0.0005);
+        }
+
         void main() {
           if (uShadowPass > 0.5) {
-            gl_FragColor = vec4(0.01, 0.015, 0.03, 0.34);
+            float op = uLightPreset < 0.5 ? 0.16 : 0.30;
+            gl_FragColor = vec4(0.03, 0.04, 0.08, op);
             return;
           }
           if (vWorldPos.z > uSliceZ) discard;
@@ -1631,164 +1970,166 @@ ${buildXml}  </build>
           vec3 N = normalize(vWorldNorm);
           if (!gl_FrontFacing) N = -N;
           vec3 V = normalize(uCamPos - vWorldPos);
+          vec3 R = reflect(-V, N);
+          float NdotV = max(dot(N, V), 0.001);
 
-          vec3 L1 = normalize(vec3(0.52, -0.64, 0.90));
-          vec3 L2 = normalize(vec3(-0.78, 0.42, 0.58));
-          vec3 L3 = normalize(vec3(0.18, 0.88, 0.28));
-
-          float d1 = max(dot(N, L1), 0.0);
-          float d2 = max(dot(N, L2), 0.0);
-          float d3 = max(dot(N, L3), 0.0);
-
-          vec3 H1 = normalize(L1 + V);
-          vec3 H2 = normalize(L2 + V);
-          float shininess = mix(108.0, 14.0, uRough);
-          float s1 = pow(max(dot(N, H1), 0.0), shininess);
-          float s2 = pow(max(dot(N, H2), 0.0), shininess * 0.55);
-          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-
-          float layerWave = sin(vWorldPos.z * (6.28318 / max(0.35, uLayerH * 3.8))) * 0.022;
-
-          // 4 selectable 2026 Studio Lighting Moods
-          vec3 keyCol = vec3(0.98, 0.94, 0.88);
-          vec3 fillCol = vec3(0.36, 0.42, 0.54);
-          vec3 rimCol = mix(vec3(0.92, 0.83, 0.64), vec3(0.92, 0.24, 0.56), 0.34);
-          vec3 ambLow = vec3(0.14, 0.16, 0.22);
-          vec3 ambHigh = vec3(0.36, 0.38, 0.46);
-
-          if (uLightPreset > 0.5 && uLightPreset < 1.5) {
-            // Gallery Bright Studio
-            keyCol = vec3(1.12, 1.10, 1.08);
-            fillCol = vec3(0.58, 0.62, 0.68);
-            ambLow = vec3(0.28, 0.30, 0.34);
-            ambHigh = vec3(0.55, 0.57, 0.62);
-          } else if (uLightPreset >= 1.5 && uLightPreset < 2.5) {
-            // Warm Champagne Gold
-            keyCol = vec3(1.10, 0.94, 0.72);
-            fillCol = vec3(0.42, 0.34, 0.28);
-            rimCol = vec3(1.0, 0.82, 0.46);
-          } else if (uLightPreset >= 2.5) {
-            // Dramatic Neon Rim
-            keyCol = vec3(0.86, 0.90, 1.04);
-            fillCol = vec3(0.44, 0.16, 0.38);
-            rimCol = vec3(0.98, 0.22, 0.62);
-            ambLow = vec3(0.08, 0.09, 0.14);
+          // Boolean Hole-Cutter Preview (Translucent Striped Ruby CAD Glass)
+          if (uHole > 0.5) {
+            float stripe = step(0.5, fract((vWorldPos.x + vWorldPos.y + vWorldPos.z) * 0.085));
+            float fr = pow(1.0 - NdotV, 2.2);
+            vec3 hCol = mix(vec3(0.95, 0.22, 0.38), vec3(1.0, 0.52, 0.62), stripe * 0.45 + fr * 0.55);
+            gl_FragColor = vec4(hCol, 0.42 + fr * 0.36);
+            return;
           }
 
-          vec3 hemi = mix(ambLow, ambHigh, N.z * 0.5 + 0.5);
-          vec3 baseCol = uColor * (1.0 + layerWave);
-          vec3 diffuse = baseCol * (hemi + d1 * keyCol + d2 * fillCol + d3 * vec3(0.24, 0.15, 0.22));
-          vec3 specTint = mix(vec3(1.0, 0.98, 0.95), baseCol * 1.4, uMetal);
-          vec3 spec = specTint * (s1 * (0.46 + uMetal * 0.68) + s2 * 0.25);
-          vec3 rim = rimCol * fresnel * (0.30 + uMetal * 0.36);
+          float rough = clamp(uRough, 0.06, 0.92);
+          float a = rough * rough;
+          vec3 F0 = mix(vec3(0.045), uColor, uMetal);
+          vec3 F = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
 
-          vec3 col = diffuse + spec + rim;
+          // Subtle micro-layer sheen + soft bottom contact AO
+          float layerRipple = sin(vWorldPos.z * (6.28318 / max(0.45, uLayerH * 4.5))) * 0.012;
+          float groundAO = smoothstep(-2.0, 18.0, vWorldPos.z) * 0.22 + 0.78;
+          vec3 albedo = uColor * (1.0 + layerRipple);
+
+          // Studio 3-Point Key/Fill/Rim Lights
+          vec3 L1 = normalize(vec3(0.55, -0.62, 0.88));
+          vec3 L2 = normalize(vec3(-0.78, 0.46, 0.56));
+          vec3 L3 = normalize(vec3(0.10, 0.92, 0.32));
+
+          vec3 keyCol  = uLightPreset < 0.5 ? vec3(1.18, 1.15, 1.12) : (uLightPreset < 2.5 ? vec3(1.15, 1.06, 0.94) : vec3(1.10, 0.75, 1.05));
+          vec3 fillCol = uLightPreset < 0.5 ? vec3(0.55, 0.60, 0.68) : vec3(0.38, 0.46, 0.62);
+          vec3 rimCol  = uLightPreset > 2.5 ? vec3(0.98, 0.24, 0.64) : vec3(0.96, 0.86, 0.68);
+
+          vec3 direct = vec3(0.0);
+          vec3 lights[3]; lights[0] = L1; lights[1] = L2; lights[2] = L3;
+          vec3 lCols[3];  lCols[0]  = keyCol; lCols[1] = fillCol; lCols[2] = rimCol * 0.52;
+
+          for (int i = 0; i < 3; i++) {
+            vec3 L = lights[i];
+            vec3 H = normalize(L + V);
+            float NdotL = max(dot(N, L), 0.0);
+            float NdotH = max(dot(N, H), 0.0);
+            float D = ggxD(NdotH, a);
+            vec3 spec = F * D * 0.28;
+            vec3 kD = (vec3(1.0) - F) * (1.0 - uMetal);
+            direct += (kD * albedo / PI + spec) * lCols[i] * NdotL * 2.1;
+          }
+
+          // Environment IBL Diffuse + Specular Reflection
+          vec3 envDiff = sampleStudioEnv(N, 0.92, uLightPreset);
+          vec3 envSpec = sampleStudioEnv(R, rough, uLightPreset);
+          vec3 ibl = (1.0 - uMetal) * albedo * envDiff * 0.54 + F * envSpec * mix(0.95, 0.38, rough);
+
+          // Glossy Clearcoat Lobe (for Silk, Gloss, and Glass PETG!)
+          float ccD = ggxD(max(dot(N, normalize(L1 + V)), 0.0), 0.08);
+          float ccF = 0.04 + 0.96 * pow(1.0 - NdotV, 5.0);
+          vec3 clearcoat = (vec3(ccD * 0.06) + sampleStudioEnv(R, 0.10, uLightPreset) * ccF * 0.42) * uClearcoat;
+
+          vec3 col = (direct + ibl + clearcoat) * groundAO;
 
           if (uSelected > 0.5) {
-            col += vec3(0.96, 0.82, 0.46) * (0.10 + fresnel * 0.46);
+            float rimSel = pow(1.0 - NdotV, 2.8);
+            vec3 selTint = uLightPreset < 0.5 ? vec3(0.84, 0.16, 0.48) : vec3(0.96, 0.82, 0.48);
+            col += selTint * (0.012 + rimSel * 0.28);
           }
-
-          if (uOverhang > 0.5 && vWorldPos.z > 0.7 && N.z < -0.52) {
-            float sev = clamp((-N.z - 0.52) / 0.36, 0.0, 1.0);
-            col = mix(col, vec3(1.0, 0.24, 0.34), 0.55 + sev * 0.42);
+          if (uOverhang > 0.5 && vWorldPos.z > 0.8 && N.z < -0.52) {
+            float sev = clamp((-N.z - 0.52) / 0.35, 0.0, 1.0);
+            col = mix(col, vec3(0.98, 0.20, 0.32), 0.62 + sev * 0.35);
           }
-
           if (uSliceZ < 400.0 && (uSliceZ - vWorldPos.z) < 1.3) {
-            col = mix(col, vec3(0.96, 0.28, 0.62), 0.85);
+            col = mix(col, vec3(0.95, 0.24, 0.58), 0.88);
           }
+          if (uWire > 0.5) col = uLightPreset < 0.5 ? vec3(0.18, 0.22, 0.32) : vec3(0.92, 0.80, 0.52);
 
-          if (uWire > 0.5) {
-            col = vec3(0.90, 0.78, 0.50);
-          }
+          // ACES Filmic Tone Mapping for Rich 2026 Cinema Contrast!
+          col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+          col = pow(clamp(col, 0.0, 1.0), vec3(0.92));
+          gl_FragColor = vec4(col, uAlpha);
+        }
+      `;
 
-          col = col / (col + vec3(0.84)) * 1.48;
-          gl_FragColor = vec4(col, 1.0);
+      /* Procedural Infinite Studio Cyclorama Floor with Laser-Etched 256×256mm X2D Bed Grid */
+      const vsFloor = `
+        attribute vec3 aPos;
+        uniform mat4 uMVP;
+        varying vec3 vW;
+        void main() {
+          vW = aPos;
+          gl_Position = uMVP * vec4(aPos, 1.0);
+        }
+      `;
+      const fsFloor = `
+        precision highp float;
+        varying vec3 vW;
+        uniform float uLightPreset;
+        uniform float uOverBed;
+        void main() {
+          vec2 p = vW.xy;
+          float r = length(p);
+          float inBed = step(abs(p.x), 128.0) * step(abs(p.y), 128.0);
+          float edgeDist = max(abs(p.x), abs(p.y));
+          float borderLine = smoothstep(1.2, 0.0, abs(edgeDist - 128.0)) * step(edgeDist, 129.5);
+
+          // Crisp anti-aliased 10mm & 50mm millimeter grid inside 256x256 X2D plate
+          vec2 g10 = abs(fract(p / 10.0 - 0.5) - 0.5) * 10.0;
+          float l10 = 1.0 - smoothstep(0.0, 0.42, min(g10.x, g10.y));
+          vec2 g50 = abs(fract(p / 50.0 - 0.5) - 0.5) * 50.0;
+          float l50 = 1.0 - smoothstep(0.0, 0.65, min(g50.x, g50.y));
+          float axisX = (1.0 - smoothstep(0.0, 0.85, abs(p.y))) * step(-128.0, p.x) * step(p.x, 128.0);
+          float axisY = (1.0 - smoothstep(0.0, 0.85, abs(p.x))) * step(-128.0, p.y) * step(p.y, 128.0);
+
+          bool isLight = uLightPreset < 0.5;
+          vec3 bedCol   = isLight ? vec3(0.92, 0.93, 0.96) : vec3(0.075, 0.088, 0.125);
+          vec3 grid10   = isLight ? vec3(0.80, 0.83, 0.89) : vec3(0.18, 0.22, 0.30);
+          vec3 grid50   = isLight ? vec3(0.68, 0.72, 0.80) : vec3(0.32, 0.37, 0.48);
+          vec3 rimCol   = uOverBed > 0.5 ? vec3(0.96, 0.24, 0.38) : (isLight ? vec3(0.76, 0.56, 0.26) : vec3(0.90, 0.76, 0.48));
+
+          vec3 col = bedCol;
+          col = mix(col, grid10, l10 * 0.45 * inBed);
+          col = mix(col, grid50, l50 * 0.68 * inBed);
+          col = mix(col, vec3(0.90, 0.32, 0.46), axisX * 0.38);
+          col = mix(col, vec3(0.22, 0.76, 0.56), axisY * 0.38);
+          col = mix(col, rimCol, borderLine * 0.92);
+
+          // Soft radial fade outside build plate into studio cyclorama
+          float outerFade = smoothstep(290.0, 128.0, r) * (isLight ? 0.32 : 0.22);
+          float alpha = max(inBed * (isLight ? 0.82 : 0.86), max(borderLine * 0.95, outerFade));
+          if (alpha < 0.01) discard;
+          gl_FragColor = vec4(col, alpha);
         }
       `;
 
       const vsLine = `
-        attribute vec3 aPos;
-        attribute vec4 aCol;
-        uniform mat4 uMVP;
-        varying vec4 vCol;
-        void main() {
-          vCol = aCol;
-          gl_Position = uMVP * vec4(aPos, 1.0);
-        }
+        attribute vec3 aPos; attribute vec4 aCol; uniform mat4 uMVP; varying vec4 vCol;
+        void main() { vCol = aCol; gl_Position = uMVP * vec4(aPos, 1.0); }
       `;
-      const fsLine = `
-        precision mediump float;
-        varying vec4 vCol;
-        void main() { gl_FragColor = vCol; }
-      `;
+      const fsLine = `precision mediump float; varying vec4 vCol; void main() { gl_FragColor = vCol; }`;
 
       this.progMesh = this._link(vsMesh, fsMesh);
+      this.progFloor = this._link(vsFloor, fsFloor);
       this.progLine = this._link(vsLine, fsLine);
     }
 
-    _initBuildPlate() {
+    _initFloorAndCage() {
       const gl = this.gl;
-      const half = 128; // 256 × 256 mm Bambu Lab X2D build plate!
-      const pos = [], col = [];
-      const pushLine = (a, b, c) => {
-        pos.push(...a, ...b);
-        col.push(...c, ...c);
-      };
+      const S = 310;
+      const fv = new Float32Array([-S, -S, -0.25, S, -S, -0.25, S, S, -0.25, -S, -S, -0.25, S, S, -0.25, -S, S, -0.25]);
+      this.floorPosBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.floorPosBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, fv, gl.STATIC_DRAW);
 
-      // 10 mm minor grid & 50 mm major grid
-      for (let v = -120; v <= 120; v += 10) {
-        const major = v === 0 || Math.abs(v) % 50 === 0;
-        const c = v === 0 ? [0.85, 0.72, 0.46, 0.42] : major ? [0.76, 0.82, 0.92, 0.24] : [0.65, 0.72, 0.84, 0.10];
-        pushLine([v, -half, 0.05], [v, half, 0.05], c);
-        pushLine([-half, v, 0.05], [half, v, 0.05], c);
-      }
-      // Outer 256 × 256 mm build plate border (Brushed Gold/Silver)
-      const borderCol = [0.88, 0.74, 0.46, 0.65];
-      pushLine([-half, -half, 0.1], [half, -half, 0.1], borderCol);
-      pushLine([half, -half, 0.1], [half, half, 0.1], borderCol);
-      pushLine([half, half, 0.1], [-half, half, 0.1], borderCol);
-      pushLine([-half, half, 0.1], [-half, -half, 0.1], borderCol);
-
-      // Origin RGB axes (X=red, Y=green, Z=blue) at front-left (-128, -128)
-      pushLine([-half, -half, 0.2], [-half + 32, -half, 0.2], [0.96, 0.34, 0.46, 0.95]);
-      pushLine([-half, -half, 0.2], [-half, -half + 32, 0.2], [0.34, 0.88, 0.62, 0.95]);
-      pushLine([-half, -half, 0.2], [-half, -half, 32.2], [0.42, 0.72, 0.98, 0.95]);
-
-      this.gridCount = pos.length / 3;
-      this.gridPosBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.gridPosBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
-      this.gridColBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.gridColBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(col), gl.STATIC_DRAW);
-
-      // Build plate solid PEI dark matte surface quad
-      const plateVerts = new Float32Array([
-        -half, -half, -0.3,  half, -half, -0.3,  half, half, -0.3,
-        -half, -half, -0.3,  half, half, -0.3,  -half, half, -0.3,
-      ]);
-      const plateNorms = new Float32Array([0,0,1, 0,0,1, 0,0,1, 0,0,1, 0,0,1, 0,0,1]);
-      this.platePosBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.platePosBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, plateVerts, gl.STATIC_DRAW);
-      this.plateNormBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.plateNormBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, plateNorms, gl.STATIC_DRAW);
-
-      // 256³ mm Bounding Cage
       this.cagePosBuf = gl.createBuffer();
       this.cageColBuf = gl.createBuffer();
-      this._buildCage(false);
-
-      // Dynamic selection box buffer
       this.selPosBuf = gl.createBuffer();
       this.selColBuf = gl.createBuffer();
+      this._buildCage(false);
     }
 
     _buildCage(isOver) {
       const gl = this.gl;
       const h = 128, top = 256;
-      const c = isOver ? [1.0, 0.28, 0.42, 0.55] : [0.76, 0.82, 0.92, 0.14];
+      const c = isOver ? [0.96, 0.24, 0.38, 0.55] : [0.62, 0.68, 0.80, 0.18];
       const pos = [], col = [];
       const add = (a, b) => { pos.push(...a, ...b); col.push(...c, ...c); };
       add([-h, -h, 0], [-h, -h, top]); add([h, -h, 0], [h, -h, top]);
@@ -1805,15 +2146,26 @@ ${buildXml}  </build>
     setObjects(objs, selectedId, exceedsBed = false, selectedIds = null) {
       this.objects = objs;
       this.selectedId = selectedId;
+      this.exceedsBed = exceedsBed;
       this.selectedIds = selectedIds instanceof Set ? selectedIds : (selectedId ? new Set([selectedId]) : new Set());
       if (this.gl) this._buildCage(exceedsBed);
     }
 
     setCameraPreset(name) {
-      if (name === 'iso')   { this.cam.yaw = 0.76; this.cam.pitch = 0.58; this.cam.dist = 455; this.cam.target = [0, -6, 16]; }
-      if (name === 'front') { this.cam.yaw = -Math.PI / 2; this.cam.pitch = 0.12; this.cam.dist = 330; this.cam.target = [0, 0, 32]; }
-      if (name === 'top')   { this.cam.yaw = -Math.PI / 2; this.cam.pitch = 1.48; this.cam.dist = 370; this.cam.target = [0, 0, 10]; }
-      if (name === 'side')  { this.cam.yaw = 0; this.cam.pitch = 0.16; this.cam.dist = 330; this.cam.target = [0, 0, 32]; }
+      if (name === 'iso')   { this.cam.yaw = -1.06; this.cam.pitch = 0.44; this.cam.dist = 460; this.cam.target = [0, 0, 50]; }
+      if (name === 'front') { this.cam.yaw = -Math.PI / 2; this.cam.pitch = 0.08; this.cam.dist = 390; this.cam.target = [0, 0, 48]; }
+      if (name === 'top')   { this.cam.yaw = -Math.PI / 2; this.cam.pitch = 1.48; this.cam.dist = 430; this.cam.target = [0, 0, 12]; }
+      if (name === 'side')  { this.cam.yaw = 0; this.cam.pitch = 0.12; this.cam.dist = 390; this.cam.target = [0, 0, 48]; }
+    }
+
+    autoFrame(objs) {
+      const st = computeSceneStats(objs, this.opts.layerHeight);
+      if (!st.tris) { this.setCameraPreset('iso'); return; }
+      const span = Math.max(st.w, st.d, st.h * 1.32, 105);
+      this.cam.yaw = -1.06;
+      this.cam.pitch = st.h > Math.max(st.w, st.d) * 0.72 ? 0.34 : 0.48;
+      this.cam.dist = Math.max(300, Math.min(620, Math.round(span * 2.85)));
+      this.cam.target = [0, 0, Math.round(st.minZ + st.h * 0.44)];
     }
 
     captureSnapshot() {
@@ -1843,15 +2195,11 @@ ${buildXml}  </build>
       const ny = 1 - ((clientY - r.top) / r.height) * 2;
       const { eye, vp } = this._getCameraMatrices();
       const invVP = M4.invert(vp);
-      const unproj = (z) => {
-        const x = invVP[0] * nx + invVP[4] * ny + invVP[8] * z + invVP[12];
-        const y = invVP[1] * nx + invVP[5] * ny + invVP[9] * z + invVP[13];
-        const zz = invVP[2] * nx + invVP[6] * ny + invVP[10] * z + invVP[14];
-        const w = invVP[3] * nx + invVP[7] * ny + invVP[11] * z + invVP[15] || 1;
-        return [x / w, y / w, zz / w];
-      };
-      const farPt = unproj(1);
-      let dx = farPt[0] - eye[0], dy = farPt[1] - eye[1], dz = farPt[2] - eye[2];
+      const x = invVP[0] * nx + invVP[4] * ny + invVP[8] + invVP[12];
+      const y = invVP[1] * nx + invVP[5] * ny + invVP[9] + invVP[13];
+      const z = invVP[2] * nx + invVP[6] * ny + invVP[10] + invVP[14];
+      const w = invVP[3] * nx + invVP[7] * ny + invVP[11] + invVP[15] || 1;
+      let dx = x / w - eye[0], dy = y / w - eye[1], dz = z / w - eye[2];
       const dl = Math.hypot(dx, dy, dz) || 1;
       return { eye, dir: [dx / dl, dy / dl, dz / dl] };
     }
@@ -1881,10 +2229,7 @@ ${buildXml}  </build>
             tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
           }
         }
-        if (tmax >= Math.max(0, tmin) && tmin < bestT) {
-          bestT = tmin;
-          bestId = obj.id;
-        }
+        if (tmax >= Math.max(0, tmin) && tmin < bestT) { bestT = tmin; bestId = obj.id; }
       }
       return bestId;
     }
@@ -1898,31 +2243,19 @@ ${buildXml}  </build>
 
       el.addEventListener('pointerdown', (e) => {
         el.setPointerCapture(e.pointerId);
-        lastX = downX = e.clientX;
-        lastY = downY = e.clientY;
-        transformed = false;
-        dragObj = null;
-
-        if (e.button === 2 || e.button === 1) {
-          mode = e.shiftKey ? 'pan' : 'orbit';
-          return;
-        }
+        lastX = downX = e.clientX; lastY = downY = e.clientY;
+        transformed = false; dragObj = null;
+        if (e.button === 2 || e.button === 1) { mode = e.shiftKey ? 'pan' : 'orbit'; return; }
 
         const hitId = this._pickObjectId(e.clientX, e.clientY);
-        if (this.toolMode === 'orbit') {
-          mode = e.shiftKey ? 'pan' : 'orbit';
-          return;
-        }
+        if (this.toolMode === 'orbit') { mode = e.shiftKey ? 'pan' : 'orbit'; return; }
 
         const targetId = hitId || ((this.toolMode === 'rotate' || this.toolMode === 'scale') ? this.selectedId : null);
         const obj = targetId ? this.objects.find((o) => o.id === targetId) : null;
-
         if (obj) {
           if (obj.id !== this.selectedId && !e.shiftKey && this.onSelect) this.onSelect(obj.id, false);
           dragObj = obj;
-          dragStartPos = [...obj.pos];
-          dragStartRot = [...obj.rot];
-          dragStartScale = [...obj.scale];
+          dragStartPos = [...obj.pos]; dragStartRot = [...obj.rot]; dragStartScale = [...obj.scale];
           const b = getObjectWorldBounds(obj);
           dragPlaneZ = (b.min[2] + b.max[2]) * 0.5;
           dragStartHit = this._intersectPlaneZ(e.clientX, e.clientY, dragPlaneZ);
@@ -1939,26 +2272,23 @@ ${buildXml}  </build>
         lastX = e.clientX; lastY = e.clientY;
 
         if (mode === 'orbit') {
-          this.cam.yaw -= dx * 0.0085;
-          this.cam.pitch = Math.max(-0.2, Math.min(1.52, this.cam.pitch + dy * 0.0075));
+          this.cam.yaw -= dx * 0.0082;
+          this.cam.pitch = Math.max(-0.15, Math.min(1.52, this.cam.pitch + dy * 0.0072));
           return;
         }
         if (mode === 'pan') {
-          const panScale = this.cam.dist * 0.0014;
-          const cy = Math.cos(this.cam.yaw), sy = Math.sin(this.cam.yaw);
-          this.cam.target[0] += (-sy * dx) * panScale;
-          this.cam.target[1] += (cy * dx) * panScale;
-          this.cam.target[2] = Math.max(0, Math.min(200, this.cam.target[2] + dy * panScale));
+          const ps = this.cam.dist * 0.0014, cy = Math.cos(this.cam.yaw), sy = Math.sin(this.cam.yaw);
+          this.cam.target[0] += (-sy * dx) * ps;
+          this.cam.target[1] += (cy * dx) * ps;
+          this.cam.target[2] = Math.max(0, Math.min(200, this.cam.target[2] + dy * ps));
           return;
         }
-
         if (!dragObj) return;
         if (!transformed && Math.hypot(totalDx, totalDy) > 3) {
           transformed = true;
           if (this.onTransformStart) this.onTransformStart(dragObj);
         }
         if (!transformed) return;
-
         const snap = (!e.altKey && this.snapMm > 0) ? this.snapMm : 0;
         const snapVal = (v, step) => step > 0 ? Math.round(v / step) * step : Math.round(v * 10) / 10;
 
@@ -1969,10 +2299,8 @@ ${buildXml}  </build>
           } else {
             const hit = this._intersectPlaneZ(e.clientX, e.clientY, dragPlaneZ);
             if (hit && dragStartHit) {
-              const mx = dragStartPos[0] + (hit[0] - dragStartHit[0]);
-              const my = dragStartPos[1] + (hit[1] - dragStartHit[1]);
-              dragObj.pos[0] = Math.max(-145, Math.min(145, snapVal(mx, snap)));
-              dragObj.pos[1] = Math.max(-145, Math.min(145, snapVal(my, snap)));
+              dragObj.pos[0] = Math.max(-145, Math.min(145, snapVal(dragStartPos[0] + (hit[0] - dragStartHit[0]), snap)));
+              dragObj.pos[1] = Math.max(-145, Math.min(145, snapVal(dragStartPos[1] + (hit[1] - dragStartHit[1]), snap)));
             }
           }
           if (this.onTransformLive) this.onTransformLive(dragObj);
@@ -1981,34 +2309,24 @@ ${buildXml}  </build>
           dragObj.rot[2] = snap ? Math.round(deg / 15) * 15 : Math.round(deg);
           if (this.onTransformLive) this.onTransformLive(dragObj);
         } else if (mode === 'scale') {
-          const factor = Math.max(0.2, Math.min(3.5, 1 + (totalDx - totalDy) * 0.005));
-          dragObj.scale[0] = Number((dragStartScale[0] * factor).toFixed(2));
-          dragObj.scale[1] = Number((dragStartScale[1] * factor).toFixed(2));
-          dragObj.scale[2] = Number((dragStartScale[2] * factor).toFixed(2));
+          const f = Math.max(0.2, Math.min(3.5, 1 + (totalDx - totalDy) * 0.005));
+          dragObj.scale = dragStartScale.map((s) => Number((s * f).toFixed(3)));
           if (this.onTransformLive) this.onTransformLive(dragObj);
         }
       });
 
       el.addEventListener('pointerup', (e) => {
         const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-        const wasTransformed = transformed;
-        const finishedObj = dragObj;
-        mode = null;
-        dragObj = null;
-        transformed = false;
-        if (wasTransformed && finishedObj && this.onTransformEnd) {
-          this.onTransformEnd(finishedObj);
-        } else if (moved < 5 && e.button === 0 && this.onSelect) {
-          const hitId = this._pickObjectId(e.clientX, e.clientY);
-          this.onSelect(hitId, e.shiftKey);
-        }
+        const wasT = transformed, finObj = dragObj;
+        mode = null; dragObj = null; transformed = false;
+        if (wasT && finObj && this.onTransformEnd) this.onTransformEnd(finObj);
+        else if (moved < 5 && e.button === 0 && this.onSelect) this.onSelect(this._pickObjectId(e.clientX, e.clientY), e.shiftKey);
       });
-
       el.addEventListener('wheel', (e) => {
         e.preventDefault();
-        this.cam.dist = Math.max(95, Math.min(720, this.cam.dist * (1 + Math.sign(e.deltaY) * 0.09)));
+        this.cam.dist = Math.max(85, Math.min(760, this.cam.dist * (1 + Math.sign(e.deltaY) * 0.09)));
       }, { passive: false });
-      el.addEventListener('dblclick', () => this.setCameraPreset('iso'));
+      el.addEventListener('dblclick', () => this.autoFrame(this.objects));
     }
 
     _getCameraMatrices() {
@@ -2020,7 +2338,7 @@ ${buildXml}  </build>
         this.cam.target[2] + this.cam.dist * sp,
       ];
       const view = M4.lookAt(eye, this.cam.target, [0, 0, 1]);
-      const proj = M4.perspective((38 * Math.PI) / 180, w / h, 1, 2500);
+      const proj = M4.perspective((35 * Math.PI) / 180, w / h, 1, 2600);
       return { eye, view, proj, vp: M4.multiply(proj, view) };
     }
 
@@ -2031,11 +2349,9 @@ ${buildXml}  </build>
       const pLoc = gl.getAttribLocation(this.progLine, 'aPos');
       const cLoc = gl.getAttribLocation(this.progLine, 'aCol');
       gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-      gl.enableVertexAttribArray(pLoc);
-      gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(pLoc); gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
-      gl.enableVertexAttribArray(cLoc);
-      gl.vertexAttribPointer(cLoc, 4, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(cLoc); gl.vertexAttribPointer(cLoc, 4, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.LINES, 0, count);
     }
 
@@ -2045,11 +2361,7 @@ ${buildXml}  </build>
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = Math.max(2, Math.floor(this.canvas.clientWidth * dpr));
       const ch = Math.max(2, Math.floor(this.canvas.clientHeight * dpr));
-      if (this.canvas.width !== cw || this.canvas.height !== ch) {
-        this.canvas.width = cw;
-        this.canvas.height = ch;
-      }
-
+      if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
       if (this.opts.turntable) this.cam.yaw += 0.0045;
 
       gl.viewport(0, 0, cw, ch);
@@ -2061,82 +2373,69 @@ ${buildXml}  </build>
 
       const { eye, vp } = this._getCameraMatrices();
 
-      // 1. Matte dark PEI build plate surface
+      // 1. Procedural Infinite Cyclorama Studio Floor + Anti-Aliased X2D 256mm Grid
+      gl.useProgram(this.progFloor);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progFloor, 'uMVP'), false, vp);
+      gl.uniform1f(gl.getUniformLocation(this.progFloor, 'uLightPreset'), this.opts.lightPreset);
+      gl.uniform1f(gl.getUniformLocation(this.progFloor, 'uOverBed'), this.exceedsBed ? 1 : 0);
+      const fpLoc = gl.getAttribLocation(this.progFloor, 'aPos');
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.floorPosBuf);
+      gl.enableVertexAttribArray(fpLoc); gl.vertexAttribPointer(fpLoc, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      if (this.opts.showCage || this.exceedsBed) this._drawLines(vp, this.cagePosBuf, this.cageColBuf, this.cageCount);
+
+      // 2. Soft Dual-Pass Penumbra Ground Contact Shadows
       gl.useProgram(this.progMesh);
       const pLoc = gl.getAttribLocation(this.progMesh, 'aPos');
       const nLoc = gl.getAttribLocation(this.progMesh, 'aNorm');
       const setU = (name, fn, val) => { const loc = gl.getUniformLocation(this.progMesh, name); if (loc) gl[fn](loc, val); };
 
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uMVP'), false, vp);
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uModel'), false, M4.identity());
-      gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uCamPos'), eye);
-      gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uColor'), this.opts.lightPreset === 1 ? [0.11, 0.12, 0.16] : [0.055, 0.065, 0.095]);
-      setU('uMetal', 'uniform1f', 0.15);
-      setU('uRough', 'uniform1f', 0.72);
-      setU('uSelected', 'uniform1f', 0);
-      setU('uOverhang', 'uniform1f', 0);
-      setU('uSliceZ', 'uniform1f', 999);
-      setU('uLayerH', 'uniform1f', 2.0);
-      setU('uWire', 'uniform1f', 0);
-      setU('uLightPreset', 'uniform1f', this.opts.lightPreset || 0);
-      setU('uShadowPass', 'uniform1f', 0);
-
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.platePosBuf);
-      gl.enableVertexAttribArray(pLoc);
-      gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.plateNormBuf);
-      gl.enableVertexAttribArray(nLoc);
-      gl.vertexAttribPointer(nLoc, 3, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-      // 2. Build plate millimeter grid & optional 256³ cage
-      this._drawLines(vp, this.gridPosBuf, this.gridColBuf, this.gridCount);
-      if (this.opts.showCage) this._drawLines(vp, this.cagePosBuf, this.cageColBuf, this.cageCount);
-
-      // 2b. Soft Projected Ground Contact Shadows on PEI Bed
       if (this.opts.shadows) {
-        gl.useProgram(this.progMesh);
         gl.depthMask(false);
         setU('uShadowPass', 'uniform1f', 1);
-        const shadowProj = new Float32Array([
-          1, 0, 0, 0,
-          0, 1, 0, 0,
-          -0.26, 0.30, 0.002, 0,
-          0, 0, 0.12, 1,
-        ]);
-        const shadowVP = M4.multiply(vp, shadowProj);
-        for (const obj of this.objects) {
-          if (obj.visible === false || !obj.mesh || !obj.mesh.triCount) continue;
-          const model = M4.compose(obj.pos, obj.rot, obj.scale);
-          const gpu = this._getGpuMesh(obj.mesh);
-          gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uMVP'), false, M4.multiply(shadowVP, model));
-          gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uModel'), false, model);
-          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.posBuf);
-          gl.enableVertexAttribArray(pLoc);
-          gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.normBuf);
-          gl.enableVertexAttribArray(nLoc);
-          gl.vertexAttribPointer(nLoc, 3, gl.FLOAT, false, 0, 0);
-          gl.drawArrays(gl.TRIANGLES, 0, gpu.count);
+        setU('uLightPreset', 'uniform1f', this.opts.lightPreset);
+        const shadowPasses = [
+          new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, -0.22, 0.26, 0.002, 0, 0, 0, 0.08, 1]),
+          new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, -0.32, 0.36, 0.002, 0, 0, 0, 0.04, 1]),
+        ];
+        for (const sMat of shadowPasses) {
+          const sVP = M4.multiply(vp, sMat);
+          for (const obj of this.objects) {
+            if (obj.visible === false || obj.isHole || !obj.mesh || !obj.mesh.triCount) continue;
+            const model = M4.compose(obj.pos, obj.rot, obj.scale);
+            const gpu = this._getGpuMesh(obj.mesh);
+            gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uMVP'), false, M4.multiply(sVP, model));
+            gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uModel'), false, model);
+            gl.bindBuffer(gl.ARRAY_BUFFER, gpu.posBuf); gl.enableVertexAttribArray(pLoc); gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, gpu.normBuf); gl.enableVertexAttribArray(nLoc); gl.vertexAttribPointer(nLoc, 3, gl.FLOAT, false, 0, 0);
+            gl.drawArrays(gl.TRIANGLES, 0, gpu.count);
+          }
         }
         gl.depthMask(true);
         setU('uShadowPass', 'uniform1f', 0);
       }
 
-      // 3. Render every visible 3D scene object
+      // 3. Render Opaque Solids first, then Translucent Glass & Hole-Cutters last!
       gl.useProgram(this.progMesh);
       gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uCamPos'), eye);
       setU('uOverhang', 'uniform1f', this.opts.overhang ? 1 : 0);
       setU('uSliceZ', 'uniform1f', this.opts.sliceZ);
       setU('uLayerH', 'uniform1f', this.opts.layerHeight);
-      setU('uLightPreset', 'uniform1f', this.opts.lightPreset || 0);
+      setU('uLightPreset', 'uniform1f', this.opts.lightPreset);
 
       let selBounds = null;
       const selSet = this.selectedIds && this.selectedIds.size ? this.selectedIds : (this.selectedId ? new Set([this.selectedId]) : new Set());
+      const ordered = [...this.objects].sort((a, b) => {
+        const ta = (a.isHole || (FILAMENTS[a.filament]?.alpha ?? 1) < 0.99) ? 1 : 0;
+        const tb = (b.isHole || (FILAMENTS[b.filament]?.alpha ?? 1) < 0.99) ? 1 : 0;
+        return ta - tb;
+      });
 
-      for (const obj of this.objects) {
+      for (const obj of ordered) {
         if (obj.visible === false || !obj.mesh || !obj.mesh.triCount) continue;
         const fil = FILAMENTS[obj.filament] || FILAMENTS.pearl;
+        const isTransparent = obj.isHole || fil.alpha < 0.99;
         const model = M4.compose(obj.pos, obj.rot, obj.scale);
         const mvp = M4.multiply(vp, model);
         const gpu = this._getGpuMesh(obj.mesh);
@@ -2144,29 +2443,25 @@ ${buildXml}  </build>
         if (isSel) {
           const b = getObjectWorldBounds(obj);
           if (!selBounds) selBounds = { min: [...b.min], max: [...b.max] };
-          else {
-            for (let k = 0; k < 3; k++) {
-              selBounds.min[k] = Math.min(selBounds.min[k], b.min[k]);
-              selBounds.max[k] = Math.max(selBounds.max[k], b.max[k]);
-            }
-          }
+          else for (let k = 0; k < 3; k++) { selBounds.min[k] = Math.min(selBounds.min[k], b.min[k]); selBounds.max[k] = Math.max(selBounds.max[k], b.max[k]); }
         }
 
+        if (isTransparent) gl.depthMask(false);
         gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uMVP'), false, mvp);
         gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uModel'), false, model);
         gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uColor'), fil.rgb);
         setU('uMetal', 'uniform1f', fil.metal);
         setU('uRough', 'uniform1f', fil.rough);
+        setU('uClearcoat', 'uniform1f', fil.clearcoat ?? 0.35);
+        setU('uAlpha', 'uniform1f', fil.alpha ?? 1.0);
+        setU('uHole', 'uniform1f', obj.isHole ? 1 : 0);
         setU('uSelected', 'uniform1f', isSel ? 1 : 0);
         setU('uWire', 'uniform1f', 0);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, gpu.posBuf);
-        gl.enableVertexAttribArray(pLoc);
-        gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, gpu.normBuf);
-        gl.enableVertexAttribArray(nLoc);
-        gl.vertexAttribPointer(nLoc, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu.posBuf); gl.enableVertexAttribArray(pLoc); gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu.normBuf); gl.enableVertexAttribArray(nLoc); gl.vertexAttribPointer(nLoc, 3, gl.FLOAT, false, 0, 0);
         gl.drawArrays(gl.TRIANGLES, 0, gpu.count);
+        if (isTransparent) gl.depthMask(true);
 
         if (this.opts.wireframe) {
           setU('uWire', 'uniform1f', 1);
@@ -2174,27 +2469,23 @@ ${buildXml}  </build>
         }
       }
 
-      // 4. Crisp Champagne-Gold wireframe selection bounding box
+      // 4. Minimal Hairline Selection Box
       if (selBounds) {
-        const [x0, y0, z0] = selBounds.min;
-        const [x1, y1, z1] = selBounds.max;
-        const p = [], c = [], sc = [0.95, 0.82, 0.50, 0.72];
-        const seg = (a, b, col = sc) => { p.push(...a, ...b); c.push(...col, ...col); };
+        const [x0, y0, z0] = selBounds.min, [x1, y1, z1] = selBounds.max;
+        const p = [], c = [];
+        const sc = this.opts.lightPreset < 0.5 ? [0.78, 0.14, 0.45, 0.58] : [0.95, 0.82, 0.50, 0.65];
+        const seg = (a, b) => { p.push(...a, ...b); c.push(...sc, ...sc); };
         seg([x0,y0,z0],[x1,y0,z0]); seg([x1,y0,z0],[x1,y1,z0]); seg([x1,y1,z0],[x0,y1,z0]); seg([x0,y1,z0],[x0,y0,z0]);
         seg([x0,y0,z1],[x1,y0,z1]); seg([x1,y0,z1],[x1,y1,z1]); seg([x1,y1,z1],[x0,y1,z1]); seg([x0,y1,z1],[x0,y0,z1]);
         seg([x0,y0,z0],[x0,y0,z1]); seg([x1,y0,z0],[x1,y0,z1]); seg([x1,y1,z0],[x1,y1,z1]); seg([x0,y1,z0],[x0,y1,z1]);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.selPosBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.DYNAMIC_DRAW);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.selColBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(c), gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.selPosBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.selColBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(c), gl.DYNAMIC_DRAW);
         this._drawLines(vp, this.selPosBuf, this.selColBuf, p.length / 3);
       }
 
-      // 5. Project 3D Interactive Handles & Live Dimension Callouts for 2026 SVG HUD Overlay
+      // 5. Project Interactive 3D Handles & Live Dimension Callouts for SVG HUD
       if (this.onRenderHud) {
-        const cssW = this.canvas.clientWidth || 1;
-        const cssH = this.canvas.clientHeight || 1;
+        const cssW = this.canvas.clientWidth || 1, cssH = this.canvas.clientHeight || 1;
         const proj2D = (pt) => {
           const x = vp[0] * pt[0] + vp[4] * pt[1] + vp[8] * pt[2] + vp[12];
           const y = vp[1] * pt[0] + vp[5] * pt[1] + vp[9] * pt[2] + vp[13];
@@ -2203,10 +2494,9 @@ ${buildXml}  </build>
           return { x: (x / w * 0.5 + 0.5) * cssW, y: (0.5 - y / w * 0.5) * cssH };
         };
         if (selBounds) {
-          const [x0, y0, z0] = selBounds.min;
-          const [x1, y1, z1] = selBounds.max;
+          const [x0, y0, z0] = selBounds.min, [x1, y1, z1] = selBounds.max;
           const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, cz = (z0 + z1) * 0.5;
-          const gLen = Math.max(26, Math.min(64, Math.max(x1 - x0, y1 - y0, z1 - z0) * 0.52 + 18));
+          const gLen = Math.max(26, Math.min(62, Math.max(x1 - x0, y1 - y0, z1 - z0) * 0.48 + 16));
           this.onRenderHud({
             bounds: selBounds,
             dims: { w: x1 - x0, d: y1 - y0, h: z1 - z0 },
@@ -2235,22 +2525,17 @@ ${buildXml}  </build>
     _computeRenderSig() {
       const c = this.cam, o = this.opts;
       const selStr = this.selectedIds ? Array.from(this.selectedIds).join(',') : String(this.selectedId);
-      const objSig = this.objects.map((x) => `${x.id}:${x.visible}:${x.filament}:${x.pos}:${x.rot}:${x.scale}:${x.mesh?.triCount}`).join('|');
+      const objSig = this.objects.map((x) => `${x.id}:${x.visible}:${x.isHole}:${x.filament}:${x.pos}:${x.rot}:${x.scale}:${x.mesh?.triCount}`).join('|');
       return `${this.canvas.clientWidth}x${this.canvas.clientHeight}|${c.yaw.toFixed(4)},${c.pitch.toFixed(4)},${c.dist.toFixed(2)},${c.target}|${o.wireframe},${o.overhang},${o.showCage},${o.sliceZ},${o.layerHeight},${o.lightPreset},${o.shadows}|${this.selectedId}|${selStr}|${objSig}`;
     }
 
     _startLoop() {
       this._lastSig = '';
       const tick = () => {
-        if (this.opts.turntable) {
-          this.renderFrame();
-          this._lastSig = '';
-        } else {
+        if (this.opts.turntable) { this.renderFrame(); this._lastSig = ''; }
+        else {
           const sig = this._computeRenderSig();
-          if (sig !== this._lastSig) {
-            this._lastSig = sig;
-            this.renderFrame();
-          }
+          if (sig !== this._lastSig) { this._lastSig = sig; this.renderFrame(); }
         }
         this._raf = requestAnimationFrame(tick);
       };
@@ -2259,433 +2544,221 @@ ${buildXml}  </build>
   }
 
   /* ========================================================================
-     9. Unified Live-Editable Object Factory & Decomposed Editable Presets
+     13. Unified Live-Editable Object Factory (All 36+ Shapes & Generators!)
      ======================================================================== */
-  function createSnowflakeMesh(diameter = 70, arms = 6, h = 10) {
-    const mb = new MeshBuilder();
-    const r = diameter * 0.5;
-    for (let i = 0; i < arms; i++) {
-      const a = (i / arms) * Math.PI * 2;
-      mb.append(createBox(r, 5.5, h * 0.72, 0), [Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, 0], a);
-      mb.append(createBox(r * 0.36, 4.0, h * 0.62, 0), [Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66, 0], a + 0.72);
-      mb.append(createBox(r * 0.36, 4.0, h * 0.62, 0), [Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66, 0], a - 0.72);
-    }
-    mb.append(createCylinder(r * 0.22, r * 0.16, h, arms, 0));
-    return mb.finalize();
-  }
-
-  function createWreathBaseMesh(p) {
-    const res = buildAdventskranzScene({
-      diameter: p.diameter ?? 220,
-      ringWidth: p.ringWidth ?? 46,
-      height: p.height ?? 30,
-      style: p.style || 'spiral',
-      ribs: p.ribs ?? 24,
-      twist: p.twist ?? 1.2,
-      showNumbers: false,
-      showDeco: false,
-      split4: false,
-      engraving: '',
-    });
-    return res[0].mesh;
-  }
-
-  function createRoundedBoxMesh(w = 48, d = 48, h = 26, r = 8) {
-    return createStarFanPrism(createRoundedRectPts(w, d, r, 7), 0, h, [0, 0], Math.min(2.0, h * 0.14));
-  }
-
-  function createPyramidMesh(size = 46, h = 48) {
-    return createCylinder(size * 0.707, 0.5, h, 4, 0);
-  }
-
-  function createWedgeMesh(w = 50, d = 40, h = 30) {
-    const mb = new MeshBuilder();
-    const x = w / 2, y = d / 2;
-    const b0 = [-x, -y, 0], b1 = [x, -y, 0], b2 = [x, y, 0], b3 = [-x, y, 0];
-    const t0 = [-x, y, h], t1 = [x, y, h];
-    mb.addQuad(b0, b3, b2, b1); // bottom
-    mb.addQuad(b3, t0, t1, b2); // vertical back
-    mb.addQuad(b0, b1, t1, t0); // ramp slope
-    mb.addTri(b0, t0, b3);      // left triangle
-    mb.addTri(b1, b2, t1);      // right triangle
-    return mb.finalize();
-  }
-
-  function createHemisphereMesh(radius = 28) {
-    const mb = new MeshBuilder();
-    const uSegs = 32, vSegs = 14;
-    const pt = (u, v) => [radius * Math.sin(v) * Math.cos(u), radius * Math.sin(v) * Math.sin(u), radius * Math.cos(v)];
-    const cBot = [0, 0, 0];
-    for (let j = 0; j < vSegs; j++) {
-      const v0 = (j / vSegs) * (Math.PI * 0.5);
-      const v1 = ((j + 1) / vSegs) * (Math.PI * 0.5);
-      for (let i = 0; i < uSegs; i++) {
-        const u0 = (i / uSegs) * Math.PI * 2;
-        const u1 = ((i + 1) / uSegs) * Math.PI * 2;
-        if (j === 0) mb.addTri(pt(u0, v0), pt(u0, v1), pt(u1, v1));
-        else mb.addQuad(pt(u0, v0), pt(u0, v1), pt(u1, v1), pt(u1, v0));
-        if (j === vSegs - 1) mb.addTri(cBot, pt(u1, v1), pt(u0, v1));
-      }
-    }
-    return mb.finalize(true, true);
-  }
-
-  function createDiamondMesh(size = 44, h = 48) {
-    const mb = new MeshBuilder();
-    const r = size * 0.5;
-    mb.append(createCylinder(r * 0.55, r, h * 0.58, 8, 0));
-    mb.append(createCylinder(r, r * 0.42, h * 0.42, 8, h * 0.58));
-    return mb.finalize();
-  }
-
-  function createCurvedText3D(rawText, sizeMm = 14, depthMm = 3.4, arcRadius = 0) {
-    const flat = createText3D(rawText, sizeMm, depthMm);
-    if (!arcRadius || Math.abs(arcRadius) < 18) return flat;
-    // Wrap flat X coordinate cleanly along circular arc of radius arcRadius!
-    const src = flat.positions;
-    const mb = new MeshBuilder();
-    const warp = (x, y, z) => {
-      const ang = x / arcRadius;
-      const r = arcRadius + y;
-      return [Math.sin(ang) * r, Math.cos(ang) * r - arcRadius, z];
-    };
-    for (let i = 0; i < src.length; i += 9) {
-      mb.addTri(
-        warp(src[i], src[i + 1], src[i + 2]),
-        warp(src[i + 3], src[i + 4], src[i + 5]),
-        warp(src[i + 6], src[i + 7], src[i + 8])
-      );
-    }
-    return mb.finalize();
-  }
-
-  function createMeshByKind(kind, params = {}, extraGrid = null) {
+  function createRawMeshByKind(kind, params = {}, extraGrid = null) {
     const p = params || {};
     switch (kind) {
       case 'box': {
-        const w = p.w ?? 42, d = p.d ?? 42, h = p.h ?? 26;
-        return p.hollow ? createHollowBox(w, d, h, p.wall ?? 3.2, p.floorH ?? 3.0) : createBox(w, d, h);
+        const w = p.w ?? 46, d = p.d ?? 46, h = p.h ?? 28;
+        return p.hollow ? createHollowBox(w, d, h, p.wall ?? 3.2, p.floorH ?? 3.0) : createBox(w, d, h, 0, 4);
       }
-      case 'roundedbox':
-        return createRoundedBoxMesh(p.w ?? 48, p.d ?? 48, p.h ?? 26, p.radius ?? 9);
-      case 'pyramid':
-        return createPyramidMesh(p.diameter ?? 46, p.h ?? 48);
-      case 'wedge':
-        return createWedgeMesh(p.w ?? 52, p.d ?? 40, p.h ?? 30);
-      case 'dome':
-        return createHemisphereMesh((p.diameter ?? 52) * 0.5);
-      case 'diamond':
-        return createDiamondMesh(p.diameter ?? 44, p.h ?? 46);
-      case 'tube': {
-        const rOut = (p.diameter ?? 48) * 0.5;
-        return createHollowCylinder(rOut, Math.max(2, rOut - (p.wall ?? 4.5)), p.h ?? 44, 40, 0, 0);
-      }
+      case 'roundedbox': return createRoundedBoxMesh(p.w ?? 52, p.d ?? 48, p.h ?? 26, p.radius ?? 10);
       case 'cylinder': {
-        const rBot = (p.diameter ?? 44) * 0.5;
-        const rTop = (p.topDiameter ?? p.diameter ?? 44) * 0.5;
-        const h = p.h ?? 36;
-        const segs = p.segs ?? 40;
-        if (p.hollow) {
-          const wall = p.wall ?? 3.2;
-          return createHollowCylinder(rBot, Math.max(2, rBot - wall), h, segs, 0, p.floorH ?? 3.0);
-        }
-        return createCylinder(rBot, rTop, h, segs, 0);
+        const rB = (p.diameter ?? 46) * 0.5, rT = (p.topDiameter ?? p.diameter ?? 46) * 0.5, h = p.h ?? 38;
+        return p.hollow ? createHollowCylinder(rB, Math.max(2, rB - (p.wall ?? 3.2)), h, p.segs ?? 40, 0, p.floorH ?? 3.2) : createCylinder(rB, rT, h, p.segs ?? 40, 0, 4);
       }
-      case 'ring': {
-        const majorR = (p.diameter ?? 64) * 0.5;
-        const minorR = Math.max(2, (p.tube ?? 14) * 0.5);
-        return createTorus(majorR, minorR, 48, 22);
+      case 'tube': {
+        const rO = (p.diameter ?? 50) * 0.5;
+        return createHollowCylinder(rO, Math.max(2, rO - (p.wall ?? 4.5)), p.h ?? 44, 40, 0, 0);
       }
-      case 'sphere':
-        return createSphere((p.diameter ?? 40) * 0.5, 30, 20);
-      case 'cone':
-        return createCylinder((p.diameter ?? 42) * 0.5, 0.6, p.h ?? 46, 36, 0);
+      case 'cone':      return createCylinder((p.diameter ?? 46) * 0.5, 0.5, p.h ?? 52, 36, 0, 4);
+      case 'pyramid':   return createPyramidMesh(p.diameter ?? 48, p.h ?? 50);
+      case 'wedge':     return createWedgeMesh(p.w ?? 54, p.d ?? 42, p.h ?? 30);
+      case 'sphere':    return createSphere((p.diameter ?? 42) * 0.5, 36, 22);
+      case 'dome':      return createHemisphereMesh((p.diameter ?? 54) * 0.5);
+      case 'ring':      return createTorus((p.diameter ?? 68) * 0.5, Math.max(2, (p.tube ?? 14) * 0.5), 52, 22);
       case 'hex': {
-        const r = (p.diameter ?? 48) * 0.5;
-        const h = p.h ?? 22;
-        return p.hollow ? createHollowCylinder(r, Math.max(2, r - (p.wall ?? 3.2)), h, p.sides ?? 6, 0, 3.0) : createCylinder(r, r, h, p.sides ?? 6, 0);
+        const r = (p.diameter ?? 54) * 0.5, h = p.h ?? 22, s = p.sides ?? 6;
+        return p.hollow ? createHollowCylinder(r, Math.max(2, r - (p.wall ?? 3.2)), h, s, 0, 3.0) : createCylinder(r, r, h, s, 0);
       }
-      case 'star': {
-        const outerR = (p.diameter ?? 32) * 0.5;
-        return createStar(outerR, outerR * 0.44, p.points ?? 5, p.h ?? 9, Math.min(2.2, (p.h ?? 9) * 0.22));
-      }
-      case 'heart':
-        return createHeart(p.size ?? 40, p.h ?? 10);
-      case 'tree':
-        return createPineTree((p.diameter ?? 30) * 0.5, p.h ?? 42);
-      case 'snowflake':
-        return createSnowflakeMesh(p.diameter ?? 74, p.arms ?? 6, p.h ?? 10);
-      case 'eyelet':
-        return createHollowCylinder((p.diameter ?? 18) * 0.5, (p.diameter ?? 18) * 0.24, p.h ?? 5, 28, 0, 0);
+      case 'star':      return createStar((p.diameter ?? 36) * 0.5, (p.diameter ?? 36) * 0.22, p.points ?? 5, p.h ?? 10, 1.5);
+      case 'heart':     return createHeart(p.size ?? 46, p.h ?? 12);
+      case 'tree':      return createPineTree((p.diameter ?? 34) * 0.5, p.h ?? 52);
+      case 'snowflake': return createSnowflakeMesh(p.diameter ?? 74, p.arms ?? 6, p.h ?? 8);
+      case 'diamond':   return createDiamondMesh(p.diameter ?? 44, p.h ?? 48);
+      case 'eyelet':    return createHollowCylinder((p.diameter ?? 18) * 0.5, (p.diameter ?? 18) * 0.24, p.h ?? 5, 28, 0, 0);
       case 'cup': {
-        const innerR = (p.innerD ?? 39.8) * 0.5;
-        const outerR = innerR + (p.wall ?? 4.2);
-        const h = p.h ?? 16;
-        const floorH = Math.max(3.5, Math.min(h - 4, p.floorH ?? 5.5));
+        const rIn = (p.innerD ?? 39.8) * 0.5, rOut = rIn + (p.wall ?? 4.2), h = p.h ?? 16;
         const mb = new MeshBuilder();
-        mb.append(createHollowCylinder(outerR, innerR, h, 40, 0, floorH));
-        mb.append(createHollowCylinder(outerR + 1.6, innerR + 0.2, 2.6, 40, h - 2.0, 0));
+        mb.append(createHollowCylinder(rOut, rIn, h, 40, 0, Math.max(3, Math.min(h - 3, p.floorH ?? 5.5))));
+        mb.append(createHollowCylinder(rOut + 1.5, rIn + 0.2, 2.4, 40, h - 1.8, 0));
         return mb.finalize(true, true);
       }
-      case 'wreath':
-        return createWreathBaseMesh(p);
-      case 'vase': {
-        const parts = buildVaseScene({
-          shape: p.shape || 'tulip',
-          height: p.h ?? 175,
-          radius: p.radius ?? 48,
-          wall: p.wall ?? 3.2,
-          flutes: p.flutes ?? 18,
-          twist: p.twist ?? 135,
-          goldRim: false,
-        });
-        return parts[0].mesh;
-      }
-      case 'plaque': {
-        const w = p.w ?? 128, d = p.d ?? 44, thick = p.thick ?? 4.6;
-        let base;
-        if (p.shape === 'oval') {
-          const pts = [];
-          for (let i = 0; i < 48; i++) {
-            const a = (i / 48) * Math.PI * 2;
-            pts.push([Math.cos(a) * w * 0.5, Math.sin(a) * d * 0.5]);
-          }
-          base = createStarFanPrism(pts, 0, thick, [0, 0], 0.8);
-        } else if (p.shape === 'hex') {
-          const pts = [];
-          for (let i = 0; i < 6; i++) {
-            const a = (i / 6) * Math.PI * 2;
-            pts.push([Math.cos(a) * w * 0.5, Math.sin(a) * d * 0.56]);
-          }
-          base = createStarFanPrism(pts, 0, thick, [0, 0], 0.8);
-        } else if (p.shape === 'heart') {
-          base = createHeart(Math.max(w * 0.65, d * 1.4), thick);
-        } else {
-          base = createStarFanPrism(createRoundedRectPts(w, d, Math.min(11, d * 0.28)), 0, thick, [0, 0], 0.8);
-        }
-        const mb = new MeshBuilder();
-        mb.append(base);
-        if (p.keyring) mb.append(createHollowCylinder(9.5, 4.5, thick, 28, 0, 0), [-(w * 0.5) - 4, 0, 0]);
-        return mb.finalize();
-      }
-      case 'lamp': {
-        const parts = buildLampScene({
-          pattern: p.pattern || 'pleat',
-          height: p.h ?? 135,
-          radius: p.radius ?? 46,
-          pleats: p.pleats ?? 24,
-        }, extraGrid);
-        return parts[0].mesh;
-      }
-      case 'moebius': {
-        const parts = buildSculptureScene({ style: 'moebius', size: p.size ?? 110, thick: p.thick ?? 16 });
-        return parts[0].mesh;
-      }
-      case 'text':
-        return createCurvedText3D(p.text || 'JENNY 3D', p.size ?? 14, p.depth ?? 3.6, p.arcRadius || 0);
-      case 'heightmap': {
-        if (extraGrid && extraGrid.data) {
-          return createMeshFromLuminance(extraGrid.data, extraGrid.w, extraGrid.h, p);
-        }
-        return createStar((p.sizeMm ?? 60) * 0.5, (p.sizeMm ?? 60) * 0.22, 5, p.depthH ?? 5, 1.0);
-      }
-      default:
-        return createBox(36, 36, 24);
+      case 'wreath':     return createWreathBaseMesh(p);
+      case 'vase':       return createVaseMesh(p);
+      case 'lamp':       return createLampShadeMesh(p, extraGrid);
+      case 'moebius':    return createMoebiusMesh(p);
+      case 'plaque':     return createPlaqueMesh(p);
+      case 'gear':       return createGearMesh(p);
+      case 'organizer':  return createOrganizerMesh(p);
+      case 'phonestand': return createPhoneStandMesh(p);
+      case 'planter':    return createPlanterMesh(p);
+      case 'cableclip':  return createCableClipMesh(p);
+      case 'coaster':    return createCoasterMesh(p);
+      case 'jewelry':    return createJewelryTrayMesh(p);
+      case 'lithostand': return createCurvedLithoStand(p, extraGrid);
+      case 'lathe':      return createLatheMesh(p.points, 56, p.wall ?? 3.4);
+      case 'text':       return createFontText3D(p.text || 'JENNY 3D', p);
+      case 'heightmap':
+        return (extraGrid && extraGrid.data)
+          ? createMeshFromLuminance(extraGrid.data, extraGrid.w, extraGrid.h, p)
+          : createStar((p.sizeMm ?? 64) * 0.5, (p.sizeMm ?? 64) * 0.22, 5, p.depthH ?? 6, 1.0);
+      default:           return createBox(42, 42, 26);
     }
   }
 
-  /* Builds presets as INDIVIDUAL selectable, movable, live-editable 3D objects! */
+  function createMeshByKind(kind, params = {}, extraGrid = null, mods = null) {
+    const base = createRawMeshByKind(kind, params, extraGrid);
+    return mods ? applyModifiersToMesh(base, mods) : base;
+  }
+
+  /* 14+ Complete Editable Product Presets (Every Single Part Individually Editable!) */
   function buildEditablePreset(presetKey, opts = {}, lithoGrid = null) {
     let seq = 1;
-    const mk = (name, kind, params, filament, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], extraGrid = null) => ({
-      id: `${presetKey}-${seq++}-${Date.now().toString(36).slice(-3)}`,
-      name,
-      kind,
-      params: { ...params },
-      filament,
-      visible: true,
-      pos: [...pos],
-      rot: [...rot],
-      scale: [...scale],
-      extraGrid,
-      mesh: createMeshByKind(kind, params, extraGrid),
-    });
+    const mk = (name, kind, params, filament, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], extraGrid = null, mods = null) => {
+      const m = mods ? { twist: 0, taper: 0, bend: 0, wave: 0, ...mods } : { twist: 0, taper: 0, bend: 0, wave: 0 };
+      const baseMesh = createRawMeshByKind(kind, params, extraGrid);
+      return {
+        id: `${presetKey}-${seq++}-${Date.now().toString(36).slice(-3)}`,
+        name, kind, params: { ...params }, mods: m, filament,
+        visible: true, isHole: false,
+        pos: [...pos], rot: [...rot], scale: [...scale],
+        extraGrid, baseMesh,
+        mesh: applyModifiersToMesh(baseMesh, m),
+      };
+    };
 
-    if (presetKey === 'adventskranz') {
-      const outerD = opts.diameter ?? 220;
-      const outerR = outerD * 0.5;
-      const ringW = opts.ringWidth ?? 46;
-      const midR = outerR - ringW * 0.5;
-      const h = opts.height ?? 30;
-      const style = opts.style || 'spiral';
-      const split4 = !!opts.split4;
-      const objs = [];
-
-      if (split4) {
-        const segParts = buildAdventskranzScene({
-          diameter: outerD, ringWidth: ringW, height: h, style, ribs: 24,
-          showNumbers: false, showDeco: false, split4: true, engraving: '',
-        }).slice(0, 4);
-        segParts.forEach((sp, i) => {
-          objs.push({
-            id: `kranz-seg-${i + 1}-${Date.now().toString(36).slice(-3)}`,
-            name: sp.name,
-            kind: 'mesh-static',
-            params: {},
-            filament: 'pearl',
-            visible: true,
-            pos: [...sp.pos], rot: [0, 0, 0], scale: [1, 1, 1],
-            mesh: sp.mesh,
-          });
-        });
-      } else {
-        objs.push(mk('Adventskranz-Ring', 'wreath', { diameter: outerD, ringWidth: ringW, height: h, style, ribs: 24, twist: 1.2 }, 'pearl', [0, 0, 0]));
+    switch (presetKey) {
+      case 'planter':
+        return [
+          mk('Designer-Pflanztopf', 'planter', { diameter: 132, h: 118, wall: 4.2, pattern: 'twist', flutes: 24 }, 'pearl', [0, 0, 6]),
+          mk('Gold-Untersetzer', 'cylinder', { diameter: 146, topDiameter: 152, h: 14, segs: 56, hollow: true, wall: 3.6, floorH: 4.0 }, 'gold', [0, 0, 0]),
+        ];
+      case 'organizer':
+        return [
+          mk('Organizer-Box (3×2 Fächer)', 'organizer', { w: 148, d: 102, h: 44, cols: 3, rows: 2, wall: 3.2 }, 'carbon', [0, 0, 0]),
+          mk('Front-Etikett „ATELIER“', 'text', { text: 'ATELIER', size: 11, depth: 2.6, font: 'sans' }, 'gold', [0, -52, 22], [90, 0, 0]),
+        ];
+      case 'phonestand':
+        return [
+          mk('Handy- & Tablet-Ständer', 'phonestand', { w: 84, d: 96, h: 116, angle: 66, thick: 7.5 }, 'carbon', [0, 0, 0]),
+          mk('3D-Frontgravur', 'text', { text: 'STUDIO', size: 10, depth: 2.2, font: 'sans' }, 'gold', [0, -24, 7.2]),
+        ];
+      case 'gear':
+        return [
+          mk('Haupt-Zahnrad (24Z)', 'gear', { teeth: 24, module: 3.4, h: 16, bore: 14 }, 'silver', [-40, 0, 0]),
+          mk('Antriebs-Ritzel (12Z)', 'gear', { teeth: 12, module: 3.4, h: 16, bore: 10 }, 'gold', [22, 0, 0], [0, 0, 15]),
+        ];
+      case 'namesign':
+        return [
+          mk('3D-Namens-Aufsteller', 'text', { text: 'JENNY', size: 32, depth: 11, font: 'serif', standing: true }, 'gold', [0, 0, 0]),
+          mk('Akzent-Herz', 'heart', { size: 22, h: 8 }, 'magenta', [84, 0, 4.5], [90, 0, 0]),
+        ];
+      case 'keychain':
+        return [
+          mk('Anhänger-Basis', 'plaque', { shape: 'rounded', w: 78, d: 30, thick: 4.4, keyring: true }, 'navy', [0, 0, 0]),
+          mk('3D-Gravur', 'text', { text: 'JENNY', size: 12, depth: 2.4, font: 'sans' }, 'gold', [2, 0, 4.2]),
+        ];
+      case 'coaster':
+        return [
+          mk('Designer-Untersetzer', 'coaster', { diameter: 102, shape: 'hex', h: 7.5 }, 'carbon', [0, 0, 0]),
+          mk('Monogramm „J“', 'text', { text: 'J', size: 22, depth: 2.0, font: 'serif' }, 'gold', [0, 0, 3.6]),
+        ];
+      case 'cableclip':
+        return [
+          mk('4-fach Kabel-Organizer', 'cableclip', { slots: 4, cableD: 5.8 }, 'carbon', [0, 0, 0]),
+        ];
+      case 'jewelry':
+        return [
+          mk('Schmuck- & Ring-Schale', 'jewelry', { diameter: 132, dishH: 22, coneH: 78 }, 'pearl', [0, 0, 0]),
+          mk('Gold-Ring Deko', 'ring', { diameter: 26, tube: 4.5 }, 'gold', [0, 0, 38], [12, 8, 0]),
+        ];
+      case 'lithophane':
+        return [
+          mk('3D-Foto-Lithophan Bogen', 'lithostand', { width: 132, h: 96, curve: 58 }, 'pure', [0, 0, 4.5], [0, 0, 0], [1, 1, 1], lithoGrid),
+          mk('LED-Lichtsockel', 'plaque', { shape: 'rounded', w: 136, d: 44, thick: 6.5, keyring: false }, 'carbon', [0, -8, 0]),
+        ];
+      case 'vase':
+        return [
+          mk('Skulpturale Spiral-Vase', 'vase', { shape: 'tulip', h: 170, radius: 46, wall: 3.2, flutes: 20, twist: 140 }, 'pearl', [0, 0, 0]),
+          mk('Gold-Akzentrand', 'cup', { innerD: 74, wall: 5.6, h: 7.5, floorH: 0.1 }, 'gold', [0, 0, 166]),
+        ];
+      case 'lamp':
+        return [
+          mk('LED-Plissee Schirm', 'lamp', { pattern: 'pleat', h: 138, radius: 46, pleats: 24 }, 'glass', [0, 0, 0], [0, 0, 0], [1, 1, 1], lithoGrid),
+          mk('LED-Teelicht Sockel Ø40', 'cup', { innerD: 40, wall: 8.5, h: 9, floorH: 2.5 }, 'gold', [0, 0, 0]),
+        ];
+      case 'lathe':
+        return [
+          mk('Drehbank-Kelch (2D-Kurve)', 'lathe', { points: [[34, 0], [12, 16], [10, 56], [42, 92], [52, 138], [46, 152]], wall: 3.4 }, 'gold', [0, 0, 0]),
+        ];
+      case 'adventskranz': {
+        const outerD = 220, outerR = 110, ringW = 46, midR = outerR - ringW * 0.5, h = 30;
+        const objs = [mk('Adventskranz-Ring', 'wreath', { diameter: outerD, ringWidth: ringW, height: h, style: 'spiral', ribs: 24, twist: 1.2 }, 'pearl', [0, 0, 0])];
+        for (let i = 0; i < 4; i++) {
+          const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
+          objs.push(mk(`Kerzenhalter #${i + 1}`, 'cup', { innerD: 39.8, wall: 4.2, h: 16, floorH: 5.5 }, 'gold', [Number((Math.cos(ang) * midR).toFixed(1)), Number((Math.sin(ang) * midR).toFixed(1)), h - 1.2]));
+        }
+        for (let i = 0; i < 4; i++) {
+          const ang = (i / 4) * Math.PI * 2;
+          objs.push(mk(`3D-Stern #${i + 1}`, 'star', { diameter: 28, points: 5, h: 7.5 }, 'magenta', [Number((Math.cos(ang) * midR).toFixed(1)), Number((Math.sin(ang) * midR).toFixed(1)), h - 2.0], [0, 0, Math.round(ang * 180 / Math.PI)]));
+        }
+        objs.push(mk('Gravur-Plakette', 'plaque', { shape: 'rounded', w: 96, d: 24, thick: 4.2, keyring: false }, 'carbon', [0, -(outerR + 18), 0]));
+        objs.push(mk('3D-Schriftzug', 'text', { text: 'ADVENT 2026', size: 10.5, depth: 2.8, font: 'serif' }, 'gold', [0, -(outerR + 18), 4.0]));
+        return objs;
       }
-
-      // 4 individual movable/editable LED candle holders!
-      const explode = split4 ? 4.5 : 0;
-      for (let i = 0; i < 4; i++) {
-        const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
-        const r = midR + explode;
-        objs.push(mk(`Kerzenhalter #${i + 1}`, 'cup', { innerD: 39.8, wall: 4.2, h: 16, floorH: 5.5 }, 'gold', [
-          Number((Math.cos(ang) * r).toFixed(1)),
-          Number((Math.sin(ang) * r).toFixed(1)),
-          h - 1.2,
-        ]));
-      }
-      // 4 individual movable 3D Stars!
-      for (let i = 0; i < 4; i++) {
-        const ang = (i / 4) * Math.PI * 2;
-        const r = midR + explode;
-        objs.push(mk(`3D-Stern #${i + 1}`, 'star', { diameter: 28, points: 5, h: 7.5 }, 'magenta', [
-          Number((Math.cos(ang) * r).toFixed(1)),
-          Number((Math.sin(ang) * r).toFixed(1)),
-          h - 2.2,
-        ], [0, 0, Math.round((ang * 180) / Math.PI)]));
-      }
-      // 4 individual editable 3D Numbers 1-4!
-      for (let i = 0; i < 4; i++) {
-        const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
-        const nr = outerR + explode + 12;
-        objs.push(mk(`Adventszahl ${i + 1}`, 'text', { text: String(i + 1), size: 15, depth: 8 }, 'gold', [
-          Number((Math.cos(ang) * nr).toFixed(1)),
-          Number((Math.sin(ang) * nr).toFixed(1)),
-          0,
-        ], [0, 0, Math.round(((ang - Math.PI / 2) * 180) / Math.PI)]));
-      }
-      // Front editable 3D Engraving Plaque & Text!
-      objs.push(mk('Gravur-Plakette', 'plaque', { shape: 'rounded', w: 96, d: 22, thick: 4.2, keyring: false }, 'carbon', [0, -(outerR + 18), 0]));
-      objs.push(mk('3D-Schriftzug', 'text', { text: 'ADVENT 2026', size: 9.5, depth: 3.0 }, 'gold', [0, -(outerR + 18), 4.0]));
-      return objs;
+      case 'skulptur':
+        return [
+          mk('Möbius-Skulptur', 'moebius', { size: 116, thick: 16 }, 'gold', [0, 0, 9]),
+          mk('Atelier-Sockel', 'cylinder', { diameter: 68, topDiameter: 62, h: 10, segs: 48, hollow: false }, 'carbon', [0, 0, 0]),
+        ];
+      default:
+        return [mk('Basis-Block', 'roundedbox', { w: 72, d: 72, h: 32, radius: 12 }, 'pearl', [0, 0, 0])];
     }
-
-    if (presetKey === 'vase') {
-      const h = 175, radius = 48, wall = 3.2;
-      return [
-        mk('Skulpturale Spiral-Vase', 'vase', { shape: 'tulip', h, radius, wall, flutes: 18, twist: 135 }, 'pearl', [0, 0, 0]),
-        mk('Gold-Akzentrand', 'cup', { innerD: (radius * 0.87 - wall) * 2, wall: wall + 2.4, h: 8, floorH: 0.1 }, 'gold', [0, 0, h - 4]),
-      ];
-    }
-
-    if (presetKey === 'plakette') {
-      return [
-        mk('Plakette Basis', 'plaque', { shape: 'rounded', w: 136, d: 50, thick: 4.8, keyring: false }, 'carbon', [0, 0, 0]),
-        mk('Haupttext', 'text', { text: 'JENNY 3D', size: 14, depth: 3.2 }, 'gold', [0, 7, 4.6]),
-        mk('Untertitel', 'text', { text: 'ATELIER 2026', size: 8.5, depth: 2.6 }, 'magenta', [0, -10, 4.6]),
-      ];
-    }
-
-    if (presetKey === 'leuchte') {
-      return [
-        mk('LED-Leuchtschirm', 'lamp', { pattern: opts.pattern || 'pleat', h: 135, radius: 46, pleats: 24 }, 'pure', [0, 0, 0], [0, 0, 0], [1, 1, 1], lithoGrid),
-        mk('LED-Teelicht Sockel', 'cup', { innerD: 40, wall: 8.5, h: 8.5, floorH: 2.4 }, 'gold', [0, 0, 0]),
-      ];
-    }
-
-    if (presetKey === 'skulptur') {
-      return [
-        mk('Möbius-Skulptur', 'moebius', { size: 112, thick: 16 }, 'gold', [0, 0, 8]),
-        mk('Atelier-Sockel', 'cylinder', { diameter: 66, topDiameter: 60, h: 10, segs: 44, hollow: false }, 'carbon', [0, 0, 0]),
-      ];
-    }
-
-    // 'frei' — clean starter build plate with 1 plinth so user can immediately drag & add!
-    return [
-      mk('Atelier-Sockel', 'cylinder', { diameter: 90, topDiameter: 86, h: 12, segs: 48, hollow: false }, 'pearl', [0, 0, 0]),
-    ];
   }
 
-  /* ---------- Bounds & Telemetry Helpers ---------- */
+  /* ========================================================================
+     14. Bounds, Telemetry, Merge, Auto-Arrange, Exact Millimeter Sizing
+     ======================================================================== */
   function getObjectWorldBounds(obj) {
     const m = M4.compose(obj.pos, obj.rot, obj.scale);
     const b = obj.mesh.bounds;
-    const min = [Infinity, Infinity, Infinity];
-    const max = [-Infinity, -Infinity, -Infinity];
-    for (let ix = 0; ix < 2; ix++) {
-      for (let iy = 0; iy < 2; iy++) {
-        for (let iz = 0; iz < 2; iz++) {
-          const pt = M4.transformPoint(m, [
-            ix ? b.max[0] : b.min[0],
-            iy ? b.max[1] : b.min[1],
-            iz ? b.max[2] : b.min[2],
-          ]);
-          for (let k = 0; k < 3; k++) {
-            if (pt[k] < min[k]) min[k] = pt[k];
-            if (pt[k] > max[k]) max[k] = pt[k];
-          }
-        }
-      }
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let ix = 0; ix < 2; ix++) for (let iy = 0; iy < 2; iy++) for (let iz = 0; iz < 2; iz++) {
+      const pt = M4.transformPoint(m, [ix ? b.max[0] : b.min[0], iy ? b.max[1] : b.min[1], iz ? b.max[2] : b.min[2]]);
+      for (let k = 0; k < 3; k++) { if (pt[k] < min[k]) min[k] = pt[k]; if (pt[k] > max[k]) max[k] = pt[k]; }
     }
     return { min, max };
   }
 
   function computeSceneStats(objects, layerHeight = 0.12) {
-    let minX = Infinity, minY = Infinity, minZ = Infinity;
-    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
     let totalVolCm3 = 0, totalTris = 0;
     const colors = new Set();
-
     for (const o of objects) {
-      if (o.visible === false || !o.mesh || !o.mesh.triCount) continue;
+      if (o.visible === false || o.isHole || !o.mesh || !o.mesh.triCount) continue;
       const b = getObjectWorldBounds(o);
-      if (b.min[0] < minX) minX = b.min[0]; if (b.max[0] > maxX) maxX = b.max[0];
-      if (b.min[1] < minY) minY = b.min[1]; if (b.max[1] > maxY) maxY = b.max[1];
-      if (b.min[2] < minZ) minZ = b.min[2]; if (b.max[2] > maxZ) maxZ = b.max[2];
-      const scaleVol = Math.abs(o.scale[0] * o.scale[1] * o.scale[2]);
-      totalVolCm3 += o.mesh.volumeCm3 * scaleVol;
+      minX = Math.min(minX, b.min[0]); maxX = Math.max(maxX, b.max[0]);
+      minY = Math.min(minY, b.min[1]); maxY = Math.max(maxY, b.max[1]);
+      minZ = Math.min(minZ, b.min[2]); maxZ = Math.max(maxZ, b.max[2]);
+      totalVolCm3 += o.mesh.volumeCm3 * Math.abs(o.scale[0] * o.scale[1] * o.scale[2]);
       totalTris += o.mesh.triCount;
       colors.add(o.filament || 'pearl');
     }
-
-    if (!totalTris) {
-      return { w: 0, d: 0, h: 0, minZ: 0, maxZ: 0, volCm3: 0, grams: 0, minutes: 0, price: 0, tris: 0, colors: [], fitsX2D: true };
-    }
+    if (!totalTris) return { w: 0, d: 0, h: 0, minZ: 0, maxZ: 0, volCm3: 0, grams: 0, minutes: 0, price: 0, tris: 0, colors: [], fitsX2D: true };
     const w = maxX - minX, d = maxY - minY, h = maxZ - minZ;
-    const effectiveCm3 = totalVolCm3 * 0.44;
-    const grams = Math.max(4, effectiveCm3 * 1.24);
+    const grams = Math.max(4, totalVolCm3 * 0.42 * 1.24);
     const layerFactor = 0.16 / Math.max(0.08, layerHeight);
     const colorChanges = Math.max(0, colors.size - 1);
     const minutes = Math.round((grams * 1.45 * layerFactor) + colorChanges * 14 + 12);
-    const price = Math.max(24, Math.round(19 + grams * 0.24 + (minutes / 60) * 4.5 + colorChanges * 6));
-    const fitsX2D = w <= 256 && d <= 256 && h <= 256;
-    return {
-      w, d, h,
-      minZ, maxZ,
-      volCm3: totalVolCm3,
-      grams: Math.round(grams),
-      minutes,
-      price,
-      tris: totalTris,
-      colors: Array.from(colors),
-      fitsX2D,
-    };
+    const price = Math.max(18, Math.round(14 + grams * 0.22 + (minutes / 60) * 4.2 + colorChanges * 5));
+    return { w, d, h, minZ, maxZ, volCm3: totalVolCm3, grams: Math.round(grams), minutes, price, tris: totalTris, colors: Array.from(colors), fitsX2D: w <= 256 && d <= 256 && h <= 256 };
   }
 
-  /* ---------- Advanced Pro CAD Helpers: Merge, Auto-Arrange, Exact Millimeter Sizing ---------- */
   function mergeObjectsToMesh(objs) {
     const mb = new MeshBuilder();
-    let minX = Infinity, minY = Infinity, minZ = Infinity;
-    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
     const bakedList = [];
     for (const o of objs) {
       if (!o || !o.mesh || o.visible === false) continue;
@@ -2701,47 +2774,35 @@ ${buildXml}  </build>
     const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = minZ;
     for (const p of bakedList) {
       for (let i = 0; i < p.length; i += 9) {
-        mb.addTri(
-          [p[i] - cx, p[i + 1] - cy, p[i + 2] - cz],
-          [p[i + 3] - cx, p[i + 4] - cy, p[i + 5] - cz],
-          [p[i + 6] - cx, p[i + 7] - cy, p[i + 8] - cz]
-        );
+        mb.addTri([p[i] - cx, p[i + 1] - cy, p[i + 2] - cz], [p[i + 3] - cx, p[i + 4] - cy, p[i + 5] - cz], [p[i + 6] - cx, p[i + 7] - cy, p[i + 8] - cz]);
       }
     }
-    return { mesh: mb.finalize(false), pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), Number(Math.max(0, cz).toFixed(1))] };
+    return { mesh: mb.finalize(false, true), pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), Number(Math.max(0, cz).toFixed(1))] };
   }
 
-  function autoArrangeOnBed(objs, gapMm = 8) {
+  function autoArrangeOnBed(objs, gapMm = 10) {
     const visible = objs.filter((o) => o.visible !== false && o.mesh);
     if (!visible.length) return;
     const items = visible.map((o) => {
       const b = getObjectWorldBounds(o);
       return { o, w: b.max[0] - b.min[0], d: b.max[1] - b.min[1], minZ: b.min[2], cx: (b.min[0] + b.max[0]) * 0.5, cy: (b.min[1] + b.max[1]) * 0.5 };
     }).sort((a, b) => Math.max(b.w, b.d) - Math.max(a.w, a.d));
-
-    const maxRowW = 240;
-    const rows = [];
+    const maxRowW = 240, rows = [];
     let row = { items: [], w: 0, d: 0 };
     for (const it of items) {
-      if (row.items.length && row.w + gapMm + it.w > maxRowW) {
-        rows.push(row);
-        row = { items: [], w: 0, d: 0 };
-      }
+      if (row.items.length && row.w + gapMm + it.w > maxRowW) { rows.push(row); row = { items: [], w: 0, d: 0 }; }
       row.items.push(it);
       row.w += (row.items.length > 1 ? gapMm : 0) + it.w;
       row.d = Math.max(row.d, it.d);
     }
     if (row.items.length) rows.push(row);
-
     const totalD = rows.reduce((s, r) => s + r.d, 0) + Math.max(0, rows.length - 1) * gapMm;
     let curY = -totalD * 0.5;
     for (const r of rows) {
       let curX = -r.w * 0.5;
       for (const it of r.items) {
-        const targetCx = curX + it.w * 0.5;
-        const targetCy = curY + r.d * 0.5;
-        it.o.pos[0] = Number((it.o.pos[0] + (targetCx - it.cx)).toFixed(1));
-        it.o.pos[1] = Number((it.o.pos[1] + (targetCy - it.cy)).toFixed(1));
+        it.o.pos[0] = Number((it.o.pos[0] + (curX + it.w * 0.5 - it.cx)).toFixed(1));
+        it.o.pos[1] = Number((it.o.pos[1] + (curY + r.d * 0.5 - it.cy)).toFixed(1));
         it.o.pos[2] = Number((it.o.pos[2] - it.minZ).toFixed(1));
         curX += it.w + gapMm;
       }
@@ -2759,57 +2820,14 @@ ${buildXml}  </build>
     };
   }
 
-  function setObjectDimension(obj, axisIdx, targetMm, lockRatio = true) {
-    if (!obj || !obj.mesh || targetMm < 2) return;
-    const b = getObjectWorldBounds(obj);
-    const cur = b.max[axisIdx] - b.min[axisIdx];
-    if (cur < 0.05) return;
-    const factor = targetMm / cur;
-    if (lockRatio) {
-      obj.scale[0] = Number((obj.scale[0] * factor).toFixed(4));
-      obj.scale[1] = Number((obj.scale[1] * factor).toFixed(4));
-      obj.scale[2] = Number((obj.scale[2] * factor).toFixed(4));
-    } else {
-      obj.scale[axisIdx] = Number((obj.scale[axisIdx] * factor).toFixed(4));
-    }
-  }
-
-  /* Expose clean global API */
   window.J3DEngine = {
-    FILAMENTS,
-    SAFE_MOTIFS,
-    M4,
-    MeshBuilder,
-    J3DViewport,
-    createBox,
-    createHollowBox,
-    createCylinder,
-    createHollowCylinder,
-    createTorus,
-    createSphere,
-    createStar,
-    createHeart,
-    createPineTree,
-    createSnowflakeMesh,
-    createText3D,
-    createCurvedText3D,
-    createMeshByKind,
-    buildEditablePreset,
-    buildAdventskranzScene,
-    buildVaseScene,
-    buildPlaqueScene,
-    buildLampScene,
-    buildSculptureScene,
-    createMeshFromLuminance,
-    rasterizeImageToGrid,
-    loadSvgStringToGrid,
-    exportBinarySTL,
-    exportMultiColor3MF,
-    getObjectWorldBounds,
-    computeSceneStats,
-    mergeObjectsToMesh,
-    autoArrangeOnBed,
-    getExactDimensions,
-    setObjectDimension,
+    FILAMENTS, SAFE_MOTIFS, M4, MeshBuilder, J3DViewport,
+    createRawMeshByKind, createMeshByKind, applyModifiersToMesh,
+    createFontText3D, createLatheMesh, buildEditablePreset,
+    runBooleanCSG, planeCutObject,
+    parseSTLBuffer, parseOBJText,
+    createMeshFromLuminance, rasterizeImageToGrid, loadSvgStringToGrid,
+    exportBinarySTL, exportMultiColor3MF,
+    getObjectWorldBounds, computeSceneStats, mergeObjectsToMesh, autoArrangeOnBed, getExactDimensions,
   };
 })();

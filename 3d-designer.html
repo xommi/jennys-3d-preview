@@ -1,725 +1,705 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J3D Studio — 3D-Druck-Designer | Jenny's 3D Druckparadies</title>
-  <meta name="description" content="Modernes 3D-CAD-Atelier direkt im Browser: Formen & Adventskränze gestalten, exakt in Millimetern skalieren, Freihand-Skizzen & Grafiken in 3D verwandeln und als STL oder Mehrfarb-3MF für den Bambu Lab X2D exportieren." />
+  <title>J3D Studio 2026 — 3D-Produkt- &amp; CAD-Designer | Jenny's 3D Druckparadies</title>
+  <meta name="description" content="Modernes 2026 3D-Design-Studio im Browser: 14+ Produkt-Generatoren, echte 3D-Boolesche Schnitte, 2D-Drehbank, 3D-Typografie in 5 Schriftarten, Live-Modifikatoren, STL/OBJ-Import & Mehrfarb-3MF für den Bambu Lab X2D." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles/studio-designer.css" />
 </head>
 <body>
 
-  <!-- Full-Bleed 2026 Spatial WebGL2 Viewport + Interactive 3D SVG Handle HUD -->
-  <main class="j3d-stage" id="j3d-stage" data-light-preset="0">
-    <canvas id="j3d-canvas" data-tool="move" aria-label="Interaktiver 3D-Druck-Viewport"></canvas>
+  <!-- Full-Bleed Cinema PBR WebGL2 Viewport + Interactive SVG 3D Handles -->
+  <main class="stage" id="j3d-stage" data-stage-mood="0">
+    <canvas id="j3d-canvas" data-tool="move" aria-label="Interaktiver 3D-Design-Viewport"></canvas>
     <svg id="j3d-hud" class="j3d-hud" aria-hidden="true"></svg>
   </main>
 
-  <!-- Floating Crystal Liquid-Glass Top Command Bar -->
-  <header class="j3d-topbar j3d-glass" role="banner">
-    <div class="j3d-tb-left">
-      <button type="button" class="j3d-btn j3d-btn--icon" id="btn-toggle-left" title="Linkes Panel ein-/ausblenden" aria-label="Linkes Panel umschalten">
-        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
-      </button>
-      <a class="j3d-brand-back" href="./index.html" title="Zurück zu Jenny's 3D Druckparadies">
+  <!-- Floating Spatial Top Header -->
+  <header class="topbar glass" role="banner">
+    <div class="tb-group">
+      <a class="back-link" href="./index.html" title="Zurück zur Website">
         <svg class="ico ico--xs" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-        <span>Website</span>
+        <span>Shop</span>
       </a>
-      <div class="j3d-wordmark">
+      <div class="brand">
         <strong>J3D</strong>
-        <span>Studio</span>
+        <span>2026</span>
       </div>
-      <input type="text" id="j3d-proj-title" class="j3d-proj-input" value="Adventskranz Atelier" aria-label="Projektname" />
+      <input type="text" id="proj-title" class="proj-name" value="Designer-Pflanztopf" aria-label="Projektname" />
     </div>
 
-    <div class="j3d-tb-center">
-      <button type="button" class="j3d-cmd-pill" id="btn-open-cmd" title="Schnellbefehle suchen (Strg+K)">
+    <div class="tb-group">
+      <button type="button" class="cmd-trigger" id="btn-open-cmd" title="Alle Produkte, Formen &amp; CAD-Befehle (Strg+K)">
         <svg class="ico ico--sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
-        <span class="j3d-cmd-lbl">Aktionen &amp; Formen suchen…</span>
-        <kbd class="j3d-kbd">Strg K</kbd>
+        <span class="cmd-lbl">Alles durchsuchen…</span>
+        <kbd class="kbd">Strg K</kbd>
       </button>
-      <div class="j3d-seg" role="group" aria-label="Arbeitsmodus">
-        <button type="button" class="j3d-seg-btn is-active" id="btn-mode-customer" data-mode="customer">Kunden</button>
-        <button type="button" class="j3d-seg-btn" id="btn-mode-pro" data-mode="pro">Profi-CAD</button>
+      <div class="seg" role="group" aria-label="Studio-Look">
+        <button type="button" class="seg-btn is-active" id="btn-theme-light" data-theme-set="light">Hell</button>
+        <button type="button" class="seg-btn" id="btn-theme-dark" data-theme-set="dark">Dunkel</button>
       </div>
     </div>
 
-    <div class="j3d-tb-right">
-      <button type="button" class="j3d-btn j3d-btn--icon" id="btn-undo" title="Rückgängig (Strg+Z)" disabled>
-        <svg class="ico" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+    <div class="tb-group">
+      <button type="button" class="btn btn--icon" id="btn-undo" title="Rückgängig (Strg+Z)" disabled>
+        <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
       </button>
-      <button type="button" class="j3d-btn j3d-btn--icon" id="btn-redo" title="Wiederholen (Strg+Y)" disabled>
-        <svg class="ico" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+      <button type="button" class="btn btn--icon" id="btn-redo" title="Wiederholen (Strg+Y)" disabled>
+        <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
       </button>
-      <span class="j3d-sep"></span>
-      <button type="button" class="j3d-btn j3d-btn--icon" id="btn-save-proj" title="Projekt speichern (.j3d.json)">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-      </button>
-      <label class="j3d-btn j3d-btn--icon" title="Projekt öffnen (.j3d.json)">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-        <input type="file" id="input-load-proj" accept=".json,.j3d,.j3d.json" hidden />
+      <span class="sep"></span>
+      <label class="btn" title="Eigenes 3D-Modell importieren (.STL, .OBJ oder .j3d.json)">
+        <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Import</span>
+        <input type="file" id="input-import-3d" accept=".stl,.obj,.json,.j3d" hidden />
       </label>
-      <span class="j3d-sep"></span>
-      <button type="button" class="j3d-btn" id="btn-dl-stl" title="Druckfertige Binär-STL herunterladen">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>.STL</span>
-      </button>
-      <button type="button" class="j3d-btn j3d-btn--gold" id="btn-dl-3mf" title="Mehrfarb-3MF für Bambu Studio / X2D">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        <span>.3MF</span>
-      </button>
-      <button type="button" class="j3d-btn j3d-btn--primary" id="btn-open-inquiry">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        <span>Anfragen</span>
-      </button>
-      <button type="button" class="j3d-btn j3d-btn--gold j3d-pro-only" id="btn-open-queue" title="Jenny's Bambu Lab X2D Druck-Warteschlange">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        <span>X2D (<span id="queue-badge">0</span>)</span>
-      </button>
-      <button type="button" class="j3d-btn j3d-btn--icon" id="btn-toggle-right" title="Inspektor ein-/ausblenden" aria-label="Inspektor umschalten">
-        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+      <button type="button" class="btn" id="btn-dl-stl" title="Druckfertige Binär-STL exportieren">.STL</button>
+      <button type="button" class="btn btn--gold" id="btn-dl-3mf" title="Mehrfarb-3MF für Bambu Lab X2D">.3MF</button>
+      <button type="button" class="btn btn--primary" id="btn-open-inquiry">Anfragen</button>
+      <button type="button" class="btn btn--sm" id="btn-open-queue" title="Jenny's Bambu Lab X2D Druck-Warteschlange">X2D (<span id="queue-badge">1</span>)</button>
+      <button type="button" class="btn btn--icon" id="btn-toggle-right" title="Inspektor ein-/ausblenden" aria-label="Inspektor umschalten">
+        <svg class="ico ico--sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
       </button>
     </div>
   </header>
 
-  <!-- Floating Top-Center Viewport HUD Pill -->
-  <div class="j3d-vp-top-pill j3d-glass" role="toolbar" aria-label="Ansicht und Studio-Licht">
-    <button type="button" class="j3d-vp-btn" data-cam="iso">Iso</button>
-    <button type="button" class="j3d-vp-btn" data-cam="front">Vorne</button>
-    <button type="button" class="j3d-vp-btn" data-cam="top">Oben</button>
-    <button type="button" class="j3d-vp-btn" data-cam="side">Seite</button>
-    <span class="j3d-sep"></span>
-    <button type="button" class="j3d-vp-btn is-active" id="btn-vp-dims" title="Live Millimeter-Maße &amp; 3D-Griffe anzeigen">
-      <svg class="ico ico--xs" viewBox="0 0 24 24"><path d="M21 8H3"/><path d="M21 16H3"/><path d="M7 8v3"/><path d="M12 8v5"/><path d="M17 8v3"/></svg>
-      <span>Maße</span>
+  <!-- Floating Left 54px Spatial Icon Rail -->
+  <nav class="rail glass" aria-label="Studio-Werkzeuge">
+    <button type="button" class="rail-btn is-active" data-rail="studio" title="14+ 3D-Produkt-Generatoren">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span>Studio</span>
     </button>
-    <button type="button" class="j3d-vp-btn" id="btn-vp-overhang" title="Überhang-Analyse (>45° rot markieren)">Überhang</button>
-    <button type="button" class="j3d-vp-btn" id="btn-vp-wire" title="Drahtgitter-Netz anzeigen">Gitter</button>
-    <button type="button" class="j3d-vp-btn is-active" id="btn-vp-shadows" title="Boden-Kontaktschatten">Schatten</button>
-    <button type="button" class="j3d-vp-btn" id="btn-vp-turntable" title="360° Drehteller">360°</button>
-    <span class="j3d-sep"></span>
-    <button type="button" class="j3d-vp-btn" id="btn-vp-light" title="Studio-Lichtstimmung wechseln">
-      <svg class="ico ico--xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
-      <span id="vp-light-lbl">Atelier</span>
+    <button type="button" class="rail-btn" data-rail="shapes" title="24+ Freie 3D-Formen &amp; Loch-Körper">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="12" x2="12" y2="22"/></svg>
+      <span>Formen</span>
     </button>
-    <button type="button" class="j3d-vp-btn is-active" id="btn-vp-snap" title="Raster-Fang wechseln (5mm / 1mm / Aus)">Raster 5mm</button>
-  </div>
+    <button type="button" class="rail-btn" data-rail="text" title="Echte 3D-Typografie in 5 Schriftarten">
+      <svg class="ico" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+      <span>Text</span>
+    </button>
+    <button type="button" class="rail-btn" data-rail="create2d" title="2D-Drehbank, Freihand-Skizze, Motive &amp; Foto-3D">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+      <span>2D→3D</span>
+    </button>
+    <button type="button" class="rail-btn" data-rail="cad" title="Boolean-Schnitt (Loch), Zerschneiden &amp; Muster">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/></svg>
+      <span>CAD</span>
+    </button>
+    <button type="button" class="rail-btn" data-rail="parts" title="Teile, Mehrfachauswahl &amp; Dateien">
+      <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+      <span>Teile</span>
+    </button>
+    <button type="button" class="rail-btn" data-rail="x2d" title="Bambu Lab X2D Druck-Check &amp; Licht">
+      <svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span>X2D</span>
+    </button>
+  </nav>
 
-  <!-- Left Floating Spatial Crystal Drawer -->
-  <aside class="j3d-drawer j3d-drawer--left j3d-glass" id="j3d-left-drawer" aria-label="Werkzeuge und Bibliothek">
-    <nav class="j3d-dock-tabs" role="tablist">
-      <button type="button" class="j3d-tab is-active" data-tab="build" role="tab" aria-selected="true">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="12" x2="12" y2="22"/></svg>
-        <span>Bauen</span>
+  <!-- Floating Slide-Out Workspace Popover -->
+  <aside class="left-panel glass" id="left-panel" aria-label="Workspace-Inhalt">
+    <div class="panel-head">
+      <div>
+        <h2 id="left-panel-title">Produkt-Studio</h2>
+        <small id="left-panel-sub">15 verschiedene 3D-Generatoren</small>
+      </div>
+      <button type="button" class="btn btn--icon btn--sm" id="btn-close-left" title="Panel einklappen" aria-label="Panel schließen">
+        <svg class="ico ico--xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-      <button type="button" class="j3d-tab" data-tab="presets" role="tab" aria-selected="false">
-        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        <span>Vorlagen</span>
-      </button>
-      <button type="button" class="j3d-tab" data-tab="sketch" role="tab" aria-selected="false">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
-        <span>Skizze</span>
-      </button>
-      <button type="button" class="j3d-tab" data-tab="parts" role="tab" aria-selected="false">
-        <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
-        <span>Teile</span>
-      </button>
-      <button type="button" class="j3d-tab" data-tab="x2d" role="tab" aria-selected="false">
-        <svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        <span>X2D</span>
-      </button>
-    </nav>
+    </div>
 
-    <div class="j3d-drawer-scroll">
-      <!-- TAB 1: BAUEN (24 Formen + Gerader & Gebogener 3D-Text) -->
-      <section class="j3d-pane is-active" id="pane-build">
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Grundkörper</span>
-            <span class="j3d-card-meta">12 Formen</span>
-          </div>
-          <div class="j3d-shape-grid">
-            <button type="button" class="j3d-shape-btn" data-add-shape="box">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-              <span>Quader</span>
+    <div class="panel-scroll">
+      <!-- PANE 1: 15+ DIVERSE REAL-WORLD PRODUCT GENERATORS -->
+      <section class="pane is-active" id="pane-studio">
+        <div>
+          <div class="section-lbl"><span>Alltag, Technik &amp; Werkstatt</span><span>5 Typen</span></div>
+          <div class="gallery-grid">
+            <button type="button" class="prod-card" data-preset="organizer">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg></div>
+              <strong>Organizer-Box</strong>
+              <span>Fächer-Raster &amp; Maße frei</span>
             </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="roundedbox">
-              <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/></svg>
-              <span>Soft-Block</span>
+            <button type="button" class="prod-card" data-preset="phonestand">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div>
+              <strong>Handy-Ständer</strong>
+              <span>Winkel &amp; Kabel-Schlitz</span>
             </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="cylinder">
-              <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/></svg>
-              <span>Zylinder</span>
+            <button type="button" class="prod-card" data-preset="gear">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div>
+              <strong>Zahnrad-Set</strong>
+              <span>Zähne, Modul &amp; Bohrung</span>
             </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="hollow-cyl">
-              <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><ellipse cx="12" cy="6" rx="3.8" ry="1.5"/><path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/></svg>
-              <span>Hohl-Topf</span>
+            <button type="button" class="prod-card" data-preset="cableclip">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M4 18h16"/><path d="M6 18V8a2 2 0 0 1 4 0v10"/><path d="M14 18V8a2 2 0 0 1 4 0v10"/></svg></div>
+              <strong>Kabel-Organizer</strong>
+              <span>2–7 Slots, Ø exakt</span>
             </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="tube">
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/></svg>
-              <span>Rohr</span>
+            <button type="button" class="prod-card" data-preset="coaster">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><circle cx="12" cy="12" r="4"/></svg></div>
+              <strong>Untersetzer</strong>
+              <span>Hex/Rund + Monogramm</span>
             </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="cone">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 3L4 19c0 1.5 3.6 2.5 8 2.5s8-1 8-2.5L12 3z"/></svg>
-              <span>Kegel</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="pyramid">
-              <svg class="ico" viewBox="0 0 24 24"><polygon points="12 3 3 18 12 21 21 18"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
-              <span>Pyramide</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="wedge">
-              <svg class="ico" viewBox="0 0 24 24"><polygon points="4 19 20 19 20 6"/><line x1="4" y1="19" x2="12" y2="12"/></svg>
-              <span>Keil</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="sphere">
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.2"/></svg>
-              <span>Kugel</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="dome">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0z"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
-              <span>Kuppel</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="ring">
-              <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/><ellipse cx="12" cy="12" rx="4.5" ry="2.4"/></svg>
-              <span>Ring</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="hex">
-              <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2.5 20 7 20 17 12 21.5 4 17 4 7"/></svg>
-              <span>Sechseck</span>
+            <button type="button" class="prod-card" data-preset="frei">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+              <strong>Frei Starten</strong>
+              <span>Eigene Konstruktion</span>
             </button>
           </div>
         </div>
 
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Atelier &amp; Advent</span>
-            <span class="j3d-card-meta">12 Teile</span>
-          </div>
-          <div class="j3d-shape-grid">
-            <button type="button" class="j3d-shape-btn" data-add-shape="wreath">
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2"/></svg>
-              <span>Kranz-Ring</span>
+        <div>
+          <div class="section-lbl"><span>Personalisiert &amp; Geschenke</span><span>4 Typen</span></div>
+          <div class="gallery-grid">
+            <button type="button" class="prod-card" data-preset="namesign">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="12" y1="4" x2="12" y2="18"/><line x1="5" y1="20" x2="19" y2="20"/></svg></div>
+              <strong>Namens-Aufsteller</strong>
+              <span>Stehende 3D-Typografie</span>
             </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="cup-led">
-              <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="6" ry="2.4"/><path d="M6 8v9c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V8"/><path d="M12 4.5v-2"/></svg>
-              <span>LED Ø39,5</span>
+            <button type="button" class="prod-card" data-preset="keychain">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="8" cy="12" r="1.5"/></svg></div>
+              <strong>Schlüsselanhänger</strong>
+              <span>Öse + 2-Farb-Gravur</span>
             </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="cup-stumpe">
-              <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7.5" ry="2.6"/><path d="M4.5 7v10c0 1.5 3.3 2.7 7.5 2.7s7.5-1.2 7.5-2.7V7"/></svg>
-              <span>Stumpe Ø52</span>
+            <button type="button" class="prod-card" data-preset="lithophane">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20"/></svg></div>
+              <strong>Foto-Lithophan</strong>
+              <span>Gebogener Leucht-Bogen</span>
             </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="cup-stab">
-              <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="4" ry="1.8"/><path d="M8 6v13c0 1 1.8 1.8 4 1.8s4-.8 4-1.8V6"/></svg>
-              <span>Stab Ø22</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="star">
-              <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.6 12 17.3 6.1 20.6 7.4 14 2.5 9.4 9.1 8.6"/></svg>
-              <span>3D-Stern</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="tree">
-              <svg class="ico" viewBox="0 0 24 24"><polygon points="12 3 6 11 9 11 5 17 19 17 15 11 18 11"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              <span>Tanne</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="snowflake">
-              <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="3.8" y1="7.2" x2="20.2" y2="16.8"/><line x1="20.2" y1="7.2" x2="3.8" y2="16.8"/></svg>
-              <span>Flocke</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="heart">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20.5S4 15.2 4 9.2A4.5 4.5 0 0 1 12 6.4a4.5 4.5 0 0 1 8 2.8c0 6-8 11.3-8 11.3z"/></svg>
-              <span>3D-Herz</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="diamond">
-              <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2.5 20 10 12 21.5 4 10"/><line x1="4" y1="10" x2="20" y2="10"/></svg>
-              <span>Diamant</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="plaque">
-              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
-              <span>Plakette</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="eyelet">
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.2"/></svg>
-              <span>Öse</span>
-            </button>
-            <button type="button" class="j3d-shape-btn" data-add-shape="vase">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M9 3h6l-1 4c2.8 2.2 4 5.5 3 9.5L15.5 21h-7L7 16.5C6 12.5 7.2 9.2 10 7L9 3z"/></svg>
-              <span>Spiral-Vase</span>
+            <button type="button" class="prod-card" data-preset="jewelry">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M3 16c0 3 4 5 9 5s9-2 9-5"/><path d="M12 4l-3 12h6L12 4z"/></svg></div>
+              <strong>Schmuck-Schale</strong>
+              <span>Ablage + Ring-Kegel</span>
             </button>
           </div>
         </div>
 
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">3D-Schrift &amp; Bogen-Text</span>
-          </div>
-          <input type="text" id="add-text-val" class="j3d-input" value="JENNY 3D" maxlength="28" placeholder="Dein 3D-Wunschtext…" />
-          <div class="j3d-slider-row">
-            <div class="j3d-slider-lbl"><span>Schriftgröße</span><span class="j3d-slider-val" id="add-text-size-v">14 mm</span></div>
-            <input type="range" class="j3d-range" id="add-text-size" min="6" max="32" step="1" value="14" />
-          </div>
-          <div class="j3d-slider-row">
-            <div class="j3d-slider-lbl"><span>Tiefe (Extrusion)</span><span class="j3d-slider-val" id="add-text-depth-v">4.0 mm</span></div>
-            <input type="range" class="j3d-range" id="add-text-depth" min="1.5" max="16" step="0.5" value="4" />
-          </div>
-          <div class="j3d-slider-row">
-            <div class="j3d-slider-lbl"><span>Bogen-Radius (Kranz)</span><span class="j3d-slider-val" id="add-text-arc-v">Gerade</span></div>
-            <input type="range" class="j3d-range" id="add-text-arc" min="0" max="150" step="5" value="0" />
-          </div>
-          <div class="j3d-alert" id="text-tm-alert"></div>
-          <button type="button" class="j3d-btn j3d-btn--gold j3d-btn--full" id="btn-add-text">
-            <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-            <span>3D-Schrift auf Bett setzen</span>
-          </button>
-        </div>
-
-        <div class="j3d-row-2">
-          <button type="button" class="j3d-btn j3d-btn--sm" id="btn-auto-arrange-left" title="Alle Teile flach &amp; platzsparend auf dem X2D-Bett anordnen">
-            <svg class="ico ico--xs" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
-            <span>Auto-Layout</span>
-          </button>
-          <button type="button" class="j3d-btn j3d-btn--sm j3d-btn--danger" id="btn-clear-bed">
-            <svg class="ico ico--xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-            <span>Bett leeren</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- TAB 2: VORLAGEN -->
-      <section class="j3d-pane" id="pane-presets">
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Editierbare Atelier-Vorlagen</span>
-          </div>
-          <div class="j3d-preset-list">
-            <button type="button" class="j3d-preset-card is-active" data-preset="adventskranz">
-              <div class="j3d-preset-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></div>
-              <div class="j3d-preset-info"><strong>Adventskranz Spiral</strong><span>15 Einzelteile · 220 mm X2D-fertig</span></div>
+        <div>
+          <div class="section-lbl"><span>Home, Deko &amp; Atelier</span><span>6 Typen</span></div>
+          <div class="gallery-grid">
+            <button type="button" class="prod-card is-active" data-preset="planter">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9L6 7z"/><path d="M4 7h16"/></svg></div>
+              <strong>Pflanztopf</strong>
+              <span>4 Muster + Untersetzer</span>
             </button>
-            <button type="button" class="j3d-preset-card" data-preset="adventskranz-split">
-              <div class="j3d-preset-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg></div>
-              <div class="j3d-preset-info"><strong>XL-Kranz (4 Steck-Teile)</strong><span>280 mm zerlegbar für 256 mm Bett</span></div>
+            <button type="button" class="prod-card" data-preset="vase">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M9 3h6l-1 4c2.8 2 4 5.5 3 9.5L15.5 21h-7L7 16.5C6 12.5 7.2 9 10 7L9 3z"/></svg></div>
+              <strong>Spiral-Vase</strong>
+              <span>Doppelwand + Goldrand</span>
             </button>
-            <button type="button" class="j3d-preset-card" data-preset="vase">
-              <div class="j3d-preset-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M9 3h6l-1 4c2.8 2.2 4 5.5 3 9.5L15.5 21h-7L7 16.5C6 12.5 7.2 9.2 10 7L9 3z"/></svg></div>
-              <div class="j3d-preset-info"><strong>Skulpturale Spiral-Vase</strong><span>Doppelwandig + Gold-Akzentrand</span></div>
+            <button type="button" class="prod-card" data-preset="lathe">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M7 4h10c0 6-2 9-5 10-3-1-5-4-5-10z"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg></div>
+              <strong>Drehbank-Kelch</strong>
+              <span>2D-Kurve frei formbar</span>
             </button>
-            <button type="button" class="j3d-preset-card" data-preset="plakette">
-              <div class="j3d-preset-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><line x1="7" y1="12" x2="17" y2="12"/></svg></div>
-              <div class="j3d-preset-info"><strong>3D-Plakette / Namensschild</strong><span>Zweizeilige erhabene 3D-Gravur</span></div>
+            <button type="button" class="prod-card" data-preset="lamp">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+              <strong>LED-Leuchte</strong>
+              <span>Plissee / Glas / Sockel</span>
             </button>
-            <button type="button" class="j3d-preset-card" data-preset="leuchte">
-              <div class="j3d-preset-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
-              <div class="j3d-preset-info"><strong>LED-Leuchte &amp; Lithophan</strong><span>Teelicht-Sockel Ø40 + Schirm</span></div>
+            <button type="button" class="prod-card" data-preset="adventskranz">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+              <strong>Adventskranz</strong>
+              <span>Spiral-Ring + 4 Halter</span>
             </button>
-            <button type="button" class="j3d-preset-card" data-preset="skulptur">
-              <div class="j3d-preset-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></div>
-              <div class="j3d-preset-info"><strong>Möbius-Skulptur</strong><span>Atelier-Deko auf rundem Sockel</span></div>
-            </button>
-            <button type="button" class="j3d-preset-card" data-preset="frei">
-              <div class="j3d-preset-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
-              <div class="j3d-preset-info"><strong>Leeres Start-Bett</strong><span>Nur Sockel — komplett frei bauen</span></div>
+            <button type="button" class="prod-card" data-preset="skulptur">
+              <div class="prod-card-ico"><svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M18.2 8c5.1 0 5.1 8 0 8-5.1 0-7.1-8-12.7-8-4.6 0-4.6 8 0 8 5.6 0 7.6-8 12.7-8z"/></svg></div>
+              <strong>Möbius-Kunst</strong>
+              <span>Skulptur auf Sockel</span>
             </button>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: SKIZZE & GRAFIK → 3D -->
-      <section class="j3d-pane" id="pane-sketch">
-        <div class="j3d-card j3d-card--hero">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Freihand-Skizze → 3D</span>
-            <span class="j3d-card-meta">Zeichnen</span>
+      <!-- PANE 2: 24+ FREE CAD SHAPES & HOLE CUTTER -->
+      <section class="pane" id="pane-shapes">
+        <label class="check" style="padding:8px 10px;border-radius:12px;background:var(--surface-sub);">
+          <input type="checkbox" id="chk-add-as-hole" />
+          <span><strong>Als Loch / Schnitt-Körper einfügen</strong> (rot-transparent zum Ausschneiden per Boolean!)</span>
+        </label>
+
+        <div>
+          <div class="section-lbl"><span>Grundkörper</span><span>12</span></div>
+          <div class="shape-grid">
+            <button type="button" class="shape-btn" data-add-shape="box"><svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/></svg><span>Quader</span></button>
+            <button type="button" class="shape-btn" data-add-shape="roundedbox"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/></svg><span>Soft-Block</span></button>
+            <button type="button" class="shape-btn" data-add-shape="cylinder"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.6 3.1 3 7 3s7-1.4 7-3V6"/></svg><span>Zylinder</span></button>
+            <button type="button" class="shape-btn" data-add-shape="hollow-cyl"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><ellipse cx="12" cy="6" rx="3.5" ry="1.4"/><path d="M5 6v12c0 1.6 3.1 3 7 3s7-1.4 7-3V6"/></svg><span>Hohl-Topf</span></button>
+            <button type="button" class="shape-btn" data-add-shape="tube"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span>Rohr</span></button>
+            <button type="button" class="shape-btn" data-add-shape="cone"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3L4 19c0 1.5 3.6 2.5 8 2.5s8-1 8-2.5L12 3z"/></svg><span>Kegel</span></button>
+            <button type="button" class="shape-btn" data-add-shape="pyramid"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 3 3 18 12 21 21 18"/></svg><span>Pyramide</span></button>
+            <button type="button" class="shape-btn" data-add-shape="wedge"><svg class="ico" viewBox="0 0 24 24"><polygon points="4 19 20 19 20 6"/></svg><span>Keil</span></button>
+            <button type="button" class="shape-btn" data-add-shape="sphere"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.2"/></svg><span>Kugel</span></button>
+            <button type="button" class="shape-btn" data-add-shape="dome"><svg class="ico" viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0z"/></svg><span>Kuppel</span></button>
+            <button type="button" class="shape-btn" data-add-shape="ring"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/><ellipse cx="12" cy="12" rx="4.5" ry="2.4"/></svg><span>Ring</span></button>
+            <button type="button" class="shape-btn" data-add-shape="hex"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2.5 20 7 20 17 12 21.5 4 17 4 7"/></svg><span>Sechseck</span></button>
           </div>
-          <div class="j3d-sketch-wrap" id="j3d-sketch-wrap">
-            <canvas id="j3d-sketch-pad" width="248" height="158"></canvas>
-            <div class="j3d-sketch-hint">Hier frei zeichnen — wird per Klick zu echtem 3D-Druckobjekt</div>
+        </div>
+
+        <div>
+          <div class="section-lbl"><span>Technik, Deko &amp; Bauteile</span><span>12</span></div>
+          <div class="shape-grid">
+            <button type="button" class="shape-btn" data-add-shape="gear"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Zahnrad</span></button>
+            <button type="button" class="shape-btn" data-add-shape="organizer"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg><span>Fächer-Box</span></button>
+            <button type="button" class="shape-btn" data-add-shape="cableclip"><svg class="ico" viewBox="0 0 24 24"><path d="M4 18h16M7 18V9a2 2 0 0 1 4 0v9"/></svg><span>Kabel-Clip</span></button>
+            <button type="button" class="shape-btn" data-add-shape="coaster"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span>Untersetzer</span></button>
+            <button type="button" class="shape-btn" data-add-shape="cup-led"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="6" ry="2.4"/><path d="M6 8v9c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V8"/></svg><span>LED Ø39,5</span></button>
+            <button type="button" class="shape-btn" data-add-shape="wreath"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg><span>Kranz-Ring</span></button>
+            <button type="button" class="shape-btn" data-add-shape="star"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.6 12 17.3 6.1 20.6 7.4 14 2.5 9.4 9.1 8.6"/></svg><span>3D-Stern</span></button>
+            <button type="button" class="shape-btn" data-add-shape="heart"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20.5S4 15.2 4 9.2A4.5 4.5 0 0 1 12 6.4a4.5 4.5 0 0 1 8 2.8c0 6-8 11.3-8 11.3z"/></svg><span>3D-Herz</span></button>
+            <button type="button" class="shape-btn" data-add-shape="diamond"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2.5 20 10 12 21.5 4 10"/></svg><span>Diamant</span></button>
+            <button type="button" class="shape-btn" data-add-shape="plaque"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/></svg><span>Plakette</span></button>
+            <button type="button" class="shape-btn" data-add-shape="eyelet"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>Öse</span></button>
+            <button type="button" class="shape-btn" data-add-shape="tree"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 3 6 11 9 11 5 17 19 17 15 11 18 11"/></svg><span>Tanne</span></button>
           </div>
-          <div class="j3d-row-3">
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-sketch-erase">Radierer</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-sketch-clear">Leeren</button>
-            <select id="sketch-mode" class="j3d-select" style="height:24px;font-size:10.5px;padding:0 5px;" aria-label="Skizzen-Modus">
-              <option value="silhouette">Ausstanzung</option>
+        </div>
+      </section>
+
+      <!-- PANE 3: REAL 3D TYPOGRAPHY (5 FONT STYLES + CURVED + STANDING SIGN) -->
+      <section class="pane" id="pane-text">
+        <div class="section-lbl"><span>Echte 3D-Schriftarten</span></div>
+        <input type="text" id="text-val" class="input" value="JENNY 3D" maxlength="26" placeholder="Wunschtext (auch ÄÖÜß)…" />
+        <select id="text-font" class="select" aria-label="Schriftart">
+          <option value="sans">Modern Sans Bold (Clean 2026)</option>
+          <option value="serif">Elegant Serif (Atelier Luxus)</option>
+          <option value="display">Heavy Display (Extra Dick)</option>
+          <option value="script">Italic Script (Handschrift)</option>
+          <option value="mono">Tech Mono (Ingenieur)</option>
+        </select>
+        <div class="slider-row">
+          <div class="slider-head"><span>Schrifthöhe</span><span class="slider-val" id="text-size-v">18 mm</span></div>
+          <input type="range" class="range" id="text-size" min="8" max="42" step="1" value="18" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Tiefe (Dicke)</span><span class="slider-val" id="text-depth-v">5.0 mm</span></div>
+          <input type="range" class="range" id="text-depth" min="1.6" max="20" step="0.4" value="5" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Bogen-Radius (Kranz/Vase)</span><span class="slider-val" id="text-arc-v">Gerade</span></div>
+          <input type="range" class="range" id="text-arc" min="0" max="150" step="5" value="0" />
+        </div>
+        <label class="check">
+          <input type="checkbox" id="text-standing" />
+          <span>Als stehenden Namens-Aufsteller (mit integriertem Sockel)</span>
+        </label>
+        <div class="alert" id="text-tm-alert"></div>
+        <button type="button" class="btn btn--primary btn--full" id="btn-add-text">3D-Typografie erstellen</button>
+      </section>
+
+      <!-- PANE 4: 2D → 3D STUDIO (INTERACTIVE LATHE CURVE + SKETCHPAD + MOTIFS + PHOTO) -->
+      <section class="pane" id="pane-create2d">
+        <div>
+          <div class="section-lbl"><span>2D-Drehbank (360° Kurven-Editor)</span><span>Live</span></div>
+          <div class="canvas-box">
+            <canvas id="lathe-canvas" width="268" height="174"></canvas>
+            <div class="canvas-hint">Goldene Punkte ziehen → formt 3D-Vase, Pokal, Knauf oder Schale</div>
+          </div>
+          <div class="row-2" style="margin-top:7px;">
+            <select id="lathe-preset" class="select" style="height:28px;font-size:11px;" aria-label="Kurven-Vorlage">
+              <option value="goblet">Kelch / Pokal</option>
+              <option value="vase">Moderne Vase</option>
+              <option value="chess">Schachfigur</option>
+              <option value="candle">Kerzenständer</option>
+            </select>
+            <button type="button" class="btn btn--sm btn--primary" id="btn-lathe-add">Als 3D-Objekt</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-lbl"><span>Freihand-Skizze → 3D &amp; Keksausstecher</span></div>
+          <div class="canvas-box">
+            <canvas id="sketch-canvas" width="268" height="154"></canvas>
+            <div class="canvas-hint">Frei zeichnen → Ausstanzung, Relief oder Keksausstecher</div>
+          </div>
+          <div class="row-3" style="margin-top:7px;">
+            <button type="button" class="btn btn--xs" id="btn-sketch-erase">Radierer</button>
+            <button type="button" class="btn btn--xs" id="btn-sketch-clear">Leeren</button>
+            <select id="sketch-mode" class="select" style="height:26px;font-size:10.5px;padding:0 5px;" aria-label="Skizzen-Modus">
+              <option value="silhouette">3D-Objekt</option>
+              <option value="cutter">Ausstecher</option>
               <option value="relief">Relief</option>
             </select>
           </div>
-          <div class="j3d-slider-row">
-            <div class="j3d-slider-lbl"><span>Pinselstärke</span><span class="j3d-slider-val" id="sketch-brush-v">10 px</span></div>
-            <input type="range" class="j3d-range" id="sketch-brush" min="4" max="24" step="1" value="10" />
-          </div>
-          <button type="button" class="j3d-btn j3d-btn--primary j3d-btn--full" id="btn-sketch-to-3d">
-            <svg class="ico ico--sm" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><line x1="12" y1="12" x2="12" y2="22"/></svg>
-            <span>Skizze als 3D extrudieren</span>
-          </button>
+          <button type="button" class="btn btn--gold btn--full" style="margin-top:7px;" id="btn-sketch-to-3d">Skizze in 3D extrudieren</button>
         </div>
 
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">12 Markenfreie Atelier-Motive</span>
-          </div>
-          <div class="j3d-motif-grid" id="j3d-motif-grid"></div>
+        <div>
+          <div class="section-lbl"><span>12 Markenfreie Atelier-Motive</span></div>
+          <div class="motif-grid" id="motif-grid"></div>
         </div>
 
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Bild / Logo → 3D-Relief</span>
-          </div>
-          <label class="j3d-dropzone">
+        <div>
+          <div class="section-lbl"><span>Bild / Logo → Relief, Ausstecher, Lithophan</span></div>
+          <label class="dropzone">
             <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span style="font-size:11px;font-weight:600;">PNG, JPG oder SVG wählen</span>
+            <span style="font-size:11.4px;font-weight:600;">PNG, JPG oder SVG hochladen</span>
             <input type="file" id="input-graphic-file" accept="image/png,image/jpeg,image/svg+xml,image/webp" />
           </label>
-          <img id="j3d-upload-preview" class="j3d-upload-preview" alt="Grafik-Vorschau" />
-          <div class="j3d-row-2">
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-demo-graphic">Demo-Motiv laden</button>
-            <select id="graphic-mode" class="j3d-select" style="height:24px;font-size:10.5px;padding:0 5px;" aria-label="Grafik-Modus">
+          <img id="upload-preview" class="upload-prev" alt="Grafik-Vorschau" />
+          <div class="row-2" style="margin-top:7px;">
+            <button type="button" class="btn btn--xs" id="btn-demo-graphic">Demo-Wappen</button>
+            <select id="graphic-mode" class="select" style="height:26px;font-size:10.5px;padding:0 5px;" aria-label="Grafik-Modus">
               <option value="relief">3D-Relief</option>
+              <option value="cutter">Keksausstecher</option>
               <option value="silhouette">Ausstanzung</option>
               <option value="lithophane">Lithophan</option>
             </select>
           </div>
-          <div class="j3d-slider-row">
-            <div class="j3d-slider-lbl"><span>Größe</span><span class="j3d-slider-val" id="graphic-size-v">68 mm</span></div>
-            <input type="range" class="j3d-range" id="graphic-size" min="25" max="180" step="2" value="68" />
-          </div>
-          <div class="j3d-slider-row">
-            <div class="j3d-slider-lbl"><span>Relief-Tiefe</span><span class="j3d-slider-val" id="graphic-depth-v">4.2 mm</span></div>
-            <input type="range" class="j3d-range" id="graphic-depth" min="1.6" max="14" step="0.2" value="4.2" />
-          </div>
-          <label class="j3d-check">
-            <input type="checkbox" id="chk-trademark-ok" />
-            <span>Ich besitze alle Rechte an dieser Grafik (keine geschützten Fremdmarken / Logos).</span>
+          <label class="check" style="margin-top:7px;">
+            <input type="checkbox" id="chk-tm-ok" />
+            <span>Ich besitze alle Rechte an dieser Grafik (keine Fremdmarken).</span>
           </label>
-          <div class="j3d-alert" id="graphic-tm-alert"></div>
-          <button type="button" class="j3d-btn j3d-btn--gold j3d-btn--full" id="btn-insert-graphic">In 3D auf Bauplatte setzen</button>
+          <div class="alert" id="graphic-tm-alert"></div>
+          <button type="button" class="btn btn--full" style="margin-top:7px;" id="btn-insert-graphic">Grafik in 3D einsetzen</button>
         </div>
       </section>
 
-      <!-- TAB 4: TEILE (Multi-Select Scene Tree) -->
-      <section class="j3d-pane" id="pane-parts">
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Szenen-Objekte</span>
-            <span class="j3d-card-meta" id="parts-count-lbl">0 Teile</span>
+      <!-- PANE 5: PRO CAD (REAL CSG BOOLEAN + PLANE CUT + ARRAYS) -->
+      <section class="pane" id="pane-cad">
+        <div>
+          <div class="section-lbl"><span>Echte 3D-Boolesche Operationen (CSG)</span></div>
+          <p style="margin:0 0 8px;font-size:11px;color:var(--muted);">
+            Wähle 2 Teile (Shift + Klick) oder markiere ein Teil als „Loch-Körper“ und schneide echte Löcher, Taschen oder Gravuren heraus.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn btn--primary btn--full" id="btn-csg-sub">Ausschneiden (Loch / Differenz)</button>
+            <div class="row-2">
+              <button type="button" class="btn btn--sm" id="btn-csg-union">Vereinen (Union)</button>
+              <button type="button" class="btn btn--sm" id="btn-csg-inter">Schnittmenge</button>
+            </div>
           </div>
-          <div class="j3d-row-3">
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-select-all">Alle</button>
-            <button type="button" class="j3d-btn j3d-btn--xs j3d-btn--gold" id="btn-merge-tree">Vereinen</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-arrange-tree">Layout</button>
+        </div>
+
+        <div>
+          <div class="section-lbl"><span>Modell Zerschneiden (Plane Cut)</span></div>
+          <p style="margin:0 0 8px;font-size:11px;color:var(--muted);">
+            Teilt das gewählte 3D-Objekt sauber in 2 druckbare Hälften (ideal für große Drucke oder mehrfarbiges Zusammenkleben).
+          </p>
+          <div class="row-3">
+            <button type="button" class="btn btn--sm" data-cut-axis="z">Horizontal Z</button>
+            <button type="button" class="btn btn--sm" data-cut-axis="x">Vertikal X</button>
+            <button type="button" class="btn btn--sm" data-cut-axis="y">Vertikal Y</button>
           </div>
-          <div style="font-size:10px;color:var(--j3d-dim);">Shift + Klick für Mehrfachauswahl</div>
-          <div class="j3d-tree" id="j3d-scene-tree"></div>
+        </div>
+
+        <div>
+          <div class="section-lbl"><span>Bett-Layout &amp; Schnelle Werkzeuge</span></div>
+          <div class="row-2">
+            <button type="button" class="btn btn--sm" id="btn-cad-arrange">Auto-Layout X2D</button>
+            <button type="button" class="btn btn--sm" id="btn-cad-hollow">Aushöhlen</button>
+            <button type="button" class="btn btn--sm" id="btn-cad-mirror-x">Spiegeln X</button>
+            <button type="button" class="btn btn--sm" id="btn-cad-mirror-y">Spiegeln Y</button>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 5: X2D DRUCKER & EXPORT -->
-      <section class="j3d-pane" id="pane-x2d">
-        <div class="j3d-card j3d-card--hero">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Bambu Lab X2D Live-Check</span>
-          </div>
-          <div class="j3d-bed-pill" id="x2d-fit-pill">Passt auf 256 × 256 × 256 mm Bett</div>
-          <div class="j3d-kpi-grid">
-            <div class="j3d-kpi"><span>Gesamtmaße</span><strong id="kpi-dims">0 × 0 × 0</strong></div>
-            <div class="j3d-kpi"><span>Gewicht &amp; Zeit</span><strong id="kpi-weight">0 g · 0 h</strong></div>
-            <div class="j3d-kpi"><span>Farben / Mesh</span><strong id="kpi-tris">0 · 0k</strong></div>
-            <div class="j3d-kpi j3d-kpi--price"><span>Atelier-Richtpreis</span><strong id="kpi-price">ab 24 €</strong></div>
+      <!-- PANE 6: SCENE PARTS & FILE IMPORT/SAVE -->
+      <section class="pane" id="pane-parts">
+        <div class="row-3">
+          <button type="button" class="btn btn--xs" id="btn-select-all">Alle</button>
+          <button type="button" class="btn btn--xs btn--gold" id="btn-save-proj">Speichern</button>
+          <button type="button" class="btn btn--xs btn--danger" id="btn-clear-bed">Leeren</button>
+        </div>
+        <div class="section-lbl"><span>Szenen-Objekte</span><span id="parts-count">0</span></div>
+        <div class="tree" id="scene-tree"></div>
+      </section>
+
+      <!-- PANE 7: BAMBU LAB X2D TELEMETRY & LIGHTING -->
+      <section class="pane" id="pane-x2d">
+        <div class="fit-banner" id="x2d-fit-banner">Passt auf Bambu Lab X2D (256 × 256 × 256 mm)</div>
+        <div class="kpi-grid">
+          <div class="kpi"><span>Gesamtmaße</span><strong id="kpi-dims">—</strong></div>
+          <div class="kpi"><span>Gewicht / Zeit</span><strong id="kpi-weight">—</strong></div>
+          <div class="kpi"><span>Farben / Netz</span><strong id="kpi-tris">—</strong></div>
+          <div class="kpi kpi--accent"><span>Richtpreis</span><strong id="kpi-price">—</strong></div>
+        </div>
+
+        <div>
+          <div class="section-lbl"><span>Schichthöhe (Detailgrad)</span></div>
+          <div class="chip-bar" id="lh-group">
+            <button type="button" class="chip" data-lh="0.08">0.08 mm</button>
+            <button type="button" class="chip chip--accent" data-lh="0.12">0.12 mm</button>
+            <button type="button" class="chip" data-lh="0.16">0.16 mm</button>
+            <button type="button" class="chip" data-lh="0.20">0.20 mm</button>
           </div>
         </div>
 
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Druck-Qualität (Schichthöhe)</span>
-          </div>
-          <div class="j3d-chip-row" id="layer-height-group">
-            <button type="button" class="j3d-chip" data-lh="0.08">0.08 mm</button>
-            <button type="button" class="j3d-chip j3d-btn--active" data-lh="0.12">0.12 mm</button>
-            <button type="button" class="j3d-chip" data-lh="0.16">0.16 mm</button>
-            <button type="button" class="j3d-chip" data-lh="0.20">0.20 mm</button>
+        <div>
+          <div class="section-lbl"><span>Studio-Atmosphäre (PBR HDRI)</span></div>
+          <div class="row-2" id="mood-group">
+            <button type="button" class="btn btn--xs btn--active" data-mood="0">Daylight Studio</button>
+            <button type="button" class="btn btn--xs" data-mood="1">Obsidian Dark</button>
+            <button type="button" class="btn btn--xs" data-mood="2">Champagne Gold</button>
+            <button type="button" class="btn btn--xs" data-mood="3">Neon Velvet</button>
           </div>
         </div>
 
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Studio-Lichtstimmung</span>
-          </div>
-          <div class="j3d-row-2" id="light-preset-group">
-            <button type="button" class="j3d-btn j3d-btn--xs j3d-btn--active" data-lp="0">Atelier Dark</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-lp="1">Studio Hell</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-lp="2">Champagne Gold</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-lp="3">Neon Rim</button>
-          </div>
-        </div>
-
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Export &amp; Produktion</span>
-          </div>
-          <button type="button" class="j3d-btn j3d-btn--full" id="btn-x2d-stl">Binär-.STL herunterladen</button>
-          <button type="button" class="j3d-btn j3d-btn--gold j3d-btn--full" id="btn-x2d-3mf">Mehrfarb-.3MF (Bambu Studio)</button>
-          <button type="button" class="j3d-btn j3d-btn--full" id="btn-x2d-plates">Farbplatten getrennt (.STL)</button>
-          <button type="button" class="j3d-btn j3d-btn--primary j3d-btn--full" id="btn-x2d-send">An Jenny / X2D übermitteln</button>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button type="button" class="btn btn--full" id="btn-x2d-stl">Binär-.STL exportieren</button>
+          <button type="button" class="btn btn--gold btn--full" id="btn-x2d-3mf">Mehrfarb-.3MF (Bambu Studio)</button>
+          <button type="button" class="btn btn--full" id="btn-x2d-plates">Getrennte Farbplatten (.STL)</button>
+          <button type="button" class="btn btn--primary btn--full" id="btn-x2d-send">Druckauftrag an Jenny senden</button>
         </div>
       </section>
     </div>
   </aside>
 
-  <!-- Right Floating Spatial Crystal Contextual Inspector -->
-  <aside class="j3d-drawer j3d-drawer--right j3d-glass" id="j3d-right-drawer" aria-label="Objekt-Inspektor">
-    <div id="j3d-insp-empty" class="j3d-empty-insp" style="display:none;">
-      <svg class="ico ico--lg" style="color:var(--j3d-gold);" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><polyline points="3 7 12 12 21 7"/></svg>
-      <strong style="color:#fff;">Kein Teil ausgewählt</strong>
-      <span>Klicke ein 3D-Objekt direkt im Viewport an oder füge links unter „Bauen“ ein neues Teil hinzu.</span>
+  <!-- Floating Top-Center Minimal Viewport Pill -->
+  <div class="view-pill glass" role="toolbar" aria-label="Kamera &amp; Ansicht">
+    <button type="button" class="vp-btn" data-cam="iso">Iso</button>
+    <button type="button" class="vp-btn" data-cam="front">Vorne</button>
+    <button type="button" class="vp-btn" data-cam="top">Oben</button>
+    <button type="button" class="vp-btn" data-cam="side">Seite</button>
+    <span class="sep"></span>
+    <button type="button" class="vp-btn is-active" id="btn-vp-dims">Maße</button>
+    <button type="button" class="vp-btn" id="btn-vp-overhang">Überhang</button>
+    <button type="button" class="vp-btn" id="btn-vp-wire">Netz</button>
+    <button type="button" class="vp-btn" id="btn-vp-turntable">360°</button>
+    <button type="button" class="vp-btn is-active" id="btn-vp-snap">5 mm</button>
+  </div>
+
+  <!-- Right Floating Ultra-Clean Contextual Inspector -->
+  <aside class="right-panel glass" id="right-panel" aria-label="Objekt-Inspektor">
+    <div id="insp-empty" class="empty-insp" style="display:none;">
+      <svg class="ico ico--lg" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/></svg>
+      <strong style="color:var(--ink);">Kein Teil ausgewählt</strong>
+      <span>Klicke ein 3D-Objekt im Studio an oder starte links eines der 15 Produkt-Studios.</span>
     </div>
 
-    <div id="j3d-insp-body" style="display:flex;flex-direction:column;height:100%;min-height:0;">
-      <div class="j3d-insp-head">
-        <input type="text" id="insp-name" class="j3d-insp-name" value="" aria-label="Objektname" />
-        <button type="button" class="j3d-btn j3d-btn--icon j3d-btn--sm" id="btn-insp-dup" title="Duplizieren (Strg+D)">
+    <div id="insp-body" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+      <div class="insp-head">
+        <input type="text" id="insp-name" class="insp-name" aria-label="Objektname" />
+        <button type="button" class="btn btn--icon btn--sm" id="btn-insp-dup" title="Duplizieren (Strg+D)">
           <svg class="ico ico--sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         </button>
-        <button type="button" class="j3d-btn j3d-btn--icon j3d-btn--sm" id="btn-insp-drop" title="Auf Druckbett absetzen (Z=0)">
-          <svg class="ico ico--sm" viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="16"/><polyline points="7 11 12 16 17 11"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
-        </button>
-        <button type="button" class="j3d-btn j3d-btn--icon j3d-btn--sm j3d-btn--danger" id="btn-insp-del" title="Löschen (Entf)">
+        <button type="button" class="btn btn--icon btn--sm btn--danger" id="btn-insp-del" title="Löschen (Entf)">
           <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
         </button>
       </div>
 
-      <div class="j3d-drawer-scroll" style="display:flex;flex-direction:column;gap:9px;">
-        <!-- Multi-Select Action Banner -->
-        <div class="j3d-card j3d-card--hero" id="insp-multi-bar" style="display:none;">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title" id="insp-multi-count">2 Teile gewählt</span>
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-multi-clear">Einzeln</button>
-          </div>
-          <div class="j3d-row-2">
-            <button type="button" class="j3d-btn j3d-btn--xs j3d-btn--gold" id="btn-multi-merge">Zu 1 Teil vereinen</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-multi-bed">Alle auf Z=0</button>
+      <div class="panel-scroll" style="gap:12px;">
+        <!-- Role Toggle: Solid vs Boolean Hole-Cutter -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="seg" style="width:100%;">
+            <button type="button" class="seg-btn is-active" style="flex:1;justify-content:center;" id="btn-role-solid">Vollkörper</button>
+            <button type="button" class="seg-btn" style="flex:1;justify-content:center;" id="btn-role-hole">Loch (Schnitt)</button>
           </div>
         </div>
 
-        <!-- HERO CARD 1: EXAKTE GRÖSSE IN MILLIMETERN -->
-        <div class="j3d-card j3d-card--hero" id="card-exact-size">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title" style="white-space:nowrap;">
-              <svg class="ico ico--xs" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              Größe (mm)
-            </span>
-            <button type="button" class="j3d-btn j3d-btn--xs j3d-btn--active" id="btn-lock-ratio" title="Seitenverhältnis sperren / freigeben">
-              <svg class="ico ico--xs" id="ico-lock-svg" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              <span id="lbl-lock-ratio">Proportional</span>
-            </button>
+        <!-- Multi-Select Banner -->
+        <div class="insp-section" id="multi-bar" style="display:none;background:var(--accent-soft);padding:10px;border-radius:14px;border:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong id="multi-lbl" style="font-size:11.6px;color:var(--accent);">2 Teile gewählt</strong>
+            <button type="button" class="btn btn--xs" id="btn-multi-single">Einzeln</button>
           </div>
-          <div class="j3d-dim-grid">
-            <div class="j3d-num-field">
-              <label for="insp-dim-w">Breite <em>X</em></label>
-              <input type="number" id="insp-dim-w" class="j3d-num-input" step="0.5" min="2" max="400" />
+          <div class="row-2">
+            <button type="button" class="btn btn--xs btn--primary" id="btn-multi-sub">Ausschneiden</button>
+            <button type="button" class="btn btn--xs" id="btn-multi-union">Vereinen</button>
+          </div>
+        </div>
+
+        <!-- Exact Millimeter Dimensions -->
+        <div class="insp-section">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="section-lbl" style="margin:0;">Größe (mm)</span>
+            <button type="button" class="btn btn--xs btn--active" id="btn-lock-ratio">Proportional</button>
+          </div>
+          <div class="dim-grid">
+            <div class="num-field"><label for="dim-w">B <em>X</em></label><input type="number" id="dim-w" class="num-in" step="0.5" min="2" max="400" /></div>
+            <div class="num-field"><label for="dim-d">T <em>Y</em></label><input type="number" id="dim-d" class="num-in" step="0.5" min="2" max="400" /></div>
+            <div class="num-field"><label for="dim-h">H <em>Z</em></label><input type="number" id="dim-h" class="num-in" step="0.5" min="1" max="300" /></div>
+          </div>
+          <div class="chip-bar">
+            <button type="button" class="chip" data-scale-mul="0.5">50%</button>
+            <button type="button" class="chip" data-scale-mul="0.75">75%</button>
+            <button type="button" class="chip" data-scale-mul="1.25">125%</button>
+            <button type="button" class="chip chip--accent" id="btn-fit-240">Fit 240</button>
+          </div>
+        </div>
+
+        <!-- 12 Spherical 3D Filament Orbs -->
+        <div class="insp-section">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="section-lbl" style="margin:0;">Material</span>
+            <span id="insp-fil-name" style="font-size:10.8px;color:var(--muted);font-family:var(--mono);">Pearl Silk</span>
+          </div>
+          <div class="orb-grid" id="orb-grid"></div>
+        </div>
+
+        <!-- Dynamic Parametric Controls for Current Generator/Shape -->
+        <div class="insp-section" id="sec-params">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="section-lbl" style="margin:0;">Form-Parameter</span>
+            <span id="insp-kind-tag" style="font-size:10px;color:var(--dim);font-family:var(--mono);"></span>
+          </div>
+          <div id="params-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Live Non-Destructive 3D Modifiers (Twist / Taper / Bend / Wave) -->
+        <details class="acc" open>
+          <summary>3D-Modifikatoren (Sculpt)</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="slider-row">
+              <div class="slider-head"><span>Verdrehen (Twist)</span><span class="slider-val" id="mod-twist-v">0°</span></div>
+              <input type="range" class="range" id="mod-twist" min="-240" max="240" step="5" value="0" />
             </div>
-            <div class="j3d-num-field">
-              <label for="insp-dim-d">Tiefe <em>Y</em></label>
-              <input type="number" id="insp-dim-d" class="j3d-num-input" step="0.5" min="2" max="400" />
+            <div class="slider-row">
+              <div class="slider-head"><span>Verjüngen (Taper)</span><span class="slider-val" id="mod-taper-v">0%</span></div>
+              <input type="range" class="range" id="mod-taper" min="-65" max="80" step="5" value="0" />
             </div>
-            <div class="j3d-num-field">
-              <label for="insp-dim-h">Höhe <em>Z</em></label>
-              <input type="number" id="insp-dim-h" class="j3d-num-input" step="0.5" min="1" max="300" />
+            <div class="slider-row">
+              <div class="slider-head"><span>Biegen (Bend)</span><span class="slider-val" id="mod-bend-v">0°</span></div>
+              <input type="range" class="range" id="mod-bend" min="-180" max="180" step="5" value="0" />
             </div>
-          </div>
-          <div class="j3d-chip-row">
-            <button type="button" class="j3d-chip" data-scale-mul="0.5">50%</button>
-            <button type="button" class="j3d-chip" data-scale-mul="0.75">75%</button>
-            <button type="button" class="j3d-chip" data-scale-mul="1.25">125%</button>
-            <button type="button" class="j3d-chip" data-scale-mul="1.5">150%</button>
-            <button type="button" class="j3d-chip j3d-chip--accent" id="btn-fit-x2d" title="Exakt auf 240 mm X2D-Bett skalieren">Fit 240</button>
-            <button type="button" class="j3d-chip" id="btn-scale-reset" title="Original-Skalierung 100%">100%</button>
-          </div>
-        </div>
-
-        <!-- CARD 2: LIVE FORM-PARAMETER -->
-        <div class="j3d-card" id="card-shape-params">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Form-Parameter</span>
-            <span class="j3d-card-meta" id="insp-kind-lbl"></span>
-          </div>
-          <div id="insp-params-slot" style="display:flex;flex-direction:column;gap:7px;"></div>
-        </div>
-
-        <!-- CARD 3: 10 ATELIER FILAMENTE -->
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Atelier-Filament</span>
-            <span class="j3d-card-meta" id="insp-fil-label">Pearl Silk</span>
-          </div>
-          <div class="j3d-swatch-grid" id="insp-swatches"></div>
-        </div>
-
-        <!-- CARD 4: AUSRICHTEN, CAD-OPERATIONEN & MUSTER-ARRAY -->
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Ausrichten &amp; CAD</span>
-          </div>
-          <div class="j3d-align-grid">
-            <button type="button" class="j3d-btn j3d-btn--xs" data-align="minX" title="Links ausrichten">Links</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-align="centerX" title="Horizontal zentrieren">Mitte X</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-align="maxX" title="Rechts ausrichten">Rechts</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-align="bedZ" title="Auf Bett Z=0">Z = 0</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-align="minY" title="Nach vorne ausrichten">Vorne</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-align="centerY" title="Tiefe zentrieren">Mitte Y</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" data-align="maxY" title="Nach hinten ausrichten">Hinten</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-stack-top" title="Oben auf höchstes Objekt stapeln">Stapeln</button>
-          </div>
-          <div class="j3d-row-3">
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-mirror-x">Spiegeln X</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-mirror-y">Spiegeln Y</button>
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-hollow-toggle">Aushöhlen</button>
-          </div>
-        </div>
-
-        <!-- CARD 5: KREIS- & REIHEN-MUSTER (ARRAY) -->
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Kreis- &amp; Reihen-Muster</span>
-          </div>
-          <div class="j3d-row-2">
-            <div class="j3d-num-field">
-              <label for="insp-arr-radius">Kreis-Radius <em>mm</em></label>
-              <input type="number" id="insp-arr-radius" class="j3d-num-input" value="85" min="15" max="125" step="5" />
-            </div>
-            <div class="j3d-num-field">
-              <label for="insp-arr-gap">Reihen-Abst. <em>mm</em></label>
-              <input type="number" id="insp-arr-gap" class="j3d-num-input" value="10" min="2" max="60" step="2" />
+            <div class="slider-row">
+              <div class="slider-head"><span>Wellen-Struktur</span><span class="slider-val" id="mod-wave-v">0 mm</span></div>
+              <input type="range" class="range" id="mod-wave" min="0" max="8" step="0.4" value="0" />
             </div>
           </div>
-          <div class="j3d-chip-row">
-            <button type="button" class="j3d-chip" data-radial="3">Kreis ×3</button>
-            <button type="button" class="j3d-chip" data-radial="4">Kreis ×4</button>
-            <button type="button" class="j3d-chip" data-radial="6">Kreis ×6</button>
-            <button type="button" class="j3d-chip" data-radial="8">Kreis ×8</button>
-            <button type="button" class="j3d-chip" data-linear="3">Reihe ×3</button>
-            <button type="button" class="j3d-chip" data-linear="4">Reihe ×4</button>
-          </div>
-        </div>
+        </details>
 
-        <!-- CARD 6: POSITION & DREHUNG -->
-        <div class="j3d-card">
-          <div class="j3d-card-head">
-            <span class="j3d-card-title">Position &amp; Drehung</span>
-            <button type="button" class="j3d-btn j3d-btn--xs" id="btn-center-xy">Mitte</button>
+        <!-- Collapsible Position, Rotation & Align -->
+        <details class="acc">
+          <summary>Position, Drehung &amp; Ausrichten</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="dim-grid">
+              <div class="num-field"><label for="pos-x">Pos X</label><input type="number" id="pos-x" class="num-in" step="1" /></div>
+              <div class="num-field"><label for="pos-y">Pos Y</label><input type="number" id="pos-y" class="num-in" step="1" /></div>
+              <div class="num-field"><label for="pos-z">Pos Z</label><input type="number" id="pos-z" class="num-in" step="1" min="0" /></div>
+            </div>
+            <div class="dim-grid">
+              <div class="num-field"><label for="rot-x">Rot X</label><input type="number" id="rot-x" class="num-in" step="15" /></div>
+              <div class="num-field"><label for="rot-y">Rot Y</label><input type="number" id="rot-y" class="num-in" step="15" /></div>
+              <div class="num-field"><label for="rot-z">Rot Z</label><input type="number" id="rot-z" class="num-in" step="15" /></div>
+            </div>
+            <div class="row-4">
+              <button type="button" class="btn btn--xs" data-align="minX">Links</button>
+              <button type="button" class="btn btn--xs" data-align="centerX">Mitte</button>
+              <button type="button" class="btn btn--xs" data-align="maxX">Rechts</button>
+              <button type="button" class="btn btn--xs" data-align="bedZ">Z = 0</button>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn--xs" id="btn-stack-top">Oben drauf</button>
+              <button type="button" class="btn btn--xs" id="btn-center-xy">Bett-Mitte</button>
+            </div>
           </div>
-          <div class="j3d-dim-grid">
-            <div class="j3d-num-field"><label for="insp-pos-x">Pos X <em>mm</em></label><input type="number" id="insp-pos-x" class="j3d-num-input" step="1" /></div>
-            <div class="j3d-num-field"><label for="insp-pos-y">Pos Y <em>mm</em></label><input type="number" id="insp-pos-y" class="j3d-num-input" step="1" /></div>
-            <div class="j3d-num-field"><label for="insp-pos-z">Pos Z <em>mm</em></label><input type="number" id="insp-pos-z" class="j3d-num-input" step="1" min="0" /></div>
+        </details>
+
+        <!-- Collapsible Pattern Arrays -->
+        <details class="acc">
+          <summary>Kreis- &amp; Reihen-Muster</summary>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div class="row-2">
+              <div class="num-field"><label for="arr-r">Radius <em>mm</em></label><input type="number" id="arr-r" class="num-in" value="80" min="15" max="125" step="5" /></div>
+              <div class="num-field"><label for="arr-g">Abstand <em>mm</em></label><input type="number" id="arr-g" class="num-in" value="10" min="2" max="60" step="2" /></div>
+            </div>
+            <div class="chip-bar">
+              <button type="button" class="chip" data-radial="4">Kreis ×4</button>
+              <button type="button" class="chip" data-radial="6">Kreis ×6</button>
+              <button type="button" class="chip" data-radial="8">Kreis ×8</button>
+              <button type="button" class="chip" data-linear="3">Reihe ×3</button>
+              <button type="button" class="chip" data-linear="4">Reihe ×4</button>
+            </div>
           </div>
-          <div class="j3d-dim-grid">
-            <div class="j3d-num-field"><label for="insp-rot-x">Rot X <em>°</em></label><input type="number" id="insp-rot-x" class="j3d-num-input" step="15" /></div>
-            <div class="j3d-num-field"><label for="insp-rot-y">Rot Y <em>°</em></label><input type="number" id="insp-rot-y" class="j3d-num-input" step="15" /></div>
-            <div class="j3d-num-field"><label for="insp-rot-z">Rot Z <em>°</em></label><input type="number" id="insp-rot-z" class="j3d-num-input" step="15" /></div>
-          </div>
-        </div>
+        </details>
       </div>
     </div>
   </aside>
 
-  <!-- Floating Bottom-Center Spatial Context Bar + Z-Layer Slicer -->
-  <div class="j3d-bottom-dock" role="region" aria-label="Transformations-Werkzeuge und Schichten">
-    <div class="j3d-dock-row j3d-glass">
-      <button type="button" class="j3d-tool-btn is-active" data-tool="move" title="Verschieben (1)">
+  <!-- Minimal Floating Spatial Bottom Capsule Dock -->
+  <div class="bottom-dock">
+    <div class="slicer-pop glass" id="slicer-pop">
+      <span style="font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;">Z-Schichten</span>
+      <input type="range" class="range" id="slice-range" min="2" max="100" step="1" value="100" aria-label="Z-Schicht-Vorschau" />
+      <strong id="slice-val" style="font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap;">100%</strong>
+    </div>
+
+    <div class="capsule glass">
+      <button type="button" class="tool-btn is-active" data-tool="move" title="Auswählen &amp; Bewegen (1)">
         <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
         <span>Bewegen</span>
       </button>
-      <button type="button" class="j3d-tool-btn" data-tool="rotate" title="Drehen (2)">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      <button type="button" class="tool-btn" data-tool="rotate" title="Drehen (2)">
+        <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>
         <span>Drehen</span>
       </button>
-      <button type="button" class="j3d-tool-btn" data-tool="scale" title="Skalieren (3)">
+      <button type="button" class="tool-btn" data-tool="scale" title="Größe ziehen (3)">
         <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
         <span>Größe</span>
       </button>
-      <button type="button" class="j3d-tool-btn" data-tool="orbit" title="Kamera drehen (4)">
+      <button type="button" class="tool-btn" data-tool="orbit" title="Kamera (4)">
         <svg class="ico ico--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/></svg>
         <span>Kamera</span>
       </button>
-      <span class="j3d-sep"></span>
-      <button type="button" class="j3d-vp-btn" id="btn-ctx-dup" title="Duplizieren (Strg+D)">Duplizieren</button>
-      <button type="button" class="j3d-vp-btn" id="btn-ctx-arrange" title="Alle Teile flach aufs Bett sortieren">Auto-Layout</button>
-      <div class="j3d-live-badge" id="bottom-x2d-badge" title="Live Maße &amp; X2D Bauvolumen-Status">
-        <span class="j3d-live-dot"></span>
-        <span id="bottom-x2d-text">220 × 220 × 45 mm · X2D OK</span>
+      <span class="sep"></span>
+      <button type="button" class="vp-btn" id="btn-dock-cut" title="Loch / Boolean Differenz ausführen">Schneiden</button>
+      <button type="button" class="vp-btn" id="btn-dock-slice" title="Z-Schichten Slicer öffnen">Schichten</button>
+      <div class="status-pill" id="dock-status">
+        <span class="status-dot"></span>
+        <span id="dock-status-txt">X2D OK</span>
       </div>
-    </div>
-
-    <div class="j3d-slicer-pill j3d-glass">
-      <span>Z-Schicht-Vorschau</span>
-      <input type="range" class="j3d-range" id="j3d-slice-range" min="2" max="100" step="1" value="100" aria-label="Z-Schicht-Vorschau" />
-      <strong id="j3d-slice-val">100%</strong>
     </div>
   </div>
 
-  <!-- Toast Feedback -->
-  <div class="j3d-toast" id="j3d-toast" role="status" aria-live="polite"></div>
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- MODAL 1: Command Spotlight Palette (Ctrl+K) -->
-  <div class="j3d-modal" id="modal-cmd" aria-hidden="true">
-    <div class="j3d-cmd-box j3d-glass" role="dialog" aria-label="Schnellsuche Befehle">
-      <div class="j3d-cmd-input-wrap">
-        <svg class="ico" style="color:var(--j3d-gold);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
-        <input type="text" id="cmd-search-input" class="j3d-cmd-input" placeholder="Befehl, Form, Vorlage oder Export suchen…" autocomplete="off" />
-        <kbd class="j3d-kbd">ESC</kbd>
+  <!-- MODAL 1: Command Spotlight (Ctrl+K) -->
+  <div class="modal" id="modal-cmd" aria-hidden="true">
+    <div class="cmd-card glass" role="dialog" aria-label="Schnellsuche">
+      <div class="cmd-in-wrap">
+        <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        <input type="text" id="cmd-input" class="cmd-in" placeholder="Produkt, Form, Boolean-Schnitt, Drehbank oder Export…" autocomplete="off" />
+        <kbd class="kbd">ESC</kbd>
       </div>
-      <div class="j3d-cmd-list" id="cmd-results"></div>
+      <div class="cmd-list" id="cmd-results"></div>
     </div>
   </div>
 
-  <!-- MODAL 2: Kunden-Druckanfrage an Jenny's Atelier -->
-  <div class="j3d-modal" id="modal-inquiry" aria-hidden="true">
-    <div class="j3d-modal-box j3d-glass" role="dialog" aria-label="3D-Druck Anfrage senden">
-      <div class="j3d-modal-head">
-        <h3>
-          <svg class="ico" style="color:var(--j3d-magenta);" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          3D-Entwurf bei Jenny anfragen
-        </h3>
-        <button type="button" class="j3d-btn j3d-btn--icon j3d-btn--sm" data-close-modal="modal-inquiry" aria-label="Schließen">
-          <svg class="ico ico--sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  <!-- MODAL 2: Kunden-Druckanfrage -->
+  <div class="modal" id="modal-inquiry" aria-hidden="true">
+    <div class="modal-card glass" role="dialog" aria-label="Druckanfrage senden">
+      <div class="modal-head">
+        <h3>3D-Entwurf bei Jenny anfragen</h3>
+        <button type="button" class="btn btn--icon btn--sm" data-close-modal="modal-inquiry" aria-label="Schließen">
+          <svg class="ico ico--xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <form class="j3d-modal-body" id="inquiry-form">
-        <img id="inq-snap" alt="3D-Vorschau" style="width:100%;height:150px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:#070a12;" />
-        <div class="j3d-kpi-grid">
-          <div class="j3d-kpi"><span>Maße &amp; Material</span><strong id="inq-meta">—</strong></div>
-          <div class="j3d-kpi j3d-kpi--price"><span>Richtpreis inkl. X2D-Check</span><strong id="inq-price">—</strong></div>
+      <form class="modal-body" id="inquiry-form">
+        <img id="inq-snap" alt="3D-Vorschau" style="width:100%;height:156px;object-fit:cover;border-radius:14px;background:var(--surface-sub);" />
+        <div class="kpi-grid">
+          <div class="kpi"><span>Maße &amp; Farben</span><strong id="inq-meta">—</strong></div>
+          <div class="kpi kpi--accent"><span>Atelier-Richtpreis</span><strong id="inq-price">—</strong></div>
         </div>
-        <div class="j3d-row-2">
-          <input type="text" id="inq-name" class="j3d-input" placeholder="Dein Name *" required />
-          <input type="email" id="inq-email" class="j3d-input" placeholder="E-Mail-Adresse *" required />
+        <div class="row-2">
+          <input type="text" id="inq-name" class="input" placeholder="Dein Name *" required />
+          <input type="email" id="inq-email" class="input" placeholder="E-Mail-Adresse *" required />
         </div>
-        <textarea id="inq-note" class="j3d-textarea" rows="2" placeholder="Wünsche zu Kerzen, Farben, Versand oder Gravur…"></textarea>
-        <label class="j3d-check">
-          <input type="checkbox" id="inq-tm-check" required />
-          <span>Ich bestätige, dass mein Entwurf keine geschützten Marken- oder Urheberrechte Dritter verletzt.</span>
+        <textarea id="inq-note" class="textarea" rows="2" placeholder="Wünsche zu Farben, Stückzahl, Gravur oder Versand…"></textarea>
+        <label class="check">
+          <input type="checkbox" id="inq-tm" required />
+          <span>Ich bestätige, dass dieser Entwurf keine fremden Marken- oder Urheberrechte verletzt.</span>
         </label>
-        <button type="submit" class="j3d-btn j3d-btn--primary j3d-btn--full" style="height:36px;">Anfrage &amp; 3MF-Daten an Jenny senden</button>
+        <button type="submit" class="btn btn--primary btn--full" style="height:38px;">Entwurf &amp; 3MF-Daten an Jenny übermitteln</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 3: Jenny's Bambu Lab X2D Druck-Warteschlange -->
-  <div class="j3d-modal" id="modal-queue" aria-hidden="true">
-    <div class="j3d-modal-box j3d-glass" role="dialog" aria-label="Bambu Lab X2D Druck-Warteschlange">
-      <div class="j3d-modal-head">
-        <h3>
-          <svg class="ico" style="color:var(--j3d-gold);" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          Bambu Lab X2D Druck-Warteschlange
-        </h3>
-        <button type="button" class="j3d-btn j3d-btn--icon j3d-btn--sm" data-close-modal="modal-queue" aria-label="Schließen">
-          <svg class="ico ico--sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  <!-- MODAL 3: Jenny's Bambu Lab X2D Queue -->
+  <div class="modal" id="modal-queue" aria-hidden="true">
+    <div class="modal-card glass" role="dialog" aria-label="Bambu Lab X2D Warteschlange">
+      <div class="modal-head">
+        <h3>Bambu Lab X2D Druck-Warteschlange</h3>
+        <button type="button" class="btn btn--icon btn--sm" data-close-modal="modal-queue" aria-label="Schließen">
+          <svg class="ico ico--xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div class="j3d-modal-body">
+      <div class="modal-body">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span style="font-size:11px;color:var(--j3d-muted);">Aktuellen Entwurf direkt in Jenny's X2D-Queue legen:</span>
-          <button type="button" class="j3d-btn j3d-btn--gold j3d-btn--sm" id="btn-queue-add-now">+ Aktuelles Modell</button>
+          <span style="font-size:11.5px;color:var(--muted);">Aktuelles Design direkt für den X2D vormerken:</span>
+          <button type="button" class="btn btn--gold btn--sm" id="btn-queue-add">+ Aktuelles Modell</button>
         </div>
         <div id="queue-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
