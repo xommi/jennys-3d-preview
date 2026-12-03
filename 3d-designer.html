@@ -73,23 +73,27 @@
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       <span>Studio</span>
     </button>
-    <button type="button" class="rail-btn" data-rail="shapes" title="24+ Freie 3D-Formen &amp; Loch-Körper">
+    <button type="button" class="rail-btn" data-rail="shapes" title="30 Baukasten-Module, Formen &amp; Loch-Körper">
       <svg class="ico" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="12" x2="12" y2="22"/></svg>
       <span>Formen</span>
+    </button>
+    <button type="button" class="rail-btn" data-rail="style" title="Formen selbst stylen, verformen &amp; 3D-Sculpting">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10.5l-5 3.6 1.9 5.9L12 16.4 7.1 20l1.9-5.9-5-3.6 6.1-1.7z"/></svg>
+      <span>Stylen</span>
+    </button>
+    <button type="button" class="rail-btn" data-rail="create2d" title="2D-Vektor-Designer, Drehbank 360°, Skizze &amp; Foto">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+      <span>2D→3D</span>
     </button>
     <button type="button" class="rail-btn" data-rail="text" title="Echte 3D-Typografie in 5 Schriftarten">
       <svg class="ico" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
       <span>Text</span>
     </button>
-    <button type="button" class="rail-btn" data-rail="create2d" title="2D-Drehbank, Freihand-Skizze, Motive &amp; Foto-3D">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
-      <span>2D→3D</span>
-    </button>
-    <button type="button" class="rail-btn" data-rail="cad" title="Boolean-Schnitt (Loch), Zerschneiden &amp; Muster">
+    <button type="button" class="rail-btn" data-rail="cad" title="Boolean-Schnitt, Zerschneiden, Regal-Gitter &amp; Ausrichten">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/></svg>
       <span>CAD</span>
     </button>
-    <button type="button" class="rail-btn" data-rail="parts" title="Teile, Mehrfachauswahl &amp; Dateien">
+    <button type="button" class="rail-btn" data-rail="parts" title="Teile, Gruppen, Sperren &amp; Projekt-Dateien">
       <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
       <span>Teile</span>
     </button>
@@ -316,6 +320,89 @@
         </div>
       </section>
 
+      <!-- PANE 2B: DEDICATED FORM-STYLING & 3D SCULPTING STUDIO -->
+      <section class="pane" id="pane-style">
+        <div>
+          <div class="section-lbl"><span>Direkt am 3D-Modell modellieren</span><span>LIVE</span></div>
+          <div class="row-2" style="margin-bottom:6px;">
+            <button type="button" class="btn btn--primary btn--sm" id="btn-launch-sculpt">3D-Pinsel (Sculpt)</button>
+            <button type="button" class="btn btn--gold btn--sm" id="btn-launch-stamp">Auf Fläche stempeln</button>
+          </div>
+          <div class="row-2">
+            <button type="button" class="btn btn--xs" id="btn-mesh-hd">Netz verfeinern (HD)</button>
+            <button type="button" class="btn btn--xs" id="btn-style-reset">Styling zurücksetzen</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-lbl"><span>1-Klick Form-Stile (auf jede Form!)</span></div>
+          <div class="style-grid">
+            <button type="button" class="style-card" data-style-preset="crystal"><strong>Kristall-Facetten</strong><span>Kantiger Diamant-Look</span></button>
+            <button type="button" class="style-card" data-style-preset="plissee"><strong>Plissee &amp; Rippen</strong><span>Elegante Designer-Rippen</span></button>
+            <button type="button" class="style-card" data-style-preset="spiral"><strong>Spiral-Skulptur</strong><span>Dynamisch gedreht</span></button>
+            <button type="button" class="style-card" data-style-preset="bulge"><strong>Bauchig &amp; Weich</strong><span>Organisch abgerundet</span></button>
+            <button type="button" class="style-card" data-style-preset="wave"><strong>Wellen-Design</strong><span>Fließende 3D-Struktur</span></button>
+            <button type="button" class="style-card" data-style-preset="organic"><strong>Handgeformt</strong><span>Leicht organische Textur</span></button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-lbl"><span>10 Live-Verformungs-Regler</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="slider-row">
+              <div class="slider-head"><span>Weich / Abrunden</span><span class="slider-val" id="sty-smooth-v">0%</span></div>
+              <input type="range" class="range" data-style-mod="smooth" id="sty-smooth" min="0" max="100" step="5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Bauchig / Taille (Bulge)</span><span class="slider-val" id="sty-bulge-v">0%</span></div>
+              <input type="range" class="range" data-style-mod="bulge" id="sty-bulge" min="-60" max="80" step="5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Verdrehen (Twist)</span><span class="slider-val" id="sty-twist-v">0°</span></div>
+              <input type="range" class="range" data-style-mod="twist" id="sty-twist" min="-360" max="360" step="5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Verjüngen (Taper)</span><span class="slider-val" id="sty-taper-v">0%</span></div>
+              <input type="range" class="range" data-style-mod="taper" id="sty-taper" min="-70" max="90" step="5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Biegen (Bend)</span><span class="slider-val" id="sty-bend-v">0°</span></div>
+              <input type="range" class="range" data-style-mod="bend" id="sty-bend" min="-200" max="200" step="5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Schrägstellen (Shear)</span><span class="slider-val" id="sty-shear-v">0°</span></div>
+              <input type="range" class="range" data-style-mod="shear" id="sty-shear" min="-40" max="40" step="2" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Vertikale Rippen (Plissee)</span><span class="slider-val" id="sty-flute-v">0.0 mm</span></div>
+              <input type="range" class="range" data-style-mod="flute" id="sty-flute" min="0" max="7" step="0.3" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>3D-Wellen-Struktur</span><span class="slider-val" id="sty-wave-v">0.0 mm</span></div>
+              <input type="range" class="range" data-style-mod="wave" id="sty-wave" min="0" max="8" step="0.4" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Kristall-Facetten</span><span class="slider-val" id="sty-facet-v">0%</span></div>
+              <input type="range" class="range" data-style-mod="facet" id="sty-facet" min="0" max="100" step="5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Organische Textur</span><span class="slider-val" id="sty-noise-v">0.0 mm</span></div>
+              <input type="range" class="range" data-style-mod="noise" id="sty-noise" min="0" max="6" step="0.3" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-lbl"><span>Schnelle Funktions-Extras (1 Klick)</span></div>
+          <div class="row-2">
+            <button type="button" class="btn btn--xs" id="btn-extra-plinth">+ Sockel drunter</button>
+            <button type="button" class="btn btn--xs" id="btn-extra-eyelet">+ Aufhänge-Öse</button>
+            <button type="button" class="btn btn--xs" id="btn-extra-magnet">+ Magnet-Loch Ø8</button>
+            <button type="button" class="btn btn--xs" id="btn-extra-screw">+ Schrauben-Loch</button>
+          </div>
+        </div>
+      </section>
+
       <!-- PANE 3: REAL 3D TYPOGRAPHY (5 FONT STYLES + CURVED + STANDING SIGN) -->
       <section class="pane" id="pane-text">
         <div class="section-lbl"><span>Echte 3D-Schriftarten</span></div>
@@ -347,12 +434,54 @@
         <button type="button" class="btn btn--primary btn--full" id="btn-add-text">3D-Typografie erstellen</button>
       </section>
 
-      <!-- PANE 4: 2D → 3D STUDIO (INTERACTIVE LATHE CURVE + SKETCHPAD + MOTIFS + PHOTO) -->
+      <!-- PANE 4: 2D → 3D STUDIO (INTERACTIVE 2D VECTOR DESIGNER + LATHE + SKETCHPAD + MOTIFS + PHOTO) -->
       <section class="pane" id="pane-create2d">
+        <div>
+          <div class="section-lbl"><span>2D-Vektor Form-Designer (Eigene Kontur)</span><span>PRO</span></div>
+          <div class="canvas-box">
+            <canvas id="vec-canvas" width="268" height="174"></canvas>
+            <div class="canvas-hint">Punkte ziehen · Doppelklick auf Linie = Punkt hinzu · Rechtsklick = entfernen</div>
+          </div>
+          <div class="row-2" style="margin-top:7px;">
+            <select id="vec-preset" class="select" style="height:28px;font-size:11px;" aria-label="Vektor-Vorlage">
+              <option value="heart">Herz-Kontur</option>
+              <option value="star">Stern-Kontur</option>
+              <option value="crown">Krone</option>
+              <option value="cloud">Wolke</option>
+              <option value="shield">Wappen</option>
+              <option value="flower">Blüte</option>
+              <option value="drop">Tropfen</option>
+              <option value="arrow">Pfeil</option>
+              <option value="hexagon">Sechseck</option>
+            </select>
+            <select id="vec-mode" class="select" style="height:28px;font-size:11px;" aria-label="3D-Extrusion">
+              <option value="solid">Vollkörper + Fase</option>
+              <option value="bowl">Schale / Box (hohl)</option>
+              <option value="frame">Offener Rahmen</option>
+              <option value="cutter">Keksausstecher</option>
+            </select>
+          </div>
+          <div class="row-2" style="margin-top:6px;">
+            <div class="slider-row">
+              <div class="slider-head"><span>Höhe</span><span class="slider-val" id="vec-h-v">18 mm</span></div>
+              <input type="range" class="range" id="vec-h" min="3" max="90" step="1" value="18" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Fase</span><span class="slider-val" id="vec-bevel-v">2.0 mm</span></div>
+              <input type="range" class="range" id="vec-bevel" min="0" max="8" step="0.5" value="2" />
+            </div>
+          </div>
+          <label class="check" style="margin:6px 0;">
+            <input type="checkbox" id="vec-smooth" checked />
+            <span>Weiche Spline-Kurve (abgerundete Form)</span>
+          </label>
+          <button type="button" class="btn btn--primary btn--full btn--sm" id="btn-vec-add">Eigene Form in 3D erzeugen</button>
+        </div>
+
         <div>
           <div class="section-lbl"><span>2D-Drehbank (360° Kurven-Editor)</span><span>Live</span></div>
           <div class="canvas-box">
-            <canvas id="lathe-canvas" width="268" height="174"></canvas>
+            <canvas id="lathe-canvas" width="268" height="164"></canvas>
             <div class="canvas-hint">Goldene Punkte ziehen → formt 3D-Vase, Pokal, Knauf oder Schale</div>
           </div>
           <div class="row-2" style="margin-top:7px;">
@@ -362,7 +491,7 @@
               <option value="chess">Schachfigur</option>
               <option value="candle">Kerzenständer</option>
             </select>
-            <button type="button" class="btn btn--sm btn--primary" id="btn-lathe-add">Als 3D-Objekt</button>
+            <button type="button" class="btn btn--sm btn--gold" id="btn-lathe-add">Als 3D-Objekt</button>
           </div>
         </div>
 
@@ -466,12 +595,16 @@
         </div>
       </section>
 
-      <!-- PANE 6: SCENE PARTS & FILE IMPORT/SAVE -->
+      <!-- PANE 6: SCENE PARTS, GROUPS & FILE IMPORT/SAVE -->
       <section class="pane" id="pane-parts">
         <div class="row-3">
           <button type="button" class="btn btn--xs" id="btn-select-all">Alle</button>
           <button type="button" class="btn btn--xs btn--gold" id="btn-save-proj">Speichern</button>
           <button type="button" class="btn btn--xs btn--danger" id="btn-clear-bed">Leeren</button>
+        </div>
+        <div class="row-2">
+          <button type="button" class="btn btn--xs" id="btn-group-sel">Gruppieren (Strg+G)</button>
+          <button type="button" class="btn btn--xs" id="btn-ungroup-sel">Gruppe auflösen</button>
         </div>
         <div class="section-lbl"><span>Szenen-Objekte</span><span id="parts-count">0</span></div>
         <div class="tree" id="scene-tree"></div>
@@ -531,6 +664,18 @@
     <button type="button" class="vp-btn is-active" id="btn-vp-snap">5 mm</button>
   </div>
 
+  <!-- Floating Object Quick-Action Strip (1-Click Edit Tools right on Canvas!) -->
+  <div class="quick-bar glass" id="quick-bar" role="toolbar" aria-label="Schnell-Werkzeuge für ausgewähltes Objekt">
+    <button type="button" class="qb-btn" id="qb-dup" title="Duplizieren (Strg+D)">Duplizieren</button>
+    <button type="button" class="qb-btn" id="qb-mirror" title="An X-Achse spiegeln">Spiegeln</button>
+    <button type="button" class="qb-btn" id="qb-bed" title="Flach auf Boden Z=0 absetzen">Auf Boden</button>
+    <button type="button" class="qb-btn" id="qb-hole" title="Als Loch (Schnitt-Körper) umschalten">Loch</button>
+    <button type="button" class="qb-btn" id="qb-cut" title="Boolean Loch ausschneiden">Ausschneiden</button>
+    <button type="button" class="qb-btn" id="qb-group" title="Gewählte Teile gruppieren / trennen (Strg+G)">Gruppe</button>
+    <button type="button" class="qb-btn" id="qb-lock" title="Position sperren / entsperren">Sperren</button>
+    <button type="button" class="qb-btn qb-btn--danger" id="qb-del" title="Löschen (Entf)">Löschen</button>
+  </div>
+
   <!-- Right Floating Ultra-Clean Contextual Inspector -->
   <aside class="right-panel glass" id="right-panel" aria-label="Objekt-Inspektor">
     <div id="insp-empty" class="empty-insp" style="display:none;">
@@ -542,6 +687,9 @@
     <div id="insp-body" style="display:flex;flex-direction:column;height:100%;min-height:0;">
       <div class="insp-head">
         <input type="text" id="insp-name" class="insp-name" aria-label="Objektname" />
+        <button type="button" class="btn btn--icon btn--sm" id="btn-insp-lock" title="Objekt sperren / entsperren">
+          <svg class="ico ico--xs" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
         <button type="button" class="btn btn--icon btn--sm" id="btn-insp-dup" title="Duplizieren (Strg+D)">
           <svg class="ico ico--sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         </button>
@@ -574,9 +722,10 @@
             <strong id="multi-lbl" style="font-size:11.6px;color:var(--accent);">2 Teile gewählt</strong>
             <button type="button" class="btn btn--xs" id="btn-multi-single">Einzeln</button>
           </div>
-          <div class="row-2">
-            <button type="button" class="btn btn--xs btn--primary" id="btn-multi-sub">Ausschneiden</button>
+          <div class="row-3">
+            <button type="button" class="btn btn--xs btn--primary" id="btn-multi-sub">Schnitt</button>
             <button type="button" class="btn btn--xs" id="btn-multi-union">Vereinen</button>
+            <button type="button" class="btn btn--xs btn--gold" id="btn-multi-group">Gruppe</button>
           </div>
         </div>
 
@@ -599,13 +748,30 @@
           </div>
         </div>
 
-        <!-- 12 Spherical 3D Filament Orbs -->
+        <!-- 12 Spherical 3D Filament Orbs + Custom Color + Dual-Color Silk + 5 Finishes -->
         <div class="insp-section">
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span class="section-lbl" style="margin:0;">Material</span>
+            <span class="section-lbl" style="margin:0;">Material &amp; Finish</span>
             <span id="insp-fil-name" style="font-size:10.8px;color:var(--muted);font-family:var(--mono);">Pearl Silk</span>
           </div>
           <div class="orb-grid" id="orb-grid"></div>
+          <div class="color-studio">
+            <div class="color-pick-row">
+              <input type="color" id="inp-custom-col" class="color-in" value="#e9d4a2" title="Eigene Wunschfarbe wählen" />
+              <label class="check" style="flex:1;align-items:center;font-size:10.6px;">
+                <input type="checkbox" id="chk-dual-silk" />
+                <span>2-Farb-Seide</span>
+              </label>
+              <input type="color" id="inp-dual-col" class="color-in" value="#c91872" title="Zweite Farbe (Dual-Color Silk)" />
+            </div>
+            <div class="chip-bar" id="finish-group">
+              <button type="button" class="chip" data-finish="silk">Seide</button>
+              <button type="button" class="chip" data-finish="matte">Matt</button>
+              <button type="button" class="chip" data-finish="metal">Metall</button>
+              <button type="button" class="chip" data-finish="gloss">Glanz</button>
+              <button type="button" class="chip" data-finish="glass">Glas</button>
+            </div>
+          </div>
         </div>
 
         <!-- Dynamic Parametric Controls for Current Generator/Shape -->
@@ -617,26 +783,31 @@
           <div id="params-slot" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
-        <!-- Live Non-Destructive 3D Modifiers (Twist / Taper / Bend / Wave) -->
+        <!-- Live Non-Destructive 3D Modifiers (Quick Sculpt in Inspector — Full 10 in 'Stylen' Tab) -->
         <details class="acc" open>
-          <summary>3D-Modifikatoren (Sculpt)</summary>
+          <summary>Form stylen (Schnell-Regler)</summary>
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div class="slider-row">
               <div class="slider-head"><span>Verdrehen (Twist)</span><span class="slider-val" id="mod-twist-v">0°</span></div>
-              <input type="range" class="range" id="mod-twist" min="-240" max="240" step="5" value="0" />
+              <input type="range" class="range" id="mod-twist" min="-360" max="360" step="5" value="0" />
             </div>
             <div class="slider-row">
               <div class="slider-head"><span>Verjüngen (Taper)</span><span class="slider-val" id="mod-taper-v">0%</span></div>
-              <input type="range" class="range" id="mod-taper" min="-65" max="80" step="5" value="0" />
+              <input type="range" class="range" id="mod-taper" min="-70" max="90" step="5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Bauchig (Bulge)</span><span class="slider-val" id="mod-bulge-v">0%</span></div>
+              <input type="range" class="range" id="mod-bulge" min="-60" max="80" step="5" value="0" />
             </div>
             <div class="slider-row">
               <div class="slider-head"><span>Biegen (Bend)</span><span class="slider-val" id="mod-bend-v">0°</span></div>
-              <input type="range" class="range" id="mod-bend" min="-180" max="180" step="5" value="0" />
+              <input type="range" class="range" id="mod-bend" min="-200" max="200" step="5" value="0" />
             </div>
             <div class="slider-row">
-              <div class="slider-head"><span>Wellen-Struktur</span><span class="slider-val" id="mod-wave-v">0 mm</span></div>
+              <div class="slider-head"><span>Wellen-Struktur</span><span class="slider-val" id="mod-wave-v">0.0 mm</span></div>
               <input type="range" class="range" id="mod-wave" min="0" max="8" step="0.4" value="0" />
             </div>
+            <button type="button" class="btn btn--xs btn--gold btn--full" id="btn-open-full-styler">Alle 10 Styling-Tools &amp; 3D-Pinsel öffnen</button>
           </div>
         </details>
 
@@ -659,6 +830,11 @@
               <button type="button" class="btn btn--xs" data-align="centerX">Mitte</button>
               <button type="button" class="btn btn--xs" data-align="maxX">Rechts</button>
               <button type="button" class="btn btn--xs" data-align="bedZ">Z = 0</button>
+            </div>
+            <div class="row-3">
+              <button type="button" class="btn btn--xs" data-align="centerY">Mitte Y</button>
+              <button type="button" class="btn btn--xs" data-align="distX">Verteilen X</button>
+              <button type="button" class="btn btn--xs" data-align="topZ">Oben gleich</button>
             </div>
             <div class="row-2">
               <button type="button" class="btn btn--xs" id="btn-stack-top">Oben drauf</button>
@@ -688,39 +864,124 @@
     </div>
   </aside>
 
-  <!-- Minimal Floating Spatial Bottom Capsule Dock -->
+  <!-- Spatial Bottom Capsule Dock + Contextual Tool Sub-Bars -->
   <div class="bottom-dock">
+    <!-- Contextual Sub-Bar 1: Live 3D Sculpting Brushes -->
+    <div class="tool-subbar glass" id="subbar-sculpt">
+      <div class="subbar-group" id="sculpt-brush-group">
+        <button type="button" class="sub-pill is-active" data-brush="draw">Aufblasen</button>
+        <button type="button" class="sub-pill" data-brush="carve">Eindrücken</button>
+        <button type="button" class="sub-pill" data-brush="grab">Ziehen</button>
+        <button type="button" class="sub-pill" data-brush="smooth">Glätten</button>
+        <button type="button" class="sub-pill" data-brush="pinch">Spitzen</button>
+        <button type="button" class="sub-pill" data-brush="flatten">Flach</button>
+        <button type="button" class="sub-pill" data-brush="twirl">Wirbel</button>
+      </div>
+      <span class="sep"></span>
+      <span class="sub-lbl">Ø</span>
+      <input type="range" class="range" id="sculpt-radius" min="6" max="42" step="1" value="18" style="width:66px;" aria-label="Pinsel-Radius" />
+      <span class="sub-lbl">Kraft</span>
+      <input type="range" class="range" id="sculpt-strength" min="15" max="100" step="5" value="55" style="width:58px;" aria-label="Pinsel-Stärke" />
+      <select id="sculpt-sym" class="select" style="height:24px;width:auto;font-size:10.4px;padding:0 6px;" aria-label="Symmetrie">
+        <option value="none">Sym: Aus</option>
+        <option value="x">Sym: X</option>
+        <option value="xy">Sym: XY</option>
+        <option value="radial6">Kreis 6×</option>
+        <option value="radial8">Kreis 8×</option>
+      </select>
+    </div>
+
+    <!-- Contextual Sub-Bar 2: Stamp-on-Face (Click ANY 3D Surface to Attach!) -->
+    <div class="tool-subbar glass" id="subbar-stamp">
+      <span class="sub-lbl">Klick auf beliebige 3D-Fläche:</span>
+      <select id="stamp-shape" class="select" style="height:24px;width:auto;font-size:10.6px;padding:0 6px;" aria-label="Stempel-Form">
+        <option value="star">3D-Stern</option>
+        <option value="heart">3D-Herz</option>
+        <option value="knob">Möbel-Knauf</option>
+        <option value="cylinder">Zylinder / Bohrung</option>
+        <option value="dome">Halbkugel / Niete</option>
+        <option value="diamond">Diamant</option>
+        <option value="window-arch">Fenster-Bogen</option>
+        <option value="eyelet">Aufhänge-Öse</option>
+        <option value="dovetail">Steck-Clip</option>
+      </select>
+      <span class="sub-lbl">Größe</span>
+      <input type="range" class="range" id="stamp-size" min="35" max="150" step="5" value="65" style="width:72px;" aria-label="Stempel-Größe" />
+      <label class="check" style="align-items:center;font-size:10.6px;white-space:nowrap;">
+        <input type="checkbox" id="stamp-as-hole" />
+        <span>Als Loch</span>
+      </label>
+    </div>
+
+    <!-- Contextual Sub-Bar 3: 3D Millimeter Ruler -->
+    <div class="tool-subbar glass" id="subbar-measure">
+      <span class="sub-lbl">3D-Lineal:</span>
+      <strong id="measure-readout" style="font-family:var(--mono);font-size:11.2px;color:var(--accent);">2 Punkte auf Objekt oder Bett anklicken</strong>
+      <button type="button" class="sub-pill" id="btn-measure-clear">Löschen</button>
+    </div>
+
+    <!-- Z-Layer Slicer Popover -->
     <div class="slicer-pop glass" id="slicer-pop">
       <span style="font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;">Z-Schichten</span>
       <input type="range" class="range" id="slice-range" min="2" max="100" step="1" value="100" aria-label="Z-Schicht-Vorschau" />
       <strong id="slice-val" style="font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap;">100%</strong>
     </div>
 
+    <!-- Main 7-Tool Spatial Capsule -->
     <div class="capsule glass">
-      <button type="button" class="tool-btn is-active" data-tool="move" title="Auswählen &amp; Bewegen (1)">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+      <button type="button" class="tool-btn is-active" data-tool="move" title="Bewegen, Pfeile &amp; Flächen-Pads (1 · Alt+Ziehen = Kopie)">
+        <svg class="ico ico--xs" viewBox="0 0 24 24"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
         <span>Bewegen</span>
       </button>
-      <button type="button" class="tool-btn" data-tool="rotate" title="Drehen (2)">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>
+      <button type="button" class="tool-btn" data-tool="rotate" title="3D-Drehringe X / Y / Z (2)">
+        <svg class="ico ico--xs" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>
         <span>Drehen</span>
       </button>
-      <button type="button" class="tool-btn" data-tool="scale" title="Größe ziehen (3)">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <button type="button" class="tool-btn" data-tool="scale" title="3D-Größe X / Y / Z &amp; Ecken (3)">
+        <svg class="ico ico--xs" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
         <span>Größe</span>
       </button>
-      <button type="button" class="tool-btn" data-tool="orbit" title="Kamera (4)">
-        <svg class="ico ico--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/></svg>
+      <button type="button" class="tool-btn" data-tool="sculpt" title="Live 3D-Pinsel direkt am Objekt modellieren (4)">
+        <svg class="ico ico--xs" viewBox="0 0 24 24"><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L10 17l-4 1 1-4z"/><path d="M4 20c1.5-1.5 3.5-1.5 5 0"/></svg>
+        <span>Sculpt</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="stamp" title="Form oder Loch direkt auf jede 3D-Fläche stempeln (5)">
+        <svg class="ico ico--xs" viewBox="0 0 24 24"><path d="M12 2l2.6 5.5 6 .8-4.3 4.2 1 6L12 15.6 6.7 18.5l1-6-4.3-4.2 6-.8z"/></svg>
+        <span>Stempeln</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="measure" title="3D-Millimeter-Lineal (6)">
+        <svg class="ico ico--xs" viewBox="0 0 24 24"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0L2.7 13.9a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11.2-11.2a1 1 0 0 0 0-1.4z"/><line x1="7.5" y1="10.5" x2="10.5" y2="13.5"/><line x1="11.5" y1="6.5" x2="14.5" y2="9.5"/></svg>
+        <span>Messen</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="orbit" title="Kamera drehen / schwenken (7)">
+        <svg class="ico ico--xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/></svg>
         <span>Kamera</span>
       </button>
       <span class="sep"></span>
-      <button type="button" class="vp-btn" id="btn-dock-cut" title="Loch / Boolean Differenz ausführen">Schneiden</button>
       <button type="button" class="vp-btn" id="btn-dock-slice" title="Z-Schichten Slicer öffnen">Schichten</button>
       <div class="status-pill" id="dock-status">
         <span class="status-dot"></span>
         <span id="dock-status-txt">X2D OK</span>
       </div>
     </div>
+  </div>
+
+  <!-- Right-Click Spatial Context Menu on 3D Canvas -->
+  <div class="ctx-menu glass" id="ctx-menu" role="menu">
+    <button type="button" class="ctx-item" data-ctx="dup"><span>Duplizieren</span><kbd>Strg+D</kbd></button>
+    <button type="button" class="ctx-item" data-ctx="mirrorX"><span>Spiegeln (X-Achse)</span><kbd>X</kbd></button>
+    <button type="button" class="ctx-item" data-ctx="bedZ"><span>Flach auf Boden (Z=0)</span><kbd>B</kbd></button>
+    <button type="button" class="ctx-item" data-ctx="center"><span>Auf Bett zentrieren</span><kbd>C</kbd></button>
+    <div class="ctx-sep"></div>
+    <button type="button" class="ctx-item" data-ctx="sculpt"><span>Mit 3D-Pinsel modellieren</span><kbd>4</kbd></button>
+    <button type="button" class="ctx-item" data-ctx="toggleHole"><span>Als Loch / Vollkörper</span><kbd>H</kbd></button>
+    <button type="button" class="ctx-item" data-ctx="cut"><span>Boolean Ausschneiden</span><kbd>CSG</kbd></button>
+    <button type="button" class="ctx-item" data-ctx="union"><span>Gewählte vereinen</span><kbd>CSG</kbd></button>
+    <button type="button" class="ctx-item" data-ctx="cutZ"><span>Horizontal teilen (Z)</span><kbd>Cut</kbd></button>
+    <div class="ctx-sep"></div>
+    <button type="button" class="ctx-item" data-ctx="group"><span>Gruppieren / Auflösen</span><kbd>Strg+G</kbd></button>
+    <button type="button" class="ctx-item" data-ctx="lock"><span>Sperren / Entsperren</span><kbd>L</kbd></button>
+    <button type="button" class="ctx-item ctx-item--danger" data-ctx="del"><span>Löschen</span><kbd>Entf</kbd></button>
   </div>
 
   <!-- Toast -->

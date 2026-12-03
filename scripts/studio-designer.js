@@ -39,12 +39,15 @@
   const RAIL_META = {
     studio:   ['Produkt-Studio',   'Idee eingeben oder 20 Baukästen wählen'],
     shapes:   ['Formen & Module',  '30 Bauteile, Schubladen & Schnitt-Körper'],
+    style:    ['Formen stylen',    '10 Verformungen, Stile & 3D-Pinsel'],
+    create2d: ['2D → 3D Studio',   'Vektor-Formen, Drehbank, Skizze & Foto'],
     text:     ['3D-Typografie',    '5 echte Schriftarten & Aufsteller'],
-    create2d: ['2D → 3D Studio',   'Drehbank, Skizze, Motive & Foto'],
     cad:      ['Profi-CAD Tools',  'Boolean, Zerschneiden, Regal-Gitter'],
-    parts:    ['Teile & Szenen',   'Mehrfachauswahl & Projekt-Dateien'],
+    parts:    ['Teile & Gruppen',  'Gruppieren, Sperren & Projekt-Dateien'],
     x2d:      ['Bambu Lab X2D',    'Live-Check, Licht & Export'],
   };
+
+  const DEFAULT_MODS = () => ({ twist: 0, taper: 0, bend: 0, bulge: 0, shear: 0, flute: 0, wave: 0, noise: 0, facet: 0, smooth: 0 });
 
   const state = {
     objects: [],
@@ -58,6 +61,11 @@
     activeRail: 'studio',
     activePreset: 'adventskalender',
     exploded: false,
+    groupSeq: 1,
+    sculpt: { brush: 'draw', radius: 18, strength: 0.55, symmetry: 'none' },
+    stamp: { shape: 'star', size: 0.65, asHole: false },
+    measurePts: [],
+    vecPts: E.VECTOR_SHAPE_PRESETS.heart.map((p) => [...p]),
     history: [],
     histIdx: -1,
     uploadedGrid: null,
@@ -84,8 +92,9 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('is-open'), 2600);
   }
 
-  /* ---------- WebGL2 PBR Viewport ---------- */
+  /* ---------- WebGL2 PBR Viewport + Direct Tools (Sculpt / Stamp / Measure / Context Menu) ---------- */
   const viewport = new E.J3DViewport(canvas, (hitId, isShift) => {
+    closeCtxMenu();
     if (!hitId) {
       if (!isShift) { state.selectedId = null; state.selectedIds.clear(); syncAll(); }
       return;
@@ -93,11 +102,138 @@
     selectObject(hitId, isShift);
   });
 
+  viewport.sculptRadius = state.sculpt.radius;
+  viewport.stampRadius = 14;
   viewport.onTransformStart = () => pushHistory();
   viewport.onTransformLive = () => { syncInspectorNumbers(); syncStats(); };
   viewport.onTransformEnd = () => syncAll();
 
-  /* ---------- Interactive SVG 3D Handle & Dimension HUD ---------- */
+  viewport.onAltDuplicate = (obj) => {
+    pushHistory();
+    const copy = cloneSnap([obj])[0];
+    copy.id = makeId(obj.kind);
+    copy.name = `${obj.name} Kopie`;
+    copy.assemblyType = null; copy.assemblyRole = null; copy.assemblyCfg = null;
+    state.objects.push(copy);
+    state.selectedId = copy.id;
+    state.selectedIds = new Set([copy.id]);
+    showToast(`Schnell-Kopie von „${obj.name}“ erstellt`);
+    return copy;
+  };
+
+  let sculptSession = null;
+  viewport.onToolPointerDown = (tool, e) => {
+    closeCtxMenu();
+    if (tool === 'sculpt') {
+      let hit = viewport.raycastScene(e.clientX, e.clientY, state.selectedId);
+      if (!hit) {
+        hit = viewport.raycastScene(e.clientX, e.clientY);
+        if (hit && hit.obj.id !== state.selectedId) selectObject(hit.obj.id, false);
+      }
+      if (!hit || hit.obj.locked) return false;
+      pushHistory();
+      const obj = hit.obj;
+      sculptSession = { obj, lastLocal: [...hit.localPos], lastNormal: [...hit.localNormal], lastClient: [e.clientX, e.clientY] };
+      if (state.sculpt.brush !== 'grab') {
+        E.applySculptStroke(obj, hit.localPos, hit.localNormal, state.sculpt);
+      }
+      viewport.hoverHit = hit;
+      syncStats(); viewport.renderFrame();
+      return true;
+    }
+
+    if (tool === 'stamp') {
+      const hit = viewport.raycastScene(e.clientX, e.clientY);
+      const bedPt = !hit ? viewport._intersectPlaneZ(e.clientX, e.clientY, 0) : null;
+      if (!hit && !bedPt) return false;
+      const key = state.stamp.shape || 'star';
+      const def = SHAPE_DEFS[key];
+      if (!def) return false;
+      pushHistory();
+      const baseMesh = E.createRawMeshByKind(def.kind, def.params);
+      const s = Number(state.stamp.size || 0.65);
+      const isHole = !!state.stamp.asHole;
+      const n = hit ? hit.worldNormal : [0, 0, 1];
+      const rot = E.normalToEulerDeg(n);
+      const wp = hit ? hit.worldPos : bedPt;
+      const offset = isHole ? -6 * s : -1.5 * s;
+      const pos = [
+        Number((wp[0] + n[0] * offset).toFixed(1)),
+        Number((wp[1] + n[1] * offset).toFixed(1)),
+        Number(Math.max(0, wp[2] + n[2] * offset).toFixed(1)),
+      ];
+      const obj = {
+        id: makeId(def.kind), name: isHole ? `Loch: ${def.name}` : `Stempel: ${def.name}`,
+        kind: def.kind, params: { ...def.params }, mods: DEFAULT_MODS(),
+        filament: def.fil, visible: true, isHole, pos, rot, scale: [s, s, s],
+        extraGrid: null, baseMesh, mesh: baseMesh,
+      };
+      state.objects.push(obj);
+      selectObject(obj.id, false);
+      showToast(isHole ? `Loch „${def.name}“ auf Fläche gestempelt — „Ausschneiden“ zum Ausstanzen` : `„${def.name}“ direkt auf 3D-Fläche angebracht`);
+      return true;
+    }
+
+    if (tool === 'measure') {
+      const hit = viewport.raycastScene(e.clientX, e.clientY);
+      const pt = hit ? hit.worldPos : viewport._intersectPlaneZ(e.clientX, e.clientY, 0);
+      if (!pt) return false;
+      if (state.measurePts.length >= 2) state.measurePts = [];
+      state.measurePts.push(pt.map((v) => Number(v.toFixed(1))));
+      viewport.measurePts = state.measurePts;
+      updateMeasureReadout();
+      viewport.renderFrame();
+      return true;
+    }
+    return false;
+  };
+
+  viewport.onToolPointerMove = (tool, e) => {
+    if (tool !== 'sculpt' || !sculptSession) return;
+    const obj = sculptSession.obj;
+    if (state.sculpt.brush === 'grab') {
+      const dx = (e.clientX - sculptSession.lastClient[0]) * 0.25;
+      const dy = -(e.clientY - sculptSession.lastClient[1]) * 0.25;
+      sculptSession.lastClient = [e.clientX, e.clientY];
+      const cy = Math.cos(viewport.cam.yaw), sy = Math.sin(viewport.cam.yaw);
+      const dragDelta = [-sy * dx, cy * dx, dy];
+      E.applySculptStroke(obj, sculptSession.lastLocal, sculptSession.lastNormal, { ...state.sculpt, dragDelta });
+      sculptSession.lastLocal = [sculptSession.lastLocal[0] + dragDelta[0] * 0.4, sculptSession.lastLocal[1] + dragDelta[1] * 0.4, sculptSession.lastLocal[2] + dragDelta[2] * 0.4];
+      syncStats(); viewport.renderFrame();
+      return;
+    }
+    if (Math.hypot(e.clientX - sculptSession.lastClient[0], e.clientY - sculptSession.lastClient[1]) < 5) return;
+    sculptSession.lastClient = [e.clientX, e.clientY];
+    const hit = viewport.raycastScene(e.clientX, e.clientY, obj.id);
+    if (!hit) return;
+    viewport.hoverHit = hit;
+    E.applySculptStroke(obj, hit.localPos, hit.localNormal, state.sculpt);
+    syncStats(); viewport.renderFrame();
+  };
+
+  viewport.onToolPointerUp = (tool) => {
+    if (tool === 'sculpt' && sculptSession) {
+      sculptSession = null;
+      syncAll();
+    }
+  };
+
+  function updateMeasureReadout() {
+    const el = $('measure-readout');
+    if (!el) return;
+    if (state.measurePts.length === 0) {
+      el.textContent = '2 Punkte auf Objekt oder Bett anklicken';
+    } else if (state.measurePts.length === 1) {
+      const a = state.measurePts[0];
+      el.textContent = `Start (${a[0]}, ${a[1]}, ${a[2]}) — 2. Punkt wählen`;
+    } else {
+      const [a, b] = state.measurePts;
+      const dist = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+      el.textContent = `${dist.toFixed(1)} mm  (ΔX ${Math.abs(b[0] - a[0]).toFixed(1)} · ΔY ${Math.abs(b[1] - a[1]).toFixed(1)} · ΔZ ${Math.abs(b[2] - a[2]).toFixed(1)})`;
+    }
+  }
+
+  /* ---------- Interactive SVG 3D Gizmos & Dimension HUD ---------- */
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, attrs = {}) => {
     const el = document.createElementNS(SVG_NS, tag);
@@ -107,6 +243,8 @@
 
   const hudNodes = (() => {
     const root = svgEl('g', { style: 'display:none' });
+    const selGroup = svgEl('g');
+
     const dimsGroup = svgEl('g', { class: 'hud-dims-group' });
     const mkDim = () => {
       const g = svgEl('g');
@@ -117,18 +255,43 @@
     };
     const dimX = mkDim(), dimY = mkDim(), dimZ = mkDim();
 
+    // Move Plane Pads (XY / XZ / YZ)
+    const planesGroup = svgEl('g');
+    const mkPlane = (id, fill, stroke) => {
+      const poly = svgEl('polygon', { class: 'hud-plane', 'data-hud-drag': `plane-${id}`, fill, stroke });
+      planesGroup.appendChild(poly);
+      return poly;
+    };
+    const planeXY = mkPlane('xy', '#3b82f6', '#2563eb');
+    const planeXZ = mkPlane('xz', '#10b981', '#059669');
+    const planeYZ = mkPlane('yz', '#f43f5e', '#e11d48');
+
+    // Move & Scale Axes (Arrows in Move mode, Cubes in Scale mode!)
     const axesGroup = svgEl('g', { class: 'hud-axes-group' });
     const mkAxis = (axis, color) => {
       const g = svgEl('g', { class: 'hud-handle hud-axis', 'data-hud-drag': `axis-${axis}` });
       const hit = svgEl('line', { stroke: 'transparent', 'stroke-width': 16 });
       const line = svgEl('line', { stroke: color, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
       const knob = svgEl('circle', { r: 6.5, fill: color, stroke: '#ffffff', 'stroke-width': 1.8 });
+      const cube = svgEl('rect', { width: 12, height: 12, rx: 2.5, fill: color, stroke: '#ffffff', 'stroke-width': 1.8, style: 'display:none' });
       const lbl = svgEl('text', { fill: '#fff', 'font-family': 'JetBrains Mono, monospace', 'font-size': 8.5, 'font-weight': 700, 'text-anchor': 'middle', 'dominant-baseline': 'central' });
       lbl.textContent = axis.toUpperCase();
-      g.append(hit, line, knob, lbl); axesGroup.append(g);
-      return { g, hit, line, knob, lbl };
+      g.append(hit, line, knob, cube, lbl); axesGroup.append(g);
+      return { g, hit, line, knob, cube, lbl };
     };
     const axisX = mkAxis('x', '#f43f5e'), axisY = mkAxis('y', '#10b981'), axisZ = mkAxis('z', '#3b82f6');
+
+    // 3D RGB Rotation Rings (Red X, Green Y, Blue Z)
+    const rotGroup = svgEl('g', { style: 'display:none' });
+    const mkRotRing = (axis, color) => {
+      const g = svgEl('g', { 'data-hud-drag': `rot-${axis}` });
+      const hit = svgEl('polyline', { class: 'hud-rot-hit' });
+      const vis = svgEl('polyline', { class: 'hud-rot-ring', stroke: color });
+      g.append(hit, vis); rotGroup.append(g);
+      return { g, hit, vis };
+    };
+    const rotX = mkRotRing('x', '#f43f5e'), rotY = mkRotRing('y', '#10b981'), rotZ = mkRotRing('z', '#3b82f6');
+    const rotReadout = mkDim(); rotReadout.g.style.display = 'none';
 
     const corners = [0, 1, 2, 3].map((idx) => {
       const g = svgEl('g', { class: 'hud-handle hud-corner', 'data-hud-drag': `corner-${idx}` });
@@ -144,69 +307,170 @@
     const topIcon = svgEl('path', { d: 'M-3.5 -2 L0 -5.5 L3.5 -2 M0 -5.5 L0 5.5 M-3.5 2 L0 5.5 L3.5 2', fill: 'none', stroke: '#ffffff', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     topG.append(topHit, topPill, topIcon);
 
-    root.append(dimsGroup, axesGroup, ...corners.map((c) => c.g), topG);
+    selGroup.append(dimsGroup, rotGroup, planesGroup, axesGroup, ...corners.map((c) => c.g), topG, rotReadout.g);
+
+    // Live 3D Sculpt / Stamp Brush Surface Ring
+    const sculptGroup = svgEl('g', { style: 'display:none;pointer-events:none' });
+    const sculptPoly = svgEl('polyline', { class: 'hud-sculpt-ring' });
+    const sculptNorm = svgEl('line', { stroke: '#e11d74', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
+    const sculptDot = svgEl('circle', { r: 3.2, fill: '#e11d74' });
+    sculptGroup.append(sculptPoly, sculptNorm, sculptDot);
+
+    // Live 3D Millimeter Ruler Overlay
+    const measureGroup = svgEl('g', { style: 'display:none;pointer-events:none' });
+    const measureLine = svgEl('line', { class: 'hud-measure-line' });
+    const measureA = svgEl('circle', { r: 5.5, fill: '#f43f5e', stroke: '#ffffff', 'stroke-width': 2 });
+    const measureB = svgEl('circle', { r: 5.5, fill: '#f43f5e', stroke: '#ffffff', 'stroke-width': 2 });
+    const measurePill = mkDim();
+    measureGroup.append(measureLine, measureA, measureB, measurePill.g);
+
+    root.append(selGroup, sculptGroup, measureGroup);
     hudSvg.append(root);
-    return { root, dimsGroup, dimX, dimY, dimZ, axesGroup, axisX, axisY, axisZ, corners, topG };
+    return {
+      root, selGroup, dimsGroup, dimX, dimY, dimZ,
+      planesGroup, planeXY, planeXZ, planeYZ,
+      axesGroup, axisX, axisY, axisZ,
+      rotGroup, rotX, rotY, rotZ, rotReadout,
+      corners, topG, sculptGroup, sculptPoly, sculptNorm, sculptDot,
+      measureGroup, measureLine, measureA, measureB, measurePill,
+    };
   })();
 
   let lastHud = null;
   viewport.onRenderHud = (hud) => {
     lastHud = hud;
-    if (!hud || !state.selectedId) { hudNodes.root.style.display = 'none'; return; }
+    if (!hud) { hudNodes.root.style.display = 'none'; return; }
     hudNodes.root.style.display = '';
     hudSvg.classList.toggle('hide-dims', !state.showDims);
 
-    const placeDim = (n, pt, val) => {
+    const placePill = (n, pt, text) => {
       if (!pt) { n.g.style.display = 'none'; return; }
       n.g.style.display = '';
       n.g.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
-      const text = `${val.toFixed(1)} mm`;
       n.txt.textContent = text;
       const w = Math.max(58, text.length * 6.5 + 14);
       n.rect.setAttribute('x', (-w / 2).toFixed(1)); n.rect.setAttribute('width', w.toFixed(1));
     };
-    placeDim(hudNodes.dimX, hud.dimX, hud.dims.w);
-    placeDim(hudNodes.dimY, hud.dimY, hud.dims.d);
-    placeDim(hudNodes.dimZ, hud.dimZ, hud.dims.h);
 
-    const showAxes = viewport.toolMode === 'move' && hud.center;
+    // 1. Live Sculpt / Stamp Surface Cursor Ring
+    if (hud.sculptRing && hud.sculptRing.pts.length > 2) {
+      hudNodes.sculptGroup.style.display = '';
+      hudNodes.sculptPoly.setAttribute('points', hud.sculptRing.pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+      if (hud.sculptRing.center && hud.sculptRing.normalTip) {
+        hudNodes.sculptNorm.setAttribute('x1', hud.sculptRing.center.x); hudNodes.sculptNorm.setAttribute('y1', hud.sculptRing.center.y);
+        hudNodes.sculptNorm.setAttribute('x2', hud.sculptRing.normalTip.x); hudNodes.sculptNorm.setAttribute('y2', hud.sculptRing.normalTip.y);
+        hudNodes.sculptDot.setAttribute('cx', hud.sculptRing.center.x); hudNodes.sculptDot.setAttribute('cy', hud.sculptRing.center.y);
+      }
+    } else hudNodes.sculptGroup.style.display = 'none';
+
+    // 2. Live 3D Millimeter Ruler
+    if (hud.measureHud && hud.measureHud.a) {
+      const m = hud.measureHud;
+      hudNodes.measureGroup.style.display = '';
+      hudNodes.measureA.setAttribute('cx', m.a.x); hudNodes.measureA.setAttribute('cy', m.a.y);
+      if (m.b) {
+        hudNodes.measureB.style.display = ''; hudNodes.measureLine.style.display = '';
+        hudNodes.measureB.setAttribute('cx', m.b.x); hudNodes.measureB.setAttribute('cy', m.b.y);
+        hudNodes.measureLine.setAttribute('x1', m.a.x); hudNodes.measureLine.setAttribute('y1', m.a.y);
+        hudNodes.measureLine.setAttribute('x2', m.b.x); hudNodes.measureLine.setAttribute('y2', m.b.y);
+        placePill(hudNodes.measurePill, m.mid, `${m.dist.toFixed(1)} mm`);
+      } else {
+        hudNodes.measureB.style.display = 'none'; hudNodes.measureLine.style.display = 'none'; hudNodes.measurePill.g.style.display = 'none';
+      }
+    } else hudNodes.measureGroup.style.display = 'none';
+
+    // 3. Selection Gizmos (only when an object is selected and not in Sculpt/Measure focus!)
+    const showSel = hud.bounds && state.selectedId && !['sculpt', 'stamp', 'measure'].includes(viewport.toolMode);
+    hudNodes.selGroup.style.display = showSel ? '' : 'none';
+    if (!showSel) return;
+
+    placePill(hudNodes.dimX, hud.dimX, `${hud.dims.w.toFixed(1)} mm`);
+    placePill(hudNodes.dimY, hud.dimY, `${hud.dims.d.toFixed(1)} mm`);
+    placePill(hudNodes.dimZ, hud.dimZ, `${hud.dims.h.toFixed(1)} mm`);
+
+    const isMove = viewport.toolMode === 'move';
+    const isScale = viewport.toolMode === 'scale';
+    const isRotate = viewport.toolMode === 'rotate';
+
+    // Plane Move Pads (Move mode)
+    hudNodes.planesGroup.style.display = isMove ? '' : 'none';
+    if (isMove) {
+      const setPoly = (el, pts) => {
+        if (!pts || pts.some((p) => !p)) { el.style.display = 'none'; return; }
+        el.style.display = '';
+        el.setAttribute('points', pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+      };
+      setPoly(hudNodes.planeXY, hud.planeXY);
+      setPoly(hudNodes.planeXZ, hud.planeXZ);
+      setPoly(hudNodes.planeYZ, hud.planeYZ);
+    }
+
+    // X/Y/Z Axis Arrows (Move) or Scale Cubes (Scale)
+    const showAxes = (isMove || isScale) && hud.center;
     hudNodes.axesGroup.style.display = showAxes ? '' : 'none';
     if (showAxes) {
-      const placeAxis = (n, end) => {
+      const placeAxis = (n, axisKey, end) => {
         if (!end) { n.g.style.display = 'none'; return; }
         n.g.style.display = '';
+        n.g.dataset.hudDrag = isScale ? `scale-${axisKey}` : `axis-${axisKey}`;
         n.hit.setAttribute('x1', hud.center.x); n.hit.setAttribute('y1', hud.center.y);
         n.hit.setAttribute('x2', end.x); n.hit.setAttribute('y2', end.y);
         n.line.setAttribute('x1', hud.center.x); n.line.setAttribute('y1', hud.center.y);
         n.line.setAttribute('x2', end.x); n.line.setAttribute('y2', end.y);
-        n.knob.setAttribute('cx', end.x); n.knob.setAttribute('cy', end.y);
+        n.knob.style.display = isScale ? 'none' : '';
+        n.cube.style.display = isScale ? '' : 'none';
+        if (isScale) {
+          n.cube.setAttribute('x', (end.x - 6).toFixed(1)); n.cube.setAttribute('y', (end.y - 6).toFixed(1));
+        } else {
+          n.knob.setAttribute('cx', end.x); n.knob.setAttribute('cy', end.y);
+        }
         n.lbl.setAttribute('x', end.x); n.lbl.setAttribute('y', end.y);
       };
-      placeAxis(hudNodes.axisX, hud.axisX);
-      placeAxis(hudNodes.axisY, hud.axisY);
-      placeAxis(hudNodes.axisZ, hud.axisZ);
+      placeAxis(hudNodes.axisX, 'x', hud.axisX);
+      placeAxis(hudNodes.axisY, 'y', hud.axisY);
+      placeAxis(hudNodes.axisZ, 'z', hud.axisZ);
     }
 
+    // 3D RGB Rotation Rings (Rotate mode!)
+    hudNodes.rotGroup.style.display = (isRotate && hud.rotRings) ? '' : 'none';
+    if (isRotate && hud.rotRings) {
+      const setRing = (n, pts) => {
+        const s = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        n.hit.setAttribute('points', s); n.vis.setAttribute('points', s);
+      };
+      setRing(hudNodes.rotX, hud.rotRings.x);
+      setRing(hudNodes.rotY, hud.rotRings.y);
+      setRing(hudNodes.rotZ, hud.rotRings.z);
+    }
+
+    const showCorners = isMove || isScale;
     hud.corners.forEach((c, i) => {
       const n = hudNodes.corners[i];
-      if (!c.pt) { n.g.style.display = 'none'; return; }
+      if (!c.pt || !showCorners) { n.g.style.display = 'none'; return; }
       n.g.style.display = ''; n.g.setAttribute('transform', `translate(${c.pt.x.toFixed(1)}, ${c.pt.y.toFixed(1)})`);
     });
 
-    if (hud.topHandle) {
+    if (hud.topHandle && showCorners) {
       hudNodes.topG.style.display = '';
       hudNodes.topG.setAttribute('transform', `translate(${hud.topHandle.x.toFixed(1)}, ${(hud.topHandle.y - 12).toFixed(1)})`);
     } else hudNodes.topG.style.display = 'none';
   };
 
-  /* Window-bound Interactive Handle Dragging (Corner Resize, Top Height, Constrained X/Y/Z Axis) */
+  /* Window-bound Interactive Handle Dragging (Move Arrows + Plane Pads, 3D RGB Rotate Rings, Scale Cubes, Corner & Top Resize!) */
   (() => {
     let drag = null;
+    hudSvg.addEventListener('contextmenu', (e) => e.preventDefault());
     hudSvg.addEventListener('pointerdown', (e) => {
+      if (e.button === 2) {
+        e.stopPropagation(); e.preventDefault();
+        viewport.onContextMenu?.(e.clientX, e.clientY, state.selectedId);
+        return;
+      }
+      if (e.button !== 0) return;
       const handleEl = e.target.closest('[data-hud-drag]');
-      if (!handleEl || !lastHud) return;
-      const targets = getSelectedObjects();
-      if (!targets.length) return;
+      if (!handleEl || !lastHud || !lastHud.bounds) return;
+      const targets = getSelectedObjects().filter((o) => !o.locked);
+      if (!targets.length) { showToast('Ausgewähltes Objekt ist gesperrt'); return; }
       e.stopPropagation(); e.preventDefault();
       pushHistory();
       const kind = handleEl.dataset.hudDrag;
@@ -214,9 +478,13 @@
       const cx = (b.min[0] + b.max[0]) * 0.5, cy = (b.min[1] + b.max[1]) * 0.5, cz = (b.min[2] + b.max[2]) * 0.5;
       const planeZ = kind.startsWith('corner') ? b.min[2] : cz;
       const startHit = viewport._intersectPlaneZ(e.clientX, e.clientY, planeZ);
+      const axisEnd = kind.endsWith('-x') ? lastHud.axisX : kind.endsWith('-y') ? lastHud.axisY : lastHud.axisZ;
 
       drag = {
         kind, startX: e.clientX, startY: e.clientY, planeZ, center: [cx, cy, cz],
+        center2D: lastHud.center || { x: e.clientX, y: e.clientY },
+        startAngle: lastHud.center ? Math.atan2(e.clientY - lastHud.center.y, e.clientX - lastHud.center.x) : 0,
+        startHit,
         startDistXY: startHit ? Math.max(8, Math.hypot(startHit[0] - cx, startHit[1] - cy)) : 40,
         startDims: { ...lastHud.dims },
         axisVec: (() => {
@@ -224,13 +492,12 @@
             return { ux: 0, uy: -1, pxPerMm: Math.max(0.5, Math.abs(lastHud.topBase.y - lastHud.topHandle.y) / Math.max(2, lastHud.dims.h)) };
           }
           const c = lastHud.center;
-          const end = kind === 'axis-x' ? lastHud.axisX : kind === 'axis-y' ? lastHud.axisY : lastHud.axisZ;
-          if (!c || !end) return { ux: 0, uy: -1, pxPerMm: 2 };
-          const dx = end.x - c.x, dy = end.y - c.y, len = Math.max(12, Math.hypot(dx, dy));
-          const wLen = Math.max(26, Math.min(62, Math.max(lastHud.dims.w, lastHud.dims.d, lastHud.dims.h) * 0.48 + 16));
+          if (!c || !axisEnd) return { ux: 0, uy: -1, pxPerMm: 2 };
+          const dx = axisEnd.x - c.x, dy = axisEnd.y - c.y, len = Math.max(12, Math.hypot(dx, dy));
+          const wLen = lastHud.gLen || 42;
           return { ux: dx / len, uy: dy / len, pxPerMm: Math.max(0.4, len / wLen) };
         })(),
-        snaps: targets.map((o) => ({ obj: o, pos: [...o.pos], scale: [...o.scale], minZ: E.getObjectWorldBounds(o).min[2] })),
+        snaps: targets.map((o) => ({ obj: o, pos: [...o.pos], rot: [...o.rot], scale: [...o.scale], minZ: E.getObjectWorldBounds(o).min[2] })),
       };
     });
 
@@ -238,7 +505,51 @@
       if (!drag) return;
       const snapStep = !e.altKey ? SNAP_STEPS[state.snapIdx] : 0;
       const snap = (v, step) => step > 0 ? Math.round(v / step) * step : Number(v.toFixed(1));
-      if (drag.kind.startsWith('corner')) {
+
+      if (drag.kind.startsWith('rot-')) {
+        const ai = drag.kind === 'rot-x' ? 0 : drag.kind === 'rot-y' ? 1 : 2;
+        const curAng = Math.atan2(e.clientY - drag.center2D.y, e.clientX - drag.center2D.x);
+        let dDeg = ((curAng - drag.startAngle) * 180) / Math.PI;
+        if (dDeg > 180) dDeg -= 360; if (dDeg < -180) dDeg += 360;
+        const stepDeg = !e.altKey && snapStep > 0 ? 15 : 1;
+        for (const s of drag.snaps) {
+          const nv = Math.round((s.rot[ai] + dDeg) / stepDeg) * stepDeg;
+          s.obj.rot[ai] = nv;
+        }
+        const disp = drag.snaps[0].obj.rot[ai];
+        hudNodes.rotReadout.g.style.display = '';
+        hudNodes.rotReadout.g.setAttribute('transform', `translate(${(drag.center2D.x).toFixed(1)}, ${(drag.center2D.y - 26).toFixed(1)})`);
+        hudNodes.rotReadout.txt.textContent = `${drag.kind.slice(-1).toUpperCase()} ${disp}°`;
+      } else if (drag.kind.startsWith('scale-')) {
+        const ai = drag.kind === 'scale-x' ? 0 : drag.kind === 'scale-y' ? 1 : 2;
+        const proj = (e.clientX - drag.startX) * drag.axisVec.ux + (e.clientY - drag.startY) * drag.axisVec.uy;
+        const deltaMm = proj / Math.max(0.5, drag.axisVec.pxPerMm);
+        const baseDim = ai === 0 ? drag.startDims.w : ai === 1 ? drag.startDims.d : drag.startDims.h;
+        const f = Math.max(0.15, Math.min(4.5, (baseDim + deltaMm) / Math.max(2, baseDim)));
+        for (const s of drag.snaps) {
+          s.obj.scale[ai] = Number((s.scale[ai] * f).toFixed(3));
+          const curMinZ = E.getObjectWorldBounds(s.obj).min[2];
+          s.obj.pos[2] = Number(Math.max(0, s.obj.pos[2] + (s.minZ - curMinZ)).toFixed(2));
+        }
+      } else if (drag.kind.startsWith('plane-')) {
+        if (drag.kind === 'plane-xy') {
+          const hit = viewport._intersectPlaneZ(e.clientX, e.clientY, drag.planeZ);
+          if (hit && drag.startHit) {
+            for (const s of drag.snaps) {
+              s.obj.pos[0] = Math.max(-145, Math.min(145, snap(s.pos[0] + (hit[0] - drag.startHit[0]), snapStep)));
+              s.obj.pos[1] = Math.max(-145, Math.min(145, snap(s.pos[1] + (hit[1] - drag.startHit[1]), snapStep)));
+            }
+          }
+        } else {
+          const dz = snap((drag.startY - e.clientY) * (viewport.cam.dist * 0.0014), snapStep ? Math.min(snapStep, 2) : 0);
+          const dh = snap((e.clientX - drag.startX) * (viewport.cam.dist * 0.0014), snapStep);
+          const hAxis = drag.kind === 'plane-xz' ? 0 : 1;
+          for (const s of drag.snaps) {
+            s.obj.pos[hAxis] = Math.max(-145, Math.min(145, Number((s.pos[hAxis] + dh).toFixed(1))));
+            s.obj.pos[2] = Math.max(0, Number((s.pos[2] + dz).toFixed(1)));
+          }
+        }
+      } else if (drag.kind.startsWith('corner')) {
         const hit = viewport._intersectPlaneZ(e.clientX, e.clientY, drag.planeZ);
         const factor = hit
           ? Math.max(0.15, Math.min(4.5, Math.hypot(hit[0] - drag.center[0], hit[1] - drag.center[1]) / drag.startDistXY))
@@ -274,12 +585,17 @@
       syncStats();
     });
 
-    const endDrag = () => { if (!drag) return; drag = null; syncAll(); };
+    const endDrag = () => {
+      if (!drag) return;
+      drag = null;
+      hudNodes.rotReadout.g.style.display = 'none';
+      syncAll();
+    };
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
   })();
 
-  /* ---------- Selection & History ---------- */
+  /* ---------- Selection (Group-Aware) & History (Sculpt-Safe) ---------- */
   const getPrimary = () => state.objects.find((o) => o.id === state.selectedId) || null;
   function getSelectedObjects() {
     if (state.selectedIds.size) {
@@ -292,26 +608,55 @@
 
   function selectObject(id, additive = false) {
     if (!id) { state.selectedId = null; state.selectedIds.clear(); }
-    else if (additive) {
-      if (state.selectedIds.has(id) && state.selectedIds.size > 1) {
-        state.selectedIds.delete(id); state.selectedId = Array.from(state.selectedIds).pop() || null;
-      } else { state.selectedIds.add(id); state.selectedId = id; }
-    } else { state.selectedId = id; state.selectedIds = new Set([id]); }
+    else {
+      const hitObj = state.objects.find((o) => o.id === id);
+      const grpIds = (!additive && hitObj?.groupId)
+        ? state.objects.filter((o) => o.groupId === hitObj.groupId).map((o) => o.id)
+        : [id];
+      if (additive) {
+        if (state.selectedIds.has(id) && state.selectedIds.size > 1) {
+          state.selectedIds.delete(id); state.selectedId = Array.from(state.selectedIds).pop() || null;
+        } else { state.selectedIds.add(id); state.selectedId = id; }
+      } else { state.selectedId = id; state.selectedIds = new Set(grpIds); }
+    }
     syncAll();
   }
 
+  function cloneMeshForHistory(mesh) {
+    if (!mesh || !mesh._sculpt) return mesh;
+    return {
+      positions: new Float32Array(mesh.positions),
+      normals: new Float32Array(mesh.normals),
+      triCount: mesh.triCount,
+      bounds: { min: [...mesh.bounds.min], max: [...mesh.bounds.max] },
+      volumeCm3: mesh.volumeCm3,
+      _rev: (mesh._rev || 0) + 1,
+      _sculpt: { uPts: mesh._sculpt.uPts.map((p) => [...p]), idx: mesh._sculpt.idx, adj: mesh._sculpt.adj },
+    };
+  }
+
   function cloneSnap(objs) {
-    return objs.map((o) => ({
-      id: o.id, name: o.name, kind: o.kind,
-      assemblyType: o.assemblyType || null,
-      assemblyRole: o.assemblyRole || null,
-      assemblyCfg: o.assemblyCfg ? { ...o.assemblyCfg } : null,
-      params: o.params ? JSON.parse(JSON.stringify(o.params)) : {},
-      mods: o.mods ? { ...o.mods } : { twist: 0, taper: 0, bend: 0, wave: 0 },
-      filament: o.filament, visible: o.visible !== false, isHole: !!o.isHole,
-      pos: [...o.pos], rot: [...o.rot], scale: [...o.scale],
-      extraGrid: o.extraGrid || null, baseMesh: o.baseMesh || o.mesh, mesh: o.mesh,
-    }));
+    return objs.map((o) => {
+      const mCopy = cloneMeshForHistory(o.mesh);
+      return {
+        id: o.id, name: o.name, kind: o.kind,
+        assemblyType: o.assemblyType || null,
+        assemblyRole: o.assemblyRole || null,
+        assemblyCfg: o.assemblyCfg ? { ...o.assemblyCfg } : null,
+        groupId: o.groupId || null,
+        locked: !!o.locked,
+        customColor: o.customColor || null,
+        dualColor: o.dualColor || null,
+        customFinish: o.customFinish || null,
+        params: o.params ? JSON.parse(JSON.stringify(o.params)) : {},
+        mods: o.mods ? { ...DEFAULT_MODS(), ...o.mods } : DEFAULT_MODS(),
+        filament: o.filament, visible: o.visible !== false, isHole: !!o.isHole,
+        pos: [...o.pos], rot: [...o.rot], scale: [...o.scale],
+        extraGrid: o.extraGrid || null,
+        baseMesh: o.baseMesh === o.mesh ? mCopy : cloneMeshForHistory(o.baseMesh || o.mesh),
+        mesh: mCopy,
+      };
+    });
   }
 
   function pushHistory() {
@@ -713,6 +1058,142 @@
     showToast(`Modell entlang ${axis.toUpperCase()}-Ebene in 2 druckbare Hälften geteilt`);
   }
 
+  /* ---------- Interactive 2D Vector Shape & Spline Curve Designer ---------- */
+  const vecCanvas = $('vec-canvas');
+  const vecCtx = vecCanvas ? vecCanvas.getContext('2d') : null;
+
+  function drawVectorEditor() {
+    if (!vecCtx) return;
+    const w = vecCanvas.width, h = vecCanvas.height, cx = w * 0.5, cy = h * 0.5, sc = 1.9;
+    vecCtx.fillStyle = '#0c101a';
+    vecCtx.fillRect(0, 0, w, h);
+    // Subtle coordinate grid
+    vecCtx.strokeStyle = 'rgba(255,255,255,0.06)'; vecCtx.lineWidth = 1;
+    for (let x = 20; x < w; x += 24) { vecCtx.beginPath(); vecCtx.moveTo(x, 0); vecCtx.lineTo(x, h); vecCtx.stroke(); }
+    for (let y = 20; y < h; y += 24) { vecCtx.beginPath(); vecCtx.moveTo(0, y); vecCtx.lineTo(w, y); vecCtx.stroke(); }
+
+    const toPx = ([x, y]) => [cx + x * sc, cy - y * sc];
+    const smooth = $('vec-smooth')?.checked !== false;
+    const pts = state.vecPts;
+    const drawPts = smooth && pts.length >= 3 ? (() => {
+      const out = [], n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+        for (let s = 0; s < 5; s++) {
+          const t = s / 5, t2 = t * t, t3 = t2 * t;
+          const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+          const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+          out.push([x, y]);
+        }
+      }
+      return out;
+    })() : pts;
+
+    if (drawPts.length >= 3) {
+      vecCtx.fillStyle = 'rgba(201, 24, 114, 0.22)';
+      vecCtx.strokeStyle = '#f44a98'; vecCtx.lineWidth = 2.2;
+      vecCtx.beginPath();
+      drawPts.forEach((pt, i) => { const [x, y] = toPx(pt); if (i === 0) vecCtx.moveTo(x, y); else vecCtx.lineTo(x, y); });
+      vecCtx.closePath(); vecCtx.fill(); vecCtx.stroke();
+    }
+
+    pts.forEach((pt) => {
+      const [x, y] = toPx(pt);
+      vecCtx.fillStyle = '#e9d4a2';
+      vecCtx.beginPath(); vecCtx.arc(x, y, 4.8, 0, Math.PI * 2); vecCtx.fill();
+      vecCtx.strokeStyle = '#ffffff'; vecCtx.lineWidth = 1.4; vecCtx.stroke();
+    });
+  }
+
+  function syncLiveVectorObj() {
+    const sel = getPrimary();
+    if (sel && sel.kind === 'vector') {
+      sel.params.points = state.vecPts.map((p) => [...p]);
+      sel.params.smooth = $('vec-smooth')?.checked !== false;
+      sel.params.height = Number($('vec-h')?.value || 18);
+      sel.params.bevel = Number($('vec-bevel')?.value || 2);
+      sel.params.mode = $('vec-mode')?.value || 'solid';
+      rebuildObject(sel, true);
+      syncStats(); viewport.renderFrame();
+    }
+  }
+
+  if (vecCanvas) {
+    let vDrag = -1;
+    const sc = 1.9;
+    const toPx = ([x, y]) => [vecCanvas.width * 0.5 + x * sc, vecCanvas.height * 0.5 - y * sc];
+    const fromPx = (mx, my) => [Math.round(Math.max(-62, Math.min(62, (mx - vecCanvas.width * 0.5) / sc))), Math.round(Math.max(-42, Math.min(42, (vecCanvas.height * 0.5 - my) / sc)))];
+    const getPos = (e) => { const r = vecCanvas.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * vecCanvas.width, ((e.clientY - r.top) / r.height) * vecCanvas.height]; };
+
+    vecCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    vecCanvas.addEventListener('pointerdown', (e) => {
+      const [mx, my] = getPos(e);
+      const hitIdx = state.vecPts.findIndex((pt) => { const [px, py] = toPx(pt); return Math.hypot(mx - px, my - py) < 12; });
+      if (e.button === 2 && hitIdx >= 0 && state.vecPts.length > 3) {
+        state.vecPts.splice(hitIdx, 1); drawVectorEditor(); syncLiveVectorObj(); return;
+      }
+      if (hitIdx >= 0) { vDrag = hitIdx; vecCanvas.setPointerCapture(e.pointerId); }
+    });
+    vecCanvas.addEventListener('pointermove', (e) => {
+      if (vDrag < 0) return;
+      const [mx, my] = getPos(e);
+      state.vecPts[vDrag] = fromPx(mx, my);
+      drawVectorEditor();
+      syncLiveVectorObj();
+    });
+    vecCanvas.addEventListener('pointerup', () => { vDrag = -1; });
+    vecCanvas.addEventListener('dblclick', (e) => {
+      const [mx, my] = getPos(e);
+      let bestI = 0, bestD = Infinity;
+      for (let i = 0; i < state.vecPts.length; i++) {
+        const a = toPx(state.vecPts[i]), b = toPx(state.vecPts[(i + 1) % state.vecPts.length]);
+        const midX = (a[0] + b[0]) * 0.5, midY = (a[1] + b[1]) * 0.5;
+        const d = Math.hypot(mx - midX, my - midY);
+        if (d < bestD) { bestD = d; bestI = i + 1; }
+      }
+      state.vecPts.splice(bestI, 0, fromPx(mx, my));
+      drawVectorEditor(); syncLiveVectorObj();
+      showToast('Neuer Kurven-Punkt hinzugefügt');
+    });
+
+    $('vec-preset')?.addEventListener('change', (e) => {
+      const p = E.VECTOR_SHAPE_PRESETS[e.target.value];
+      if (!p) return;
+      state.vecPts = p.map((pt) => [...pt]);
+      drawVectorEditor(); syncLiveVectorObj();
+    });
+    $('vec-h')?.addEventListener('input', (e) => { $('vec-h-v').textContent = `${e.target.value} mm`; syncLiveVectorObj(); });
+    $('vec-bevel')?.addEventListener('input', (e) => { $('vec-bevel-v').textContent = `${Number(e.target.value).toFixed(1)} mm`; syncLiveVectorObj(); });
+    $('vec-smooth')?.addEventListener('change', () => { drawVectorEditor(); syncLiveVectorObj(); });
+    $('vec-mode')?.addEventListener('change', syncLiveVectorObj);
+
+    $('btn-vec-add')?.addEventListener('click', () => {
+      pushHistory();
+      const mode = $('vec-mode')?.value || 'solid';
+      const params = {
+        points: state.vecPts.map((p) => [...p]),
+        height: Number($('vec-h')?.value || 18),
+        bevel: Number($('vec-bevel')?.value || 2),
+        smooth: $('vec-smooth')?.checked !== false,
+        mode, wall: 3.2, sizeMm: 86,
+      };
+      const baseMesh = E.createRawMeshByKind('vector', params);
+      const labels = { solid: 'Vektor-Form', bowl: 'Vektor-Schale', frame: 'Vektor-Rahmen', cutter: 'Vektor-Ausstecher' };
+      const obj = {
+        id: makeId('vec'), name: labels[mode] || 'Eigene Form', kind: 'vector', params,
+        mods: DEFAULT_MODS(), filament: mode === 'cutter' ? 'magenta' : 'gold',
+        visible: true, isHole: false, pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
+        extraGrid: null, baseMesh, mesh: baseMesh,
+      };
+      state.objects.push(obj);
+      selectObject(obj.id, false);
+      viewport.autoFrame(state.objects);
+      viewport.renderFrame();
+      showToast(`${obj.name} in 3D erstellt — Punkte links weiter formbar!`);
+    });
+    drawVectorEditor();
+  }
+
   /* ---------- Interactive 2D Profile Lathe / Revolve Curve Editor ---------- */
   const latheCanvas = $('lathe-canvas');
   const latheCtx = latheCanvas.getContext('2d');
@@ -1017,7 +1498,7 @@
     btn.addEventListener('click', () => {
       const targets = getSelectedObjects(); if (!targets.length) return;
       pushHistory();
-      targets.forEach((o) => { o.filament = fil.id; });
+      targets.forEach((o) => { o.filament = fil.id; o.customColor = null; o.customFinish = null; });
       syncAll();
     });
     orbGrid.appendChild(btn);
@@ -1032,17 +1513,23 @@
 
     const addSlider = (label, key, min, max, step, unit = 'mm', fmt = null) => {
       const val = obj.params[key] ?? min;
+      const fmtVal = (v) => {
+        if (fmt) return fmt(v);
+        const n = Number(v);
+        const txt = Number.isFinite(n) ? (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1)) : String(v);
+        return `${txt} ${unit}`;
+      };
       const row = document.createElement('div'); row.className = 'slider-row';
       const head = document.createElement('div'); head.className = 'slider-head';
       const sL = document.createElement('span'); sL.textContent = label;
-      const sV = document.createElement('span'); sV.className = 'slider-val'; sV.textContent = fmt ? fmt(val) : `${val} ${unit}`;
+      const sV = document.createElement('span'); sV.className = 'slider-val'; sV.textContent = fmtVal(val);
       head.append(sL, sV);
       const inp = document.createElement('input'); inp.type = 'range'; inp.className = 'range';
       inp.min = min; inp.max = max; inp.step = step; inp.value = val;
       inp.addEventListener('pointerdown', () => pushHistory());
       inp.addEventListener('input', () => {
         obj.params[key] = Number(inp.value);
-        sV.textContent = fmt ? fmt(obj.params[key]) : `${obj.params[key]} ${unit}`;
+        sV.textContent = fmtVal(obj.params[key]);
         rebuildObject(obj, true);
         syncInspectorNumbers(); syncStats(); viewport.renderFrame();
       });
@@ -1131,6 +1618,10 @@
         addSlider('Breite', 'w', 14, 54, 1); addSlider('Tiefe', 'd', 10, 34, 1); addSlider('Höhe', 'h', 4, 26, 1); break;
       case 'window-arch':
         addSlider('Breite', 'w', 12, 60, 1); addSlider('Tiefe', 'd', 8, 40, 1); addSlider('Höhe', 'h', 16, 72, 1); break;
+      case 'vector':
+        addSelect('Extrusions-Typ', 'mode', [['solid', 'Vollkörper + Fase'], ['bowl', 'Schale / Box (hohl)'], ['frame', 'Offener Rahmen'], ['cutter', 'Keksausstecher']]);
+        addSlider('Größe', 'sizeMm', 30, 210, 2); addSlider('Höhe', 'height', 3, 120, 1); addSlider('Fase (Bevel)', 'bevel', 0, 8, 0.5);
+        addCheck('Weiche Spline-Kurve', 'smooth'); break;
       case 'heightmap':
         addSelect('3D-Modus', 'mode', [['relief', '3D-Relief'], ['silhouette', 'Ausstanzung'], ['cutter', 'Keksausstecher'], ['lithophane', 'Lithophan']]);
         addSlider('Größe', 'sizeMm', 25, 190, 2); addSlider('Tiefe / Klinge', 'depthH', 1.6, 22, 0.4); break;
@@ -1361,10 +1852,16 @@
       const row = document.createElement('div');
       row.className = `tree-row${state.selectedIds.has(o.id) ? ' is-selected' : ''}${o.visible === false ? ' is-hidden' : ''}`;
       const fil = E.FILAMENTS[o.filament] || E.FILAMENTS.pearl;
+      const dotCol = o.isHole ? '#e11d48' : (o.customColor || fil.hex);
+      const tags = [
+        o.isHole ? '<span class="tree-tag">LOCH</span>' : '',
+        o.groupId ? `<span class="tree-tag" style="background:var(--gold-soft);color:var(--gold);">GRP</span>` : '',
+        o.locked ? `<span class="tree-tag" style="background:var(--surface-hover);color:var(--muted);">FIX</span>` : '',
+      ].join('');
       row.innerHTML = `
-        <span class="tree-dot" style="background:${o.isHole ? '#e11d48' : fil.hex};"></span>
+        <span class="tree-dot" style="background:${dotCol};"></span>
         <span class="tree-name"></span>
-        ${o.isHole ? '<span class="tree-tag">LOCH</span>' : ''}
+        ${tags}
         <button type="button" class="tree-act" data-act="vis" title="Sichtbar"><svg class="ico ico--xs" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <button type="button" class="tree-act" data-act="del" title="Entfernen"><svg class="ico ico--xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       `;
@@ -1383,12 +1880,44 @@
     });
   }
 
+  function syncStyleSliders(obj) {
+    const m = { ...DEFAULT_MODS(), ...(obj?.mods || {}) };
+    const setPair = (id, raw, txt) => { const el = $(id); if (el) el.value = raw; const v = $(`${id}-v`); if (v) v.textContent = txt; };
+    // Inspector quick sliders
+    setPair('mod-twist', Math.round(m.twist), `${Math.round(m.twist)}°`);
+    setPair('mod-taper', Math.round(m.taper * 100), `${Math.round(m.taper * 100)}%`);
+    setPair('mod-bulge', Math.round(m.bulge * 100), `${Math.round(m.bulge * 100)}%`);
+    setPair('mod-bend',  Math.round(m.bend), `${Math.round(m.bend)}°`);
+    setPair('mod-wave',  m.wave, `${Number(m.wave).toFixed(1)} mm`);
+    // Full 10 sliders in 'Stylen' workspace
+    setPair('sty-smooth', Math.round(m.smooth * 100), `${Math.round(m.smooth * 100)}%`);
+    setPair('sty-bulge',  Math.round(m.bulge * 100), `${Math.round(m.bulge * 100)}%`);
+    setPair('sty-twist',  Math.round(m.twist), `${Math.round(m.twist)}°`);
+    setPair('sty-taper',  Math.round(m.taper * 100), `${Math.round(m.taper * 100)}%`);
+    setPair('sty-bend',   Math.round(m.bend), `${Math.round(m.bend)}°`);
+    setPair('sty-shear',  Math.round(m.shear), `${Math.round(m.shear)}°`);
+    setPair('sty-flute',  m.flute, `${Number(m.flute).toFixed(1)} mm`);
+    setPair('sty-wave',   m.wave, `${Number(m.wave).toFixed(1)} mm`);
+    setPair('sty-facet',  Math.round(m.facet * 100), `${Math.round(m.facet * 100)}%`);
+    setPair('sty-noise',  m.noise, `${Number(m.noise).toFixed(1)} mm`);
+  }
+
   function syncAll() {
     const obj = getPrimary();
-    if (!obj) { $('insp-empty').style.display = 'flex'; $('insp-body').style.display = 'none'; }
-    else {
+    const qb = $('quick-bar');
+    if (!obj) {
+      $('insp-empty').style.display = 'flex'; $('insp-body').style.display = 'none';
+      if (qb) qb.classList.remove('is-open');
+    } else {
       $('insp-empty').style.display = 'none'; $('insp-body').style.display = 'flex';
+      if (qb) {
+        qb.classList.add('is-open');
+        $('qb-hole')?.classList.toggle('is-active', !!obj.isHole);
+        $('qb-lock')?.classList.toggle('is-active', !!obj.locked);
+        $('qb-group')?.classList.toggle('is-active', !!obj.groupId);
+      }
       if (document.activeElement !== $('insp-name')) $('insp-name').value = obj.name;
+      $('btn-insp-lock')?.classList.toggle('btn--active', !!obj.locked);
       $('btn-role-solid').classList.toggle('is-active', !obj.isHole);
       $('btn-role-hole').classList.toggle('is-active', !!obj.isHole);
 
@@ -1399,16 +1928,18 @@
       renderAssemblyConfigurator();
       syncInspectorNumbers();
       renderParams(obj);
-
-      const m = obj.mods || { twist: 0, taper: 0, bend: 0, wave: 0 };
-      $('mod-twist').value = m.twist || 0; $('mod-twist-v').textContent = `${m.twist || 0}°`;
-      $('mod-taper').value = Math.round((m.taper || 0) * 100); $('mod-taper-v').textContent = `${Math.round((m.taper || 0) * 100)}%`;
-      $('mod-bend').value = m.bend || 0; $('mod-bend-v').textContent = `${m.bend || 0}°`;
-      $('mod-wave').value = m.wave || 0; $('mod-wave-v').textContent = `${Number(m.wave || 0).toFixed(1)} mm`;
+      syncStyleSliders(obj);
 
       const fil = E.FILAMENTS[obj.filament] || E.FILAMENTS.pearl;
-      $('insp-fil-name').textContent = `${fil.short} · ${fil.temp}°C`;
-      orbGrid.querySelectorAll('.orb').forEach((el) => el.classList.toggle('is-active', el.dataset.fil === obj.filament));
+      $('insp-fil-name').textContent = obj.customColor
+        ? `${obj.customColor.toUpperCase()}${obj.dualColor ? ' + Dual' : ''}`
+        : `${fil.short} · ${fil.temp}°C`;
+      orbGrid.querySelectorAll('.orb').forEach((el) => el.classList.toggle('is-active', !obj.customColor && el.dataset.fil === obj.filament));
+      if ($('inp-custom-col')) $('inp-custom-col').value = obj.customColor || fil.hex;
+      if ($('chk-dual-silk')) $('chk-dual-silk').checked = !!obj.dualColor;
+      if ($('inp-dual-col') && obj.dualColor) $('inp-dual-col').value = obj.dualColor;
+      const curFin = obj.customFinish || fil.finish;
+      document.querySelectorAll('#finish-group [data-finish]').forEach((b) => b.classList.toggle('chip--accent', b.dataset.finish === curFin));
     }
     renderTree();
     syncStats();
@@ -1417,7 +1948,7 @@
     viewport.renderFrame();
   }
 
-  /* ---------- Exact Millimeter Sizing, Align, Arrays, Mirror ---------- */
+  /* ---------- Exact Millimeter Sizing, Align, Distribute, Grouping, Locking, Arrays, Mirror ---------- */
   function applyExactDim(axisIdx, raw) {
     const target = Number(raw); if (!Number.isFinite(target) || target < 1) return;
     const targets = getSelectedObjects(); if (!targets.length) return;
@@ -1489,19 +2020,73 @@
       targets.forEach((o) => { o.pos[2] = Number((o.pos[2] - E.getObjectWorldBounds(o).min[2]).toFixed(1)); });
       syncAll(); showToast('Auf Druckbett Z = 0 abgesetzt'); return;
     }
-    let minX = -115, maxX = 115;
+    if (mode === 'distX') {
+      if (targets.length < 3) { showToast('Zum gleichmäßigen Verteilen mindestens 3 Teile wählen'); return; }
+      const sorted = [...targets].sort((a, b) => a.pos[0] - b.pos[0]);
+      const x0 = sorted[0].pos[0], x1 = sorted[sorted.length - 1].pos[0];
+      sorted.forEach((o, i) => { o.pos[0] = Number((x0 + ((x1 - x0) * i) / (sorted.length - 1)).toFixed(1)); });
+      syncAll(); showToast('Gleichmäßig auf X-Achse verteilt'); return;
+    }
+    if (mode === 'topZ') {
+      const maxZ = Math.max(...targets.map((o) => E.getObjectWorldBounds(o).max[2]));
+      targets.forEach((o) => { o.pos[2] = Number(Math.max(0, o.pos[2] + (maxZ - E.getObjectWorldBounds(o).max[2])).toFixed(1)); });
+      syncAll(); showToast('Oberkante auf gleiche Höhe ausgerichtet'); return;
+    }
+    let minX = -115, maxX = 115, minY = -115, maxY = 115;
     if (targets.length > 1) {
-      minX = Infinity; maxX = -Infinity;
-      targets.forEach((o) => { const b = E.getObjectWorldBounds(o); minX = Math.min(minX, b.min[0]); maxX = Math.max(maxX, b.max[0]); });
+      minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity;
+      targets.forEach((o) => {
+        const b = E.getObjectWorldBounds(o);
+        minX = Math.min(minX, b.min[0]); maxX = Math.max(maxX, b.max[0]);
+        minY = Math.min(minY, b.min[1]); maxY = Math.max(maxY, b.max[1]);
+      });
     }
     const cx = targets.length > 1 ? (minX + maxX) * 0.5 : 0;
+    const cy = targets.length > 1 ? (minY + maxY) * 0.5 : 0;
     targets.forEach((o) => {
-      const b = E.getObjectWorldBounds(o), ocx = (b.min[0] + b.max[0]) * 0.5;
+      const b = E.getObjectWorldBounds(o), ocx = (b.min[0] + b.max[0]) * 0.5, ocy = (b.min[1] + b.max[1]) * 0.5;
       if (mode === 'minX') o.pos[0] = Number((o.pos[0] + (minX - b.min[0])).toFixed(1));
       if (mode === 'centerX') o.pos[0] = Number((o.pos[0] + (cx - ocx)).toFixed(1));
       if (mode === 'maxX') o.pos[0] = Number((o.pos[0] + (maxX - b.max[0])).toFixed(1));
+      if (mode === 'centerY') o.pos[1] = Number((o.pos[1] + (cy - ocy)).toFixed(1));
     });
     syncAll();
+  }
+
+  function groupSelected() {
+    const ts = getSelectedObjects();
+    if (ts.length < 2) { showToast('Mindestens 2 Teile mit Shift + Klick zum Gruppieren wählen'); return; }
+    pushHistory();
+    const gid = `grp-${state.groupSeq++}`;
+    ts.forEach((o) => { o.groupId = gid; });
+    syncAll();
+    showToast(`${ts.length} Teile zu einer Gruppe verbunden`);
+  }
+
+  function ungroupSelected() {
+    const ts = getSelectedObjects();
+    const hasGrp = ts.some((o) => o.groupId);
+    if (!hasGrp) { showToast('Auswahl gehört zu keiner Gruppe'); return; }
+    pushHistory();
+    ts.forEach((o) => { o.groupId = null; });
+    syncAll();
+    showToast('Gruppe aufgelöst — Teile wieder einzeln bewegbar');
+  }
+
+  function toggleGroupSelected() {
+    const ts = getSelectedObjects();
+    if (ts.some((o) => o.groupId)) ungroupSelected();
+    else groupSelected();
+  }
+
+  function toggleLockSelected() {
+    const ts = getSelectedObjects();
+    if (!ts.length) return;
+    pushHistory();
+    const next = !ts[0].locked;
+    ts.forEach((o) => { o.locked = next; });
+    syncAll();
+    showToast(next ? 'Position gesperrt (Schutz vor Verschieben)' : 'Objekt wieder entsperrt');
   }
 
   function createRadialArray(count) {
@@ -1706,10 +2291,12 @@
 
   function saveProjectJson() {
     const data = {
-      version: 4.5, title: $('proj-title').value, lightPreset: state.lightPreset,
+      version: 5.0, title: $('proj-title').value, lightPreset: state.lightPreset,
       objects: state.objects.map((o) => ({
         id: o.id, name: o.name, kind: o.kind,
         assemblyType: o.assemblyType || null, assemblyRole: o.assemblyRole || null, assemblyCfg: o.assemblyCfg || null,
+        groupId: o.groupId || null, locked: !!o.locked,
+        customColor: o.customColor || null, dualColor: o.dualColor || null, customFinish: o.customFinish || null,
         params: o.params, mods: o.mods, filament: o.filament,
         visible: o.visible !== false, isHole: !!o.isHole, pos: o.pos, rot: o.rot, scale: o.scale,
         extraGrid: o.extraGrid ? { w: o.extraGrid.w, h: o.extraGrid.h, data: Array.from(o.extraGrid.data) } : null,
@@ -1736,10 +2323,12 @@
             for (let i = 0; i < p.length; i += 9) mb.addTri([p[i], p[i + 1], p[i + 2]], [p[i + 3], p[i + 4], p[i + 5]], [p[i + 6], p[i + 7], p[i + 8]]);
             baseMesh = mb.finalize(false, true);
           } else baseMesh = E.createRawMeshByKind(o.kind, o.params, grid);
-          const mods = o.mods || { twist: 0, taper: 0, bend: 0, wave: 0 };
+          const mods = { ...DEFAULT_MODS(), ...(o.mods || {}) };
           return {
             id: o.id || makeId('obj'), name: o.name || 'Teil', kind: o.kind || 'box',
             assemblyType: o.assemblyType || null, assemblyRole: o.assemblyRole || null, assemblyCfg: o.assemblyCfg || null,
+            groupId: o.groupId || null, locked: !!o.locked,
+            customColor: o.customColor || null, dualColor: o.dualColor || null, customFinish: o.customFinish || null,
             params: o.params || {}, mods,
             filament: o.filament || 'pearl', visible: o.visible !== false, isHole: !!o.isHole,
             pos: o.pos || [0, 0, 0], rot: o.rot || [0, 0, 0], scale: o.scale || [1, 1, 1], extraGrid: grid, baseMesh, mesh: E.applyModifiersToMesh(baseMesh, mods),
@@ -1756,7 +2345,7 @@
   /* ---------- Queue & Modals ---------- */
   function loadQueue() {
     try { const raw = localStorage.getItem(QUEUE_KEY); if (raw) return JSON.parse(raw); } catch { /* ignore */ }
-    return [{ id: 'X2D-01', title: 'Adventskalender Baum (24 Schubladen)', customer: 'Atelier Muster', dims: '199×54×236 mm', price: 59, tmApproved: true, status: 'Bereit für X2D' }];
+    return [{ id: 'X2D-01', title: 'Adventskalender Baum (24 Schubladen)', customer: 'Atelier Muster', dims: '196×65×236 mm', price: 156, tmApproved: true, status: 'Bereit für X2D' }];
   }
   const saveQueue = () => { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(state.queue)); } catch { /* ignore */ } $('queue-badge').textContent = String(state.queue.length); };
 
@@ -1785,17 +2374,56 @@
   const openModal = (id) => { const m = $(id); if (m) { m.classList.add('is-open'); m.setAttribute('aria-hidden', 'false'); } };
   const closeModal = (id) => { const m = $(id); if (m) { m.classList.remove('is-open'); m.setAttribute('aria-hidden', 'true'); } };
 
+  /* ---------- Right-Click Spatial Context Menu ---------- */
+  const ctxMenu = $('ctx-menu');
+  function closeCtxMenu() { ctxMenu?.classList.remove('is-open'); }
+  viewport.onContextMenu = (cx, cy, hitId) => {
+    if (hitId && !state.selectedIds.has(hitId)) selectObject(hitId, false);
+    if (!ctxMenu) return;
+    const mw = 224, mh = 380;
+    const left = Math.min(window.innerWidth - mw - 12, Math.max(12, cx));
+    const top = Math.min(window.innerHeight - mh - 12, Math.max(12, cy));
+    ctxMenu.style.left = `${left}px`;
+    ctxMenu.style.top = `${top}px`;
+    ctxMenu.classList.add('is-open');
+  };
+  window.addEventListener('pointerdown', (e) => { if (ctxMenu && !ctxMenu.contains(e.target)) closeCtxMenu(); });
+  ctxMenu?.querySelectorAll('[data-ctx]').forEach((b) => b.addEventListener('click', () => {
+    const act = b.dataset.ctx;
+    closeCtxMenu();
+    if (act === 'dup') duplicateSelected();
+    else if (act === 'mirrorX') mirrorSelected(0);
+    else if (act === 'bedZ') alignSelected('bedZ');
+    else if (act === 'center') $('btn-center-xy')?.click();
+    else if (act === 'sculpt') setTool('sculpt');
+    else if (act === 'toggleHole') {
+      const ts = getSelectedObjects(); if (!ts.length) return;
+      pushHistory(); const nxt = !ts[0].isHole; ts.forEach((o) => { o.isHole = nxt; }); syncAll();
+    } else if (act === 'cut') runCSG('subtract');
+    else if (act === 'union') runCSG('union');
+    else if (act === 'cutZ') runPlaneCut('z');
+    else if (act === 'group') toggleGroupSelected();
+    else if (act === 'lock') toggleLockSelected();
+    else if (act === 'del') deleteSelected();
+  }));
+
   /* ---------- Command Spotlight (Ctrl+K) ---------- */
   const COMMANDS = [
     ...Object.entries(PRESET_TITLES).map(([k, title]) => ({ title: `Produkt öffnen: ${title}`, cat: 'STUDIO', run: () => loadPreset(k) })),
     ...Object.entries(SHAPE_DEFS).map(([k, d]) => ({ title: `Form hinzufügen: ${d.name}`, cat: 'FORM', run: () => addShape(k, false) })),
+    { title: '3D-Pinsel (Sculpting direkt am Modell)', cat: 'SCULPT', run: () => setTool('sculpt') },
+    { title: 'Auf 3D-Fläche stempeln (Form / Loch)', cat: 'TOOL', run: () => setTool('stamp') },
+    { title: '3D-Millimeter-Lineal (Messen)', cat: 'TOOL', run: () => setTool('measure') },
+    { title: '3D-Drehringe (X / Y / Z) aktivieren', cat: 'TOOL', run: () => setTool('rotate') },
+    { title: 'Formen stylen Studio öffnen', cat: 'STYLEN', run: () => openRail('style') },
+    { title: '2D-Vektor Form-Designer öffnen', cat: '2D→3D', run: () => openRail('create2d') },
     { title: 'Loch-Zylinder zum Ausschneiden einfügen', cat: 'CAD', run: () => addShape('cylinder', true) },
     { title: 'Boolean Ausschneiden (Loch in Körper schneiden)', cat: 'CAD', run: () => runCSG('subtract') },
     { title: 'Boolean Vereinen (Union)', cat: 'CAD', run: () => runCSG('union') },
     { title: 'Modell horizontal zerschneiden (Plane Cut Z)', cat: 'CAD', run: () => runPlaneCut('z') },
     { title: '2D-Regal / Matrix-Gitter (X × Z) erstellen', cat: 'CAD', run: buildShelfMatrix },
     { title: 'Explosionsansicht ein-/ausschalten', cat: 'CAD', run: toggleExplodeView },
-    { title: '2D-Drehbank / Kurven-Editor öffnen', cat: '2D→3D', run: () => openRail('create2d') },
+    { title: 'Ausgewählte Teile gruppieren / auflösen', cat: 'TEILE', run: toggleGroupSelected },
     { title: 'Echte 3D-Typografie öffnen', cat: 'TEXT', run: () => openRail('text') },
     { title: 'Auf 240 mm X2D-Bett skalieren (Fit 240)', cat: 'GRÖSSE', run: fit240 },
     { title: 'Auto-Layout auf X2D-Bett', cat: 'CAD', run: () => { pushHistory(); E.autoArrangeOnBed(state.objects, 10); syncAll(); showToast('Auto-Layout angewendet'); } },
@@ -1819,7 +2447,7 @@
     });
   }
 
-  /* ---------- Rail & Tool Switching ---------- */
+  /* ---------- Rail & Tool Switching (with Contextual Floating Sub-Bars!) ---------- */
   function openRail(key) {
     if (state.activeRail === key && !leftPanel.classList.contains('is-collapsed')) {
       leftPanel.classList.add('is-collapsed');
@@ -1836,7 +2464,15 @@
 
   function setTool(tool) {
     viewport.toolMode = tool; canvas.dataset.tool = tool;
+    if (tool !== 'sculpt' && tool !== 'stamp') viewport.hoverHit = null;
     document.querySelectorAll('.tool-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.tool === tool));
+    $('subbar-sculpt')?.classList.toggle('is-open', tool === 'sculpt');
+    $('subbar-stamp')?.classList.toggle('is-open', tool === 'stamp');
+    $('subbar-measure')?.classList.toggle('is-open', tool === 'measure');
+    if (tool === 'sculpt') showToast('3D-Pinsel aktiv — fahre übers Objekt & ziehe zum Modellieren (Rechtsklick dreht Kamera)');
+    else if (tool === 'stamp') showToast('Stempeln aktiv — klicke eine beliebige 3D-Fläche an');
+    else if (tool === 'measure') { updateMeasureReadout(); showToast('3D-Lineal aktiv — klicke 2 Punkte an'); }
+    else if (tool === 'rotate') showToast('3D-Drehringe (Rot X · Grün Y · Blau Z) ziehen zum Drehen');
     viewport.renderFrame();
   }
 
@@ -1889,14 +2525,115 @@
     e.currentTarget.textContent = s ? `${s} mm` : 'Frei'; e.currentTarget.classList.toggle('is-active', s > 0);
   });
 
-  // Bottom Dock
+  // Floating Quick-Action Strip (#quick-bar)
+  $('qb-dup')?.addEventListener('click', duplicateSelected);
+  $('qb-mirror')?.addEventListener('click', () => mirrorSelected(0));
+  $('qb-bed')?.addEventListener('click', () => alignSelected('bedZ'));
+  $('qb-hole')?.addEventListener('click', () => {
+    const ts = getSelectedObjects(); if (!ts.length) return;
+    pushHistory(); const nxt = !ts[0].isHole; ts.forEach((o) => { o.isHole = nxt; }); syncAll();
+    showToast(nxt ? 'Als Loch markiert — „Ausschneiden“ klicken zum Ausstanzen' : 'Wieder als Vollkörper markiert');
+  });
+  $('qb-cut')?.addEventListener('click', () => runCSG('subtract'));
+  $('qb-group')?.addEventListener('click', toggleGroupSelected);
+  $('qb-lock')?.addEventListener('click', toggleLockSelected);
+  $('qb-del')?.addEventListener('click', deleteSelected);
+
+  // Bottom Dock & Contextual Tool Sub-Bars (Sculpt / Stamp / Measure)
   document.querySelectorAll('.tool-btn').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
-  $('btn-dock-cut').addEventListener('click', () => runCSG('subtract'));
+  $('btn-dock-cut')?.addEventListener('click', () => runCSG('subtract'));
   $('btn-dock-slice').addEventListener('click', (e) => { const open = $('slicer-pop').classList.toggle('is-open'); e.currentTarget.classList.toggle('is-active', open); });
   const doArrange = () => { if (!state.objects.length) return; pushHistory(); E.autoArrangeOnBed(state.objects, 10); syncAll(); showToast('Alle Teile flach aufs X2D-Bett sortiert'); };
   $('btn-dock-arrange')?.addEventListener('click', doArrange);
   $('btn-cad-arrange').addEventListener('click', doArrange);
   $('slice-range').addEventListener('input', () => { syncStats(); viewport.renderFrame(); });
+
+  document.querySelectorAll('#sculpt-brush-group [data-brush]').forEach((b) => b.addEventListener('click', () => {
+    state.sculpt.brush = b.dataset.brush;
+    document.querySelectorAll('#sculpt-brush-group [data-brush]').forEach((x) => x.classList.toggle('is-active', x === b));
+  }));
+  $('sculpt-radius')?.addEventListener('input', (e) => { state.sculpt.radius = Number(e.target.value); viewport.sculptRadius = state.sculpt.radius; viewport.renderFrame(); });
+  $('sculpt-strength')?.addEventListener('input', (e) => { state.sculpt.strength = Number(e.target.value) / 100; });
+  $('sculpt-sym')?.addEventListener('change', (e) => { state.sculpt.symmetry = e.target.value; });
+
+  $('stamp-shape')?.addEventListener('change', (e) => { state.stamp.shape = e.target.value; });
+  $('stamp-size')?.addEventListener('input', (e) => { state.stamp.size = Number(e.target.value) / 100; viewport.stampRadius = 18 * state.stamp.size; });
+  $('stamp-as-hole')?.addEventListener('change', (e) => { state.stamp.asHole = e.target.checked; });
+
+  $('btn-measure-clear')?.addEventListener('click', () => {
+    state.measurePts = []; viewport.measurePts = []; updateMeasureReadout(); viewport.renderFrame();
+  });
+
+  // Dedicated 'Stylen' Workspace (1-Click Presets, 10 Live Deformers, Sculpt Launchers & Functional Extras)
+  const STYLE_PRESETS = {
+    crystal: { facet: 0.55, twist: 25, smooth: 0, bulge: 0.15, flute: 0, wave: 0, noise: 0, taper: 0, bend: 0, shear: 0 },
+    plissee: { flute: 3.6, twist: 45, bulge: 0.20, smooth: 0, facet: 0, wave: 0, noise: 0, taper: 0, bend: 0, shear: 0 },
+    spiral:  { twist: 180, taper: 0.25, flute: 2.4, smooth: 0, facet: 0, bulge: 0, wave: 0, noise: 0, bend: 0, shear: 0 },
+    bulge:   { bulge: 0.45, smooth: 0.60, twist: 0, taper: 0, bend: 0, shear: 0, flute: 0, wave: 0, facet: 0, noise: 0 },
+    wave:    { wave: 3.8, bulge: 0.20, twist: 30, smooth: 0, facet: 0, flute: 0, noise: 0, taper: 0, bend: 0, shear: 0 },
+    organic: { noise: 3.2, smooth: 0.40, bulge: 0.15, twist: 0, taper: 0, bend: 0, shear: 0, flute: 0, wave: 0, facet: 0 },
+  };
+  document.querySelectorAll('[data-style-preset]').forEach((b) => b.addEventListener('click', () => {
+    const o = getPrimary();
+    if (!o) { showToast('Bitte zuerst ein 3D-Objekt auswählen'); return; }
+    const pre = STYLE_PRESETS[b.dataset.stylePreset];
+    if (!pre) return;
+    pushHistory();
+    o.mods = { ...DEFAULT_MODS(), ...pre };
+    rebuildObject(o, false);
+    syncAll();
+    showToast(`Form-Stil „${b.querySelector('strong')?.textContent}“ angewendet`);
+  }));
+  $('btn-style-reset')?.addEventListener('click', () => {
+    const o = getPrimary(); if (!o) return;
+    pushHistory(); o.mods = DEFAULT_MODS(); rebuildObject(o, false); syncAll(); showToast('Styling zurückgesetzt');
+  });
+  $('btn-launch-sculpt')?.addEventListener('click', () => setTool('sculpt'));
+  $('btn-launch-stamp')?.addEventListener('click', () => setTool('stamp'));
+  $('btn-open-full-styler')?.addEventListener('click', () => openRail('style'));
+  $('btn-mesh-hd')?.addEventListener('click', () => {
+    const o = getPrimary(); if (!o) return;
+    pushHistory();
+    E.subdivideObjectMeshHD(o);
+    syncAll();
+    showToast(`Netz auf ${o.mesh.triCount} Dreiecke verfeinert — bereit für feines Sculpting!`);
+  });
+
+  // 4 Quick Functional Extras (Sockel, Öse, Magnet-Loch Ø8, Schrauben-Loch)
+  const addFunctionalExtra = (kind) => {
+    const o = getPrimary();
+    if (!o) { showToast('Bitte zuerst ein 3D-Objekt auswählen'); return; }
+    const b = E.getObjectWorldBounds(o);
+    const cx = (b.min[0] + b.max[0]) * 0.5, cy = (b.min[1] + b.max[1]) * 0.5;
+    const w = b.max[0] - b.min[0], d = b.max[1] - b.min[1];
+    pushHistory();
+    let ex = null;
+    if (kind === 'plinth') {
+      const pw = Math.round((w + 14) * 10) / 10, pd = Math.round((d + 14) * 10) / 10;
+      const m = E.createRawMeshByKind('roundedbox', { w: pw, d: pd, h: 8, radius: 8 });
+      o.pos[2] = Number((o.pos[2] + 7.5).toFixed(1));
+      ex = { id: makeId('plinth'), name: 'Atelier-Sockel', kind: 'roundedbox', params: { w: pw, d: pd, h: 8, radius: 8 }, mods: DEFAULT_MODS(), filament: 'carbon', visible: true, isHole: false, pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), 0], rot: [0, 0, 0], scale: [1, 1, 1], extraGrid: null, baseMesh: m, mesh: m };
+    } else if (kind === 'eyelet') {
+      const m = E.createRawMeshByKind('eyelet', { diameter: 18, h: 5 });
+      ex = { id: makeId('eye'), name: 'Aufhänge-Öse', kind: 'eyelet', params: { diameter: 18, h: 5 }, mods: DEFAULT_MODS(), filament: 'gold', visible: true, isHole: false, pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), Number((b.max[2] - 2).toFixed(1))], rot: [90, 0, 0], scale: [1, 1, 1], extraGrid: null, baseMesh: m, mesh: m };
+    } else if (kind === 'magnet') {
+      const m = E.createRawMeshByKind('cylinder', { diameter: 8.4, topDiameter: 8.4, h: 3.6, segs: 32, hollow: false });
+      ex = { id: makeId('mag'), name: 'Loch: Magnet Ø8×3', kind: 'cylinder', params: { diameter: 8.4, topDiameter: 8.4, h: 3.6, segs: 32, hollow: false }, mods: DEFAULT_MODS(), filament: 'magenta', visible: true, isHole: true, pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), 0], rot: [0, 0, 0], scale: [1, 1, 1], extraGrid: null, baseMesh: m, mesh: m };
+    } else if (kind === 'screw') {
+      const sh = Math.round(Math.max(24, b.max[2] - b.min[2] + 8));
+      const m = E.createRawMeshByKind('cylinder', { diameter: 4.6, topDiameter: 4.6, h: sh, segs: 28, hollow: false });
+      ex = { id: makeId('scr'), name: 'Loch: Schraube M4', kind: 'cylinder', params: { diameter: 4.6, topDiameter: 4.6, h: sh, segs: 28, hollow: false }, mods: DEFAULT_MODS(), filament: 'magenta', visible: true, isHole: true, pos: [Number(cx.toFixed(1)), Number(cy.toFixed(1)), Number(Math.max(0, b.min[2] - 2).toFixed(1))], rot: [0, 0, 0], scale: [1, 1, 1], extraGrid: null, baseMesh: m, mesh: m };
+    }
+    if (ex) {
+      state.objects.push(ex);
+      selectObject(ex.id, false);
+      showToast(ex.isHole ? `${ex.name} platziert — klicke „Ausschneiden“ zum Ausstanzen` : `${ex.name} angefügt`);
+    }
+  };
+  $('btn-extra-plinth')?.addEventListener('click', () => addFunctionalExtra('plinth'));
+  $('btn-extra-eyelet')?.addEventListener('click', () => addFunctionalExtra('eyelet'));
+  $('btn-extra-magnet')?.addEventListener('click', () => addFunctionalExtra('magnet'));
+  $('btn-extra-screw')?.addEventListener('click', () => addFunctionalExtra('screw'));
 
   // CAD Pane Operations
   $('btn-csg-sub').addEventListener('click', () => runCSG('subtract'));
@@ -1904,6 +2641,7 @@
   $('btn-csg-inter').addEventListener('click', () => runCSG('intersect'));
   $('btn-multi-sub').addEventListener('click', () => runCSG('subtract'));
   $('btn-multi-union').addEventListener('click', () => runCSG('union'));
+  $('btn-multi-group')?.addEventListener('click', groupSelected);
   document.querySelectorAll('[data-cut-axis]').forEach((b) => b.addEventListener('click', () => runPlaneCut(b.dataset.cutAxis)));
   $('btn-matrix-build')?.addEventListener('click', buildShelfMatrix);
   $('btn-cad-explode')?.addEventListener('click', toggleExplodeView);
@@ -1914,12 +2652,14 @@
     pushHistory(); o.params.hollow = !o.params.hollow; if (o.params.hollow && !o.params.wall) o.params.wall = 3.2; rebuildObject(o, true); syncAll();
   });
 
-  // Parts Pane
+  // Parts & Grouping Pane
   $('btn-select-all').addEventListener('click', () => {
     if (!state.objects.length) return;
     state.selectedIds = new Set(state.objects.map((o) => o.id)); state.selectedId = state.objects[0].id; syncAll();
   });
   $('btn-clear-bed').addEventListener('click', () => { pushHistory(); state.objects = []; state.selectedId = null; state.selectedIds.clear(); syncAll(); showToast('Bauplatte geleert'); });
+  $('btn-group-sel')?.addEventListener('click', groupSelected);
+  $('btn-ungroup-sel')?.addEventListener('click', ungroupSelected);
 
   // Layer Height
   document.querySelectorAll('#lh-group [data-lh]').forEach((b) => b.addEventListener('click', () => {
@@ -1928,13 +2668,39 @@
     syncStats(); viewport.renderFrame();
   }));
 
-  // Inspector Controls
+  // Inspector Controls & Custom Material / Dual-Color Silk Studio
   $('insp-name').addEventListener('change', (e) => { const o = getPrimary(); if (!o) return; pushHistory(); o.name = e.target.value.trim() || o.name; renderTree(); });
+  $('btn-insp-lock')?.addEventListener('click', toggleLockSelected);
   $('btn-insp-dup').addEventListener('click', duplicateSelected);
   $('btn-insp-del').addEventListener('click', deleteSelected);
   $('btn-role-solid').addEventListener('click', () => { const ts = getSelectedObjects(); if (!ts.length) return; pushHistory(); ts.forEach((o) => { o.isHole = false; }); syncAll(); });
   $('btn-role-hole').addEventListener('click', () => { const ts = getSelectedObjects(); if (!ts.length) return; pushHistory(); ts.forEach((o) => { o.isHole = true; }); syncAll(); showToast('Als Schnitt-Körper (Loch) markiert — klicke „Ausschneiden“'); });
   $('btn-multi-single').addEventListener('click', () => { if (state.selectedId) state.selectedIds = new Set([state.selectedId]); syncAll(); });
+
+  $('inp-custom-col')?.addEventListener('input', (e) => {
+    const ts = getSelectedObjects(); if (!ts.length) return;
+    ts.forEach((o) => { o.customColor = e.target.value; });
+    syncAll();
+  });
+  $('chk-dual-silk')?.addEventListener('change', (e) => {
+    const ts = getSelectedObjects(); if (!ts.length) return;
+    pushHistory();
+    const col2 = $('inp-dual-col')?.value || '#c91872';
+    ts.forEach((o) => { o.dualColor = e.target.checked ? col2 : null; if (e.target.checked && !o.customFinish) o.customFinish = 'silk'; });
+    syncAll();
+  });
+  $('inp-dual-col')?.addEventListener('input', (e) => {
+    const ts = getSelectedObjects(); if (!ts.length) return;
+    if ($('chk-dual-silk')) $('chk-dual-silk').checked = true;
+    ts.forEach((o) => { o.dualColor = e.target.value; });
+    syncAll();
+  });
+  document.querySelectorAll('#finish-group [data-finish]').forEach((b) => b.addEventListener('click', () => {
+    const ts = getSelectedObjects(); if (!ts.length) return;
+    pushHistory();
+    ts.forEach((o) => { o.customFinish = b.dataset.finish; });
+    syncAll();
+  }));
 
   $('btn-lock-ratio').addEventListener('click', (e) => { state.lockRatio = !state.lockRatio; e.currentTarget.classList.toggle('btn--active', state.lockRatio); e.currentTarget.textContent = state.lockRatio ? 'Proportional' : 'Frei (X/Y/Z)'; });
   $('dim-w').addEventListener('change', (e) => applyExactDim(0, e.target.value));
@@ -1943,24 +2709,35 @@
   document.querySelectorAll('[data-scale-mul]').forEach((b) => b.addEventListener('click', () => mulScale(Number(b.dataset.scaleMul))));
   $('btn-fit-240').addEventListener('click', fit240);
 
-  // Live 3D Modifiers (Twist / Taper / Bend / Wave)
-  const bindMod = (id, key, scale = 1, fmt) => {
+  // Unified Live 10-Stage 3D Modifiers (Synced across both Inspector & Stylen Tab!)
+  const bindMod = (id, key, scale = 1) => {
     const el = $(id);
+    if (!el) return;
     el.addEventListener('pointerdown', () => pushHistory());
     el.addEventListener('input', () => {
       const o = getPrimary(); if (!o) return;
-      o.mods = o.mods || { twist: 0, taper: 0, bend: 0, wave: 0 };
-      const raw = Number(el.value);
-      o.mods[key] = raw * scale;
-      $(`${id}-v`).textContent = fmt(raw);
+      o.mods = { ...DEFAULT_MODS(), ...(o.mods || {}) };
+      o.mods[key] = Number(el.value) * scale;
+      syncStyleSliders(o);
       rebuildObject(o, false);
       syncInspectorNumbers(); syncStats(); viewport.renderFrame();
     });
   };
-  bindMod('mod-twist', 'twist', 1, (v) => `${v}°`);
-  bindMod('mod-taper', 'taper', 0.01, (v) => `${v}%`);
-  bindMod('mod-bend',  'bend',  1, (v) => `${v}°`);
-  bindMod('mod-wave',  'wave',  1, (v) => `${Number(v).toFixed(1)} mm`);
+  bindMod('mod-twist',  'twist',  1);
+  bindMod('mod-taper',  'taper',  0.01);
+  bindMod('mod-bulge',  'bulge',  0.01);
+  bindMod('mod-bend',   'bend',   1);
+  bindMod('mod-wave',   'wave',   1);
+  bindMod('sty-smooth', 'smooth', 0.01);
+  bindMod('sty-bulge',  'bulge',  0.01);
+  bindMod('sty-twist',  'twist',  1);
+  bindMod('sty-taper',  'taper',  0.01);
+  bindMod('sty-bend',   'bend',   1);
+  bindMod('sty-shear',  'shear',  1);
+  bindMod('sty-flute',  'flute',  1);
+  bindMod('sty-wave',   'wave',   1);
+  bindMod('sty-facet',  'facet',  0.01);
+  bindMod('sty-noise',  'noise',  1);
 
   // Pos / Rot / Align / Arrays
   [['pos-x', 'pos', 0], ['pos-y', 'pos', 1], ['pos-z', 'pos', 2], ['rot-x', 'rot', 0], ['rot-y', 'rot', 1], ['rot-z', 'rot', 2]].forEach(([id, prop, idx]) => {
@@ -2011,18 +2788,28 @@
     saveQueue(); renderQueue(); showToast('In X2D-Warteschlange eingereiht');
   });
 
-  // Global Shortcuts
+  // Global Shortcuts (1..7 Tools, Ctrl+Z/Y/D/G/A/K, Del, B/C/L/H)
   window.addEventListener('keydown', (e) => {
     const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('btn-open-cmd').click(); return; }
-    if (e.key === 'Escape') { ['modal-cmd', 'modal-inquiry', 'modal-queue'].forEach(closeModal); return; }
+    if (e.key === 'Escape') { closeCtxMenu(); ['modal-cmd', 'modal-inquiry', 'modal-queue'].forEach(closeModal); return; }
     if (inField) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) $('btn-redo').click(); else $('btn-undo').click(); }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); $('btn-redo').click(); }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelected(); }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); $('btn-select-all').click(); }
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) $('btn-redo').click(); else $('btn-undo').click(); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); $('btn-redo').click(); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); duplicateSelected(); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'g') { e.preventDefault(); if (e.shiftKey) ungroupSelected(); else toggleGroupSelected(); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); $('btn-select-all').click(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
-    else if (e.key === '1') setTool('move'); else if (e.key === '2') setTool('rotate'); else if (e.key === '3') setTool('scale'); else if (e.key === '4') setTool('orbit');
+    else if (k === '1' || k === 'w') setTool('move');
+    else if (k === '2' || k === 'e') setTool('rotate');
+    else if (k === '3' || k === 'r') setTool('scale');
+    else if (k === '4' || k === 's') setTool('sculpt');
+    else if (k === '5' || k === 'f') setTool('stamp');
+    else if (k === '6' || k === 'm') setTool('measure');
+    else if (k === '7') setTool('orbit');
+    else if (k === 'b') alignSelected('bedZ');
+    else if (k === 'l') toggleLockSelected();
   });
 
   /* ---------- Bootstrap: Open on 24-Drawer Christmas Tree Adventskalender in Bright 2026 Studio ---------- */

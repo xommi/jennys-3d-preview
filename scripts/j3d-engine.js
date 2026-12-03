@@ -1271,9 +1271,9 @@
   }
 
   /* ========================================================================
-     8. Live 3D Deformers / Modifiers Stack (Twist, Taper, Bend, Wave)
+     8. 10-Stage Live Shape Styler, 3D Clay Sculpting Engine & 2D Vector Extruder
      ======================================================================== */
-  function subdivideTriangles(positions, maxEdge = 9.0) {
+  function subdivideTriangles(positions, maxEdge = 9.0, maxTris = 6800) {
     let tris = [];
     for (let i = 0; i < positions.length; i += 9) {
       tris.push([
@@ -1284,13 +1284,13 @@
     }
     const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const mid = (a, b) => [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5];
-    for (let pass = 0; pass < 3 && tris.length < 4800; pass++) {
+    for (let pass = 0; pass < 4 && tris.length < maxTris * 0.82; pass++) {
       const next = [];
       let changed = false;
       for (const [a, b, c] of tris) {
         const dab = dist(a, b), dbc = dist(b, c), dca = dist(c, a);
         const mx = Math.max(dab, dbc, dca);
-        if (mx > maxEdge && next.length < 6200) {
+        if (mx > maxEdge && next.length < maxTris) {
           changed = true;
           if (dab >= dbc && dab >= dca) {
             const m = mid(a, b);
@@ -1312,50 +1312,183 @@
     return tris;
   }
 
+  /* Deterministic 3D Organic Displacement Noise (for Sculptural / Handcrafted Look) */
+  function organicNoise3D(x, y, z) {
+    return (
+      Math.sin(x * 0.14 + y * 0.09) * Math.cos(z * 0.16 - x * 0.07) * 0.52 +
+      Math.sin(y * 0.23 - z * 0.19 + 1.4) * Math.cos(x * 0.21 + 0.7) * 0.32 +
+      Math.sin((x + y + z) * 0.31) * 0.16
+    );
+  }
+
+  /* Spatial-Hash Vertex Welder (keeps adjacent faces welded cleanly during smoothing & 3D sculpting!) */
+  function weldPositions(positions, eps = 0.015) {
+    const inv = 1 / eps;
+    const map = new Map();
+    const uPts = [];
+    const idx = new Uint32Array(positions.length / 3);
+    for (let i = 0, vi = 0; i < positions.length; i += 3, vi++) {
+      const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+      const key = `${Math.round(x * inv)},${Math.round(y * inv)},${Math.round(z * inv)}`;
+      let id = map.get(key);
+      if (id === undefined) {
+        id = uPts.length;
+        map.set(key, id);
+        uPts.push([x, y, z]);
+      }
+      idx[vi] = id;
+    }
+    const adj = Array.from({ length: uPts.length }, () => new Set());
+    for (let i = 0; i < idx.length; i += 3) {
+      const a = idx[i], b = idx[i + 1], c = idx[i + 2];
+      adj[a].add(b); adj[a].add(c);
+      adj[b].add(a); adj[b].add(c);
+      adj[c].add(a); adj[c].add(b);
+    }
+    return { uPts, idx, adj: adj.map((s) => Array.from(s)) };
+  }
+
+  function rebuildMeshFromWelded(uPts, idx, flatShading = false) {
+    const nVerts = idx.length;
+    const pos = new Float32Array(nVerts * 3);
+    const norm = new Float32Array(nVerts * 3);
+    const accN = flatShading ? null : Array.from({ length: uPts.length }, () => [0, 0, 0]);
+    let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    let vol6 = 0;
+
+    for (let i = 0; i < nVerts; i += 3) {
+      const ia = idx[i], ib = idx[i + 1], ic = idx[i + 2];
+      const a = uPts[ia], b = uPts[ib], c = uPts[ic];
+      const o = i * 3;
+      pos[o] = a[0]; pos[o + 1] = a[1]; pos[o + 2] = a[2];
+      pos[o + 3] = b[0]; pos[o + 4] = b[1]; pos[o + 5] = b[2];
+      pos[o + 6] = c[0]; pos[o + 7] = c[1]; pos[o + 8] = c[2];
+
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+      const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+
+      if (flatShading) {
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        const fx = nx / nl, fy = ny / nl, fz = nz / nl;
+        norm[o] = fx; norm[o + 1] = fy; norm[o + 2] = fz;
+        norm[o + 3] = fx; norm[o + 4] = fy; norm[o + 5] = fz;
+        norm[o + 6] = fx; norm[o + 7] = fy; norm[o + 8] = fz;
+      } else {
+        accN[ia][0] += nx; accN[ia][1] += ny; accN[ia][2] += nz;
+        accN[ib][0] += nx; accN[ib][1] += ny; accN[ib][2] += nz;
+        accN[ic][0] += nx; accN[ic][1] += ny; accN[ic][2] += nz;
+      }
+      vol6 += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+    }
+
+    for (const p of uPts) {
+      if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+      if (p[2] < minZ) minZ = p[2]; if (p[2] > maxZ) maxZ = p[2];
+    }
+
+    if (!flatShading) {
+      for (const n of accN) {
+        const l = Math.hypot(n[0], n[1], n[2]) || 1;
+        n[0] /= l; n[1] /= l; n[2] /= l;
+      }
+      for (let i = 0; i < nVerts; i++) {
+        const n = accN[idx[i]], o = i * 3;
+        norm[o] = n[0]; norm[o + 1] = n[1]; norm[o + 2] = n[2];
+      }
+    }
+
+    return {
+      positions: pos,
+      normals: norm,
+      triCount: nVerts / 3,
+      bounds: { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] },
+      volumeCm3: Math.max(0.5, Math.abs(vol6) / 6000),
+    };
+  }
+
   function applyModifiersToMesh(mesh, mods) {
     if (!mesh || !mods) return mesh;
-    const twist = Number(mods.twist || 0);
-    const taper = Number(mods.taper || 0);
-    const bend = Number(mods.bend || 0);
-    const wave = Number(mods.wave || 0);
-    if (Math.abs(twist) < 0.5 && Math.abs(taper) < 0.01 && Math.abs(bend) < 0.5 && Math.abs(wave) < 0.05) {
-      return mesh;
-    }
+    const twist  = Number(mods.twist || 0);
+    const taper  = Number(mods.taper || 0);
+    const bend   = Number(mods.bend || 0);
+    const bulge  = Number(mods.bulge || 0);
+    const shear  = Number(mods.shear || 0);
+    const flute  = Number(mods.flute || 0);
+    const wave   = Number(mods.wave || 0);
+    const noise  = Number(mods.noise || 0);
+    const facet  = Number(mods.facet || 0);
+    const smooth = Number(mods.smooth || 0);
+
+    const hasDeform = Math.abs(twist) >= 0.5 || Math.abs(taper) >= 0.01 || Math.abs(bend) >= 0.5
+      || Math.abs(bulge) >= 0.01 || Math.abs(shear) >= 0.5 || Math.abs(flute) >= 0.05
+      || Math.abs(wave) >= 0.05 || Math.abs(noise) >= 0.05 || facet >= 0.02 || smooth >= 0.02;
+    if (!hasDeform) return mesh;
+
     const b = mesh.bounds;
     const h = Math.max(1, b.max[2] - b.min[2]);
     const w = Math.max(1, b.max[0] - b.min[0]);
     const cx = (b.min[0] + b.max[0]) * 0.5, cy = (b.min[1] + b.max[1]) * 0.5;
     const z0 = b.min[2];
-    const tris = subdivideTriangles(mesh.positions, 11.0);
+
+    const needDense = Math.abs(flute) >= 0.05 || Math.abs(wave) >= 0.05 || Math.abs(noise) >= 0.05 || smooth >= 0.02;
+    const tris = subdivideTriangles(mesh.positions, needDense ? 8.5 : 11.0, needDense ? 6600 : 5400);
     const mb = new MeshBuilder();
 
     const deform = (pt) => {
       let x = pt[0] - cx, y = pt[1] - cy, z = pt[2] - z0;
       const t = Math.max(0, Math.min(1, z / h));
 
-      // 1. Taper (scale XY smoothly from bottom to top)
+      // 1. Bulge / Waist (organic belly or hourglass curve!)
+      if (Math.abs(bulge) >= 0.01) {
+        const s = Math.max(0.22, 1 + bulge * Math.sin(t * Math.PI));
+        x *= s; y *= s;
+      }
+      // 2. Taper (scale XY smoothly from bottom to top)
       if (Math.abs(taper) >= 0.01) {
         const s = Math.max(0.18, 1 + taper * t);
         x *= s; y *= s;
       }
-      // 2. Sculptural Wave / Radial Ripples
-      if (Math.abs(wave) >= 0.05) {
-        const ang = Math.atan2(y, x);
-        const r = Math.hypot(x, y);
+      // 3. Fluted Vertical Ribs / Plissee
+      if (Math.abs(flute) >= 0.05) {
+        const ang = Math.atan2(y, x), r = Math.hypot(x, y);
         if (r > 1.5) {
-          const disp = Math.sin(ang * 12 + t * 9.0) * wave * Math.sin(t * Math.PI);
-          const f = (r + disp) / r;
+          const disp = Math.cos(ang * 18) * flute * Math.sin(t * Math.PI * 0.92 + 0.12);
+          const f = Math.max(0.3, (r + disp) / r);
           x *= f; y *= f;
         }
       }
-      // 3. Twist around Z axis
+      // 4. Sculptural 3D Wave / Diagonal Ripples
+      if (Math.abs(wave) >= 0.05) {
+        const ang = Math.atan2(y, x), r = Math.hypot(x, y);
+        if (r > 1.5) {
+          const disp = Math.sin(ang * 10 + t * 10.5) * wave * Math.sin(t * Math.PI);
+          const f = Math.max(0.3, (r + disp) / r);
+          x *= f; y *= f;
+        }
+      }
+      // 5. Organic Handcrafted Surface Texture (3D Noise)
+      if (Math.abs(noise) >= 0.05) {
+        const ang = Math.atan2(y, x), r = Math.hypot(x, y);
+        if (r > 1.5) {
+          const disp = organicNoise3D(x, y, z) * noise;
+          const f = Math.max(0.35, (r + disp) / r);
+          x *= f; y *= f;
+        }
+      }
+      // 6. Shear (dynamic architectural lean along X)
+      if (Math.abs(shear) >= 0.5) {
+        x += Math.tan((shear * Math.PI) / 180) * z * 0.65;
+      }
+      // 7. Twist around Z axis
       if (Math.abs(twist) >= 0.5) {
         const a = (twist * Math.PI / 180) * t;
         const ca = Math.cos(a), sa = Math.sin(a);
         const nx = x * ca - y * sa, ny = x * sa + y * ca;
         x = nx; y = ny;
       }
-      // 4. Bend along X axis (wraps smoothly around Y!)
+      // 8. Bend along X axis
       if (Math.abs(bend) >= 0.5) {
         const bendRad = (bend * Math.PI) / 180;
         const R = w / bendRad;
@@ -1364,11 +1497,363 @@
         x = Math.sin(theta) * rLocal;
         y = R - Math.cos(theta) * rLocal;
       }
+      // 9. Low-Poly Crystal Facet Quantization
+      if (facet >= 0.02) {
+        const q = 2.0 + facet * 9.5;
+        x = Math.round(x / q) * q;
+        y = Math.round(y / q) * q;
+        z = Math.round(z / q) * q;
+      }
       return [x + cx, y + cy, z + z0];
     };
 
     for (const [p0, p1, p2] of tris) mb.addTri(deform(p0), deform(p1), deform(p2));
-    return mb.finalize(true, true);
+    let out = mb.finalize(true, facet < 0.02);
+
+    // 10. Laplacian Organic Rounding / Bevel Softening (welded so seams NEVER tear!)
+    if (smooth >= 0.02) {
+      const welded = weldPositions(out.positions);
+      const iters = Math.max(1, Math.min(5, Math.round(smooth * 5)));
+      const lam = 0.25 + smooth * 0.35;
+      for (let it = 0; it < iters; it++) {
+        const next = welded.uPts.map((p) => [...p]);
+        for (let i = 0; i < welded.uPts.length; i++) {
+          const nb = welded.adj[i];
+          if (!nb.length) continue;
+          let ax = 0, ay = 0, az = 0;
+          for (const j of nb) { ax += welded.uPts[j][0]; ay += welded.uPts[j][1]; az += welded.uPts[j][2]; }
+          const inv = 1 / nb.length;
+          // Preserve bottom bed contact Z=0 cleanly so smoothed objects still print flat!
+          const curZ = welded.uPts[i][2];
+          next[i][0] += (ax * inv - welded.uPts[i][0]) * lam;
+          next[i][1] += (ay * inv - welded.uPts[i][1]) * lam;
+          if (curZ > z0 + 0.8) next[i][2] += (az * inv - curZ) * lam;
+        }
+        welded.uPts = next;
+      }
+      out = rebuildMeshFromWelded(welded.uPts, welded.idx, facet >= 0.02);
+    }
+    return out;
+  }
+
+  /* ---------- Interactive 3D Clay Sculpting Engine (Welded Vertices + Symmetry!) ---------- */
+  function ensureSculptableMesh(obj, minEdgeMm = 6.5) {
+    if (!obj || !obj.mesh) return null;
+    if (obj.mesh._sculpt) return obj.mesh._sculpt;
+    // Subdivide base geometry once to smooth clay density and build spatial-hash welded topology
+    const srcPos = obj.mesh.positions;
+    const tris = obj.mesh.triCount < 1400 ? subdivideTriangles(srcPos, minEdgeMm, 5800) : null;
+    let rawPos = srcPos;
+    if (tris) {
+      const mb = new MeshBuilder();
+      for (const [a, b, c] of tris) mb.addTri(a, b, c);
+      rawPos = mb.finalize(false, true).positions;
+    }
+    const welded = weldPositions(rawPos, 0.02);
+    const rebuilt = rebuildMeshFromWelded(welded.uPts, welded.idx, false);
+    rebuilt._sculpt = welded;
+    rebuilt._rev = (obj.mesh._rev || 0) + 1;
+    obj.baseMesh = rebuilt;
+    obj.mesh = rebuilt;
+    obj.kind = 'mesh-static';
+    obj.mods = { twist: 0, taper: 0, bend: 0, bulge: 0, shear: 0, flute: 0, wave: 0, noise: 0, facet: 0, smooth: 0 };
+    return welded;
+  }
+
+  function subdivideObjectMeshHD(obj) {
+    if (!obj || !obj.mesh) return false;
+    const b = obj.mesh.bounds;
+    const span = Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2], 20);
+    const targetEdge = Math.max(3.2, span / 20);
+    const tris = subdivideTriangles(obj.mesh.positions, targetEdge, 7600);
+    const mb = new MeshBuilder();
+    for (const [a, c, d] of tris) mb.addTri(a, c, d);
+    const welded = weldPositions(mb.finalize(false, true).positions, 0.02);
+    const rebuilt = rebuildMeshFromWelded(welded.uPts, welded.idx, false);
+    rebuilt._sculpt = welded;
+    rebuilt._rev = (obj.mesh._rev || 0) + 1;
+    obj.baseMesh = rebuilt;
+    obj.mesh = rebuilt;
+    obj.kind = 'mesh-static';
+    return true;
+  }
+
+  function applySculptStroke(obj, localCenter, localNormal, opts = {}) {
+    const sc = ensureSculptableMesh(obj);
+    if (!sc) return false;
+    const brush = opts.brush || 'draw'; // draw | carve | smooth | pinch | flatten | grab | twirl
+    const avgScale = ((Math.abs(obj.scale?.[0] || 1) + Math.abs(obj.scale?.[1] || 1) + Math.abs(obj.scale?.[2] || 1)) / 3) || 1;
+    const radius = Math.max(2.5, Number(opts.radius || 18) / avgScale);
+    const strength = Math.max(0.05, Number(opts.strength || 0.45));
+    const symmetry = opts.symmetry || 'none'; // none | x | xy | radial6 | radial8
+    const dragDelta = opts.dragDelta ? [opts.dragDelta[0] / avgScale, opts.dragDelta[1] / avgScale, opts.dragDelta[2] / avgScale] : [0, 0, 0];
+
+    // Generate symmetry mirror centers & normals
+    const strokes = [{ c: localCenter, n: localNormal, d: dragDelta }];
+    if (symmetry === 'x' || symmetry === 'xy') {
+      strokes.push({ c: [-localCenter[0], localCenter[1], localCenter[2]], n: [-localNormal[0], localNormal[1], localNormal[2]], d: [-dragDelta[0], dragDelta[1], dragDelta[2]] });
+    }
+    if (symmetry === 'xy') {
+      strokes.push({ c: [localCenter[0], -localCenter[1], localCenter[2]], n: [localNormal[0], -localNormal[1], localNormal[2]], d: [dragDelta[0], -dragDelta[1], dragDelta[2]] });
+      strokes.push({ c: [-localCenter[0], -localCenter[1], localCenter[2]], n: [-localNormal[0], -localNormal[1], localNormal[2]], d: [-dragDelta[0], -dragDelta[1], dragDelta[2]] });
+    }
+    if (symmetry === 'radial6' || symmetry === 'radial8') {
+      const kMax = symmetry === 'radial6' ? 6 : 8;
+      for (let k = 1; k < kMax; k++) {
+        const a = (k / kMax) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const rotV = (v) => [v[0] * ca - v[1] * sa, v[0] * sa + v[1] * ca, v[2]];
+        strokes.push({ c: rotV(localCenter), n: rotV(localNormal), d: rotV(dragDelta) });
+      }
+    }
+
+    const r2 = radius * radius;
+    const { uPts, adj } = sc;
+    let touched = false;
+
+    for (const st of strokes) {
+      const cx = st.c[0], cy = st.c[1], cz = st.c[2];
+      const nx = st.n[0], ny = st.n[1], nz = st.n[2];
+      const snapPts = brush === 'smooth' ? uPts.map((p) => [...p]) : null;
+      const planeD = cx * nx + cy * ny + cz * nz;
+
+      for (let i = 0; i < uPts.length; i++) {
+        const p = uPts[i];
+        const dx = p[0] - cx, dy = p[1] - cy, dz = p[2] - cz;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 >= r2) continue;
+        const dist = Math.sqrt(d2);
+        const q = 1 - dist / radius;
+        const w = q * q * (3 - 2 * q); // C1 smoothstep falloff!
+        touched = true;
+
+        if (brush === 'draw' || brush === 'carve') {
+          const sign = brush === 'carve' ? -1 : 1;
+          const amp = sign * strength * radius * 0.045 * w;
+          p[0] += nx * amp; p[1] += ny * amp; p[2] = Math.max(0, p[2] + nz * amp);
+        } else if (brush === 'grab') {
+          p[0] += st.d[0] * w * Math.min(1, strength * 1.4);
+          p[1] += st.d[1] * w * Math.min(1, strength * 1.4);
+          p[2] = Math.max(0, p[2] + st.d[2] * w * Math.min(1, strength * 1.4));
+        } else if (brush === 'pinch') {
+          const pull = strength * 0.14 * w;
+          p[0] -= dx * pull; p[1] -= dy * pull; p[2] = Math.max(0, p[2] - dz * pull);
+        } else if (brush === 'flatten') {
+          const signedDist = (p[0] * nx + p[1] * ny + p[2] * nz) - planeD;
+          const corr = signedDist * strength * 0.35 * w;
+          p[0] -= nx * corr; p[1] -= ny * corr; p[2] = Math.max(0, p[2] - nz * corr);
+        } else if (brush === 'twirl') {
+          const ang = strength * 0.22 * w;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          // Rotate vector (dx,dy,dz) around brush normal using Rodrigues formula
+          const dot = dx * nx + dy * ny + dz * nz;
+          const crx = ny * dz - nz * dy, cry = nz * dx - nx * dz, crz = nx * dy - ny * dx;
+          p[0] = cx + dx * ca + crx * sa + nx * dot * (1 - ca);
+          p[1] = cy + dy * ca + cry * sa + ny * dot * (1 - ca);
+          p[2] = Math.max(0, cz + dz * ca + crz * sa + nz * dot * (1 - ca));
+        } else if (brush === 'smooth') {
+          const nb = adj[i];
+          if (!nb.length) continue;
+          let ax = 0, ay = 0, az = 0;
+          for (const j of nb) { ax += snapPts[j][0]; ay += snapPts[j][1]; az += snapPts[j][2]; }
+          const inv = 1 / nb.length, f = strength * 0.55 * w;
+          p[0] += (ax * inv - p[0]) * f;
+          p[1] += (ay * inv - p[1]) * f;
+          if (p[2] > 0.6) p[2] += (az * inv - p[2]) * f;
+        }
+      }
+    }
+
+    if (!touched) return false;
+    const rebuilt = rebuildMeshFromWelded(sc.uPts, sc.idx, false);
+    rebuilt._sculpt = sc;
+    rebuilt._rev = (obj.mesh._rev || 0) + 1;
+    obj.baseMesh = rebuilt;
+    obj.mesh = rebuilt;
+    return true;
+  }
+
+  /* ---------- Interactive 2D Vector Shape & Spline Extruder (Ear-Clipping + Bevels + Hollow!) ---------- */
+  const VECTOR_SHAPE_PRESETS = {
+    heart:   [[0, -34], [18, -22], [32, -4], [30, 16], [16, 28], [0, 16], [-16, 28], [-30, 16], [-32, -4], [-18, -22]],
+    star:    Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2 + Math.PI / 2, r = i % 2 === 0 ? 36 : 16; return [Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)]; }),
+    crown:   [[-34, -22], [34, -22], [38, 18], [18, 2], [0, 28], [-18, 2], [-38, 18]],
+    cloud:   [[-32, -16], [32, -16], [38, -4], [30, 12], [16, 16], [4, 28], [-14, 24], [-22, 14], [-36, 6]],
+    shield:  [[0, -36], [26, -18], [32, 12], [28, 30], [0, 34], [-28, 30], [-32, 12], [-26, -18]],
+    flower:  Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2, r = i % 2 === 0 ? 36 : 20; return [Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)]; }),
+    drop:    [[0, -34], [24, -22], [28, -2], [16, 18], [0, 36], [-16, 18], [-28, -2], [-24, -22]],
+    arrow:   [[-12, -34], [12, -34], [12, 4], [32, 4], [0, 36], [-32, 4], [-12, 4]],
+    hexagon: Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2 + Math.PI / 6; return [Math.round(Math.cos(a) * 34), Math.round(Math.sin(a) * 34)]; }),
+  };
+
+  function sampleClosedCatmullRom(pts, subPerSeg = 5) {
+    const n = pts.length;
+    if (n < 3) return pts;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      for (let s = 0; s < subPerSeg; s++) {
+        const t = s / subPerSeg, t2 = t * t, t3 = t2 * t;
+        const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+        const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+        out.push([x, y]);
+      }
+    }
+    return out;
+  }
+
+  /* Robust 2D Ear-Clipping Triangulator for Arbitrary Concave Polygons */
+  function triangulatePolygon2D(poly) {
+    if (poly.length < 3) return [];
+    let area = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      area += a[0] * b[1] - b[0] * a[1];
+    }
+    const pts = area >= 0 ? poly.map((p) => [...p]) : poly.slice().reverse().map((p) => [...p]);
+    const idx = pts.map((_, i) => i);
+    const tris = [];
+    const cross2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const inTri = (p, a, b, c) => {
+      const c1 = cross2(a, b, p), c2 = cross2(b, c, p), c3 = cross2(c, a, p);
+      return c1 >= -1e-6 && c2 >= -1e-6 && c3 >= -1e-6;
+    };
+
+    let guard = pts.length * pts.length + 10;
+    while (idx.length > 3 && guard-- > 0) {
+      let clipped = false;
+      for (let i = 0; i < idx.length; i++) {
+        const iPrev = idx[(i - 1 + idx.length) % idx.length];
+        const iCur = idx[i];
+        const iNext = idx[(i + 1) % idx.length];
+        const a = pts[iPrev], b = pts[iCur], c = pts[iNext];
+        if (cross2(a, b, c) <= 1e-5) continue;
+        let hasInside = false;
+        for (let k = 0; k < idx.length; k++) {
+          const ik = idx[k];
+          if (ik === iPrev || ik === iCur || ik === iNext) continue;
+          if (inTri(pts[ik], a, b, c)) { hasInside = true; break; }
+        }
+        if (!hasInside) {
+          tris.push([a, b, c]);
+          idx.splice(i, 1);
+          clipped = true;
+          break;
+        }
+      }
+      if (!clipped) break;
+    }
+    if (idx.length === 3) tris.push([pts[idx[0]], pts[idx[1]], pts[idx[2]]]);
+    return { pts, tris };
+  }
+
+  function createVectorExtrudeMesh(rawPts, opts = {}) {
+    if (!Array.isArray(rawPts) || rawPts.length < 3) return createBox(48, 48, 16);
+    const height = Math.max(2, Number(opts.height ?? 16));
+    const bevel = Math.max(0, Math.min(height * 0.42, Number(opts.bevel ?? 2.0)));
+    const smooth = opts.smooth !== false;
+    const mode = opts.mode || 'solid'; // 'solid' | 'frame' | 'cutter' | 'bowl'
+    const wall = Math.max(1.4, Number(opts.wall ?? 3.0));
+    const scaleMm = Number(opts.sizeMm ?? 84);
+
+    // Center & scale polygon cleanly to target millimeter span
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of rawPts) {
+      if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+    }
+    const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5;
+    const span = Math.max(1, maxX - minX, maxY - minY);
+    const sc = scaleMm / span;
+    const normPts = rawPts.map((p) => [(p[0] - cx) * sc, (p[1] - cy) * sc]);
+    const sampled = smooth ? sampleClosedCatmullRom(normPts, 4) : normPts;
+
+    // Ensure CCW winding
+    let area = 0;
+    for (let i = 0; i < sampled.length; i++) {
+      const a = sampled[i], b = sampled[(i + 1) % sampled.length];
+      area += a[0] * b[1] - b[0] * a[1];
+    }
+    const ring = area >= 0 ? sampled : sampled.slice().reverse();
+    const n = ring.length;
+    const mb = new MeshBuilder();
+
+    if (mode === 'frame' || mode === 'cutter' || mode === 'bowl') {
+      // Offset inner contour inward along averaged vertex normals!
+      const inset = (pts, dist) => pts.map((p, i) => {
+        const prev = pts[(i - 1 + pts.length) % pts.length], next = pts[(i + 1) % pts.length];
+        const e1x = p[0] - prev[0], e1y = p[1] - prev[1], l1 = Math.hypot(e1x, e1y) || 1;
+        const e2x = next[0] - p[0], e2y = next[1] - p[1], l2 = Math.hypot(e2x, e2y) || 1;
+        // Inward normal for CCW polygon is (-ey, ex)
+        let ix = (-e1y / l1) + (-e2y / l2), iy = (e1x / l1) + (e2x / l2);
+        const il = Math.hypot(ix, iy) || 1;
+        ix /= il; iy /= il;
+        return [p[0] + ix * dist, p[1] + iy * dist];
+      });
+      const wThick = mode === 'cutter' ? 1.8 : wall;
+      const inner = inset(ring, wThick);
+      const zBot = 0, zTop = height;
+      // Outer & inner walls + top/bottom rims
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const o0 = ring[i], o1 = ring[j], i0 = inner[i], i1 = inner[j];
+        mb.addQuad([o0[0], o0[1], zBot], [o1[0], o1[1], zBot], [o1[0], o1[1], zTop], [o0[0], o0[1], zTop]);
+        mb.addQuad([i1[0], i1[1], zBot], [i0[0], i0[1], zBot], [i0[0], i0[1], zTop], [i1[0], i1[1], zTop]);
+        mb.addQuad([o0[0], o0[1], zTop], [o1[0], o1[1], zTop], [i1[0], i1[1], zTop], [i0[0], i0[1], zTop]);
+        mb.addQuad([i0[0], i0[1], zBot], [i1[0], i1[1], zBot], [o1[0], o1[1], zBot], [o0[0], o0[1], zBot]);
+      }
+      if (mode === 'cutter') {
+        // Comfort top grip flange for real 3D-printable cookie cutter!
+        const flange = inset(ring, -5.2);
+        const fH = 3.2;
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          const o0 = ring[i], o1 = ring[j], f0 = flange[i], f1 = flange[j];
+          mb.addQuad([f0[0], f0[1], 0], [f1[0], f1[1], 0], [f1[0], f1[1], fH], [f0[0], f0[1], fH]);
+          mb.addQuad([f0[0], f0[1], fH], [f1[0], f1[1], fH], [o1[0], o1[1], fH], [o0[0], o0[1], fH]);
+          mb.addQuad([o0[0], o0[1], 0], [o1[0], o1[1], 0], [f1[0], f1[1], 0], [f0[0], f0[1], 0]);
+        }
+      } else if (mode === 'bowl') {
+        // Solid floor plate inside hollow container/bowl
+        const floorH = Math.min(height * 0.35, 3.2);
+        const triRes = triangulatePolygon2D(inner);
+        for (const [a, b, c] of triRes.tris) {
+          mb.addTri([a[0], a[1], floorH], [b[0], b[1], floorH], [c[0], c[1], floorH]);
+          mb.addTri([a[0], a[1], 0], [c[0], c[1], 0], [b[0], b[1], 0]);
+        }
+      }
+      return mb.finalize(true, smooth);
+    }
+
+    // Solid Extrude with Optional Smooth Chamfered Bevel on Top & Bottom!
+    const layers = bevel > 0.25
+      ? [
+          { z: 0, s: Math.max(0.75, 1 - (bevel / scaleMm) * 1.4) },
+          { z: bevel, s: 1.0 },
+          { z: height - bevel, s: 1.0 },
+          { z: height, s: Math.max(0.75, 1 - (bevel / scaleMm) * 1.4) },
+        ]
+      : [{ z: 0, s: 1.0 }, { z: height, s: 1.0 }];
+
+    for (let li = 0; li < layers.length - 1; li++) {
+      const l0 = layers[li], l1 = layers[li + 1];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const p0 = ring[i], p1 = ring[j];
+        mb.addQuad(
+          [p0[0] * l0.s, p0[1] * l0.s, l0.z],
+          [p1[0] * l0.s, p1[1] * l0.s, l0.z],
+          [p1[0] * l1.s, p1[1] * l1.s, l1.z],
+          [p0[0] * l1.s, p0[1] * l1.s, l1.z]
+        );
+      }
+    }
+    const botS = layers[0].s, topS = layers[layers.length - 1].s;
+    const triRes = triangulatePolygon2D(ring);
+    for (const [a, b, c] of triRes.tris) {
+      mb.addTri([a[0] * topS, a[1] * topS, height], [b[0] * topS, b[1] * topS, height], [c[0] * topS, c[1] * topS, height]);
+      mb.addTri([a[0] * botS, a[1] * botS, 0], [c[0] * botS, c[1] * botS, 0], [b[0] * botS, b[1] * botS, 0]);
+    }
+    return mb.finalize(true, smooth);
   }
 
   /* ========================================================================
@@ -1774,17 +2259,28 @@
     const filKeys = Object.keys(FILAMENTS);
     const matIdxMap = {};
     let matsXml = '    <basematerials id="1">\n';
-    filKeys.forEach((k, idx) => {
-      matIdxMap[k] = idx;
+    let nextMatIdx = 0;
+    filKeys.forEach((k) => {
+      matIdxMap[k] = nextMatIdx++;
       const f = FILAMENTS[k];
       matsXml += `      <base name="${f.name}" displaycolor="${f.hex}FF"/>\n`;
+    });
+    active.forEach((obj) => {
+      if (obj.customColor && /^#[0-9a-fA-F]{6}$/.test(obj.customColor)) {
+        const key = 'custom:' + obj.customColor.toUpperCase();
+        if (matIdxMap[key] === undefined) {
+          matIdxMap[key] = nextMatIdx++;
+          matsXml += `      <base name="Eigene Farbe ${obj.customColor.toUpperCase()}" displaycolor="${obj.customColor.toUpperCase()}FF"/>\n`;
+        }
+      }
     });
     matsXml += '    </basematerials>\n';
     let objsXml = '', buildXml = '';
     active.forEach((obj, idx) => {
       const objId = idx + 2;
       const p = bakeWorldPositions(obj);
-      const pIdx = matIdxMap[obj.filament] ?? 0;
+      const customKey = (obj.customColor && /^#[0-9a-fA-F]{6}$/.test(obj.customColor)) ? ('custom:' + obj.customColor.toUpperCase()) : null;
+      const pIdx = (customKey && matIdxMap[customKey] !== undefined) ? matIdxMap[customKey] : (matIdxMap[obj.filament] ?? 0);
       const vMap = new Map(), verts = [], tris = [];
       const getV = (x, y, z) => {
         const rx = Math.round(x * 1000) / 1000, ry = Math.round(y * 1000) / 1000, rz = Math.round(z * 1000) / 1000;
@@ -1803,7 +2299,7 @@
     });
     const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n</Types>`;
     const rels = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>`;
-    const modelXml = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n  <metadata name="Title">${title.replace(/[<>&"]/g, '')}</metadata>\n  <metadata name="Designer">Jenny's 3D Druckparadies — J3D Studio v4</metadata>\n  <metadata name="Application">J3D Studio (Bambu Lab X2D Ready)</metadata>\n  <resources>\n${matsXml}${objsXml}  </resources>\n  <build>\n${buildXml}  </build>\n</model>`;
+    const modelXml = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n  <metadata name="Title">${title.replace(/[<>&"]/g, '')}</metadata>\n  <metadata name="Designer">Jenny's 3D Druckparadies — J3D Studio v5</metadata>\n  <metadata name="Application">J3D Studio v5 (Bambu Lab X2D Ready)</metadata>\n  <resources>\n${matsXml}${objsXml}  </resources>\n  <build>\n${buildXml}  </build>\n</model>`;
     return buildZipStore([
       { name: '[Content_Types].xml', content: contentTypes },
       { name: '_rels/.rels', content: rels },
@@ -1893,6 +2389,8 @@
         varying vec3 vWorldPos;
         varying vec3 vWorldNorm;
         uniform vec3 uColor;
+        uniform vec3 uColor2;
+        uniform float uDualMix;
         uniform vec3 uCamPos;
         uniform float uMetal;
         uniform float uRough;
@@ -1982,15 +2480,22 @@
             return;
           }
 
+          // Real Co-Extruded Bambu Dual-Color Silk Blend (angle-dependent sheen!)
+          vec3 baseCol = uColor;
+          if (uDualMix > 0.01) {
+            float dualF = smoothstep(-0.65, 0.65, dot(normalize(vec2(N.x, N.y) + vec2(0.001)), normalize(vec2(V.y, -V.x) + vec2(0.001))));
+            baseCol = mix(uColor, uColor2, dualF * uDualMix);
+          }
+
           float rough = clamp(uRough, 0.06, 0.92);
           float a = rough * rough;
-          vec3 F0 = mix(vec3(0.045), uColor, uMetal);
+          vec3 F0 = mix(vec3(0.045), baseCol, uMetal);
           vec3 F = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
 
           // Subtle micro-layer sheen + soft bottom contact AO
           float layerRipple = sin(vWorldPos.z * (6.28318 / max(0.45, uLayerH * 4.5))) * 0.012;
           float groundAO = smoothstep(-2.0, 18.0, vWorldPos.z) * 0.22 + 0.78;
-          vec3 albedo = uColor * (1.0 + layerRipple);
+          vec3 albedo = baseCol * (1.0 + layerRipple);
 
           // Studio 3-Point Key/Fill/Rim Lights
           vec3 L1 = normalize(vec3(0.55, -0.62, 0.88));
@@ -2175,15 +2680,16 @@
 
     _getGpuMesh(mesh) {
       let rec = this.gpuCache.get(mesh);
-      if (!rec) {
+      const rev = mesh._rev || 0;
+      if (!rec || rec.rev !== rev) {
         const gl = this.gl;
-        const posBuf = gl.createBuffer();
+        const posBuf = rec ? rec.posBuf : gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
         gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.STATIC_DRAW);
-        const normBuf = gl.createBuffer();
+        const normBuf = rec ? rec.normBuf : gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
         gl.bufferData(gl.ARRAY_BUFFER, mesh.normals, gl.STATIC_DRAW);
-        rec = { posBuf, normBuf, count: mesh.positions.length / 3 };
+        rec = { posBuf, normBuf, count: mesh.positions.length / 3, rev };
         this.gpuCache.set(mesh, rec);
       }
       return rec;
@@ -2212,7 +2718,78 @@
       return [eye[0] + dir[0] * t, eye[1] + dir[1] * t, planeZ];
     }
 
+    /* Exact Möller-Trumbore Ray-Triangle Intersection in Object Local Space (for Sculpt, Stamp & 3D Ruler!) */
+    raycastScene(clientX, clientY, onlyObjId = null) {
+      const { eye, dir } = this._rayFromClient(clientX, clientY);
+      const [dx, dy, dz] = dir;
+      let best = null;
+
+      for (const obj of this.objects) {
+        if (obj.visible === false || !obj.mesh || !obj.mesh.triCount) continue;
+        if (onlyObjId && obj.id !== onlyObjId) continue;
+        // Fast World AABB pre-cull
+        const b = getObjectWorldBounds(obj);
+        let tmin = -Infinity, tmax = Infinity;
+        const ray = [[eye[0], dx, b.min[0] - 0.5, b.max[0] + 0.5], [eye[1], dy, b.min[1] - 0.5, b.max[1] + 0.5], [eye[2], dz, b.min[2] - 0.5, b.max[2] + 0.5]];
+        for (const [o, d, b0, b1] of ray) {
+          if (Math.abs(d) < 1e-6) { if (o < b0 || o > b1) { tmin = Infinity; break; } }
+          else {
+            let t1 = (b0 - o) / d, t2 = (b1 - o) / d;
+            if (t1 > t2) [t1, t2] = [t2, t1];
+            tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+          }
+        }
+        if (tmax < Math.max(0, tmin) || (best && tmin > best.t)) continue;
+
+        // Transform ray to object local space for exact triangle intersection!
+        const model = M4.compose(obj.pos, obj.rot, obj.scale);
+        const invM = M4.invert(model);
+        const ro = M4.transformPoint(invM, eye);
+        const rEnd = M4.transformPoint(invM, [eye[0] + dx, eye[1] + dy, eye[2] + dz]);
+        const rd = [rEnd[0] - ro[0], rEnd[1] - ro[1], rEnd[2] - ro[2]];
+        const pos = obj.mesh.positions;
+
+        for (let i = 0; i < pos.length; i += 9) {
+          const ax = pos[i], ay = pos[i + 1], az = pos[i + 2];
+          const e1x = pos[i + 3] - ax, e1y = pos[i + 4] - ay, e1z = pos[i + 5] - az;
+          const e2x = pos[i + 6] - ax, e2y = pos[i + 7] - ay, e2z = pos[i + 8] - az;
+          const hx = rd[1] * e2z - rd[2] * e2y, hy = rd[2] * e2x - rd[0] * e2z, hz = rd[0] * e2y - rd[1] * e2x;
+          const a = e1x * hx + e1y * hy + e1z * hz;
+          if (Math.abs(a) < 1e-7) continue;
+          const f = 1 / a;
+          const sx = ro[0] - ax, sy = ro[1] - ay, sz = ro[2] - az;
+          const u = f * (sx * hx + sy * hy + sz * hz);
+          if (u < 0 || u > 1) continue;
+          const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+          const v = f * (rd[0] * qx + rd[1] * qy + rd[2] * qz);
+          if (v < 0 || u + v > 1) continue;
+          const tLocal = f * (e2x * qx + e2y * qy + e2z * qz);
+          if (tLocal <= 1e-4) continue;
+          const lp = [ro[0] + rd[0] * tLocal, ro[1] + rd[1] * tLocal, ro[2] + rd[2] * tLocal];
+          const wp = M4.transformPoint(model, lp);
+          const distW = Math.hypot(wp[0] - eye[0], wp[1] - eye[1], wp[2] - eye[2]);
+          if (!best || distW < best.t) {
+            let lnx = e1y * e2z - e1z * e2y, lny = e1z * e2x - e1x * e2z, lnz = e1x * e2y - e1y * e2x;
+            const lnl = Math.hypot(lnx, lny, lnz) || 1;
+            lnx /= lnl; lny /= lnl; lnz /= lnl;
+            if (lnx * rd[0] + lny * rd[1] + lnz * rd[2] > 0) { lnx = -lnx; lny = -lny; lnz = -lnz; }
+            const w0 = M4.transformPoint(model, [0, 0, 0]);
+            const w1 = M4.transformPoint(model, [lnx, lny, lnz]);
+            let wnx = w1[0] - w0[0], wny = w1[1] - w0[1], wnz = w1[2] - w0[2];
+            const wnl = Math.hypot(wnx, wny, wnz) || 1;
+            best = {
+              obj, t: distW, worldPos: wp, worldNormal: [wnx / wnl, wny / wnl, wnz / wnl],
+              localPos: lp, localNormal: [lnx, lny, lnz], triIdx: i / 9,
+            };
+          }
+        }
+      }
+      return best;
+    }
+
     _pickObjectId(clientX, clientY) {
+      const exact = this.raycastScene(clientX, clientY);
+      if (exact) return exact.obj.id;
       const { eye, dir } = this._rayFromClient(clientX, clientY);
       const [dx, dy, dz] = dir;
       let bestId = null, bestT = Infinity;
@@ -2235,7 +2812,7 @@
     }
 
     _bindPointer() {
-      let mode = null, lastX = 0, lastY = 0, downX = 0, downY = 0;
+      let mode = null, lastX = 0, lastY = 0, downX = 0, downY = 0, downBtn = 0;
       let dragObj = null, dragStartPos = null, dragStartRot = null, dragStartScale = null;
       let dragStartHit = null, dragPlaneZ = 0, transformed = false;
       const el = this.canvas;
@@ -2243,17 +2820,32 @@
 
       el.addEventListener('pointerdown', (e) => {
         el.setPointerCapture(e.pointerId);
-        lastX = downX = e.clientX; lastY = downY = e.clientY;
+        lastX = downX = e.clientX; lastY = downY = e.clientY; downBtn = e.button;
         transformed = false; dragObj = null;
         if (e.button === 2 || e.button === 1) { mode = e.shiftKey ? 'pan' : 'orbit'; return; }
+
+        // Direct custom canvas tools: Sculpt, Stamp-on-Face, 3D Ruler Measure
+        if (['sculpt', 'stamp', 'measure'].includes(this.toolMode)) {
+          if (this.onToolPointerDown && this.onToolPointerDown(this.toolMode, e)) {
+            mode = `tool:${this.toolMode}`;
+            return;
+          }
+          mode = e.shiftKey ? 'pan' : 'orbit';
+          return;
+        }
 
         const hitId = this._pickObjectId(e.clientX, e.clientY);
         if (this.toolMode === 'orbit') { mode = e.shiftKey ? 'pan' : 'orbit'; return; }
 
         const targetId = hitId || ((this.toolMode === 'rotate' || this.toolMode === 'scale') ? this.selectedId : null);
-        const obj = targetId ? this.objects.find((o) => o.id === targetId) : null;
+        let obj = targetId ? this.objects.find((o) => o.id === targetId) : null;
         if (obj) {
           if (obj.id !== this.selectedId && !e.shiftKey && this.onSelect) this.onSelect(obj.id, false);
+          if (obj.locked) { mode = 'orbit'; return; }
+          if (this.toolMode === 'move' && e.altKey && this.onAltDuplicate) {
+            const dup = this.onAltDuplicate(obj);
+            if (dup) obj = dup;
+          }
           dragObj = obj;
           dragStartPos = [...obj.pos]; dragStartRot = [...obj.rot]; dragStartScale = [...obj.scale];
           const b = getObjectWorldBounds(obj);
@@ -2266,11 +2858,25 @@
       });
 
       el.addEventListener('pointermove', (e) => {
-        if (!mode) return;
+        // Live hover surface preview for Sculpt & Stamp tools even when not dragging!
+        if (!mode) {
+          if (this.toolMode === 'sculpt' || this.toolMode === 'stamp') {
+            this.hoverHit = this.raycastScene(e.clientX, e.clientY, this.toolMode === 'sculpt' ? this.selectedId : null);
+            this.renderFrame();
+          } else if (this.hoverHit) {
+            this.hoverHit = null;
+            this.renderFrame();
+          }
+          return;
+        }
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
         const totalDx = e.clientX - downX, totalDy = e.clientY - downY;
         lastX = e.clientX; lastY = e.clientY;
 
+        if (mode.startsWith('tool:')) {
+          if (this.onToolPointerMove) this.onToolPointerMove(this.toolMode, e, dx, dy);
+          return;
+        }
         if (mode === 'orbit') {
           this.cam.yaw -= dx * 0.0082;
           this.cam.pitch = Math.max(-0.15, Math.min(1.52, this.cam.pitch + dy * 0.0072));
@@ -2299,8 +2905,21 @@
           } else {
             const hit = this._intersectPlaneZ(e.clientX, e.clientY, dragPlaneZ);
             if (hit && dragStartHit) {
-              dragObj.pos[0] = Math.max(-145, Math.min(145, snapVal(dragStartPos[0] + (hit[0] - dragStartHit[0]), snap)));
-              dragObj.pos[1] = Math.max(-145, Math.min(145, snapVal(dragStartPos[1] + (hit[1] - dragStartHit[1]), snap)));
+              let nx = Math.max(-145, Math.min(145, snapVal(dragStartPos[0] + (hit[0] - dragStartHit[0]), snap)));
+              let ny = Math.max(-145, Math.min(145, snapVal(dragStartPos[1] + (hit[1] - dragStartHit[1]), snap)));
+              // Smart Alignment Magnet Snap to other objects' X or Y centers!
+              this.snapGuide = null;
+              for (const other of this.objects) {
+                if (other.id === dragObj.id || other.visible === false || !other.mesh) continue;
+                if (Math.abs(nx - other.pos[0]) < 4) {
+                  nx = other.pos[0];
+                  this.snapGuide = [[nx, Math.min(ny, other.pos[1]) - 35, 1], [nx, Math.max(ny, other.pos[1]) + 35, 1]];
+                } else if (Math.abs(ny - other.pos[1]) < 4) {
+                  ny = other.pos[1];
+                  this.snapGuide = [[Math.min(nx, other.pos[0]) - 35, ny, 1], [Math.max(nx, other.pos[0]) + 35, ny, 1]];
+                }
+              }
+              dragObj.pos[0] = nx; dragObj.pos[1] = ny;
             }
           }
           if (this.onTransformLive) this.onTransformLive(dragObj);
@@ -2317,8 +2936,16 @@
 
       el.addEventListener('pointerup', (e) => {
         const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-        const wasT = transformed, finObj = dragObj;
-        mode = null; dragObj = null; transformed = false;
+        const wasMode = mode, wasT = transformed, finObj = dragObj;
+        mode = null; dragObj = null; transformed = false; this.snapGuide = null;
+        if (wasMode && wasMode.startsWith('tool:')) {
+          if (this.onToolPointerUp) this.onToolPointerUp(this.toolMode, e);
+          return;
+        }
+        if (downBtn === 2 && moved < 5 && this.onContextMenu) {
+          this.onContextMenu(e.clientX, e.clientY, this._pickObjectId(e.clientX, e.clientY));
+          return;
+        }
         if (wasT && finObj && this.onTransformEnd) this.onTransformEnd(finObj);
         else if (moved < 5 && e.button === 0 && this.onSelect) this.onSelect(this._pickObjectId(e.clientX, e.clientY), e.shiftKey);
       });
@@ -2427,15 +3054,16 @@
       let selBounds = null;
       const selSet = this.selectedIds && this.selectedIds.size ? this.selectedIds : (this.selectedId ? new Set([this.selectedId]) : new Set());
       const ordered = [...this.objects].sort((a, b) => {
-        const ta = (a.isHole || (FILAMENTS[a.filament]?.alpha ?? 1) < 0.99) ? 1 : 0;
-        const tb = (b.isHole || (FILAMENTS[b.filament]?.alpha ?? 1) < 0.99) ? 1 : 0;
+        const ma = resolveObjectMaterial(a), mb = resolveObjectMaterial(b);
+        const ta = (a.isHole || ma.alpha < 0.99) ? 1 : 0;
+        const tb = (b.isHole || mb.alpha < 0.99) ? 1 : 0;
         return ta - tb;
       });
 
       for (const obj of ordered) {
         if (obj.visible === false || !obj.mesh || !obj.mesh.triCount) continue;
-        const fil = FILAMENTS[obj.filament] || FILAMENTS.pearl;
-        const isTransparent = obj.isHole || fil.alpha < 0.99;
+        const mat = resolveObjectMaterial(obj);
+        const isTransparent = obj.isHole || mat.alpha < 0.99;
         const model = M4.compose(obj.pos, obj.rot, obj.scale);
         const mvp = M4.multiply(vp, model);
         const gpu = this._getGpuMesh(obj.mesh);
@@ -2449,11 +3077,13 @@
         if (isTransparent) gl.depthMask(false);
         gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uMVP'), false, mvp);
         gl.uniformMatrix4fv(gl.getUniformLocation(this.progMesh, 'uModel'), false, model);
-        gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uColor'), fil.rgb);
-        setU('uMetal', 'uniform1f', fil.metal);
-        setU('uRough', 'uniform1f', fil.rough);
-        setU('uClearcoat', 'uniform1f', fil.clearcoat ?? 0.35);
-        setU('uAlpha', 'uniform1f', fil.alpha ?? 1.0);
+        gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uColor'), mat.rgb);
+        gl.uniform3fv(gl.getUniformLocation(this.progMesh, 'uColor2'), mat.rgb2);
+        setU('uDualMix', 'uniform1f', mat.dualMix);
+        setU('uMetal', 'uniform1f', mat.metal);
+        setU('uRough', 'uniform1f', mat.rough);
+        setU('uClearcoat', 'uniform1f', mat.clearcoat);
+        setU('uAlpha', 'uniform1f', mat.alpha);
         setU('uHole', 'uniform1f', obj.isHole ? 1 : 0);
         setU('uSelected', 'uniform1f', isSel ? 1 : 0);
         setU('uWire', 'uniform1f', 0);
@@ -2469,21 +3099,27 @@
         }
       }
 
-      // 4. Minimal Hairline Selection Box
-      if (selBounds) {
-        const [x0, y0, z0] = selBounds.min, [x1, y1, z1] = selBounds.max;
+      // 4. Minimal Hairline Selection Box + Smart Snap Guide
+      if (selBounds || this.snapGuide) {
         const p = [], c = [];
-        const sc = this.opts.lightPreset < 0.5 ? [0.78, 0.14, 0.45, 0.58] : [0.95, 0.82, 0.50, 0.65];
-        const seg = (a, b) => { p.push(...a, ...b); c.push(...sc, ...sc); };
-        seg([x0,y0,z0],[x1,y0,z0]); seg([x1,y0,z0],[x1,y1,z0]); seg([x1,y1,z0],[x0,y1,z0]); seg([x0,y1,z0],[x0,y0,z0]);
-        seg([x0,y0,z1],[x1,y0,z1]); seg([x1,y0,z1],[x1,y1,z1]); seg([x1,y1,z1],[x0,y1,z1]); seg([x0,y1,z1],[x0,y0,z1]);
-        seg([x0,y0,z0],[x0,y0,z1]); seg([x1,y0,z0],[x1,y0,z1]); seg([x1,y1,z0],[x1,y1,z1]); seg([x0,y1,z0],[x0,y1,z1]);
+        if (selBounds) {
+          const [x0, y0, z0] = selBounds.min, [x1, y1, z1] = selBounds.max;
+          const sc = this.opts.lightPreset < 0.5 ? [0.78, 0.14, 0.45, 0.58] : [0.95, 0.82, 0.50, 0.65];
+          const seg = (a, b) => { p.push(...a, ...b); c.push(...sc, ...sc); };
+          seg([x0,y0,z0],[x1,y0,z0]); seg([x1,y0,z0],[x1,y1,z0]); seg([x1,y1,z0],[x0,y1,z0]); seg([x0,y1,z0],[x0,y0,z0]);
+          seg([x0,y0,z1],[x1,y0,z1]); seg([x1,y0,z1],[x1,y1,z1]); seg([x1,y1,z1],[x0,y1,z1]); seg([x0,y1,z1],[x0,y0,z1]);
+          seg([x0,y0,z0],[x0,y0,z1]); seg([x1,y0,z0],[x1,y0,z1]); seg([x1,y1,z0],[x1,y1,z1]); seg([x0,y1,z0],[x0,y1,z1]);
+        }
+        if (this.snapGuide) {
+          const [a, b] = this.snapGuide;
+          p.push(...a, ...b); c.push(0.95, 0.15, 0.55, 0.95, 0.95, 0.15, 0.55, 0.95);
+        }
         gl.bindBuffer(gl.ARRAY_BUFFER, this.selPosBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.DYNAMIC_DRAW);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.selColBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(c), gl.DYNAMIC_DRAW);
         this._drawLines(vp, this.selPosBuf, this.selColBuf, p.length / 3);
       }
 
-      // 5. Project Interactive 3D Handles & Live Dimension Callouts for SVG HUD
+      // 5. Project Interactive 3D Gizmos (Move Arrows+Planes, 3D RGB Rotate Rings, Scale Cubes, Sculpt Brush Ring & 3D Ruler!)
       if (this.onRenderHud) {
         const cssW = this.canvas.clientWidth || 1, cssH = this.canvas.clientHeight || 1;
         const proj2D = (pt) => {
@@ -2493,19 +3129,78 @@
           if (w <= 0.1) return null;
           return { x: (x / w * 0.5 + 0.5) * cssW, y: (0.5 - y / w * 0.5) * cssH };
         };
+
+        // Project 3D Sculpt / Stamp surface ring if hovering
+        let sculptRing = null;
+        if (this.hoverHit && (this.toolMode === 'sculpt' || this.toolMode === 'stamp')) {
+          const [hx, hy, hz] = this.hoverHit.worldPos;
+          const [nx, ny, nz] = this.hoverHit.worldNormal;
+          const ref = Math.abs(nz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+          let ux = ny * ref[2] - nz * ref[1], uy = nz * ref[0] - nx * ref[2], uz = nx * ref[1] - ny * ref[0];
+          const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
+          const vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
+          const rMm = this.toolMode === 'sculpt' ? (this.sculptRadius || 18) : (this.stampRadius || 14);
+          const pts = [];
+          for (let i = 0; i <= 28; i++) {
+            const a = (i / 28) * Math.PI * 2, ca = Math.cos(a) * rMm, sa = Math.sin(a) * rMm;
+            const p2 = proj2D([hx + nx * 0.6 + ux * ca + vx * sa, hy + ny * 0.6 + uy * ca + vy * sa, hz + nz * 0.6 + uz * ca + vz * sa]);
+            if (p2) pts.push(p2);
+          }
+          sculptRing = { pts, center: proj2D([hx, hy, hz]), normalTip: proj2D([hx + nx * 16, hy + ny * 16, hz + nz * 16]) };
+        }
+
+        // Project 3D Millimeter Ruler points
+        let measureHud = null;
+        if (this.measurePts && this.measurePts.length) {
+          const a3 = this.measurePts[0], b3 = this.measurePts[1] || null;
+          measureHud = {
+            a: proj2D(a3),
+            b: b3 ? proj2D(b3) : null,
+            mid: b3 ? proj2D([(a3[0] + b3[0]) * 0.5, (a3[1] + b3[1]) * 0.5, (a3[2] + b3[2]) * 0.5]) : null,
+            dist: b3 ? Math.hypot(b3[0] - a3[0], b3[1] - a3[1], b3[2] - a3[2]) : 0,
+            dx: b3 ? Math.abs(b3[0] - a3[0]) : 0,
+            dy: b3 ? Math.abs(b3[1] - a3[1]) : 0,
+            dz: b3 ? Math.abs(b3[2] - a3[2]) : 0,
+          };
+        }
+
         if (selBounds) {
           const [x0, y0, z0] = selBounds.min, [x1, y1, z1] = selBounds.max;
           const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, cz = (z0 + z1) * 0.5;
-          const gLen = Math.max(26, Math.min(62, Math.max(x1 - x0, y1 - y0, z1 - z0) * 0.48 + 16));
+          const gLen = Math.max(26, Math.min(68, Math.max(x1 - x0, y1 - y0, z1 - z0) * 0.50 + 18));
+          const pOff = gLen * 0.36;
+
+          // Build 3 full 3D RGB Rotation Rings when Rotate tool is active!
+          let rotRings = null;
+          if (this.toolMode === 'rotate') {
+            const rad = Math.max(28, Math.min(92, Math.max(x1 - x0, y1 - y0, z1 - z0) * 0.58 + 14));
+            const mkRing = (axis) => {
+              const pts = [];
+              for (let i = 0; i <= 40; i++) {
+                const a = (i / 40) * Math.PI * 2, ca = Math.cos(a) * rad, sa = Math.sin(a) * rad;
+                const p3 = axis === 'x' ? [cx, cy + ca, cz + sa] : axis === 'y' ? [cx + ca, cy, cz + sa] : [cx + ca, cy + sa, cz];
+                const p2 = proj2D(p3);
+                if (p2) pts.push(p2);
+              }
+              return pts;
+            };
+            rotRings = { x: mkRing('x'), y: mkRing('y'), z: mkRing('z'), radius: rad };
+          }
+
           this.onRenderHud({
             bounds: selBounds,
             dims: { w: x1 - x0, d: y1 - y0, h: z1 - z0 },
+            gLen,
             center: proj2D([cx, cy, cz]),
             topHandle: proj2D([cx, y0, z1]),
             topBase: proj2D([cx, y0, z0]),
             axisX: proj2D([cx + gLen, cy, cz]),
             axisY: proj2D([cx, cy + gLen, cz]),
             axisZ: proj2D([cx, cy, cz + gLen]),
+            planeXY: [proj2D([cx + pOff * 0.35, cy + pOff * 0.35, cz]), proj2D([cx + pOff, cy + pOff * 0.35, cz]), proj2D([cx + pOff, cy + pOff, cz]), proj2D([cx + pOff * 0.35, cy + pOff, cz])],
+            planeXZ: [proj2D([cx + pOff * 0.35, cy, cz + pOff * 0.35]), proj2D([cx + pOff, cy, cz + pOff * 0.35]), proj2D([cx + pOff, cy, cz + pOff]), proj2D([cx + pOff * 0.35, cy, cz + pOff])],
+            planeYZ: [proj2D([cx, cy + pOff * 0.35, cz + pOff * 0.35]), proj2D([cx, cy + pOff, cz + pOff * 0.35]), proj2D([cx, cy + pOff, cz + pOff]), proj2D([cx, cy + pOff * 0.35, cz + pOff])],
+            rotRings,
             corners: [
               { id: 'c0', pt: proj2D([x0, y0, z0]) },
               { id: 'c1', pt: proj2D([x1, y0, z0]) },
@@ -2515,9 +3210,11 @@
             dimX: proj2D([cx, y0 - 8, z0]),
             dimY: proj2D([x1 + 8, cy, z0]),
             dimZ: proj2D([x1 + 6, y0 - 4, cz]),
+            sculptRing,
+            measureHud,
           });
         } else {
-          this.onRenderHud(null);
+          this.onRenderHud((sculptRing || measureHud) ? { bounds: null, sculptRing, measureHud } : null);
         }
       }
     }
@@ -2525,8 +3222,8 @@
     _computeRenderSig() {
       const c = this.cam, o = this.opts;
       const selStr = this.selectedIds ? Array.from(this.selectedIds).join(',') : String(this.selectedId);
-      const objSig = this.objects.map((x) => `${x.id}:${x.visible}:${x.isHole}:${x.filament}:${x.pos}:${x.rot}:${x.scale}:${x.mesh?.triCount}`).join('|');
-      return `${this.canvas.clientWidth}x${this.canvas.clientHeight}|${c.yaw.toFixed(4)},${c.pitch.toFixed(4)},${c.dist.toFixed(2)},${c.target}|${o.wireframe},${o.overhang},${o.showCage},${o.sliceZ},${o.layerHeight},${o.lightPreset},${o.shadows}|${this.selectedId}|${selStr}|${objSig}`;
+      const objSig = this.objects.map((x) => `${x.id}:${x.visible}:${x.isHole}:${x.filament}:${x.customColor||''}:${x.dualColor||''}:${x.customFinish||''}:${x.pos}:${x.rot}:${x.scale}:${x.mesh?.triCount}:${x.mesh?._rev||0}`).join('|');
+      return `${this.canvas.clientWidth}x${this.canvas.clientHeight}|${this.toolMode}|${c.yaw.toFixed(4)},${c.pitch.toFixed(4)},${c.dist.toFixed(2)},${c.target}|${o.wireframe},${o.overhang},${o.showCage},${o.sliceZ},${o.layerHeight},${o.lightPreset},${o.shadows}|${this.selectedId}|${selStr}|${objSig}`;
     }
 
     _startLoop() {
@@ -2606,6 +3303,7 @@
       case 'knob':        return createKnobMesh(p.diameter ?? 14, p.h ?? 11);
       case 'dovetail':    return createDovetailConnectorMesh(p.w ?? 26, p.d ?? 16, p.h ?? 10);
       case 'window-arch': return createArchedWindowMesh(p.w ?? 22, p.d ?? 18, p.h ?? 30);
+      case 'vector':      return createVectorExtrudeMesh(p.points || VECTOR_SHAPE_PRESETS.heart, p);
       case 'heightmap':
         return (extraGrid && extraGrid.data)
           ? createMeshFromLuminance(extraGrid.data, extraGrid.w, extraGrid.h, p)
@@ -3263,15 +3961,52 @@
     };
   }
 
+  function hexToRgb01(hex) {
+    const clean = String(hex || '').replace('#', '').trim();
+    if (clean.length !== 6) return null;
+    const n = parseInt(clean, 16);
+    if (!Number.isFinite(n)) return null;
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  function resolveObjectMaterial(obj) {
+    const fil = FILAMENTS[obj?.filament] || FILAMENTS.pearl;
+    const rgb = (obj?.customColor && hexToRgb01(obj.customColor)) || fil.rgb;
+    const rgb2 = (obj?.dualColor && hexToRgb01(obj.dualColor)) || rgb;
+    const dualMix = obj?.dualColor ? 1.0 : 0.0;
+    let metal = fil.metal, rough = fil.rough, clearcoat = fil.clearcoat ?? 0.35, alpha = fil.alpha ?? 1.0;
+    const fin = obj?.customFinish;
+    if (fin === 'silk')       { metal = 0.28; rough = 0.24; clearcoat = 0.72; alpha = 1.0; }
+    else if (fin === 'matte') { metal = 0.02; rough = 0.76; clearcoat = 0.05; alpha = 1.0; }
+    else if (fin === 'metal') { metal = 0.88; rough = 0.22; clearcoat = 0.55; alpha = 1.0; }
+    else if (fin === 'gloss') { metal = 0.12; rough = 0.12; clearcoat = 0.95; alpha = 1.0; }
+    else if (fin === 'glass') { metal = 0.04; rough = 0.09; clearcoat = 1.0;  alpha = 0.48; }
+    return { rgb, rgb2, dualMix, metal, rough, clearcoat, alpha };
+  }
+
+  /* Converts a world surface normal [nx, ny, nz] to Z-up Euler degrees [rx, ry, rz] so stamped objects sit flush on ANY wall, roof, or curve! */
+  function normalToEulerDeg(n) {
+    const [nx, ny, nz] = n;
+    if (nz > 0.96) return [0, 0, 0];
+    if (nz < -0.96) return [180, 0, 0];
+    // For M4.compose (Rz * Ry * Rx): local +Z maps to [sin(ry), -cos(ry)*sin(rx), cos(ry)*cos(rx)] before Rz!
+    // Simpler exact mapping using yaw (rz) + tilt (rx): Rx(tilt) maps (0,0,1) -> (0, -sin(t), cos(t)), then Rz(yaw) maps it to (sin(yaw)*sin(t), -cos(yaw)*sin(t), cos(t))!
+    const tilt = Math.acos(Math.max(-1, Math.min(1, nz)));
+    const yaw = Math.atan2(nx, -ny);
+    return [Math.round((tilt * 180) / Math.PI), 0, Math.round((yaw * 180) / Math.PI)];
+  }
+
   window.J3DEngine = {
-    FILAMENTS, SAFE_MOTIFS, M4, MeshBuilder, J3DViewport,
+    FILAMENTS, SAFE_MOTIFS, VECTOR_SHAPE_PRESETS, M4, MeshBuilder, J3DViewport,
     createRawMeshByKind, createMeshByKind, applyModifiersToMesh,
-    createFontText3D, createLatheMesh, buildEditablePreset,
-    buildAdventskalenderAssembly, buildGiftBoxAssembly, buildLightHouseAssembly,
+    createFontText3D, createLatheMesh, createVectorExtrudeMesh,
+    ensureSculptableMesh, subdivideObjectMeshHD, applySculptStroke,
+    buildEditablePreset, buildAdventskalenderAssembly, buildGiftBoxAssembly, buildLightHouseAssembly,
     runBooleanCSG, planeCutObject,
     parseSTLBuffer, parseOBJText,
     createMeshFromLuminance, rasterizeImageToGrid, loadSvgStringToGrid,
     exportBinarySTL, exportMultiColor3MF,
+    resolveObjectMaterial, normalToEulerDeg,
     getObjectWorldBounds, computeSceneStats, mergeObjectsToMesh, autoArrangeOnBed, getExactDimensions,
   };
 })();
