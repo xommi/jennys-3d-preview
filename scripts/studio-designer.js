@@ -1,12 +1,13 @@
 /* ==========================================================================
-   J3D Studio v4 — 2026 Spatial 3D Product & CAD Studio Controller
-   - 15+ Real-World Product Generators + 24+ Free Shapes & Hole-Cutters
-   - Real BSP 3D Boolean CSG (Subtract / Union / Intersect) + Plane Cut
+   J3D Studio v4.5 — 2026 Spatial 3D Product, Assembly & CAD Studio Controller
+   - Smart German Idea-to-3D Assistant + 20 Real-World Product & Assembly Builders
+   - Live Complex Assemblies: Adventskalender (24/12/4), Gift Box + Lid, LED Light House
+   - 30 Free CAD Shapes, 6 Snap Building Blocks & Translucent Hole-Cutters
+   - Real BSP 3D Boolean CSG (Subtract / Union / Intersect) + Direct Plane Cut
+   - 2D Shelf/Matrix Grid Cloner (X × Z) + Multi-Part Exploded View
    - Live Non-Destructive Modifiers Stack (Twist, Taper, Bend, Wave)
-   - Interactive 2D Profile Lathe/Revolve Spline Editor (Live 360° Morph!)
-   - Real 5-Font 3D Typography (Straight, Curved Ring, Standing Name Sign)
-   - 2D Freehand Sketchpad → 3D Object / Cookie Cutter / Relief
-   - Real .STL / .OBJ / .j3d.json Importer + Spec .STL & Multi-Color .3MF
+   - Interactive 2D Lathe Spline Editor, 5-Font 3D Typography & Sketchpad
+   - Real .STL / .OBJ / .j3d.json Importer + Spec .STL & 12-Material .3MF
    ========================================================================== */
 
 (() => {
@@ -36,11 +37,11 @@
   const SNAP_STEPS = [5, 1, 0];
   const QUEUE_KEY = 'j3d_x2d_queue_v4';
   const RAIL_META = {
-    studio:   ['Produkt-Studio',   '15 verschiedene 3D-Generatoren'],
-    shapes:   ['Formen & Loch',    '24+ Bauteile & Schnitt-Körper'],
+    studio:   ['Produkt-Studio',   'Idee eingeben oder 20 Baukästen wählen'],
+    shapes:   ['Formen & Module',  '30 Bauteile, Schubladen & Schnitt-Körper'],
     text:     ['3D-Typografie',    '5 echte Schriftarten & Aufsteller'],
     create2d: ['2D → 3D Studio',   'Drehbank, Skizze, Motive & Foto'],
-    cad:      ['Profi-CAD Tools',  'Boolean-Schnitt, Zerschneiden & Layout'],
+    cad:      ['Profi-CAD Tools',  'Boolean, Zerschneiden, Regal-Gitter'],
     parts:    ['Teile & Szenen',   'Mehrfachauswahl & Projekt-Dateien'],
     x2d:      ['Bambu Lab X2D',    'Live-Check, Licht & Export'],
   };
@@ -55,7 +56,8 @@
     lightPreset: 0, // 0=Daylight, 1=Obsidian, 2=Champagne, 3=Neon
     snapIdx: 0,
     activeRail: 'studio',
-    activePreset: 'planter',
+    activePreset: 'adventskalender',
+    exploded: false,
     history: [],
     histIdx: -1,
     uploadedGrid: null,
@@ -301,6 +303,9 @@
   function cloneSnap(objs) {
     return objs.map((o) => ({
       id: o.id, name: o.name, kind: o.kind,
+      assemblyType: o.assemblyType || null,
+      assemblyRole: o.assemblyRole || null,
+      assemblyCfg: o.assemblyCfg ? { ...o.assemblyCfg } : null,
       params: o.params ? JSON.parse(JSON.stringify(o.params)) : {},
       mods: o.mods ? { ...o.mods } : { twist: 0, taper: 0, bend: 0, wave: 0 },
       filament: o.filament, visible: o.visible !== false, isHole: !!o.isHole,
@@ -324,6 +329,9 @@
     state.objects = cloneSnap(snap.objects);
     state.selectedId = snap.selectedId;
     state.selectedIds = new Set(snap.selectedIds || []);
+    state.exploded = false;
+    $('btn-cad-explode')?.classList.remove('btn--active');
+    lastAsmSig = '';
     syncAll();
   }
 
@@ -342,32 +350,38 @@
     obj.mesh = E.applyModifiersToMesh(base, obj.mods);
   }
 
-  /* ---------- Shape Factory & 15+ Product Presets ---------- */
+  /* ---------- Shape Factory & 20 Product/Assembly Presets ---------- */
   const SHAPE_DEFS = {
-    box:          { name: 'Quader',            kind: 'box',        fil: 'pearl',      params: { w: 48, d: 48, h: 30, hollow: false, wall: 3.2 } },
-    roundedbox:   { name: 'Soft-Block',        kind: 'roundedbox', fil: 'pearl',      params: { w: 54, d: 50, h: 28, radius: 10 } },
-    cylinder:     { name: 'Zylinder',          kind: 'cylinder',   fil: 'gold',       params: { diameter: 44, topDiameter: 44, h: 46, segs: 40, hollow: false, wall: 3.2 } },
-    'hollow-cyl': { name: 'Hohl-Topf',         kind: 'cylinder',   fil: 'pearl',      params: { diameter: 58, topDiameter: 58, h: 48, segs: 44, hollow: true, wall: 3.4, floorH: 3.5 } },
-    tube:         { name: 'Rohr / Hülse',      kind: 'tube',       fil: 'silver',     params: { diameter: 50, wall: 4.5, h: 44 } },
-    cone:         { name: 'Kegel',             kind: 'cone',       fil: 'gold',       params: { diameter: 46, h: 52 } },
-    pyramid:      { name: 'Pyramide',          kind: 'pyramid',    fil: 'metgold',    params: { diameter: 48, h: 50 } },
-    wedge:        { name: 'Keil / Rampe',      kind: 'wedge',      fil: 'silver',     params: { w: 54, d: 42, h: 30 } },
-    sphere:       { name: 'Kugel',             kind: 'sphere',     fil: 'magenta',    params: { diameter: 42 } },
-    dome:         { name: 'Kuppel',            kind: 'dome',       fil: 'pearl',      params: { diameter: 54 } },
-    ring:         { name: 'Ring / Torus',      kind: 'ring',       fil: 'gold',       params: { diameter: 68, tube: 14 } },
-    hex:          { name: 'Sechseck-Sockel',   kind: 'hex',        fil: 'carbon',     params: { diameter: 54, h: 24, sides: 6, hollow: false, wall: 3.2 } },
-    gear:         { name: 'Zahnrad (20Z)',     kind: 'gear',       fil: 'silver',     params: { teeth: 20, module: 3.2, h: 14, bore: 12 } },
-    organizer:    { name: 'Fächer-Box (2×2)',  kind: 'organizer',  fil: 'carbon',     params: { w: 110, d: 86, h: 38, cols: 2, rows: 2, wall: 3.0 } },
-    cableclip:    { name: 'Kabel-Clip (4×)',   kind: 'cableclip',  fil: 'carbon',     params: { slots: 4, cableD: 5.8 } },
-    coaster:      { name: 'Untersetzer',       kind: 'coaster',    fil: 'terracotta', params: { diameter: 98, shape: 'hex', h: 7.5 } },
-    'cup-led':    { name: 'LED-Halter Ø39,5',  kind: 'cup',        fil: 'gold',       params: { innerD: 39.8, wall: 4.2, h: 16, floorH: 5.5 } },
-    wreath:       { name: 'Kranz-Ring',        kind: 'wreath',     fil: 'pearl',      params: { diameter: 220, ringWidth: 46, height: 30, style: 'spiral', ribs: 24, twist: 1.2 } },
-    star:         { name: '3D-Stern',          kind: 'star',       fil: 'magenta',    params: { diameter: 38, points: 5, h: 10 } },
-    heart:        { name: '3D-Herz',           kind: 'heart',      fil: 'pink',       params: { size: 46, h: 12 } },
-    diamond:      { name: 'Atelier-Diamant',   kind: 'diamond',    fil: 'gold',       params: { diameter: 44, h: 48 } },
-    plaque:       { name: 'Plakette',          kind: 'plaque',     fil: 'carbon',     params: { shape: 'rounded', w: 120, d: 42, thick: 4.6, keyring: false } },
-    eyelet:       { name: 'Anhänger-Öse',      kind: 'eyelet',     fil: 'gold',       params: { diameter: 18, h: 5 } },
-    tree:         { name: 'Mini-Tanne',        kind: 'tree',       fil: 'emerald',    params: { diameter: 34, h: 52 } },
+    'drawer-unit': { name: 'Fertige Schublade', kind: 'drawer-unit', fil: 'pearl',      params: { w: 38, d: 46, h: 34, wall: 2.2, handleStyle: 'knob' } },
+    'cubby-unit':  { name: 'Regal-Fach (Offen)', kind: 'cubby-unit', fil: 'emerald',    params: { w: 42, d: 50, h: 38, wall: 2.8 } },
+    'roof-gable':  { name: 'Giebeldach',         kind: 'roof-gable', fil: 'terracotta', params: { w: 140, d: 64, h: 48, overhang: 8 } },
+    knob:          { name: 'Möbel-Knauf',        kind: 'knob',       fil: 'gold',       params: { diameter: 14, h: 11 } },
+    dovetail:      { name: 'Steck-Verbinder',    kind: 'dovetail',   fil: 'silver',     params: { w: 26, d: 16, h: 10 } },
+    'window-arch': { name: 'Fenster-Bogen',      kind: 'window-arch', fil: 'glass',     params: { w: 22, d: 18, h: 30 } },
+    box:           { name: 'Quader',             kind: 'box',        fil: 'pearl',      params: { w: 48, d: 48, h: 30, hollow: false, wall: 3.2 } },
+    roundedbox:    { name: 'Soft-Block',         kind: 'roundedbox', fil: 'pearl',      params: { w: 54, d: 50, h: 28, radius: 10 } },
+    cylinder:      { name: 'Zylinder',           kind: 'cylinder',   fil: 'gold',       params: { diameter: 44, topDiameter: 44, h: 46, segs: 40, hollow: false, wall: 3.2 } },
+    'hollow-cyl':  { name: 'Hohl-Topf',          kind: 'cylinder',   fil: 'pearl',      params: { diameter: 58, topDiameter: 58, h: 48, segs: 44, hollow: true, wall: 3.4, floorH: 3.5 } },
+    tube:          { name: 'Rohr / Hülse',       kind: 'tube',       fil: 'silver',     params: { diameter: 50, wall: 4.5, h: 44 } },
+    cone:          { name: 'Kegel',              kind: 'cone',       fil: 'gold',       params: { diameter: 46, h: 52 } },
+    pyramid:       { name: 'Pyramide',           kind: 'pyramid',    fil: 'metgold',    params: { diameter: 48, h: 50 } },
+    wedge:         { name: 'Keil / Rampe',       kind: 'wedge',      fil: 'silver',     params: { w: 54, d: 42, h: 30 } },
+    sphere:        { name: 'Kugel',              kind: 'sphere',     fil: 'magenta',    params: { diameter: 42 } },
+    dome:          { name: 'Kuppel',             kind: 'dome',       fil: 'pearl',      params: { diameter: 54 } },
+    ring:          { name: 'Ring / Torus',       kind: 'ring',       fil: 'gold',       params: { diameter: 68, tube: 14 } },
+    hex:           { name: 'Sechseck-Sockel',    kind: 'hex',        fil: 'carbon',     params: { diameter: 54, h: 24, sides: 6, hollow: false, wall: 3.2 } },
+    gear:          { name: 'Zahnrad (20Z)',      kind: 'gear',       fil: 'silver',     params: { teeth: 20, module: 3.2, h: 14, bore: 12 } },
+    organizer:     { name: 'Fächer-Box (2×2)',   kind: 'organizer',  fil: 'carbon',     params: { w: 110, d: 86, h: 38, cols: 2, rows: 2, wall: 3.0 } },
+    cableclip:     { name: 'Kabel-Clip (4×)',    kind: 'cableclip',  fil: 'carbon',     params: { slots: 4, cableD: 5.8 } },
+    coaster:       { name: 'Untersetzer',        kind: 'coaster',    fil: 'terracotta', params: { diameter: 98, shape: 'hex', h: 7.5 } },
+    'cup-led':     { name: 'LED-Halter Ø39,5',   kind: 'cup',        fil: 'gold',       params: { innerD: 39.8, wall: 4.2, h: 16, floorH: 5.5 } },
+    wreath:        { name: 'Kranz-Ring',         kind: 'wreath',     fil: 'pearl',      params: { diameter: 220, ringWidth: 46, height: 30, style: 'spiral', ribs: 24, twist: 1.2 } },
+    star:          { name: '3D-Stern',           kind: 'star',       fil: 'magenta',    params: { diameter: 38, points: 5, h: 10 } },
+    heart:         { name: '3D-Herz',            kind: 'heart',      fil: 'pink',       params: { size: 46, h: 12 } },
+    diamond:       { name: 'Atelier-Diamant',    kind: 'diamond',    fil: 'gold',       params: { diameter: 44, h: 48 } },
+    plaque:        { name: 'Plakette',           kind: 'plaque',     fil: 'carbon',     params: { shape: 'rounded', w: 120, d: 42, thick: 4.6, keyring: false } },
+    eyelet:        { name: 'Anhänger-Öse',       kind: 'eyelet',     fil: 'gold',       params: { diameter: 18, h: 5 } },
+    tree:          { name: 'Mini-Tanne',         kind: 'tree',       fil: 'emerald',    params: { diameter: 34, h: 52 } },
   };
 
   const makeId = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -392,6 +406,12 @@
   }
 
   const PRESET_TITLES = {
+    adventskalender: 'Adventskalender Baum (24)',
+    'adventskalender-haus': 'Adventskalender Haus (24)',
+    'adventskalender-kommode': 'Advents-Kommode (24)',
+    drawerchest: 'Schubladen-Schrank (12)',
+    giftbox: 'Geschenkbox mit Deckel',
+    lighthaus: 'LED-Lichthaus',
     planter: 'Designer-Pflanztopf', organizer: 'Organizer-Box (3×2)', phonestand: 'Handy- & Tablet-Ständer',
     gear: 'Präzisions-Zahnradset', namesign: '3D-Namens-Aufsteller', keychain: 'Personalisierter Anhänger',
     coaster: 'Designer-Untersetzer', cableclip: 'Kabel-Organizer', jewelry: 'Schmuck- & Ring-Schale',
@@ -399,18 +419,193 @@
     lathe: 'Drehbank-Kelch', adventskranz: 'Adventskranz Atelier', skulptur: 'Möbius-Skulptur', frei: 'Freies 3D-Design',
   };
 
-  function loadPreset(presetKey) {
+  let lastAsmSig = '';
+
+  function loadPreset(presetKey, opts = {}, customTitle = null) {
     pushHistory();
     state.activePreset = presetKey;
-    const objs = E.buildEditablePreset(presetKey, {}, state.uploadedGrid);
+    state.exploded = false;
+    $('btn-cad-explode')?.classList.remove('btn--active');
+    lastAsmSig = '';
+    const objs = E.buildEditablePreset(presetKey, opts, state.uploadedGrid);
     state.objects = objs;
     state.selectedId = objs[0]?.id || null;
     state.selectedIds = state.selectedId ? new Set([state.selectedId]) : new Set();
-    $('proj-title').value = PRESET_TITLES[presetKey] || 'J3D Entwurf';
+    $('proj-title').value = customTitle || PRESET_TITLES[presetKey] || 'J3D Entwurf';
     document.querySelectorAll('.prod-card').forEach((c) => c.classList.toggle('is-active', c.dataset.preset === presetKey));
+    if (rightPanel.classList.contains('is-collapsed')) rightPanel.classList.remove('is-collapsed');
     viewport.autoFrame(objs);
     syncAll();
-    showToast(`${PRESET_TITLES[presetKey] || presetKey} geladen (${objs.length} editierbare Teile)`);
+    showToast(`${customTitle || PRESET_TITLES[presetKey] || presetKey} gebaut (${objs.length} Teile)`);
+  }
+
+  /* ---------- Smart German Text-to-3D Idea Builder ---------- */
+  function buildFromIdea(rawInput) {
+    const raw = String(rawInput || '').trim();
+    if (!raw) { showToast('Beschreibe kurz deine Idee, z. B. „Adventskalender Haus 24 in Gold“'); return; }
+    const blocked = findBlockedBrand(raw);
+    if (blocked) { showToast(`Markenschutz: „${blocked}“ ist geschützt. Bitte markenfreie Idee eingeben.`); return; }
+
+    const low = raw.toLowerCase();
+
+    // 1. Parse requested colors in order of mention
+    const colorPatterns = [
+      ['gold', /\b(gold|champagner|messing)\w*/i],
+      ['magenta', /\b(magenta|beere|weinrot|rot|bordeaux|rubin)\w*/i],
+      ['emerald', /\b(smaragd|grün|gruen|tanne|waldgrün|waldgruen)\w*/i],
+      ['pearl', /\b(perlmutt|pearl|creme|elfenbein|weiß|weiss)\w*/i],
+      ['pure', /\b(reinweiß|reinweiss|schneeweiß|schneeweiss)\w*/i],
+      ['carbon', /\b(schwarz|carbon|anthrazit|dunkel|obsidian)\w*/i],
+      ['pink', /\b(pink|rosa|rosé|rose)\w*/i],
+      ['navy', /\b(blau|navy|marine|ozean)\w*/i],
+      ['silver', /\b(silber|grau|chrom|metall|stahl)\w*/i],
+      ['terracotta', /\b(terracotta|braun|kupfer|holz|zimt|orange)\w*/i],
+      ['glass', /\b(glas|transparent|klar|kristall)\w*/i],
+    ];
+    const foundCols = [];
+    for (const [id, re] of colorPatterns) {
+      const m = re.exec(raw);
+      if (m) foundCols.push({ id, idx: m.index });
+    }
+    foundCols.sort((a, b) => a.idx - b.idx);
+    const cols = foundCols.map((c) => c.id);
+
+    // 2. Parse optional size in mm or cm
+    let sizeMm = null;
+    const sizeMatch = /(\d+(?:[.,]\d+)?)\s*(mm|cm)\b/i.exec(raw);
+    if (sizeMatch) {
+      const n = parseFloat(sizeMatch[1].replace(',', '.'));
+      sizeMm = sizeMatch[2].toLowerCase() === 'cm' ? Math.round(n * 10) : Math.round(n);
+    }
+
+    // 3. Parse optional drawer count (4 / 12 / 24)
+    const countMatch = /\b(24|12|4)\b/.exec(raw);
+    const countVal = countMatch ? Number(countMatch[1]) : null;
+
+    // 4. Parse optional custom name / text
+    let customText = null;
+    const quoted = /[„"']([^„"']{1,22})[“"']/.exec(raw);
+    if (quoted) customText = quoted[1].trim();
+    else {
+      const named = /(?:mit\s+(?:name(?:n)?|text|gravur)|namensschild|aufsteller|anhänger|für|fuer)\s+([a-zäöüß0-9][a-zäöüß0-9 &-]{1,18})/i.exec(raw);
+      if (named) customText = named[1].replace(/\b(in|aus|mit|und|gold|silber|rot|grün|weiß|schwarz|magenta|pink|blau)\b.*$/i, '').trim();
+    }
+
+    // 5. Route to the best complex assembly or product preset
+    let presetKey = null;
+    const opts = {};
+    let title = null;
+
+    if (/adventskalender|kalender|türchen|tuerchen/.test(low)) {
+      if (/haus|häuschen|haeuschen|dach|hütte|huette/.test(low)) {
+        presetKey = 'adventskalender-haus';
+        opts.style = 'haus';
+        title = `Adventskalender Haus (${countVal || 24})`;
+      } else if (/kommode|schrank|regal|würfel|wuerfel|eckig/.test(low)) {
+        presetKey = 'adventskalender-kommode';
+        opts.style = 'kommode';
+        title = `Advents-Kommode (${countVal || 24})`;
+      } else {
+        presetKey = 'adventskalender';
+        opts.style = 'baum';
+        title = `Adventskalender Baum (${countVal || 24})`;
+      }
+      if (countVal) opts.count = countVal;
+      if (/stern/.test(low)) opts.handleStyle = 'star';
+      else if (/schlitz|leiste|minimal/.test(low)) opts.handleStyle = 'slot';
+      if (/offen|geöffnet|geoeffnet|ausgezogen/.test(low)) opts.openPct = 78;
+      if (/ohne\s*zahlen/.test(low)) opts.showNumbers = false;
+      if (cols[0]) opts.colFrame = cols[0];
+      if (cols[1]) opts.colA = cols[1];
+      if (cols[2]) opts.colB = cols[2];
+      else if (cols[0] === 'gold') opts.colAcc = 'gold';
+    } else if (/schublad|kommode|schrank|kleinteil/.test(low)) {
+      presetKey = 'drawerchest';
+      if (countVal) opts.count = countVal;
+      if (cols[0]) opts.colFrame = cols[0];
+      if (cols[1]) { opts.colA = cols[1]; opts.colB = cols[1]; }
+      title = `Schubladen-Schrank (${opts.count || 12})`;
+    } else if (/geschenk|box|schachtel|dose|deckel|kiste/.test(low)) {
+      presetKey = 'giftbox';
+      opts.shape = /rund|zylinder|kreis/.test(low) ? 'round' : 'square';
+      if (sizeMm) opts.size = Math.max(65, Math.min(180, sizeMm));
+      if (cols[0]) opts.colBox = cols[0];
+      if (cols[1]) opts.colLid = cols[1];
+      if (cols[2]) opts.colBow = cols[2];
+      else if (cols[0] === 'gold' && cols[1]) { opts.colBox = 'pearl'; opts.colBow = cols[0]; opts.colLid = cols[1]; }
+      title = `Geschenkbox ${opts.shape === 'round' ? 'Rund' : 'Quadrat'} ${opts.size || 108} mm`;
+    } else if (/lichthaus|weihnachtsdorf|häuser|haus|häuschen|haeuschen|laterne/.test(low)) {
+      presetKey = 'lighthaus';
+      if (sizeMm) opts.w = Math.max(66, Math.min(140, sizeMm));
+      if (cols[0]) opts.colWall = cols[0];
+      if (cols[1]) opts.colRoof = cols[1];
+      title = 'LED-Lichthaus';
+    } else if (/adventskranz|kranz/.test(low)) {
+      presetKey = 'adventskranz';
+      if (customText) opts.text = customText.toUpperCase();
+    } else if (/pflanz|blumen|topf|übertopf|uebertopf/.test(low)) {
+      presetKey = 'planter';
+    } else if (/organizer|sortier|fächer|faecher|ablage/.test(low)) {
+      presetKey = 'organizer';
+    } else if (/handy|smartphone|tablet|ständer|staender|halter/.test(low)) {
+      presetKey = 'phonestand';
+    } else if (/zahnrad|getriebe|ritzel/.test(low)) {
+      presetKey = 'gear';
+    } else if (/schlüssel|schluessel|anhänger|anhaenger|keychain/.test(low)) {
+      presetKey = 'keychain';
+      if (customText) opts.text = customText.toUpperCase();
+      if (cols[0]) opts.colFrame = cols[0];
+      if (cols[1]) opts.colAcc = cols[1];
+    } else if (/name|schild|aufsteller|schrift|logo/.test(low)) {
+      presetKey = 'namesign';
+      if (customText) opts.text = customText.toUpperCase();
+      if (cols[0]) opts.colAcc = cols[0];
+    } else if (/untersetzer|coaster|tasse/.test(low)) {
+      presetKey = 'coaster';
+      if (customText) opts.text = customText.toUpperCase();
+    } else if (/kabel|clip/.test(low)) {
+      presetKey = 'cableclip';
+    } else if (/schmuck|ring|schale/.test(low)) {
+      presetKey = 'jewelry';
+    } else if (/lithophan|foto|bild/.test(low)) {
+      presetKey = 'lithophane';
+    } else if (/vase/.test(low)) {
+      presetKey = 'vase';
+    } else if (/leuchte|lampe|teelicht|licht/.test(low)) {
+      presetKey = 'lamp';
+    } else if (/kelch|pokal|drehbank/.test(low)) {
+      presetKey = 'lathe';
+    } else if (/skulptur|möbius|moebius|kunst/.test(low)) {
+      presetKey = 'skulptur';
+    } else if (customText) {
+      presetKey = 'namesign';
+      opts.text = customText.toUpperCase();
+    } else {
+      showToast('Idee nicht erkannt — probiere z. B. „Adventskalender Haus 24“, „Geschenkbox rund 120mm“ oder „Lichthaus“');
+      return;
+    }
+
+    loadPreset(presetKey, opts, title);
+
+    // Apply requested colors / target millimeter size to non-assembly presets as well
+    const isAssembly = state.objects.some((o) => !!o.assemblyType);
+    if (!isAssembly) {
+      if (cols[0] && state.objects[0]) state.objects[0].filament = cols[0];
+      if (cols[1] && state.objects[1]) state.objects[1].filament = cols[1];
+      if (sizeMm && sizeMm >= 20 && sizeMm <= 245 && state.objects[0]) {
+        const d = E.getExactDimensions(state.objects[0]);
+        const curMax = Math.max(d.w, d.d, d.h);
+        if (curMax > 1) {
+          const f = sizeMm / curMax;
+          state.objects.forEach((o) => {
+            o.scale = o.scale.map((s) => Number((s * f).toFixed(4)));
+            o.pos = [Number((o.pos[0] * f).toFixed(1)), Number((o.pos[1] * f).toFixed(1)), Number((o.pos[2] * f).toFixed(1))];
+          });
+          viewport.autoFrame(state.objects);
+        }
+      }
+      syncAll();
+    }
   }
 
   /* ---------- Real 3D Boolean CSG (Subtract / Union / Intersect) & Plane Cut ---------- */
@@ -923,6 +1118,19 @@
       case 'cup': addSlider('Innen-Ø', 'innerD', 18, 72, 0.5); addSlider('Wand', 'wall', 2.4, 10, 0.2); addSlider('Höhe', 'h', 8, 45, 1); break;
       case 'hex': addSlider('Durchmesser', 'diameter', 12, 220, 1); addSlider('Höhe', 'h', 4, 180, 1); addSlider('Ecken', 'sides', 3, 12, 1, 'Ecken'); break;
       case 'star': addSlider('Durchmesser', 'diameter', 14, 180, 1); addSlider('Zacken', 'points', 4, 12, 1, 'Z'); addSlider('Höhe', 'h', 3, 45, 0.5); break;
+      case 'drawer-unit':
+        addSelect('Griff-Art', 'handleStyle', [['knob', 'Gedrehter Knauf'], ['star', '3D-Stern'], ['slot', 'Griff-Leiste']]);
+        addSlider('Breite', 'w', 22, 95, 1); addSlider('Tiefe', 'd', 26, 110, 1); addSlider('Höhe', 'h', 20, 75, 1); addSlider('Wand', 'wall', 1.6, 5, 0.2); break;
+      case 'cubby-unit':
+        addSlider('Breite', 'w', 26, 105, 1); addSlider('Tiefe', 'd', 28, 120, 1); addSlider('Höhe', 'h', 24, 85, 1); addSlider('Wand', 'wall', 1.8, 6, 0.2); break;
+      case 'roof-gable':
+        addSlider('Breite', 'w', 60, 230, 2); addSlider('Tiefe', 'd', 36, 140, 2); addSlider('Dachhöhe', 'h', 20, 110, 2); addSlider('Überstand', 'overhang', 0, 22, 1); break;
+      case 'knob':
+        addSlider('Durchmesser', 'diameter', 8, 32, 1); addSlider('Höhe', 'h', 6, 26, 1); break;
+      case 'dovetail':
+        addSlider('Breite', 'w', 14, 54, 1); addSlider('Tiefe', 'd', 10, 34, 1); addSlider('Höhe', 'h', 4, 26, 1); break;
+      case 'window-arch':
+        addSlider('Breite', 'w', 12, 60, 1); addSlider('Tiefe', 'd', 8, 40, 1); addSlider('Höhe', 'h', 16, 72, 1); break;
       case 'heightmap':
         addSelect('3D-Modus', 'mode', [['relief', '3D-Relief'], ['silhouette', 'Ausstanzung'], ['cutter', 'Keksausstecher'], ['lithophane', 'Lithophan']]);
         addSlider('Größe', 'sizeMm', 25, 190, 2); addSlider('Tiefe / Klinge', 'depthH', 1.6, 22, 0.4); break;
@@ -930,6 +1138,181 @@
         if ('diameter' in obj.params) addSlider('Durchmesser', 'diameter', 10, 200, 1);
         if ('h' in obj.params) addSlider('Höhe', 'h', 4, 200, 1);
         if ('size' in obj.params) addSlider('Größe', 'size', 16, 180, 1);
+    }
+  }
+
+  /* ---------- Live Complex Assembly Configurator (Adventskalender / GiftBox / LightHouse) ---------- */
+  function rebuildAssembly(asmType, patch, isLiveInput = false, doReframe = false) {
+    const asmObjs = state.objects.filter((o) => o.assemblyType === asmType);
+    if (!asmObjs.length) return;
+    const extras = state.objects.filter((o) => o.assemblyType !== asmType);
+    const activeRole = getPrimary()?.assemblyRole || asmObjs[0].assemblyRole;
+    const roleCols = {};
+    asmObjs.forEach((o) => { if (o.assemblyRole) roleCols[o.assemblyRole] = o.filament; });
+
+    const curCfg = { ...(asmObjs[0].assemblyCfg || {}), ...patch };
+    let newParts = [];
+    if (asmType === 'adventskalender') {
+      const opts = {
+        ...curCfg,
+        colFrame: roleCols.frame,
+        colA: roleCols.drawersA,
+        colB: roleCols.drawersB,
+        colAcc: roleCols.accents,
+        colRoof: roleCols.topper,
+      };
+      newParts = E.buildAdventskalenderAssembly(opts);
+    } else if (asmType === 'giftbox') {
+      const opts = { ...curCfg, colBox: roleCols.base, colLid: roleCols.lid, colBow: roleCols.bow };
+      newParts = E.buildGiftBoxAssembly(opts);
+    } else if (asmType === 'lighthaus') {
+      const opts = { ...curCfg, colWall: roleCols.walls, colRoof: roleCols.roof, colBase: roleCols.base };
+      newParts = E.buildLightHouseAssembly(opts);
+    }
+    if (!newParts.length) return;
+
+    state.exploded = false;
+    $('btn-cad-explode')?.classList.remove('btn--active');
+    state.objects = [...newParts, ...extras];
+    const match = newParts.find((p) => p.assemblyRole === activeRole) || newParts[0];
+    state.selectedId = match.id;
+    state.selectedIds = new Set([match.id]);
+
+    if (doReframe) viewport.autoFrame(state.objects);
+    if (isLiveInput) {
+      syncInspectorNumbers();
+      renderTree();
+      syncStats();
+      viewport.renderFrame();
+    } else {
+      lastAsmSig = '';
+      syncAll();
+    }
+  }
+
+  function renderAssemblyConfigurator() {
+    const sec = $('sec-assembly');
+    const slot = $('asm-slot');
+    if (!sec || !slot) return;
+    const anchor = state.objects.find((o) => o.assemblyType && o.assemblyCfg);
+    if (!anchor) {
+      sec.style.display = 'none';
+      lastAsmSig = '';
+      return;
+    }
+    sec.style.display = 'flex';
+    const type = anchor.assemblyType;
+    const cfg = anchor.assemblyCfg;
+    const sig = type === 'adventskalender'
+      ? `${type}:${cfg.style}:${cfg.count}:${cfg.handleStyle}:${cfg.showNumbers ? 1 : 0}`
+      : type === 'giftbox'
+        ? `${type}:${cfg.shape}`
+        : `${type}`;
+
+    if (sig === lastAsmSig && slot.childElementCount > 0) return;
+    lastAsmSig = sig;
+    slot.innerHTML = '';
+
+    const addAsmSelect = (label, key, opts, reframe = true) => {
+      const row = document.createElement('div'); row.className = 'slider-row';
+      row.innerHTML = `<div class="slider-head"><span>${label}</span></div>`;
+      const sel = document.createElement('select'); sel.className = 'select'; sel.style.height = '30px';
+      sel.dataset.asmKey = key;
+      opts.forEach(([v, t]) => {
+        const o = document.createElement('option'); o.value = String(v); o.textContent = t;
+        if (String(cfg[key]) === String(v)) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', () => {
+        pushHistory();
+        const raw = sel.value;
+        const val = /^\d+$/.test(raw) ? Number(raw) : raw;
+        const patch = { [key]: val };
+        // Auto-adjust sensible cell size when switching 24 / 12 / 4 drawers so it always fits X2D!
+        if (key === 'count') patch.cellSize = val === 24 ? 29 : val === 12 ? 38 : 52;
+        if (type === 'adventskalender' && key === 'style') {
+          const pKey = val === 'haus' ? 'adventskalender-haus' : val === 'kommode' ? 'adventskalender-kommode' : 'adventskalender';
+          state.activePreset = pKey;
+          $('proj-title').value = PRESET_TITLES[pKey] || 'Adventskalender';
+          document.querySelectorAll('.prod-card').forEach((c) => c.classList.toggle('is-active', c.dataset.preset === pKey));
+        }
+        rebuildAssembly(type, patch, false, reframe);
+      });
+      row.appendChild(sel); slot.appendChild(row);
+    };
+
+    const addAsmSlider = (label, key, min, max, step, unit = 'mm') => {
+      const val = cfg[key] ?? min;
+      const row = document.createElement('div'); row.className = 'slider-row';
+      const head = document.createElement('div'); head.className = 'slider-head';
+      const sL = document.createElement('span'); sL.textContent = label;
+      const sV = document.createElement('span'); sV.className = 'slider-val'; sV.textContent = `${val} ${unit}`;
+      head.append(sL, sV);
+      const inp = document.createElement('input'); inp.type = 'range'; inp.className = 'range';
+      inp.dataset.asmKey = key;
+      inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+      inp.addEventListener('pointerdown', () => pushHistory());
+      inp.addEventListener('input', () => {
+        const nv = Number(inp.value);
+        sV.textContent = `${nv} ${unit}`;
+        rebuildAssembly(type, { [key]: nv }, true, false);
+      });
+      row.append(head, inp); slot.appendChild(row);
+    };
+
+    const addAsmCheck = (label, key) => {
+      const w = document.createElement('label'); w.className = 'check';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!cfg[key];
+      cb.dataset.asmKey = key;
+      cb.addEventListener('change', () => { pushHistory(); rebuildAssembly(type, { [key]: cb.checked }, false, false); });
+      const sp = document.createElement('span'); sp.textContent = label;
+      w.append(cb, sp); slot.appendChild(w);
+    };
+
+    const addFlatBtn = () => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn btn--xs btn--gold btn--full';
+      btn.id = 'btn-asm-flat';
+      btn.textContent = 'Alle Teile flach für X2D trennen';
+      btn.addEventListener('click', () => {
+        pushHistory();
+        if (type === 'adventskalender') rebuildAssembly(type, { openPct: 0 }, false, false);
+        if (type === 'giftbox') rebuildAssembly(type, { lidLift: 0 }, false, false);
+        E.autoArrangeOnBed(state.objects, 10);
+        viewport.autoFrame(state.objects);
+        syncAll();
+        showToast('Baugruppe flach aufs Bambu Lab X2D Druckbett getrennt');
+      });
+      slot.appendChild(btn);
+    };
+
+    if (type === 'adventskalender') {
+      $('asm-title').textContent = cfg.showNumbers ? 'Adventskalender-Baukasten' : 'Schubladen-Schrank';
+      $('asm-badge').textContent = `${cfg.count} Fächer`;
+      addAsmSelect('Kalender-Form', 'style', [['baum', 'Tannenbaum (+ 3D-Stern)'], ['haus', 'Weihnachtshaus (+ Dach)'], ['kommode', 'Kommode / Schrank']], true);
+      addAsmSelect('Anzahl Fächer', 'count', [[24, '24 Schubladen (Klassisch)'], [12, '12 Schubladen (Halb)'], [4, '4 Schubladen (Advent)']], true);
+      addAsmSelect('Griff-Design', 'handleStyle', [['knob', 'Gedrehter Knauf'], ['star', '3D-Stern-Griff'], ['slot', 'Moderne Griff-Leiste']], false);
+      addAsmSlider('Schubladen öffnen (Vorschau)', 'openPct', 0, 100, 2, '%');
+      addAsmSlider('Fach-Größe', 'cellSize', 24, 52, 1, 'mm');
+      addAsmSlider('Tiefe', 'depth', 34, 72, 2, 'mm');
+      addAsmCheck('Erhabene 3D-Zahlen (1–24)', 'showNumbers');
+      addFlatBtn();
+    } else if (type === 'giftbox') {
+      $('asm-title').textContent = 'Geschenkbox-Baukasten';
+      $('asm-badge').textContent = 'Deckel +0,7mm';
+      addAsmSelect('Box-Form', 'shape', [['square', 'Quadratisch'], ['round', 'Rund (Zylinder)']], true);
+      addAsmSlider('Deckel abheben (Vorschau)', 'lidLift', 0, 70, 2, 'mm');
+      addAsmSlider('Breite / Ø', 'size', 65, 160, 2, 'mm');
+      addAsmSlider('Box-Höhe', 'h', 45, 115, 2, 'mm');
+      addFlatBtn();
+    } else if (type === 'lighthaus') {
+      $('asm-title').textContent = 'LED-Lichthaus Baukasten';
+      $('asm-badge').textContent = 'Ø40 Teelicht';
+      addAsmSlider('Haus-Breite', 'w', 66, 130, 2, 'mm');
+      addAsmSlider('Haus-Tiefe', 'd', 60, 115, 2, 'mm');
+      addAsmSlider('Wandhöhe', 'wallH', 70, 145, 2, 'mm');
+      addAsmSlider('Dachhöhe', 'roofH', 34, 80, 2, 'mm');
+      addFlatBtn();
     }
   }
 
@@ -1013,6 +1396,7 @@
       $('multi-bar').style.display = mc > 1 ? 'flex' : 'none';
       if (mc > 1) $('multi-lbl').textContent = `${mc} Teile gewählt`;
 
+      renderAssemblyConfigurator();
       syncInspectorNumbers();
       renderParams(obj);
 
@@ -1149,6 +1533,126 @@
     state.selectedIds = new Set(ids); syncAll(); showToast(`Reihen-Muster ×${count} erstellt`);
   }
 
+  function buildShelfMatrix() {
+    let baseObj = getPrimary();
+    const cols = Math.max(1, Math.min(6, Math.round(Number($('mat-cols')?.value) || 4)));
+    const rows = Math.max(1, Math.min(6, Math.round(Number($('mat-rows')?.value) || 6)));
+    if (cols * rows <= 1) { showToast('Bitte mehr als 1 Fach (Spalten × Etagen) wählen'); return; }
+    pushHistory();
+
+    if (!baseObj) {
+      const def = SHAPE_DEFS['cubby-unit'];
+      const m = E.createRawMeshByKind(def.kind, def.params);
+      baseObj = {
+        id: makeId(def.kind), name: def.name, kind: def.kind, params: { ...def.params },
+        mods: { twist: 0, taper: 0, bend: 0, wave: 0 }, filament: def.fil, visible: true,
+        isHole: false, pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1], extraGrid: null, baseMesh: m, mesh: m,
+      };
+      state.objects.push(baseObj);
+    }
+
+    const d = E.getExactDimensions(baseObj);
+    const stepX = Math.max(4, d.w - 0.5);
+    const stepZ = Math.max(4, d.h - 0.5);
+    const startX = -stepX * (cols - 1) * 0.5;
+    const baseY = baseObj.pos[1];
+    const baseZ = Math.max(0, baseObj.pos[2] - E.getObjectWorldBounds(baseObj).min[2]);
+    const tmpl = cloneSnap([baseObj])[0];
+    tmpl.assemblyType = null; tmpl.assemblyRole = null; tmpl.assemblyCfg = null;
+
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const clone = cloneSnap([tmpl])[0];
+        clone.id = makeId(tmpl.kind);
+        clone.name = `${tmpl.name} (${c + 1}/${r + 1})`;
+        clone.pos = [Number((startX + c * stepX).toFixed(1)), baseY, Number((baseZ + r * stepZ).toFixed(1))];
+        cells.push(clone);
+      }
+    }
+
+    // Remove the single source object and replace with either individual selectable cells (<= 12) or a clean merged shelf grid (> 12)
+    state.objects = state.objects.filter((o) => o.id !== baseObj.id);
+    if (cells.length > 12) {
+      const merged = E.mergeObjectsToMesh(cells);
+      if (merged && merged.mesh) {
+        const gridObj = {
+          id: makeId('matrix'), name: `Regal-Gitter ${cols}×${rows} (${cells.length} Fächer)`,
+          kind: 'mesh-static', params: {}, mods: { twist: 0, taper: 0, bend: 0, wave: 0 },
+          filament: baseObj.filament, visible: true, isHole: false,
+          pos: merged.pos, rot: [0, 0, 0], scale: [1, 1, 1], extraGrid: null,
+          baseMesh: merged.mesh, mesh: merged.mesh,
+        };
+        state.objects.push(gridObj);
+        selectObject(gridObj.id, false);
+      }
+    } else {
+      cells.forEach((c) => state.objects.push(c));
+      state.selectedId = cells[0].id;
+      state.selectedIds = new Set(cells.map((c) => c.id));
+    }
+    viewport.autoFrame(state.objects);
+    syncAll();
+    showToast(`2D-Regal ${cols}×${rows} (${cells.length} Fächer) erstellt`);
+  }
+
+  function toggleExplodeView() {
+    const visible = state.objects.filter((o) => o.visible !== false && o.mesh);
+    if (visible.length < 2) { showToast('Explosionsansicht benötigt mindestens 2 Bauteile'); return; }
+    pushHistory();
+    if (!state.exploded) {
+      let cx = 0, cy = 0, cz = 0;
+      const centers = visible.map((o) => {
+        const b = E.getObjectWorldBounds(o);
+        const c = [(b.min[0] + b.max[0]) * 0.5, (b.min[1] + b.max[1]) * 0.5, (b.min[2] + b.max[2]) * 0.5];
+        cx += c[0]; cy += c[1]; cz += c[2];
+        return { o, c };
+      });
+      cx /= visible.length; cy /= visible.length; cz /= visible.length;
+
+      centers.forEach(({ o, c }, idx) => {
+        o._origPos = [...o.pos];
+        if (o.assemblyType === 'adventskalender') {
+          if (o.assemblyRole === 'frame') o.pos[1] += 28;
+          else if (o.assemblyRole === 'drawersA') { o.pos[0] -= 22; o.pos[1] -= 30; }
+          else if (o.assemblyRole === 'drawersB') { o.pos[0] += 22; o.pos[1] -= 30; }
+          else if (o.assemblyRole === 'accents') o.pos[1] -= 58;
+          else if (o.assemblyRole === 'topper') o.pos[2] += 36;
+        } else if (o.assemblyType === 'giftbox') {
+          if (o.assemblyRole === 'lid') o.pos[2] += 36;
+          else if (o.assemblyRole === 'bow') o.pos[2] += 66;
+        } else if (o.assemblyType === 'lighthaus') {
+          if (o.assemblyRole === 'walls') o.pos[2] += 24;
+          else if (o.assemblyRole === 'roof') o.pos[2] += 54;
+        } else {
+          let dx = c[0] - cx, dy = c[1] - cy, dz = c[2] - cz;
+          const len = Math.hypot(dx, dy, dz);
+          if (len < 2) {
+            const ang = (idx / visible.length) * Math.PI * 2;
+            dx = Math.cos(ang); dy = Math.sin(ang); dz = 0.25;
+          } else { dx /= len; dy /= len; dz /= len; }
+          o.pos[0] = Number((o.pos[0] + dx * 34).toFixed(1));
+          o.pos[1] = Number((o.pos[1] + dy * 34).toFixed(1));
+          o.pos[2] = Number(Math.max(0, o.pos[2] + Math.max(0, dz) * 34 + idx * 4).toFixed(1));
+        }
+      });
+      state.exploded = true;
+      $('btn-cad-explode')?.classList.add('btn--active');
+      viewport.autoFrame(state.objects);
+      syncAll();
+      showToast('Explosionsansicht aktiviert — erneut klicken zum Zusammenbauen');
+    } else {
+      state.objects.forEach((o) => {
+        if (Array.isArray(o._origPos)) { o.pos = [...o._origPos]; delete o._origPos; }
+      });
+      state.exploded = false;
+      $('btn-cad-explode')?.classList.remove('btn--active');
+      viewport.autoFrame(state.objects);
+      syncAll();
+      showToast('Baugruppe wieder zusammengesetzt');
+    }
+  }
+
   function duplicateSelected() {
     const targets = getSelectedObjects(); if (!targets.length) return;
     pushHistory();
@@ -1202,9 +1706,11 @@
 
   function saveProjectJson() {
     const data = {
-      version: 4, title: $('proj-title').value, lightPreset: state.lightPreset,
+      version: 4.5, title: $('proj-title').value, lightPreset: state.lightPreset,
       objects: state.objects.map((o) => ({
-        id: o.id, name: o.name, kind: o.kind, params: o.params, mods: o.mods, filament: o.filament,
+        id: o.id, name: o.name, kind: o.kind,
+        assemblyType: o.assemblyType || null, assemblyRole: o.assemblyRole || null, assemblyCfg: o.assemblyCfg || null,
+        params: o.params, mods: o.mods, filament: o.filament,
         visible: o.visible !== false, isHole: !!o.isHole, pos: o.pos, rot: o.rot, scale: o.scale,
         extraGrid: o.extraGrid ? { w: o.extraGrid.w, h: o.extraGrid.h, data: Array.from(o.extraGrid.data) } : null,
         bakedPositions: o.kind === 'mesh-static' ? Array.from(o.mesh.positions) : null,
@@ -1221,6 +1727,7 @@
         const d = JSON.parse(String(r.result));
         if (!Array.isArray(d.objects)) throw new Error('Format');
         pushHistory(); $('proj-title').value = d.title || 'Projekt';
+        lastAsmSig = '';
         state.objects = d.objects.map((o) => {
           const grid = o.extraGrid ? { w: o.extraGrid.w, h: o.extraGrid.h, data: new Float32Array(o.extraGrid.data) } : null;
           let baseMesh;
@@ -1231,7 +1738,9 @@
           } else baseMesh = E.createRawMeshByKind(o.kind, o.params, grid);
           const mods = o.mods || { twist: 0, taper: 0, bend: 0, wave: 0 };
           return {
-            id: o.id || makeId('obj'), name: o.name || 'Teil', kind: o.kind || 'box', params: o.params || {}, mods,
+            id: o.id || makeId('obj'), name: o.name || 'Teil', kind: o.kind || 'box',
+            assemblyType: o.assemblyType || null, assemblyRole: o.assemblyRole || null, assemblyCfg: o.assemblyCfg || null,
+            params: o.params || {}, mods,
             filament: o.filament || 'pearl', visible: o.visible !== false, isHole: !!o.isHole,
             pos: o.pos || [0, 0, 0], rot: o.rot || [0, 0, 0], scale: o.scale || [1, 1, 1], extraGrid: grid, baseMesh, mesh: E.applyModifiersToMesh(baseMesh, mods),
           };
@@ -1247,7 +1756,7 @@
   /* ---------- Queue & Modals ---------- */
   function loadQueue() {
     try { const raw = localStorage.getItem(QUEUE_KEY); if (raw) return JSON.parse(raw); } catch { /* ignore */ }
-    return [{ id: 'X2D-01', title: 'Designer-Pflanztopf + Gold-Untersetzer', customer: 'Atelier Muster', dims: '152×152×124 mm', price: 38, tmApproved: true, status: 'Bereit für X2D' }];
+    return [{ id: 'X2D-01', title: 'Adventskalender Baum (24 Schubladen)', customer: 'Atelier Muster', dims: '199×54×236 mm', price: 59, tmApproved: true, status: 'Bereit für X2D' }];
   }
   const saveQueue = () => { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(state.queue)); } catch { /* ignore */ } $('queue-badge').textContent = String(state.queue.length); };
 
@@ -1284,6 +1793,8 @@
     { title: 'Boolean Ausschneiden (Loch in Körper schneiden)', cat: 'CAD', run: () => runCSG('subtract') },
     { title: 'Boolean Vereinen (Union)', cat: 'CAD', run: () => runCSG('union') },
     { title: 'Modell horizontal zerschneiden (Plane Cut Z)', cat: 'CAD', run: () => runPlaneCut('z') },
+    { title: '2D-Regal / Matrix-Gitter (X × Z) erstellen', cat: 'CAD', run: buildShelfMatrix },
+    { title: 'Explosionsansicht ein-/ausschalten', cat: 'CAD', run: toggleExplodeView },
     { title: '2D-Drehbank / Kurven-Editor öffnen', cat: '2D→3D', run: () => openRail('create2d') },
     { title: 'Echte 3D-Typografie öffnen', cat: 'TEXT', run: () => openRail('text') },
     { title: 'Auf 240 mm X2D-Bett skalieren (Fit 240)', cat: 'GRÖSSE', run: fit240 },
@@ -1338,6 +1849,11 @@
   $('btn-theme-dark').addEventListener('click', () => setStudioMood(1));
   document.querySelectorAll('#mood-group [data-mood]').forEach((b) => b.addEventListener('click', () => setStudioMood(Number(b.dataset.mood))));
 
+  $('idea-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    buildFromIdea($('idea-input')?.value);
+  });
+
   document.querySelectorAll('.prod-card').forEach((b) => b.addEventListener('click', () => loadPreset(b.dataset.preset)));
   document.querySelectorAll('[data-add-shape]').forEach((b) => b.addEventListener('click', () => addShape(b.dataset.addShape)));
 
@@ -1389,8 +1905,10 @@
   $('btn-multi-sub').addEventListener('click', () => runCSG('subtract'));
   $('btn-multi-union').addEventListener('click', () => runCSG('union'));
   document.querySelectorAll('[data-cut-axis]').forEach((b) => b.addEventListener('click', () => runPlaneCut(b.dataset.cutAxis)));
+  $('btn-matrix-build')?.addEventListener('click', buildShelfMatrix);
+  $('btn-cad-explode')?.addEventListener('click', toggleExplodeView);
   $('btn-cad-mirror-x').addEventListener('click', () => mirrorSelected(0));
-  $('btn-cad-mirror-y').addEventListener('click', () => mirrorSelected(1));
+  $('btn-cad-mirror-y')?.addEventListener('click', () => mirrorSelected(1));
   $('btn-cad-hollow').addEventListener('click', () => {
     const o = getPrimary(); if (!o || !['box', 'cylinder', 'hex'].includes(o.kind)) { showToast('Aushöhlen direkt für Quader, Zylinder & Sechseck'); return; }
     pushHistory(); o.params.hollow = !o.params.hollow; if (o.params.hollow && !o.params.wall) o.params.wall = 3.2; rebuildObject(o, true); syncAll();
@@ -1507,8 +2025,8 @@
     else if (e.key === '1') setTool('move'); else if (e.key === '2') setTool('rotate'); else if (e.key === '3') setTool('scale'); else if (e.key === '4') setTool('orbit');
   });
 
-  /* ---------- Bootstrap: Open on Sculptural Designer Planter in Bright 2026 Studio ---------- */
-  state.objects = E.buildEditablePreset('planter');
+  /* ---------- Bootstrap: Open on 24-Drawer Christmas Tree Adventskalender in Bright 2026 Studio ---------- */
+  state.objects = E.buildEditablePreset('adventskalender', { style: 'baum', count: 24, openPct: 22 });
   state.selectedId = state.objects[0]?.id || null;
   state.selectedIds = state.selectedId ? new Set([state.selectedId]) : new Set();
   viewport.autoFrame(state.objects);

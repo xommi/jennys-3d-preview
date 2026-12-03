@@ -2600,6 +2600,12 @@
       case 'lithostand': return createCurvedLithoStand(p, extraGrid);
       case 'lathe':      return createLatheMesh(p.points, 56, p.wall ?? 3.4);
       case 'text':       return createFontText3D(p.text || 'JENNY 3D', p);
+      case 'drawer-unit': return createSingleDrawerMesh(p.w ?? 38, p.d ?? 46, p.h ?? 34, p.wall ?? 2.2, p.handleStyle || 'knob');
+      case 'cubby-unit':  return createCubbyBoxMesh(p.w ?? 42, p.d ?? 50, p.h ?? 38, p.wall ?? 2.8);
+      case 'roof-gable':  return createGableRoofMesh(p.w ?? 140, p.d ?? 64, p.h ?? 48, p.overhang ?? 8);
+      case 'knob':        return createKnobMesh(p.diameter ?? 14, p.h ?? 11);
+      case 'dovetail':    return createDovetailConnectorMesh(p.w ?? 26, p.d ?? 16, p.h ?? 10);
+      case 'window-arch': return createArchedWindowMesh(p.w ?? 22, p.d ?? 18, p.h ?? 30);
       case 'heightmap':
         return (extraGrid && extraGrid.data)
           ? createMeshFromLuminance(extraGrid.data, extraGrid.w, extraGrid.h, p)
@@ -2608,13 +2614,450 @@
     }
   }
 
+  /* ========================================================================
+     13B. Complex Functional Assemblies: Adventskalender, Drawer Chest,
+          Gift Box w/ Lid & Bow, LED Light House & Snap Building Blocks
+     ======================================================================== */
+  /* Crisp Low-Poly Bold 3D Digits (0-9) Oriented on Front (-Y) Plane for 24 Drawers */
+  const DIGIT_SEGS = {
+    '0': [[0,0,1,0],[1,0,1,2],[1,2,0,2],[0,2,0,0]],
+    '1': [[0.65,0,0.65,2],[0.35,1.65,0.65,2]],
+    '2': [[0,2,1,2],[1,2,1,1],[1,1,0,1],[0,1,0,0],[0,0,1,0]],
+    '3': [[0,2,1,2],[1,2,1,0],[0,0,1,0],[0.2,1,1,1]],
+    '4': [[0,2,0,1],[0,1,1,1],[1,2,1,0]],
+    '5': [[1,2,0,2],[0,2,0,1],[0,1,1,1],[1,1,1,0],[1,0,0,0]],
+    '6': [[1,2,0,2],[0,2,0,0],[0,0,1,0],[1,0,1,1],[1,1,0,1]],
+    '7': [[0,2,1,2],[1,2,0.4,0]],
+    '8': [[0,0,1,0],[1,0,1,2],[1,2,0,2],[0,2,0,0],[0,1,1,1]],
+    '9': [[0,0,1,0],[1,0,1,2],[1,2,0,2],[0,2,0,1],[0,1,1,1]],
+  };
+
+  function appendFrontDigits(mb, numStr, cx, frontY, cz, hMm = 9.5, depthMm = 1.8) {
+    const s = String(numStr);
+    const dw = hMm * 0.52, gap = hMm * 0.20, thick = Math.max(1.15, hMm * 0.16);
+    const totalW = s.length * dw + (s.length - 1) * gap;
+    const startX = cx - totalW * 0.5;
+    for (let ci = 0; ci < s.length; ci++) {
+      const segs = DIGIT_SEGS[s[ci]];
+      if (!segs) continue;
+      const ox = startX + ci * (dw + gap);
+      const oz = cz - hMm * 0.5;
+      for (const [x0, y0, x1, y1] of segs) {
+        const ax = ox + x0 * dw, az = oz + (y0 * 0.5) * hMm;
+        const bx = ox + x1 * dw, bz = oz + (y1 * 0.5) * hMm;
+        const dx = bx - ax, dz = bz - az;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.1) continue;
+        const nx = (-dz / len) * (thick * 0.5), nz = (dx / len) * (thick * 0.5);
+        const ex = (dx / len) * (thick * 0.42), ez = (dz / len) * (thick * 0.42);
+        const p0 = [ax - ex + nx, az - ez + nz], p1 = [ax - ex - nx, az - ez - nz];
+        const p2 = [bx + ex - nx, bz + ez - nz], p3 = [bx + ex + nx, bz + ez + nz];
+        const yB = frontY + 0.25, yF = frontY - depthMm;
+        // Front face (-Y), Back face (+Y), and 4 side walls
+        mb.addQuad([p0[0], yF, p0[1]], [p3[0], yF, p3[1]], [p2[0], yF, p2[1]], [p1[0], yF, p1[1]]);
+        mb.addQuad([p0[0], yB, p0[1]], [p1[0], yB, p1[1]], [p2[0], yB, p2[1]], [p3[0], yB, p3[1]]);
+        const loop = [p0, p1, p2, p3];
+        for (let k = 0; k < 4; k++) {
+          const a = loop[k], b = loop[(k + 1) % 4];
+          mb.addQuad([a[0], yB, a[1]], [a[0], yF, a[1]], [b[0], yF, b[1]], [b[0], yB, b[1]]);
+        }
+      }
+    }
+  }
+
+  function appendFrontHandle(mb, style, cx, frontY, cz, size = 7.5) {
+    if (style === 'slot') {
+      mb.append(createBox(size * 1.9, 2.4, 2.6, 0), [cx, frontY - 1.1, cz - 1.3]);
+      return;
+    }
+    if (style === 'star') {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? size * 0.65 : size * 0.28;
+        const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+        pts.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]);
+      }
+      const yB = frontY + 0.3, yF = frontY - 5.2;
+      const cB = [cx, yB, cz], cF = [cx, yF, cz];
+      for (let i = 0; i < pts.length; i++) {
+        const p0 = pts[i], p1 = pts[(i + 1) % pts.length];
+        mb.addTri(cF, [p0[0], yF, p0[1]], [p1[0], yF, p1[1]]);
+        mb.addTri(cB, [p1[0], yB, p1[1]], [p0[0], yB, p0[1]]);
+        mb.addQuad([p0[0], yB, p0[1]], [p0[0], yF, p0[1]], [p1[0], yF, p1[1]], [p1[0], yB, p1[1]]);
+      }
+      return;
+    }
+    // Classic turned ergonomic drawer knob (stem + round cap protruding along -Y)
+    const segs = 12, rStem = size * 0.26, rCap = size * 0.54;
+    const rings = [
+      [frontY + 0.3, rStem],
+      [frontY - 2.6, rStem],
+      [frontY - 4.4, rCap],
+      [frontY - 6.6, rCap * 0.85],
+    ];
+    for (let ri = 0; ri < rings.length - 1; ri++) {
+      const [y0, r0] = rings[ri], [y1, r1] = rings[ri + 1];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+        mb.addQuad(
+          [cx + Math.cos(a0) * r0, y0, cz + Math.sin(a0) * r0],
+          [cx + Math.cos(a0) * r1, y1, cz + Math.sin(a0) * r1],
+          [cx + Math.cos(a1) * r1, y1, cz + Math.sin(a1) * r1],
+          [cx + Math.cos(a1) * r0, y0, cz + Math.sin(a1) * r0]
+        );
+      }
+    }
+    const [yT, rT] = rings[rings.length - 1];
+    const cFront = [cx, yT - 0.5, cz];
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+      mb.addTri(cFront, [cx + Math.cos(a0) * rT, yT, cz + Math.sin(a0) * rT], [cx + Math.cos(a1) * rT, yT, cz + Math.sin(a1) * rT]);
+    }
+  }
+
+  /* Snap-Together Functional Building Blocks */
+  function createSingleDrawerMesh(w = 38, d = 46, h = 34, wall = 2.2, handleStyle = 'knob') {
+    const mb = new MeshBuilder();
+    mb.append(createHollowBox(w, d, h, wall, 2.2));
+    // Crisp overlapping faceplate on -Y front
+    mb.append(createBox(w + 2.4, 2.6, h + 1.8, -0.4), [0, -d * 0.5 - 0.9, 0]);
+    appendFrontHandle(mb, handleStyle, 0, -d * 0.5 - 2.2, h * 0.5, Math.min(8, h * 0.25));
+    return mb.finalize();
+  }
+
+  function createCubbyBoxMesh(w = 42, d = 50, h = 38, wall = 2.8) {
+    // Open-front cabinet cubby (back wall + floor + ceiling + left + right)
+    const mb = new MeshBuilder();
+    mb.append(createBox(w, d, wall, 0));
+    mb.append(createBox(w, d, wall, h - wall));
+    mb.append(createBox(wall, d, h, 0), [-w * 0.5 + wall * 0.5, 0, 0]);
+    mb.append(createBox(wall, d, h, 0), [w * 0.5 - wall * 0.5, 0, 0]);
+    mb.append(createBox(w, wall, h, 0), [0, d * 0.5 - wall * 0.5, 0]);
+    return mb.finalize();
+  }
+
+  function createGableRoofMesh(w = 140, d = 64, h = 48, overhang = 8) {
+    const mb = new MeshBuilder();
+    const hw = w * 0.5 + overhang, hd = d * 0.5 + overhang * 0.6;
+    const thick = 5.5;
+    const L0 = [-hw, -hd, 0], L1 = [-hw, hd, 0], T0 = [0, -hd, h], T1 = [0, hd, h], R0 = [hw, -hd, 0], R1 = [hw, hd, 0];
+    const l0 = [-hw, -hd, thick], l1 = [-hw, hd, thick], t0 = [0, -hd, h + thick], t1 = [0, hd, h + thick], r0 = [hw, -hd, thick], r1 = [hw, hd, thick];
+    // Left roof slope (outer & inner)
+    mb.addQuad(l0, l1, t1, t0); mb.addQuad(L1, L0, T0, T1);
+    mb.addQuad(L0, l0, t0, T0); mb.addQuad(l1, L1, T1, t1); mb.addQuad(L0, L1, l1, l0);
+    // Right roof slope (outer & inner)
+    mb.addQuad(t0, t1, r1, r0); mb.addQuad(T1, T0, R0, R1);
+    mb.addQuad(T0, t0, r0, R0); mb.addQuad(t1, T1, R1, r1); mb.addQuad(r0, r1, R1, R0);
+    return mb.finalize();
+  }
+
+  function createKnobMesh(diameter = 14, h = 11) {
+    return createLatheMesh([[diameter * 0.24, 0], [diameter * 0.22, h * 0.42], [diameter * 0.5, h * 0.72], [diameter * 0.44, h * 0.94], [diameter * 0.12, h]], 32, 0);
+  }
+
+  function createDovetailConnectorMesh(w = 26, d = 16, h = 10) {
+    const hw = w * 0.5, hd = d * 0.5;
+    const pts = [[-hw, -hd], [hw, -hd], [hw * 0.65, 0], [hw, hd], [-hw, hd], [-hw * 0.65, 0]];
+    return createStarFanPrism(pts, 0, h, [0, 0], 0.4);
+  }
+
+  function createArchedWindowMesh(w = 22, d = 18, h = 30) {
+    const hw = w * 0.5, archR = hw, straightH = Math.max(6, h - archR);
+    const pts = [[-hw, 0], [hw, 0], [hw, straightH]];
+    for (let i = 1; i <= 12; i++) {
+      const a = (i / 12) * Math.PI;
+      pts.push([Math.cos(a) * archR, straightH + Math.sin(a) * archR]);
+    }
+    const mb = new MeshBuilder();
+    const y0 = -d * 0.5, y1 = d * 0.5;
+    const c0 = [0, y0, straightH * 0.5], c1 = [0, y1, straightH * 0.5];
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[i], p1 = pts[(i + 1) % pts.length];
+      mb.addTri(c0, [p1[0], y0, p1[1]], [p0[0], y0, p0[1]]);
+      mb.addTri(c1, [p0[0], y1, p0[1]], [p1[0], y1, p1[1]]);
+      mb.addQuad([p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p1[0], y1, p1[1]], [p0[0], y1, p0[1]]);
+    }
+    return mb.finalize(true, false);
+  }
+
+  /* Full Parametric Adventskalender & Schubladen-Kommode Assembly Builder! */
+  function buildAdventskalenderAssembly(opts = {}) {
+    const style = opts.style || 'baum';       // 'baum' | 'haus' | 'kommode'
+    const count = opts.count ?? 24;           // 24 | 12 | 4
+    const cell = opts.cellSize ?? (count === 24 ? 29 : count === 12 ? 38 : 52);
+    const depth = opts.depth ?? 46;
+    const handleStyle = opts.handleStyle || 'knob'; // 'knob' | 'star' | 'slot'
+    const openPct = opts.openPct ?? 22;       // 0..100% live drawer pullout preview!
+    const wall = 2.4;
+    const showNumbers = opts.showNumbers !== false;
+    const colFrame = opts.colFrame || (style === 'baum' ? 'emerald' : style === 'haus' ? 'terracotta' : 'pearl');
+    const colA = opts.colA || 'pearl';
+    const colB = opts.colB || (style === 'baum' ? 'magenta' : style === 'haus' ? 'emerald' : 'terracotta');
+    const colAcc = opts.colAcc || 'gold';
+
+    // Determine exact row layout from bottom to top
+    let rowCounts;
+    if (style === 'baum') {
+      if (count <= 4) rowCounts = [2, 1, 1];
+      else if (count <= 12) rowCounts = [4, 3, 2, 2, 1];
+      else rowCounts = [6, 5, 4, 4, 3, 2]; // 6+5+4+4+3+2 = 24 exact Christmas Tree silhouette!
+    } else {
+      if (count <= 4) rowCounts = [2, 2];
+      else if (count <= 12) rowCounts = [4, 4, 4];
+      else rowCounts = [4, 4, 4, 4, 4, 4]; // 4×6 = 24 exact Advent cabinet/house!
+    }
+
+    const baseZ = style === 'baum' ? 12 : 5;
+    const pitch = cell + wall;
+    const frameMb = new MeshBuilder();
+    const drawersAMb = new MeshBuilder();
+    const drawersBMb = new MeshBuilder();
+    const accMb = new MeshBuilder();
+
+    // Base plinth or tree trunk pedestal
+    if (style === 'baum') {
+      const trunkW = Math.max(44, cell * 1.6);
+      frameMb.append(createRoundedBoxMesh(trunkW, depth + 4, baseZ, 5), [0, 0, 0]);
+      frameMb.append(createRoundedBoxMesh(rowCounts[0] * pitch + 8, depth + 8, 4.5, 5), [0, 0, 0]);
+    } else {
+      const totW = rowCounts[0] * pitch + wall + 6;
+      frameMb.append(createRoundedBoxMesh(totW, depth + 6, baseZ, 4), [0, 0, 0]);
+    }
+
+    const cells = [];
+    let num = 1;
+    // Assign numbers cleanly bottom-to-top (1..24)
+    for (let r = 0; r < rowCounts.length; r++) {
+      const nCols = rowCounts[r];
+      const rowW = nCols * pitch + wall;
+      const zBot = baseZ + r * pitch;
+      // Cabinet floor, ceiling, outer/inner vertical walls & back panel for this row
+      frameMb.append(createBox(rowW, depth, wall, zBot));
+      frameMb.append(createBox(rowW, depth, wall, zBot + pitch));
+      frameMb.append(createBox(rowW, wall, pitch + wall, zBot), [0, depth * 0.5 - wall * 0.5, 0]);
+      for (let c = 0; c <= nCols; c++) {
+        const vx = -rowW * 0.5 + wall * 0.5 + c * pitch;
+        frameMb.append(createBox(wall, depth, pitch + wall, zBot), [vx, 0, 0]);
+      }
+      for (let c = 0; c < nCols; c++) {
+        const cx = -rowW * 0.5 + wall + c * pitch + cell * 0.5;
+        const cz = zBot + wall + cell * 0.5;
+        cells.push({ cx, cz, r, c, num: num++ });
+      }
+    }
+
+    // Build all real hollow sliding drawers + knobs + raised 3D numbers!
+    const tol = 0.75; // Bambu Lab X2D smooth sliding tolerance
+    const dw = cell - tol * 2, dh = cell - tol * 2, dd = depth - 4.0;
+    const maxSlide = depth * 0.62;
+
+    cells.forEach((cl, idx) => {
+      // Stagger open drawer slightly when openPct > 0 so it looks alive & architectural!
+      const stagger = openPct > 0 ? ((idx % 5 === 1 || idx % 7 === 0) ? 1.0 : (idx % 3 === 0 ? 0.45 : 0.12)) : 0;
+      const pullY = -(maxSlide * (openPct / 100) * stagger);
+      const yCenter = -1.2 + pullY;
+      const frontFaceY = yCenter - dd * 0.5 - 2.0;
+
+      const targetMb = ((cl.r + cl.c) % 2 === 0) ? drawersAMb : drawersBMb;
+      // Real hollow drawer box + sleek front plate
+      targetMb.append(createHollowBox(dw, dd, dh, 2.0, 2.0), [cl.cx, yCenter, cl.cz - dh * 0.5]);
+      targetMb.append(createBox(cell - 0.8, 2.2, cell - 0.8, 0), [cl.cx, frontFaceY + 1.0, cl.cz - (cell - 0.8) * 0.5]);
+
+      // Knob/handle + raised 3D number on front face
+      appendFrontHandle(accMb, handleStyle, cl.cx, frontFaceY, cl.cz - cell * 0.17, Math.min(7.0, cell * 0.21));
+      if (showNumbers) {
+        appendFrontDigits(accMb, cl.num, cl.cx, frontFaceY, cl.cz + cell * 0.21, Math.min(10.0, cell * 0.27), 1.8);
+      }
+    });
+
+    const topZ = baseZ + rowCounts.length * pitch + wall;
+    const parts = [];
+    const mkStatic = (name, mesh, filament, role) => ({
+      id: `cal-${role}-${Date.now().toString(36).slice(-3)}`,
+      name, kind: 'mesh-static', assemblyType: 'adventskalender', assemblyRole: role,
+      assemblyCfg: { style, count, cellSize: cell, depth, handleStyle, openPct, showNumbers },
+      params: {}, mods: { twist: 0, taper: 0, bend: 0, wave: 0 },
+      filament, visible: true, isHole: false, pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1],
+      extraGrid: null, baseMesh: mesh, mesh,
+    });
+
+    parts.push(mkStatic(style === 'baum' ? 'Tannenbaum-Korpus' : style === 'haus' ? 'Weihnachtshaus-Korpus' : 'Advents-Kommode Korpus', frameMb.finalize(true, false), colFrame, 'frame'));
+    parts.push(mkStatic(`Schubladen Set A (${Math.ceil(cells.length / 2)}× hohl)`, drawersAMb.finalize(true, false), colA, 'drawersA'));
+    if (drawersBMb.verts.length) parts.push(mkStatic(`Schubladen Set B (${Math.floor(cells.length / 2)}× hohl)`, drawersBMb.finalize(true, false), colB, 'drawersB'));
+    parts.push(mkStatic(showNumbers ? `Griffe & 3D-Zahlen 1–${cells.length}` : 'Schubladen-Griffe', accMb.finalize(true, false), colAcc, 'accents'));
+
+    // Architectural Topper: Golden 3D Star for Tree OR Gable Roof + Chimney for House!
+    if (style === 'baum') {
+      const starMb = new MeshBuilder();
+      const sPts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? cell * 0.62 : cell * 0.27;
+        const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+        sPts.push([Math.cos(a) * r, topZ + cell * 0.54 + Math.sin(a) * r]);
+      }
+      const cF = [0, -6, topZ + cell * 0.54], cB = [0, 6, topZ + cell * 0.54];
+      for (let i = 0; i < sPts.length; i++) {
+        const p0 = sPts[i], p1 = sPts[(i + 1) % sPts.length];
+        starMb.addTri(cF, [p0[0], -5, p0[1]], [p1[0], -5, p1[1]]);
+        starMb.addTri(cB, [p1[0], 5, p1[1]], [p0[0], 5, p0[1]]);
+        starMb.addQuad([p0[0], 5, p0[1]], [p0[0], -5, p0[1]], [p1[0], -5, p1[1]], [p1[0], 5, p1[1]]);
+      }
+      starMb.append(createCylinder(5, 3, 12, 16, topZ - 2));
+      parts.push(mkStatic('3D-Tannenstern Spitze', starMb.finalize(true, false), colAcc, 'topper'));
+    } else if (style === 'haus') {
+      const topW = rowCounts[rowCounts.length - 1] * pitch + wall;
+      const roofH = Math.round(topW * 0.34);
+      const roofMb = new MeshBuilder();
+      roofMb.append(createGableRoofMesh(topW, depth, roofH, 9), [0, 0, topZ - 1]);
+      // Front & back gable triangle fills + cozy chimney
+      const hw = topW * 0.5;
+      roofMb.addTri([-hw, -depth * 0.5, topZ], [hw, -depth * 0.5, topZ], [0, -depth * 0.5, topZ + roofH]);
+      roofMb.addTri([hw, depth * 0.5, topZ], [-hw, depth * 0.5, topZ], [0, depth * 0.5, topZ + roofH]);
+      roofMb.append(createBox(16, 16, roofH * 0.70, topZ + roofH * 0.30), [hw * 0.48, 4, 0]);
+      parts.push(mkStatic('Weihnachtsdach & Kamin', roofMb.finalize(true, false), opts.colRoof || 'magenta', 'topper'));
+    }
+    return parts;
+  }
+
+  /* Gift Box with Precision-Fit Removable Lid & Sculptural 3D Ribbon Bow */
+  function buildGiftBoxAssembly(opts = {}) {
+    const shape = opts.shape || 'square'; // 'square' | 'round'
+    const size = opts.size ?? 108;
+    const h = opts.h ?? 72;
+    const lidLift = opts.lidLift ?? 22;   // lifts lid above box so user sees inside!
+    const colBox = opts.colBox || 'pearl';
+    const colLid = opts.colLid || 'magenta';
+    const colBow = opts.colBow || 'gold';
+    const wall = 3.2;
+
+    const baseMesh = shape === 'round'
+      ? createHollowCylinder(size * 0.5, size * 0.5 - wall, h, 56, 0, 3.6)
+      : createHollowBox(size, size, h, wall, 3.6);
+
+    const lidH = 20;
+    const lidW = size + wall * 2 + 1.4; // +0.7mm smooth fit clearance per side
+    const lidMb = new MeshBuilder();
+    if (shape === 'round') {
+      lidMb.append(createHollowCylinder(lidW * 0.5, size * 0.5 + 0.7, lidH, 56, 0, 0));
+      lidMb.append(createCylinder(lidW * 0.5, lidW * 0.5, 3.4, 56, lidH - 3.4));
+    } else {
+      lidMb.append(createHollowBox(lidW, lidW, lidH, wall, 0.1));
+      lidMb.append(createBox(lidW, lidW, 3.4, lidH - 3.4));
+    }
+
+    // 3D Ribbon Band + Sculpted Bow Loops on top of lid
+    const bowMb = new MeshBuilder();
+    const ribLen = shape === 'round' ? (lidW - 6) : (lidW + 1.2);
+    bowMb.append(createBox(ribLen, 14, 2.2, lidH));
+    bowMb.append(createBox(14, ribLen, 2.2, lidH));
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const loop = createTorus(14, 4.2, 28, 14);
+      bowMb.append(loop, [Math.cos(a) * 14, Math.sin(a) * 14, lidH + 2], a);
+    }
+    bowMb.append(createSphere(7.5, 20, 14), [0, 0, lidH + 1]);
+
+    const lidZ = h - 10 + lidLift;
+    const mk = (name, mesh, fil, pos, role) => ({
+      id: `gift-${role}-${Date.now().toString(36).slice(-3)}`,
+      name, kind: 'mesh-static', assemblyType: 'giftbox', assemblyRole: role,
+      assemblyCfg: { shape, size, h, lidLift },
+      params: {}, mods: { twist: 0, taper: 0, bend: 0, wave: 0 },
+      filament: fil, visible: true, isHole: false, pos, rot: [0, 0, 0], scale: [1, 1, 1],
+      extraGrid: null, baseMesh: mesh, mesh,
+    });
+    return [
+      mk('Geschenkbox Unterteil (hohl)', baseMesh, colBox, [0, 0, 0], 'base'),
+      mk('Passgenauer Deckel (+0,7 mm Spiel)', lidMb.finalize(true, shape === 'round'), colLid, [0, 0, lidZ], 'lid'),
+      mk('3D-Geschenkschleife', bowMb.finalize(true, true), colBow, [0, 0, lidZ], 'bow'),
+    ];
+  }
+
+  /* LED Light House (Weihnachtsdorf) with REAL Open Cutout Windows & Doorway! */
+  function buildLightHouseAssembly(opts = {}) {
+    const w = opts.w ?? 86, d = opts.d ?? 76, wallH = opts.wallH ?? 92, roofH = opts.roofH ?? 52;
+    const t = 4.2;
+    const hw = w * 0.5, hd = d * 0.5;
+    const wallsMb = new MeshBuilder();
+
+    // Helper: wall along X with proportional real open doorway & 2 upper windows!
+    const doorW = Math.round(w * 0.25), doorH = Math.round(wallH * 0.41);
+    const midBandH = Math.round(wallH * 0.14);
+    const winZ = doorH + midBandH;
+    const winH = Math.round(wallH * 0.24);
+    const topBandH = Math.max(8, wallH - (winZ + winH));
+    const winW = Math.round(w * 0.20);
+    const edgeW = Math.max(8, Math.round(w * 0.15));
+    const centerPillarW = Math.max(8, w - edgeW * 2 - winW * 2);
+
+    const addFrontWall = (yPos) => {
+      const sideW = (w - doorW) * 0.5;
+      wallsMb.append(createBox(sideW, t, doorH, 0), [-hw + sideW * 0.5, yPos, 0]);
+      wallsMb.append(createBox(sideW, t, doorH, 0), [hw - sideW * 0.5, yPos, 0]);
+      wallsMb.append(createBox(w, t, midBandH, doorH), [0, yPos, 0]);
+      wallsMb.append(createBox(edgeW, t, winH, winZ), [-hw + edgeW * 0.5, yPos, 0]);
+      wallsMb.append(createBox(centerPillarW, t, winH, winZ), [0, yPos, 0]);
+      wallsMb.append(createBox(edgeW, t, winH, winZ), [hw - edgeW * 0.5, yPos, 0]);
+      wallsMb.append(createBox(w, t, topBandH, winZ + winH), [0, yPos, 0]);
+    };
+    addFrontWall(-hd + t * 0.5);
+    addFrontWall(hd - t * 0.5);
+
+    // Side walls along Y with centered open cutout window!
+    const sBotH = Math.round(wallH * 0.28), sWinH = Math.round(wallH * 0.30);
+    const sPillarD = Math.max(10, Math.round((d - t * 2) * 0.26));
+    const addSideWall = (xPos) => {
+      wallsMb.append(createBox(t, d - t * 2, sBotH, 0), [xPos, 0, 0]);
+      wallsMb.append(createBox(t, sPillarD, sWinH, sBotH), [xPos, -hd + t + sPillarD * 0.5, 0]);
+      wallsMb.append(createBox(t, sPillarD, sWinH, sBotH), [xPos, hd - t - sPillarD * 0.5, 0]);
+      wallsMb.append(createBox(t, d - t * 2, Math.max(8, wallH - (sBotH + sWinH)), sBotH + sWinH), [xPos, 0, 0]);
+    };
+    addSideWall(-hw + t * 0.5);
+    addSideWall(hw - t * 0.5);
+
+    // Front & back gable triangles
+    wallsMb.addTri([-hw, -hd, wallH], [hw, -hd, wallH], [0, -hd, wallH + roofH - 2]);
+    wallsMb.addTri([hw, hd, wallH], [-hw, hd, wallH], [0, hd, wallH + roofH - 2]);
+    wallsMb.addTri([hw, -hd + t, wallH], [-hw, -hd + t, wallH], [0, -hd + t, wallH + roofH - 2]);
+    wallsMb.addTri([-hw, hd - t, wallH], [hw, hd - t, wallH], [0, hd - t, wallH + roofH - 2]);
+
+    const roofMb = new MeshBuilder();
+    roofMb.append(createGableRoofMesh(w, d, roofH, 9), [0, 0, wallH - 1]);
+    roofMb.append(createHollowBox(16, 16, roofH * 0.72, 2.6, 0.1), [hw * 0.44, 6, wallH + roofH * 0.34]);
+
+    const baseMb = new MeshBuilder();
+    baseMb.append(createRoundedBoxMesh(w + 14, d + 14, 6.5, 8));
+    baseMb.append(createHollowCylinder(23.5, 20.0, 9.5, 40, 4.0, 0));
+
+    const mk = (name, mesh, fil, role) => ({
+      id: `lh-${role}-${Date.now().toString(36).slice(-3)}`,
+      name, kind: 'mesh-static', assemblyType: 'lighthaus', assemblyRole: role,
+      assemblyCfg: { w, d, wallH, roofH },
+      params: {}, mods: { twist: 0, taper: 0, bend: 0, wave: 0 },
+      filament: fil, visible: true, isHole: false, pos: [0, 0, role === 'base' ? 0 : 6.0], rot: [0, 0, 0], scale: [1, 1, 1],
+      extraGrid: null, baseMesh: mesh, mesh,
+    });
+    return [
+      mk('Lichthaus Wände (echte Fenster)', wallsMb.finalize(true, false), opts.colWall || 'pearl', 'walls'),
+      mk('Giebeldach & Schornstein', roofMb.finalize(true, false), opts.colRoof || 'terracotta', 'roof'),
+      mk('LED-Teelicht Bodenplatte (Ø40)', baseMb.finalize(true, false), opts.colBase || 'gold', 'base'),
+    ];
+  }
+
   function createMeshByKind(kind, params = {}, extraGrid = null, mods = null) {
     const base = createRawMeshByKind(kind, params, extraGrid);
     return mods ? applyModifiersToMesh(base, mods) : base;
   }
 
-  /* 14+ Complete Editable Product Presets (Every Single Part Individually Editable!) */
+  /* 19+ Complete Editable Product Presets (Every Single Part Individually Editable!) */
   function buildEditablePreset(presetKey, opts = {}, lithoGrid = null) {
+    if (presetKey === 'adventskalender')      return buildAdventskalenderAssembly({ style: 'baum', count: 24, ...opts });
+    if (presetKey === 'adventskalender-haus') return buildAdventskalenderAssembly({ style: 'haus', count: 24, ...opts });
+    if (presetKey === 'adventskalender-kommode') return buildAdventskalenderAssembly({ style: 'kommode', count: 24, ...opts });
+    if (presetKey === 'drawerchest')          return buildAdventskalenderAssembly({ style: 'kommode', count: opts.count ?? 12, cellSize: opts.cellSize ?? 38, showNumbers: false, colFrame: 'carbon', colA: 'pearl', colB: 'pearl', colAcc: 'gold', ...opts });
+    if (presetKey === 'giftbox')              return buildGiftBoxAssembly(opts);
+    if (presetKey === 'lighthaus')            return buildLightHouseAssembly(opts);
+
     let seq = 1;
     const mk = (name, kind, params, filament, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], extraGrid = null, mods = null) => {
       const m = mods ? { twist: 0, taper: 0, bend: 0, wave: 0, ...mods } : { twist: 0, taper: 0, bend: 0, wave: 0 };
@@ -2652,18 +3095,18 @@
         ];
       case 'namesign':
         return [
-          mk('3D-Namens-Aufsteller', 'text', { text: 'JENNY', size: 32, depth: 11, font: 'serif', standing: true }, 'gold', [0, 0, 0]),
-          mk('Akzent-Herz', 'heart', { size: 22, h: 8 }, 'magenta', [84, 0, 4.5], [90, 0, 0]),
+          mk('3D-Namens-Aufsteller', 'text', { text: opts.text || 'JENNY', size: 32, depth: 11, font: 'serif', standing: true }, opts.colAcc || 'gold', [0, 0, 0]),
+          mk('Akzent-Herz', 'heart', { size: 22, h: 8 }, 'magenta', [86, 0, 4.5], [90, 0, 0]),
         ];
       case 'keychain':
         return [
-          mk('Anhänger-Basis', 'plaque', { shape: 'rounded', w: 78, d: 30, thick: 4.4, keyring: true }, 'navy', [0, 0, 0]),
-          mk('3D-Gravur', 'text', { text: 'JENNY', size: 12, depth: 2.4, font: 'sans' }, 'gold', [2, 0, 4.2]),
+          mk('Anhänger-Basis', 'plaque', { shape: 'rounded', w: 78, d: 30, thick: 4.4, keyring: true }, opts.colFrame || 'navy', [0, 0, 0]),
+          mk('3D-Gravur', 'text', { text: opts.text || 'JENNY', size: 12, depth: 2.4, font: 'sans' }, opts.colAcc || 'gold', [2, 0, 4.2]),
         ];
       case 'coaster':
         return [
           mk('Designer-Untersetzer', 'coaster', { diameter: 102, shape: 'hex', h: 7.5 }, 'carbon', [0, 0, 0]),
-          mk('Monogramm „J“', 'text', { text: 'J', size: 22, depth: 2.0, font: 'serif' }, 'gold', [0, 0, 3.6]),
+          mk('Monogramm „J“', 'text', { text: (opts.text || 'J').slice(0, 3), size: 22, depth: 2.0, font: 'serif' }, 'gold', [0, 0, 3.6]),
         ];
       case 'cableclip':
         return [
@@ -2705,7 +3148,7 @@
           objs.push(mk(`3D-Stern #${i + 1}`, 'star', { diameter: 28, points: 5, h: 7.5 }, 'magenta', [Number((Math.cos(ang) * midR).toFixed(1)), Number((Math.sin(ang) * midR).toFixed(1)), h - 2.0], [0, 0, Math.round(ang * 180 / Math.PI)]));
         }
         objs.push(mk('Gravur-Plakette', 'plaque', { shape: 'rounded', w: 96, d: 24, thick: 4.2, keyring: false }, 'carbon', [0, -(outerR + 18), 0]));
-        objs.push(mk('3D-Schriftzug', 'text', { text: 'ADVENT 2026', size: 10.5, depth: 2.8, font: 'serif' }, 'gold', [0, -(outerR + 18), 4.0]));
+        objs.push(mk('3D-Schriftzug', 'text', { text: opts.text || 'ADVENT 2026', size: 10.5, depth: 2.8, font: 'serif' }, 'gold', [0, -(outerR + 18), 4.0]));
         return objs;
       }
       case 'skulptur':
@@ -2824,6 +3267,7 @@
     FILAMENTS, SAFE_MOTIFS, M4, MeshBuilder, J3DViewport,
     createRawMeshByKind, createMeshByKind, applyModifiersToMesh,
     createFontText3D, createLatheMesh, buildEditablePreset,
+    buildAdventskalenderAssembly, buildGiftBoxAssembly, buildLightHouseAssembly,
     runBooleanCSG, planeCutObject,
     parseSTLBuffer, parseOBJText,
     createMeshFromLuminance, rasterizeImageToGrid, loadSvgStringToGrid,
