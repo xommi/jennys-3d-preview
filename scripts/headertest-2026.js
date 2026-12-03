@@ -1,9 +1,7 @@
 /* ==========================================================================
-   Jenny's 3D Druckparadies — TRUE 2026 SPATIAL HEADERS ENGINE
-   01 Dynamic Island (Morphing 3D-Extruder)
-   02 Molten Horizon (66px Single Crystal Plane + Hot-End Spark Beam)
-   03 Modular Bento Rail (Nav↔Search Morph + X2D Lens + Shipping Ring)
-   04 Frameless Couture (Transparent→Crystal + Monogram + 5 Aura Orbs)
+   Jenny's 3D Druckparadies — 2026 WEBGL2 3D-PRINTER HEADERS CONTROLLER
+   4 Compact (~70–88px) Spatial Liquid-Glass Headers with Live WebGL2 PBR
+   3D Printer integrated directly inside each header + 30 Curated Ideas
    ========================================================================== */
 
 (() => {
@@ -18,7 +16,7 @@
     moon: '<svg class="i26" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>',
     chev: '<svg class="i26 i26-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
     menu: '<svg class="i26" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-    x: '<svg class="i26" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+    cube: '<svg class="i26 i26-sm" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m12 12 8-4.5M12 12v9M12 12 4 7.5"/></svg>'
   };
 
   const PRODUCTS = [
@@ -35,11 +33,11 @@
   ];
 
   const AURAS = [
-    { name: 'Champagne Gold', hex: '#e9d4a2', rgb: '233, 212, 162' },
+    { name: 'Champagne Gold', hex: '#edd9a8', rgb: '237, 217, 168' },
     { name: 'Premium Magenta', hex: '#f44a98', rgb: '244, 74, 152' },
-    { name: 'Liquid Silver', hex: '#e8f0ff', rgb: '232, 240, 255' },
-    { name: 'Pure White', hex: '#ffffff', rgb: '255, 255, 255' },
-    { name: 'Carbon Graphite', hex: '#9ea8bd', rgb: '158, 168, 189' }
+    { name: 'Pearl White Silk', hex: '#f5f1e8', rgb: '245, 241, 232' },
+    { name: 'Liquid Silver', hex: '#d8e3f5', rgb: '216, 227, 245' },
+    { name: 'Carbon PA-CF', hex: '#7a8398', rgb: '122, 131, 152' }
   ];
 
   const MEGA_CONTENT = {
@@ -85,57 +83,57 @@
   };
 
   const IDEAS_30 = [
-    { id: 1, cat: 'printer', catLabel: '3D-Drucker', tech: 'Dynamic Island', live: 1, title: 'Apple Dynamic Island mit live aufklappbarem 3D-Drucker', desc: 'Im Ruhezustand nur ein 28px leuchtender 3D-Orb in der schwebenden Glas-Insel — Klick morpht die Insel geschmeidig auf und zeigt den laufenden 3D-Druck, Uhrzeit & Advent.', why: 'Kein 2011-Balken! Ultrasauber im Alltag und pure 2026 Magie auf Klick.' },
-    { id: 2, cat: 'printer', catLabel: '3D-Drucker', tech: 'Hot-End Laser', live: 2, title: 'Glühender Hot-End Extruder-Strahl auf der Glaskante', desc: 'Auf der unteren 2px-Kristallkante des Headers gleitet ein leuchtender Extruder-Lichtpunkt samt feinsten Gold-Magenta-Funken mit dem Scrollen entlang.', why: 'Flüsterleise, hyper-modern und unverkennbar 3D-Druck.' },
-    { id: 3, cat: 'printer', catLabel: '3D-Drucker', tech: 'X2D Lens', live: 3, title: 'Fotorealistische X2D-Bauraum-Linse im Bento-Modul', desc: 'Echtes Makro-Druckbild in einer 42×30 px Glas-Linse mit laufendem Laser-Scan — Klick öffnet das drehbare 3D-Drucker-Fenster.', why: 'Sieht nach Hardware-Flagship 2026 aus statt nach alter Pixel-Grafik.' },
-    { id: 4, cat: 'printer', catLabel: '3D-Drucker', tech: '3D Orb', live: 1, title: 'Echtzeit-3D-Vase im 28px Micro-Orb', desc: 'Eine perspektivisch gerenderte 3D-Vase dreht sich live mit leuchtender Düse in einem winzigen geschliffenen Glas-Kreis.', why: 'Erzeugt sofort Neugier, ohne Platz im Header zu fressen.' },
-    { id: 5, cat: 'printer', catLabel: '3D-Drucker', tech: 'Laser-Signatur', live: 4, title: '1px Laser-Lichtlauf unter dem Couture-Monogramm', desc: 'Unter dem zentrierten „Jenny’s“ gleitet ein hauchfeiner Gold-Magenta-Laserstrich periodisch hindurch.', why: 'Subtile Handwerks-Signatur auf Cartier-Niveau.' },
+    { id: 1, cat: 'printer', catLabel: 'WebGL2 3D-Drucker', tech: 'WebGL2 PBR', live: 1, title: 'Freigestellter WebGL2-PBR 3D-Drucker direkt im Glas-Header', desc: 'Echte 3D-Geometrie auf transparentem Alpha-Canvas: Aluminiumrahmen, fahrende CoreXY-Stahlschienen, Messingdüse, glühende Schicht und drehende Filamentspule.', why: 'Sofort klar als echter 3D-Drucker erkennbar — null 2010-Clipart!' },
+    { id: 2, cat: 'printer', catLabel: 'WebGL2 3D-Drucker', tech: 'Dynamic Light', live: 1, title: 'Dynamisches Düsen-Punktlicht im GLSL-Shader', desc: 'Die heiße Messingdüse wirft in Echtzeit warmes Magenta-Gold-Licht auf die geriffelte 3D-Vase und das Druckbett, während sie die Runden fährt.', why: 'Echte physische Lichtreflexe machen 2026 WebGL2 unübersehbar.' },
+    { id: 3, cat: 'printer', catLabel: 'WebGL2 3D-Drucker', tech: '3D Parallax', live: 2, title: 'Maus-reaktive 3D-Kamera-Neigung im Header', desc: 'Bewegst du die Maus über den Header, schwenkt die 3D-Kamera des Druckers sanft per Federphysik mit — wie ein echtes Hardware-Objekt im Glas.', why: 'Unmittelbares Wow-Gefühl beim allerersten Mauszug.' },
+    { id: 4, cat: 'printer', catLabel: 'WebGL2 3D-Drucker', tech: 'PBR Filament', live: 4, title: 'Live PBR-Materialwechsel direkt an Spule & 3D-Objekt', desc: 'Klick auf eine der 5 Markenfarben im Header färbt sofort die rotierende 3D-Spule und das gedruckte 3D-Objekt in Metallic Gold, Glossy Magenta, Pearl Silk oder Carbon um.', why: 'Verbindet eure 5 Markenfarben live mit dem 3D-Drucker.' },
+    { id: 5, cat: 'printer', catLabel: 'WebGL2 3D-Drucker', tech: '360° Studio', live: 1, title: 'Klick auf Header-Drucker öffnet 360° WebGL2-Kammer', desc: 'Ein Klick auf den kompakten Header-Drucker öffnet das schwebende 3D-Sheet zum freien 360°-Drehen und Umschalten zwischen Vase, Stern & Adventskranz.', why: 'Kompakt im Ruhezustand (~72 px), riesiges Erlebnis auf Klick.' },
 
-    { id: 6, cat: 'layout', catLabel: '2026 Architektur', tech: '3 Floating Islands', live: 1, title: '3 schwebende Kristall-Inseln statt durchgehendem Balken', desc: 'Logo-Insel links, Dynamic Island mittig, Action-Insel rechts — mit echtem Lichtraum dazwischen statt einem 2011-Klotz.', why: 'Lässt eure Seite sofort wie 2026 statt 2011 aussehen!' },
-    { id: 7, cat: 'layout', catLabel: '2026 Architektur', tech: 'Single 66px Plane', live: 2, title: 'Nur 1 einzige 66px Glas-Ebene (Null 3-Balken-Stapel)', desc: 'Keine gestapelte Promo-Leiste, keine zweite Nav-Zeile: Alles sauber, luftig und lesbar auf exakt 66 px Höhe.', why: 'Schluss mit dem alten Amazon-2011-Dreifachbalken.' },
-    { id: 8, cat: 'layout', catLabel: '2026 Architektur', tech: 'Bento Modules', live: 3, title: 'Präzisionsgefräste Bento-Glasmodule (8px Abstand)', desc: 'Drei abgerundete 56px-Module aus echtem Milchglas harmonieren 1:1 mit eurer Bento-Startseite.', why: 'Architektonische Ruhe und modernste Formsprache.' },
-    { id: 9, cat: 'layout', catLabel: '2026 Architektur', tech: 'Frameless Hero', live: 4, title: 'Rahmenlos transparent über dem Hero, Rauchglas beim Scrollen', desc: 'Ganz oben schwebt reine Typografie ohne Balken; erst beim Scrollen zieht sich geschliffenes Kristallglas darunter.', why: 'Maximale Eleganz für Luxus-Wohnobjekte.' },
-    { id: 10, cat: 'layout', catLabel: '2026 Architektur', tech: 'Zero Pill Spam', live: 1, title: 'Rahmenlose Icons direkt auf Glas statt 12 umrandeter Pillen', desc: 'Suche, Weihnacht, Dark/Light und Herz sitzen ohne klobige Rahmen auf dem Glas — nur der Gold-Korb setzt den bewussten Fokus.', why: 'Reduziert visuelle Unruhe um 70 %.' },
+    { id: 6, cat: 'layout', catLabel: '2026 Layout', tech: 'Floating Bar', live: 1, title: 'Freischwebende 70 px Liquid-Glass Studio-Leiste', desc: 'Kein 3-Balken-Stapel: Eine einzige abgerundete Kristallglas-Leiste mit dem freigestellten WebGL2-Drucker links neben dem Logo.', why: 'Modern, aufgeräumt und lässt deiner Startseite volle Bühne.' },
+    { id: 7, cat: 'layout', catLabel: '2026 Layout', tech: 'Center Stage', live: 2, title: 'Zentrierter WebGL2-Drucker als Couture-Mittelstück', desc: 'Navigation symmetrisch links & rechts, genau in der Mitte schwebt der echte 3D-Drucker plastisch über dem Glas-Header.', why: 'Unverwechselbare Signatur, die kein anderer Shop hat.' },
+    { id: 8, cat: 'layout', catLabel: '2026 Layout', tech: 'Shop Deck', live: 3, title: 'E-Commerce Live-Suchleiste + WebGL2-Drucker rechts', desc: 'Große, direkt tippbare Glas-Suche + klare Links in der Mitte, flankiert vom echten 3D-Drucker und dem Versandring-Korb rechts.', why: 'Maximale Verkaufs-Usability plus echter 2026 Technik-Stolz.' },
+    { id: 9, cat: 'layout', catLabel: '2026 Layout', tech: 'VisionOS Pill', live: 4, title: 'Abgerundete VisionOS-Kapsel mit Filament-Orbs', desc: 'Voll abgerundete Glas-Kapsel mit 3D-Drucker + 5 geschliffenen Markenfarben-Orbs direkt daneben.', why: 'Apple-2026 Ästhetik perfekt kombiniert mit 3D-Druck.' },
+    { id: 10, cat: 'layout', catLabel: '2026 Layout', tech: 'Zero Stack', live: 1, title: 'Verzicht auf klobige 3-fach gestapelte Balken', desc: 'Sekundenuhr, Advent-Countdown & 100 % Markenfrei liegen sauber im 3D-Kammer-Sheet und im Mega-Menü statt oben Balken zu stapeln.', why: 'Sofortiger Sprung von 2010 ins Jahr 2026.' },
 
-    { id: 11, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Nav↔Search Morph', live: 3, title: 'Navigation morpht in-place zur Live-Suche', desc: 'Klick auf die Lupe verwandelt das mittlere Glas-Modul selbst in eine breite Live-Suchleiste mit Foto-Treffern & Chips.', why: 'Spart 400 px Platz und fühlt sich magisch modern an.' },
-    { id: 12, cat: 'shop', catLabel: 'Shop & Suche', tech: '⌘K Spotlight', live: 1, title: 'Raycast / Apple ⌘K Spotlight-Suche mit „+ Korb“', desc: 'Zentrierte Glas-Spotlight-Suche mit Schnell-Chips (Advent, Vasen, LED, Carbon), Studiofotos & 1-Klick-Warenkorb.', why: 'Schnellste Produktsuche im modernen Web.' },
-    { id: 13, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Morphing Mega', live: 1, title: 'Stripe-Style Foto-Mega-Sheet statt Text-Dropdown', desc: 'Ein Klick auf Shop, Advent oder Wunschmaß morpht ein großes schwebendes Glas-Blatt mit 2 großen Studiofotos auf.', why: 'Stellt eure 3D-Kunst ins Rampenlicht.' },
-    { id: 14, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Shipping Ring', live: 3, title: 'Kreisförmiger Gratis-Versand-Ring im Warenkorb-Button', desc: 'Statt lautem Textbalken füllt sich ein feiner SVG-Kreisring direkt um das Warenkorb-Icon (100 % ab 120 €).', why: 'Genial kompakt und typisch 2026 Apple-Design.' },
-    { id: 15, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Inline Lens', live: 2, title: 'Kompakte 196px Glas-Suchlinse (dehnt sich auf 310px)', desc: 'Direkt tippbar im 66px-Header, wächst bei Fokus weich per Federphysik und zeigt sofort Produktfotos.', why: 'Sofortige Tippbarkeit ohne dominanten Suchbalken.' },
+    { id: 11, cat: 'shop', catLabel: 'Shop & Suche', tech: '⌘K Spotlight', live: 1, title: 'Raycast / Apple ⌘K Foto-Spotlight-Suche', desc: 'Klick auf die Lupe (oder ⌘K) öffnet die zentrierte Glas-Suche mit Schnell-Chips (Advent, Vasen, LED, Carbon), Produktfotos & „+ Korb“.', why: 'Findet jedes Produkt in unter 1 Sekunde.' },
+    { id: 12, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Inline Search', live: 3, title: 'Direkt tippbare Kristall-Suchleiste mit Foto-Dropdown', desc: 'In Variante 03 direkt in der Mitte tippbar mit sofortigen Produktfotos, Preisen und 1-Klick „+ Korb“.', why: 'Perfekt für Kunden, die sofort nach Artikeln suchen.' },
+    { id: 13, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Foto-Mega', live: 1, title: '2-Spalten Foto-Mega-Sheets für Shop, Advent & Wunschmaß', desc: 'Große, schwebende Glas-Panels mit echten Atelierfotos statt trockener Textlisten.', why: 'Hebt eure Produktfotografie ins Rampenlicht.' },
+    { id: 14, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Shipping Ring', live: 3, title: 'Kreisförmiger Gratis-Versand-Ring im Warenkorb', desc: 'Ein feiner SVG-Fortschrittsring um die Artikelzahl füllt sich live bis zur 120-€-Grenze.', why: 'Minimalistisch und sofort verständlich.' },
+    { id: 15, cat: 'shop', catLabel: 'Shop & Suche', tech: '3D-Designer Link', live: 1, title: 'Direkt-Einstieg zu eurem J3D Studio 3D-Designer', desc: 'Ein goldener Highlight-Link führt Besucher direkt aus dem Header in euren interaktiven 3D-Druck-Konfigurator.', why: 'Macht euer stärkstes Alleinstellungsmerkmal sofort sichtbar.' },
 
-    { id: 16, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Fluid Highlight', live: 1, title: 'Einzige flüssig gleitende Hover-Kapsel in der Nav', desc: 'Ein sanfter Lichtschein gleitet nahtlos von Link zu Link per Spring-Physik.', why: 'Fühlt sich an wie eine native iOS/macOS App.' },
-    { id: 17, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Caustic Glass', live: 1, title: 'Maus-folgende Lichtbrechung im Kristallglas', desc: 'Der Mauszeiger wirft einen realistischen Lichtreflex auf die geschliffene Glas-Oberfläche.', why: 'Passt 1:1 zu eurem Kristall-Glassockel.' },
-    { id: 18, cat: 'interact', catLabel: 'Micro-FX 2026', tech: '5 Aura-Orbs', live: 4, title: '5 geschliffene Markenfarben-Orbs färben das Licht um', desc: 'Ein Klick auf Gold, Magenta, Silber, Weiß oder Carbon verändert live das Umgebungslicht hinter dem Glas.', why: 'Spielerisches Luxus-Erlebnis eurer Markenpalette.' },
-    { id: 19, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Slide-In Korb', live: 1, title: 'Glas-Warenkorb-Drawer mit Live-Mengen & Versandziel', desc: 'Klick auf Korb öffnet den nahtlosen Glas-Drawer rechts inkl. +/− Steuerung und Gratis-Versand-Status.', why: '100 % echte Shop-Funktion ohne Seitenwechsel.' },
-    { id: 20, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Hairline SVGs', live: 1, title: '1,6 px Präzisions-Vektoricons (Null bunte Emojis)', desc: 'Durchgängig hauchfeine, maßgeschneiderte SVG-Linien auf jedem Betriebssystem gleich scharf.', why: 'Eliminiert sofort jeden Bastel-Eindruck.' },
+    { id: 16, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Spring Pill', live: 1, title: 'Flüssig gleitende Glas-Pille in der Navigation', desc: 'Ein sanfter Lichtschein gleitet beim Hovern per Federphysik von Punkt zu Punkt.', why: 'Fühlt sich an wie eine native High-End App.' },
+    { id: 17, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Caustic Glass', live: 1, title: 'Maus-folgende Kristall-Lichtbrechung', desc: 'Ein weicher Gold-Silber-Reflex wandert über das gesamte Header-Glas mit dem Cursor mit.', why: 'Verbindet das Glas fühlbar mit dem Mauszeiger.' },
+    { id: 18, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Slide-In Korb', live: 1, title: 'Echter Glas-Warenkorb-Drawer mit Live-Mengen', desc: '+/− Steuerung, Live-Summe & Gratis-Versand-Fortschritt ohne Seitenwechsel.', why: 'Volle E-Commerce-Funktion direkt am Header.' },
+    { id: 19, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Hairline SVGs', live: 1, title: '1,65 px Präzisions-Vektoricons (Null Standard-Emojis)', desc: 'Scharfe, konsistente Haarlinien-Icons auf jedem System.', why: 'Kein bunter 2010-Emoji-Salat mehr.' },
+    { id: 20, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'GLSL Strata', live: 1, title: 'Prozedurale 0,08 mm Schichtlinien + glühende Oberkante', desc: 'Der Fragment-Shader erzeugt feine seidige 3D-Druckschichten und lässt die aktuelle Druckkante sanft glühen.', why: 'Detailverliebtheit, die echte 3D-Druck-Fans sofort erkennen.' },
 
-    { id: 21, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Island Status', live: 1, title: 'Sekundenuhr & Advent-Countdown dezent in der Island', desc: 'Statt pinkem 2011-Sticker ganz oben sitzen Uhrzeit & Countdown stilvoll in der aufklappbaren Dynamic Island.', why: 'Alle Infos da, aber 0 % visueller Müll.' },
-    { id: 22, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Whisper Pill', live: 2, title: 'Ruhige Status-Pille „● X2D · 0,08 mm · Noch 22 T.“', desc: 'Eine einzige dezente Monospace-Pille bündelt Live-Status & Countdown — Klick öffnet Details.', why: 'Minimalismus trifft echte Information.' },
-    { id: 23, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Season Icon', live: 1, title: '1-Klick Schneeflocken-Icon für Weihnacht / Neutral', desc: 'Leuchtet dezent in Magenta, wenn Lichterkette & feiner Schneeschimmer aktiv sind.', why: 'Festlich im Dezember, blitzschnell neutral im Januar.' },
-    { id: 24, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Ambient Aura', live: 1, title: 'Lebendige Lichtpools hinter dem transparenten Glas', desc: 'Sanfte Gold-, Silber- und Magenta-Lichtfelder schimmern hinter dem Header-Glas hindurch.', why: 'Erst so wirkt Liquid Glass wirklich wie echtes Glas statt Schwarz.' },
-    { id: 25, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Dark ↔ Light', live: 1, title: 'Sofort-Wechsel Carbon Obsidian ↔ Champagne Pearl', desc: 'Wechselt Glas-Brechung, Kontraste und Ambient-Licht flüssig zwischen Abend- und Tageslicht.', why: 'Sieht in beiden Welten wie ein Design-Preisgewinner aus.' },
+    { id: 21, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Weihnacht Icon', live: 1, title: '1-Klick Schneeflocken-Schalter für Winter / Neutral', desc: 'Schaltet Schneefall-Schimmer & Weihnachts-Ribbon live an oder ab — leuchtet dezent in Magenta, wenn aktiv.', why: 'Saisonal im Advent, blitzschnell neutral danach.' },
+    { id: 22, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Live Clock', live: 1, title: 'Sekundenuhr & Advent-Countdown im 3D-Atelier-Sheet', desc: 'Ruhig & präzise mit Tabular-Nums abrufbar, ohne den Header mit bunten Balken vollzustopfen.', why: 'Alle Infos da, null visuelle Unruhe.' },
+    { id: 23, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Dark ↔ Light', live: 1, title: 'Carbon Obsidian Dark ↔ Champagne Pearl Light', desc: 'Wechselt Header-Glas, Kontraste und Ambient-Licht live für Tag & Nacht.', why: 'Sieht im hellen Tageslicht genauso edel aus wie abends.' },
+    { id: 24, cat: 'season', catLabel: 'Zeit & Saison', tech: '3D Motive', live: 1, title: 'Saisonale 3D-Druck-Objekte im Header (Vase / Stern / Kranz)', desc: 'Im Winter druckt der Header-3D-Drucker auf Wunsch den Kristall-Stern oder Nordic Adventskranz!', why: 'Weihnachtsmagie direkt im echten 3D-Modell.' },
+    { id: 25, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Top Aura', live: 1, title: 'Leuchtende Licht-Orbs hinter dem Kristallglas', desc: 'Gold-, Silber- und Magenta-Lichtpools schimmern hinter dem Header hindurch und machen das Glas lebendig.', why: 'Verhindert flache schwarze Balken.' },
 
-    { id: 26, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'True Glass Blur', live: 1, title: 'backdrop-filter: blur(36px) saturate(210%)', desc: 'Sorgt für echte optische Sättigung der Hero-Farben hinter dem schwebenden Header.', why: 'Der authentische Apple-2026-Glas-Look in Chrome.' },
-    { id: 27, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'Mobile Drawer', live: 1, title: 'Sauberes Smartphone-Glasmenü ohne Überladung', desc: 'Auf kleinen Screens schrumpft der Header auf Logo + Suche + Korb + Menü-Icon — null Umbruch-Chaos.', why: 'Perfekte Lesbarkeit auf iPhone & Android.' },
-    { id: 28, cat: 'mobile', catLabel: 'Mobile & Speed', tech: '100 % Markenfrei', live: 1, title: 'Atelier-Garantie elegant im Info-Sheet statt Textwand', desc: 'Erklärt Eigenentwürfe & 0,08 mm Qualität kompakt auf Abruf.', why: 'Vertrauen ohne klobige Fußnoten im Header.' },
-    { id: 29, cat: 'mobile', catLabel: 'Mobile & Speed', tech: '60fps Canvas', live: 2, title: 'Ultraleichte GPU-Animationen (< 1 % CPU)', desc: 'Der 3D-Orb und der Hot-End-Laserstrahl laufen butterweich mit 60fps in Chrome.', why: 'Spürbar schnell und akkuschonend.' },
-    { id: 30, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'Drop-In Ready', live: 1, title: 'Direkt fertig für deine echte Startseite', desc: 'Jeder der 4 Header lässt sich 1:1 als neuer Haupt-Header in startseite.html übernehmen.', why: 'Du wählst deinen Favoriten — wir bauen ihn sofort ein.' }
+    { id: 26, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'Zero Deps', live: 1, title: 'Null externe 3D-Bibliotheken (nur ~10 KB WebGL2)', desc: 'Kein schweres 700 KB Three.js-Bundle nötig — lädt sofort in unter 50 ms.', why: 'Ultraschnell auch über Mobilfunk.' },
+    { id: 27, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'Retina 2x', live: 1, title: 'Gestochen scharfes High-DPI WebGL2 Rendering', desc: 'Automatische Retina-Skalierung (devicePixelRatio bis 2x) für rasiermesserscharfe Kanten.', why: 'Keine unscharfen Kanten auf 4K-Monitoren & iPhones.' },
+    { id: 28, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'Mobile Drawer', live: 1, title: 'Kompakter Smartphone-Header + Glas-Menü', desc: 'Auf kleinen Bildschirmen bleiben Logo, kompakter 3D-Drucker, Korb & Menü-Button perfekt lesbar.', why: 'Kein Quetschen, kein Abschneiden.' },
+    { id: 29, cat: 'mobile', catLabel: 'Mobile & Speed', tech: '100 % Markenfrei', live: 1, title: 'Rechtssicherheits-Garantie sauber integriert', desc: 'Direkt im 3D-Studio-Sheet und im Advent-Mega-Menü klar kommuniziert.', why: 'Schafft sofortiges Vertrauen.' },
+    { id: 30, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'Drop-In Ready', live: 1, title: 'Sofort übernehmbar für index.html & startseite.html', desc: 'Alle 4 Varianten nutzen dieselbe saubere WebGL2-Engine — dein Favorit zieht in Minuten auf deine Hauptseite um.', why: 'Direkt bereit für den Live-Betrieb.' }
   ];
 
   const state = {
     h: 1,
     mode: 'dark',
     season: 'winter',
-    aura: 0,
+    filIdx: 0,
     shape: 'vase',
-    diExpanded: false,
     cart: [{ id: 'aura-vase', qty: 1 }],
-    wish: new Set(['adv-kranz']),
     favs: new Set(),
     ideaCat: 'all',
-    ideaQ: '',
-    scrollPct: 0
+    ideaQ: ''
   };
+
+  let headerPrinter = null;
+  let sheetPrinter = null;
 
   const toastEl = document.getElementById('h26-toast');
   let toastT = null;
@@ -167,10 +165,10 @@
   function syncCart() {
     const { count, sum, remain, pct } = cartStats();
     document.querySelectorAll('[data-c-cnt]').forEach((el) => { el.textContent = String(count); });
-    document.querySelectorAll('[data-ship-ring]').forEach((circle) => {
-      const circ = 2 * Math.PI * 10;
-      circle.setAttribute('stroke-dasharray', String(circ));
-      circle.setAttribute('stroke-dashoffset', String(circ * (1 - pct / 100)));
+    const circ = 2 * Math.PI * 10;
+    document.querySelectorAll('[data-ship-ring]').forEach((c) => {
+      c.setAttribute('stroke-dasharray', String(circ));
+      c.setAttribute('stroke-dashoffset', String(circ * (1 - pct / 100)));
     });
     const stxt = document.getElementById('drw-ship-txt');
     const sbar = document.getElementById('drw-ship-bar');
@@ -207,25 +205,35 @@
   }
 
   /* ==========================================================================
-     RENDER THE 4 TRUE 2026 HEADERS (SINGLE-ROW, ZERO 2011 BAR STACKING!)
+     RENDER ALL 4 REAL WEBGL2 3D-PRINTER HEADERS
      ========================================================================== */
   const mount = document.getElementById('h26-header-mount');
 
-  function navItemsHTML(compact = false) {
+  function printerSlotHTML(mode = 'slot') {
+    if (mode === 'podium') {
+      return `
+        <button type="button" class="webgl-podium" data-open-3d title="Echter WebGL2 Bambu Lab X2D · Klicken für 360°-Studio">
+          <canvas id="hdr-webgl-printer"></canvas>
+          <span class="webgl-printer-tip">360° Studio öffnen</span>
+        </button>`;
+    }
     return `
-      <nav class="nav26 h26-desk" data-nav26>
-        <span class="nav26-pill"></span>
-        <button type="button" class="nav26-a" data-mega="shop">Shop ${ICO.chev}</button>
-        <button type="button" class="nav26-a" data-mega="advent">${compact ? 'Advent' : 'Advent & 3D'} ${ICO.chev}</button>
-        <button type="button" class="nav26-a" data-open-3d>Atelier</button>
-        ${compact ? '' : `<a href="#ideen-30" class="nav26-a">30 Ideen</a>`}
-        <button type="button" class="nav26-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
-      </nav>`;
+      <button type="button" class="webgl-printer-slot" data-open-3d title="Echter WebGL2 Bambu Lab X2D · Klicken für 360°-Studio">
+        <canvas id="hdr-webgl-printer"></canvas>
+        <span class="webgl-printer-tip">360° Studio öffnen</span>
+      </button>`;
+  }
+
+  function brandHTML(sub = 'X2D · 0,08 mm') {
+    return `
+      <a href="./startseite.html" class="b26">
+        <span class="b26-top"><strong>Jenny’s</strong><em>3D</em></span>
+        <span class="b26-sub"><span class="h26-pulse"></span>${sub}</span>
+      </a>`;
   }
 
   function renderHeader(id) {
     state.h = id;
-    state.diExpanded = false;
     closeSheets();
     const mIco = state.mode === 'dark' ? ICO.sun : ICO.moon;
     const { count, pct } = cartStats();
@@ -234,217 +242,186 @@
     let html = '';
 
     if (id === 1) {
-      /* 01: APPLE 2026 DYNAMIC ISLAND (3 FLOATING CRYSTAL ISLANDS · 52px!) */
+      /* 01: SPATIAL TRIPLE-ISLAND (APPLE VISIONOS / LINEAR 2026) */
       html = `
-        <div class="h26-01-wrap h26-in">
-          <a href="./startseite.html" class="h26-01-brand lg26 b26">
-            <strong>Jenny’s</strong><span class="b26-sep"></span><span>3D</span>
-          </a>
-
-          <div class="h26-01-island lg26" id="di-island">
-            <div class="h26-01-island-row">
-              <button type="button" class="di-printer-trigger" id="di-toggle" title="Dynamic Island öffnen: 3D-Drucker, Uhrzeit & Advent">
-                <span class="di-orb"><canvas id="di-orb-canvas" width="56" height="56"></canvas></span>
-                <span class="mono" style="color:#e9d4a2;font-weight:700;">X2D</span>
-                <span class="h26-pulse"></span>
-              </button>
-              ${navItemsHTML()}
-              <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
-            </div>
-            <div class="di-expand">
-              <div class="di-expand-inner">
-                <div class="di-expand-body">
-                  <div class="di-3d-stage">
-                    <canvas id="di-big-canvas"></canvas>
-                    <span class="mono" style="position:absolute;top:6px;left:8px;font-size:0.6rem;color:#e9d4a2;">0,08 MM · LIVE</span>
-                  </div>
-                  <div style="display:grid;gap:0.45rem;font-size:0.76rem;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
-                      <strong style="font-size:0.84rem;">Bambu Lab X2D · Aura Vase</strong>
-                      <span class="mono" style="font-size:0.68rem;color:var(--h26-accent);" data-clock26>--:--:--</span>
-                    </div>
-                    <div style="color:var(--h26-ink-2);font-size:0.73rem;">Gratis-Bodengravur · Versandfrei ab 120 € · 100 % Markenfrei</div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
-                      <span class="mono" style="font-size:0.68rem;color:var(--h26-mag);font-weight:700;" data-xmas26>NOCH 22 TAGE</span>
-                      <div style="display:flex;gap:0.3rem;">
-                        <button type="button" class="spot-chip" data-set-shape="vase">Vase</button>
-                        <button type="button" class="spot-chip" data-set-shape="star">Stern</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div class="h1-islands h26-in">
+          <div class="h1-isl h1-isl--brand lg26">
+            ${printerSlotHTML()}
+            ${brandHTML('X2D · 0,08 MM')}
           </div>
 
-          <div class="h26-01-utils lg26">
-            <button type="button" class="ic26" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
-            <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnachts-Stimmung an/aus">${ICO.snow}</button>
+          <nav class="h1-isl h1-isl--nav lg26 nav26 h26-desk" data-nav26>
+            <span class="nav26-pill"></span>
+            <button type="button" class="nav26-a" data-mega="shop">Shop ${ICO.chev}</button>
+            <button type="button" class="nav26-a" data-mega="advent">Advent &amp; 3D ${ICO.chev}</button>
+            <a href="./3d-designer.html" class="nav26-a nav26-a--studio">${ICO.cube}3D-Designer</a>
+            <button type="button" class="nav26-a" data-open-3d>Atelier</button>
+            <button type="button" class="nav26-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+          </nav>
+
+          <div class="h1-isl h1-isl--act lg26">
+            <button type="button" class="ic26" data-open-spot title="Suche (⌘K)">${ICO.search}<span class="kbd-chip h26-sm-hide">⌘K</span></button>
+            <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht / Neutral">${ICO.snow}</button>
             <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
             <button type="button" class="ic26 h26-sm-hide" data-wish-toast title="Merkliste">${ICO.heart}<span class="ic26-dot"></span></button>
-            <button type="button" class="cart26" data-open-cart>${ICO.bag}<span><span data-c-cnt>${count}</span></span></button>
-          </div>
-        </div>`;
-    } else if (id === 2) {
-      /* 02: MOLTEN HORIZON — SINGLE 66px CRYSTAL PLANE + LIVE HOT-END SPARK BEAM */
-      html = `
-        <header class="h26-02 lg26 h26-in">
-          <div class="h26-02-inner">
-            <div style="display:flex;align-items:center;gap:0.95rem;">
-              <a href="./startseite.html" class="b26"><strong>Jenny’s</strong><span class="b26-sep"></span><span class="h26-sm-hide">3D Druckparadies</span></a>
-              <button type="button" class="h26-02-status h26-desk" data-open-3d title="Live X2D-Kammer & Uhrzeit öffnen">
-                <span class="h26-pulse"></span>
-                <span>X2D · 0,08 mm · <span data-xmas26>22 T.</span></span>
-              </button>
-            </div>
-
-            ${navItemsHTML(true)}
-
-            <div style="display:flex;align-items:center;gap:0.35rem;">
-              <div class="lens-search h26-sm-hide">
-                <span class="lens-search-ico">${ICO.search}</span>
-                <input type="search" data-inline-search placeholder="Suche Advent, Vase…" autocomplete="off" />
-                <span class="lens-search-kbd">⌘K</span>
-              </div>
-              <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-              <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-              <button type="button" class="ic26 h26-sm-hide" data-wish-toast title="Merkliste">${ICO.heart}<span class="ic26-dot"></span></button>
-              <button type="button" class="cart26" data-open-cart>${ICO.bag}<span>Korb (<span data-c-cnt>${count}</span>)</span></button>
-              <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
-            </div>
-          </div>
-          <canvas id="h26-02-laser" class="h26-02-laser-canvas"></canvas>
-        </header>`;
-    } else if (id === 3) {
-      /* 03: MODULAR BENTO RAIL — NAV↔SEARCH MORPH + X2D LENS + SHIPPING RING */
-      html = `
-        <div class="h26-03-wrap h26-in">
-          <div class="h26-03-mod lg26">
-            <a href="./startseite.html" class="b26"><strong>Jenny’s</strong><span class="b26-sep"></span><span>3D</span></a>
-            <button type="button" class="x2d-mini-lens h26-sm-hide" data-open-3d title="Live X2D Druckkammer öffnen">
-              <span class="x2d-mini-pic"><img src="./assets/making-printer.jpg" alt="X2D" /></span>
-              <span class="mono" style="font-size:0.64rem;line-height:1.15;text-align:left;">
-                <strong style="display:block;color:#e9d4a2;">X2D LIVE</strong>
-                <span style="opacity:0.7;">65 °C · 0,08</span>
-              </span>
-            </button>
-          </div>
-
-          <div class="h26-03-mid lg26" id="bento-mid">
-            <div class="h26-03-nav-view" style="display:flex;align-items:center;justify-content:space-between;width:100%;">
-              ${navItemsHTML()}
-              <button type="button" class="ic26" id="bento-search-open" title="Suche öffnen (⌘K)">${ICO.search}<span class="mono h26-sm-hide" style="font-size:0.72rem;opacity:0.65;">Suche</span></button>
-            </div>
-            <div class="h26-03-search-view">
-              <span style="color:var(--h26-accent);display:inline-flex;">${ICO.search}</span>
-              <input type="search" id="bento-search-inp" data-inline-search placeholder="Suche Advent, Vase, LED, Carbon, X2D…" autocomplete="off" />
-              <button type="button" class="ic26" id="bento-search-close" aria-label="Suche schließen">${ICO.x}</button>
-            </div>
-          </div>
-
-          <div class="h26-03-mod lg26" style="padding:0 0.45rem 0 0.55rem;gap:0.2rem;">
-            <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-            <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-            <button type="button" class="ic26 h26-sm-hide" data-wish-toast title="Merkliste">${ICO.heart}<span class="ic26-dot"></span></button>
-            <button type="button" class="ring-cart" data-open-cart title="Gratis-Versand Fortschritt ab 120 €">
-              <svg class="ring-svg" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(19,16,10,0.2)" stroke-width="2.4"/>
-                <circle cx="12" cy="12" r="10" fill="none" stroke="#b8155e" stroke-width="2.4" stroke-linecap="round" data-ship-ring stroke-dasharray="${circ}" stroke-dashoffset="${dashOff}"/>
-              </svg>
-              <span><span data-c-cnt>${count}</span></span>
-            </button>
+            <button type="button" class="cart26" data-open-cart>${ICO.bag}<span>Korb</span><span class="cart26-badge" data-c-cnt>${count}</span></button>
             <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
           </div>
         </div>`;
-    } else {
-      /* 04: FRAMELESS COUTURE GLASS + CENTERED MONOGRAM + 5 AURA ORBS */
-      const orbs = AURAS.map((a, idx) =>
-        `<button type="button" class="orb26 ${idx === state.aura ? 'is-active' : ''}" data-pick-aura="${idx}" title="${a.name}" style="background:${a.hex};"></button>`
-      ).join('');
+    } else if (id === 2) {
+      /* 02: CENTER-STAGE SCULPTURAL 3D PODIUM (AWWWARDS 2026 SPLIT) */
       html = `
-        <header class="h26-04 h26-in">
-          <div class="h26-04-grid">
-            <div style="display:flex;align-items:center;gap:0.4rem;">
-              <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
-              ${navItemsHTML(true)}
+        <div class="h2-wrap h26-in">
+          <header class="h2-bar lg26">
+            <div style="display:flex;align-items:center;gap:0.85rem;">
+              ${brandHTML('ATELIER')}
+              <nav class="nav26 h26-desk" data-nav26>
+                <span class="nav26-pill"></span>
+                <button type="button" class="nav26-a" data-mega="shop">Shop ${ICO.chev}</button>
+                <button type="button" class="nav26-a" data-mega="advent">Advent ${ICO.chev}</button>
+                <a href="./3d-designer.html" class="nav26-a nav26-a--studio">${ICO.cube}3D-Studio</a>
+              </nav>
             </div>
 
-            <a href="./startseite.html" class="h26-04-mono" data-open-3d title="Klicken für Live-X2D Vorschau">
-              <strong>Jenny’s</strong>
-              <small>3D Druckparadies</small>
-              <span class="h26-04-laser"></span>
-            </a>
+            ${printerSlotHTML('podium')}
 
-            <div style="display:flex;align-items:center;justify-content:flex-end;gap:0.28rem;">
-              <div class="orb-row h26-desk" title="5 Markenfarben-Aura live umschalten">${orbs}</div>
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:0.2rem;">
+              <nav class="nav26 h26-desk" data-nav26 style="margin-right:0.35rem;">
+                <span class="nav26-pill"></span>
+                <button type="button" class="nav26-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+                <a href="#ideen-30" class="nav26-a">30 Ideen</a>
+              </nav>
               <button type="button" class="ic26" data-open-spot title="Suche ⌘K">${ICO.search}</button>
               <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
               <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-              <button type="button" class="cart26" data-open-cart>${ICO.bag}<span><span data-c-cnt>${count}</span></span></button>
+              <button type="button" class="cart26" data-open-cart>${ICO.bag}<span class="cart26-badge" data-c-cnt>${count}</span></button>
+              <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+            </div>
+          </header>
+        </div>`;
+    } else if (id === 3) {
+      /* 03: ATELIER COMMAND DECK (SINGLE-ROW LIVE SEARCH + MOLTEN LASER BEAM) */
+      html = `
+        <header class="h3-bar lg26 h26-in">
+          <div class="h3-inner">
+            <div style="display:flex;align-items:center;gap:0.3rem;">
+              ${printerSlotHTML()}
+              ${brandHTML('LIVE SHOP')}
+            </div>
+
+            <nav class="nav26 h26-desk" data-nav26>
+              <span class="nav26-pill"></span>
+              <button type="button" class="nav26-a" data-mega="shop">Shop ${ICO.chev}</button>
+              <button type="button" class="nav26-a" data-mega="advent">Advent ${ICO.chev}</button>
+              <a href="./3d-designer.html" class="nav26-a nav26-a--studio">${ICO.cube}3D-Designer</a>
+              <button type="button" class="nav26-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+            </nav>
+
+            <div class="h3-search h26-sm-hide">
+              <span class="h3-search-ico">${ICO.search}</span>
+              <input type="search" data-inline-search placeholder="Advent, Vase, Carbon, X2D…" autocomplete="off" />
+              <span class="h3-search-kbd">⌘K</span>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:0.2rem;">
+              <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+              <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
+              <button type="button" class="ring-cart" data-open-cart title="Gratis-Versand ab 120 €">
+                <svg class="ring-svg" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(19,16,10,0.22)" stroke-width="2.4"/>
+                  <circle cx="12" cy="12" r="10" fill="none" stroke="#b8155e" stroke-width="2.4" stroke-linecap="round" data-ship-ring stroke-dasharray="${circ}" stroke-dashoffset="${dashOff}"/>
+                </svg>
+                <span data-c-cnt>${count}</span>
+              </button>
+              <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
             </div>
           </div>
+          <div class="h3-laser-track" aria-hidden="true"><div class="h3-laser-fill" id="h3-laser-fill"></div></div>
         </header>`;
+    } else {
+      /* 04: FILAMENT COUTURE PRISM (DYNAMIC PBR CHROMA BORDER + 3D PEARLS) */
+      const orbs = AURAS.map((a, idx) =>
+        `<button type="button" class="fil-orb ${idx === state.filIdx ? 'is-active' : ''}" data-pick-fil="${idx}" title="3D-Filament: ${a.name}" style="background:${a.hex};"></button>`
+      ).join('');
+      html = `
+        <div class="h4-wrap h26-in">
+          <header class="h4-bar lg26">
+            <div style="display:flex;align-items:center;gap:0.55rem;">
+              ${printerSlotHTML()}
+              ${brandHTML(AURAS[state.filIdx].name)}
+              <div class="fil-orbs h26-sm-hide" title="Echtes 3D-Filament live am Drucker wechseln">${orbs}</div>
+            </div>
+
+            <nav class="nav26 h26-desk" data-nav26>
+              <span class="nav26-pill"></span>
+              <button type="button" class="nav26-a" data-mega="shop">Shop ${ICO.chev}</button>
+              <button type="button" class="nav26-a" data-mega="advent">Advent ${ICO.chev}</button>
+              <a href="./3d-designer.html" class="nav26-a nav26-a--studio">${ICO.cube}3D-Designer</a>
+              <button type="button" class="nav26-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+            </nav>
+
+            <div style="display:flex;align-items:center;gap:0.2rem;">
+              <button type="button" class="ic26" data-open-spot title="Suche ⌘K">${ICO.search}</button>
+              <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+              <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
+              <button type="button" class="cart26" data-open-cart>${ICO.bag}<span>Korb</span><span class="cart26-badge" data-c-cnt>${count}</span></button>
+              <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+            </div>
+          </header>
+        </div>`;
     }
 
     mount.innerHTML = html;
+
+    /* Mount Real Studio-PBR WebGL2 3D Printer inside Header */
+    const pCanvas = document.getElementById('hdr-webgl-printer');
+    if (pCanvas && window.J3DHeaderPrinter) {
+      headerPrinter = new window.J3DHeaderPrinter.WebGLPrinter3D(pCanvas, {
+        interactive: false,
+        dist: id === 2 ? 3.06 : 3.22,
+        yaw: -0.46,
+        pitch: 0.26
+      });
+      headerPrinter.shape = state.shape;
+      headerPrinter.filIdx = state.filIdx;
+    }
+
     bindHeader();
     initFluidNav();
     initCaustics();
-    updateClock();
     document.querySelectorAll('.h26-dk[data-pick-h]').forEach((b) => {
       b.classList.toggle('is-active', Number(b.getAttribute('data-pick-h')) === id);
     });
   }
 
+  function setFilament(idx) {
+    state.filIdx = idx;
+    const a = AURAS[idx];
+    const lightSafeHex = (state.mode === 'light' && (idx === 0 || idx === 2 || idx === 3)) ? '#9a742b' : a.hex;
+    document.documentElement.style.setProperty('--h26-accent', lightSafeHex);
+    document.documentElement.style.setProperty('--h26-accent-rgb', a.rgb);
+    if (headerPrinter) headerPrinter.filIdx = idx;
+    if (sheetPrinter) sheetPrinter.filIdx = idx;
+    document.querySelectorAll('[data-pick-fil]').forEach((b) => {
+      b.classList.toggle('is-active', Number(b.getAttribute('data-pick-fil')) === idx);
+    });
+    if (state.h === 4) {
+      const sub = mount.querySelector('.b26-sub');
+      if (sub) sub.innerHTML = `<span class="h26-pulse"></span>${a.name}`;
+    }
+    toast('3D-Filament live gewechselt: ' + a.name);
+  }
+
   function bindHeader() {
-    mount.querySelectorAll('[data-mega]').forEach((b) => b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openMega(b.getAttribute('data-mega'));
-    }));
+    mount.querySelectorAll('[data-mega]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openMega(b.getAttribute('data-mega')); }));
     mount.querySelectorAll('[data-open-spot]').forEach((b) => b.addEventListener('click', openSpot));
-    mount.querySelectorAll('[data-open-3d]').forEach((b) => b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggle3DSheet();
-    }));
+    mount.querySelectorAll('[data-open-3d]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); toggle3DSheet(); }));
     mount.querySelectorAll('[data-toggle-season]').forEach((b) => b.addEventListener('click', toggleSeason));
     mount.querySelectorAll('[data-toggle-mode]').forEach((b) => b.addEventListener('click', toggleMode));
     mount.querySelectorAll('[data-open-cart]').forEach((b) => b.addEventListener('click', () => openDrawer('drw-cart')));
     mount.querySelectorAll('[data-open-mob]').forEach((b) => b.addEventListener('click', () => openDrawer('drw-mob')));
-    mount.querySelectorAll('[data-wish-toast]').forEach((b) => b.addEventListener('click', () => toast('Merkliste: Nordic Spiral Adventskranz gespeichert')));
-    mount.querySelectorAll('[data-pick-aura]').forEach((b) => b.addEventListener('click', () => setAura(Number(b.getAttribute('data-pick-aura')))));
-
-    /* Dynamic Island Morph (Header 01) */
-    const diBtn = document.getElementById('di-toggle');
-    const diIsland = document.getElementById('di-island');
-    if (diBtn && diIsland) {
-      diBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeSheets();
-        state.diExpanded = !state.diExpanded;
-        diIsland.classList.toggle('is-expanded', state.diExpanded);
-      });
-    }
-    mount.querySelectorAll('[data-set-shape]').forEach((b) => b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      state.shape = b.getAttribute('data-set-shape');
-      toast('3D-Objekt: ' + b.textContent);
-    }));
-
-    /* Bento Nav↔Search Morph (Header 03) */
-    const bMid = document.getElementById('bento-mid');
-    document.getElementById('bento-search-open')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      bMid?.classList.add('is-searching');
-      const inp = document.getElementById('bento-search-inp');
-      inp?.focus();
-      openInlineSearch('');
-    });
-    document.getElementById('bento-search-close')?.addEventListener('click', () => {
-      bMid?.classList.remove('is-searching');
-      document.getElementById('inline-sr-pop').classList.remove('is-open');
-    });
-
-    /* Inline live search inputs (Header 02 & 03) */
+    mount.querySelectorAll('[data-wish-toast]').forEach((b) => b.addEventListener('click', () => toast('Merkliste: Nordic Spiral Adventskranz')));
+    mount.querySelectorAll('[data-pick-fil]').forEach((b) => b.addEventListener('click', () => setFilament(Number(b.getAttribute('data-pick-fil')))));
     mount.querySelectorAll('[data-inline-search]').forEach((inp) => {
       inp.addEventListener('focus', () => openInlineSearch(inp.value));
       inp.addEventListener('input', () => openInlineSearch(inp.value));
@@ -480,8 +457,16 @@
     });
   }
 
+  /* Mouse Parallax for the Live WebGL2 3D Printer inside Header */
+  window.addEventListener('pointermove', (e) => {
+    if (!headerPrinter) return;
+    const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    headerPrinter.setParallax(nx, ny);
+  }, { passive: true });
+
   /* ==========================================================================
-     MEGA-SHEETS, ⌘K SPOTLIGHT, INLINE SEARCH, 3D CHAMBER, DRAWERS
+     MEGA-SHEETS, 360° WEBGL2 STUDIO SHEET, ⌘K SPOTLIGHT, DRAWERS
      ========================================================================== */
   const megaEl = document.getElementById('mega26-sheet');
   const sheet3D = document.getElementById('sheet-3d');
@@ -508,22 +493,33 @@
       <button type="button" class="mega26-photo" data-m-add="${ph.id}">
         <img src="${ph.img}" alt="${ph.title}" />
         <div class="mega26-photo-meta">
-          <span class="mono" style="font-size:0.62rem;letter-spacing:0.14em;color:#e9d4a2;display:block;">${ph.tag}</span>
+          <span class="mono" style="font-size:0.62rem;letter-spacing:0.14em;color:#edd9a8;display:block;">${ph.tag}</span>
           <strong style="display:block;font-size:0.88rem;">${ph.title}</strong>
           <span class="mono" style="font-size:0.72rem;opacity:0.82;">${ph.price}</span>
         </div>
       </button>`).join('');
-    megaEl.querySelectorAll('[data-m-add]').forEach((b) => b.addEventListener('click', () => {
-      addCart(b.getAttribute('data-m-add'));
-      closeSheets();
-    }));
+    megaEl.querySelectorAll('[data-m-add]').forEach((b) => b.addEventListener('click', () => { addCart(b.getAttribute('data-m-add')); closeSheets(); }));
     megaEl.classList.add('is-open');
   }
 
   function toggle3DSheet() {
     const was = sheet3D.classList.contains('is-open');
     closeSheets();
-    if (!was) sheet3D.classList.add('is-open');
+    if (!was) {
+      sheet3D.classList.add('is-open');
+      if (!sheetPrinter && window.J3DHeaderPrinter) {
+        sheetPrinter = new window.J3DHeaderPrinter.WebGLPrinter3D(document.getElementById('sheet-3d-canvas'), {
+          interactive: true,
+          dist: 3.32,
+          yaw: -0.48,
+          pitch: 0.26
+        });
+      }
+      if (sheetPrinter) {
+        sheetPrinter.shape = state.shape;
+        sheetPrinter.filIdx = state.filIdx;
+      }
+    }
   }
 
   function renderSearchHTML(q) {
@@ -560,13 +556,9 @@
       if (inp) { inp.value = c.getAttribute('data-iq'); inp.focus(); }
       openInlineSearch(c.getAttribute('data-iq'));
     }));
-    inlinePop.querySelectorAll('[data-sp-add]').forEach((b) => b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      addCart(b.getAttribute('data-sp-add'));
-    }));
+    inlinePop.querySelectorAll('[data-sp-add]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); addCart(b.getAttribute('data-sp-add')); }));
   }
 
-  /* ⌘K Spotlight Modal */
   const spotBg = document.getElementById('spot-bg');
   const spotInp = document.getElementById('spot-inp');
   const spotList = document.getElementById('spot-list');
@@ -585,11 +577,7 @@
   spotInp.addEventListener('input', () => updateSpot(spotInp.value));
   spotBg.addEventListener('click', (e) => { if (e.target === spotBg) closeSpot(); });
   document.getElementById('spot-esc').addEventListener('click', closeSpot);
-  document.querySelectorAll('[data-spot-q]').forEach((c) => c.addEventListener('click', () => {
-    spotInp.value = c.getAttribute('data-spot-q');
-    updateSpot(spotInp.value);
-    spotInp.focus();
-  }));
+  document.querySelectorAll('[data-spot-q]').forEach((c) => c.addEventListener('click', () => { spotInp.value = c.getAttribute('data-spot-q'); updateSpot(spotInp.value); spotInp.focus(); }));
 
   function openDrawer(id) {
     closeSheets();
@@ -604,17 +592,12 @@
   document.querySelectorAll('[data-close-drw]').forEach((b) => b.addEventListener('click', closeDrawers));
   document.querySelectorAll('[data-close-sheets]').forEach((b) => b.addEventListener('click', closeSheets));
 
-  function setAura(idx) {
-    state.aura = idx;
-    const a = AURAS[idx];
-    document.documentElement.style.setProperty('--h26-accent', a.hex);
-    document.documentElement.style.setProperty('--h26-accent-rgb', a.rgb);
-    mount.querySelectorAll('[data-pick-aura]').forEach((d) => d.classList.toggle('is-active', Number(d.getAttribute('data-pick-aura')) === idx));
-    toast('Markenfarbe aktiv: ' + a.name);
-  }
   function toggleMode() {
     state.mode = state.mode === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-mode', state.mode);
+    const a = AURAS[state.filIdx];
+    const lightSafeHex = (state.mode === 'light' && (state.filIdx === 0 || state.filIdx === 2 || state.filIdx === 3)) ? '#9a742b' : a.hex;
+    document.documentElement.style.setProperty('--h26-accent', lightSafeHex);
     renderHeader(state.h);
     toast(state.mode === 'dark' ? 'Carbon Obsidian Dark' : 'Champagne Pearl Light');
   }
@@ -626,11 +609,7 @@
   }
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('#h26-header-mount') && !e.target.closest('.sheet26') && !e.target.closest('#inline-sr-pop')) {
-      closeSheets();
-      document.getElementById('di-island')?.classList.remove('is-expanded');
-      state.diExpanded = false;
-    }
+    if (!e.target.closest('#h26-header-mount') && !e.target.closest('.sheet26') && !e.target.closest('#inline-sr-pop')) closeSheets();
   });
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); spotBg.classList.contains('is-open') ? closeSpot() : openSpot(); return; }
@@ -638,140 +617,12 @@
     if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
     if (['1', '2', '3', '4'].includes(e.key)) renderHeader(Number(e.key));
   });
+  window.addEventListener('scroll', () => { document.body.classList.toggle('is-scrolled', window.scrollY > 24); }, { passive: true });
 
-  window.addEventListener('scroll', () => {
-    const sy = window.scrollY;
-    document.body.classList.toggle('is-scrolled', sy > 28);
-    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    state.scrollPct = Math.min(1, Math.max(0, sy / maxS));
-  }, { passive: true });
-
-  /* ==========================================================================
-     60FPS 2026 CANVAS ENGINES:
-     1) True 3D Vase Renderer (for Dynamic Island Orb, Dynamic Island Stage & 3D Sheet)
-     2) Molten Hot-End Spark Extruder Beam (for Header 02 bottom glass edge)
-     3) Delicate Winter/Gold Bokeh Snow
-     ========================================================================== */
-  let t3d = 0, prog3d = 0.44;
-  function draw3D(canvas, mini = false) {
-    if (!canvas || canvas.offsetParent === null) return;
-    const ctx = canvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.clientWidth || (mini ? 28 : 220);
-    const h = canvas.clientHeight || (mini ? 28 : 140);
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    const cx = w * 0.5, cy = h * 0.68, sc = Math.min(w, h) * (mini ? 0.96 : 0.58);
-    const yaw = t3d * (mini ? 0.7 : 0.35), pitch = 0.42;
-    const proj = (x, y, z) => {
-      const x1 = x * Math.cos(yaw) - z * Math.sin(yaw);
-      const z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
-      const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch);
-      const z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
-      const p = 4.2 / (4.2 + z2 + 2.1);
-      return { x: cx + x1 * sc * p, y: cy - y2 * sc * p };
-    };
-
-    const layers = mini ? 10 : 24;
-    const built = Math.max(2, Math.floor(prog3d * layers));
-    const segs = mini ? 18 : 34;
-    let tip = { x: cx, y: cy };
-
-    if (!mini) {
-      const s = 0.95;
-      const b = [[-s,-s],[s,-s],[s,s],[-s,s]].map(([x,z]) => proj(x, -0.52, z));
-      ctx.fillStyle = 'rgba(20,24,36,0.85)'; ctx.strokeStyle = 'rgba(233,212,162,0.34)';
-      ctx.beginPath(); b.forEach((p,i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-
-    for (let l = 0; l < built; l++) {
-      const f = l / layers, y = -0.48 + f * 1.02;
-      for (let i = 0; i < segs; i++) {
-        const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
-        const r = state.shape === 'star'
-          ? (1 - f * 0.65) * 0.52 * (0.74 + 0.28 * Math.cos(a0 * 6 + f * 2))
-          : 0.38 + Math.sin(f * Math.PI * 1.2) * 0.2 + Math.sin(a0 * 12 + f * 5) * 0.035;
-        const p0 = proj(Math.cos(a0) * r, y, Math.sin(a0) * r);
-        const p1 = proj(Math.cos(a1) * r, y, Math.sin(a1) * r);
-        ctx.strokeStyle = l === built - 1 ? '#ffffff' : (l % 6 === 5 ? 'rgba(244,74,152,0.85)' : 'rgba(233,212,162,0.85)');
-        ctx.lineWidth = mini ? 1.15 : (l === built - 1 ? 1.5 : 1.15);
-        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-      }
-      if (l === built - 1) {
-        const rr = 0.42 + Math.sin(f * Math.PI * 1.2) * 0.16;
-        const a = t3d * 4.5;
-        tip = proj(Math.cos(a) * rr, y, Math.sin(a) * rr);
-      }
-    }
-    const gr = mini ? 4.2 : 9;
-    const g = ctx.createRadialGradient(tip.x, tip.y, 0.5, tip.x, tip.y, gr);
-    g.addColorStop(0, '#fff'); g.addColorStop(0.42, '#f44a98'); g.addColorStop(1, 'transparent');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tip.x, tip.y, gr, 0, Math.PI * 2); ctx.fill();
-  }
-
-  /* Header 02 Molten Hot-End Laser Beam with micro-sparks */
-  let laserX = 0.18, laserDir = 1;
-  const laserSparks = [];
-  function drawMoltenHorizon() {
-    const c = document.getElementById('h26-02-laser');
-    if (!c || c.offsetParent === null) return;
-    const ctx = c.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = c.clientWidth || window.innerWidth, h = 14;
-    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
-      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    if (state.scrollPct > 0.015) {
-      laserX = 0.03 + state.scrollPct * 0.94;
-    } else {
-      laserX += 0.0022 * laserDir;
-      if (laserX > 0.94) laserDir = -1;
-      if (laserX < 0.06) laserDir = 1;
-    }
-    const px = laserX * w;
-    const y = 6;
-
-    /* Extruded luminous filament line */
-    const grad = ctx.createLinearGradient(0, 0, px, 0);
-    grad.addColorStop(0, 'rgba(232,240,255,0.08)');
-    grad.addColorStop(0.65, 'rgba(233,212,162,0.58)');
-    grad.addColorStop(1, 'rgba(244,74,152,0.95)');
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(px, y); ctx.stroke();
-
-    /* Volumetric hot-end spark bloom */
-    const g = ctx.createRadialGradient(px, y, 0.5, px, y, 12);
-    g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.32, '#f44a98');
-    g.addColorStop(0.7, 'rgba(233,212,162,0.28)');
-    g.addColorStop(1, 'transparent');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(px, y, 12, 0, Math.PI * 2); ctx.fill();
-
-    if (Math.random() < 0.35 && laserSparks.length < 10) {
-      laserSparks.push({ x: px, y, vx: -laserDir * (0.4 + Math.random() * 1.1), vy: (Math.random() - 0.3) * 0.6, life: 1 });
-    }
-    for (let i = laserSparks.length - 1; i >= 0; i--) {
-      const s = laserSparks[i];
-      s.x += s.vx; s.y += s.vy; s.life -= 0.04;
-      if (s.life <= 0) { laserSparks.splice(i, 1); continue; }
-      ctx.fillStyle = `rgba(233,212,162,${s.life})`;
-      ctx.fillRect(s.x, s.y, 1.5, 1.5);
-    }
-  }
-
-  /* Subtle Winter / Gold Snowflakes */
+  /* Snow / Gold Bokeh */
   const snowC = document.getElementById('home-fx-canvas');
   const snowCtx = snowC.getContext('2d');
-  const flakes = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.random(), r: 1.1 + Math.random() * 2, vy: 0.00035 + Math.random() * 0.0005, ph: Math.random() * 6.28, g: Math.random() < 0.38 }));
+  const flakes = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), r: 1.1 + Math.random() * 2, vy: 0.00035 + Math.random() * 0.0005, ph: Math.random() * 6.28, g: Math.random() < 0.4 }));
   function drawSnow() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = window.innerWidth, h = window.innerHeight;
@@ -783,7 +634,7 @@
       f.y += f.vy; f.ph += 0.014; f.x += Math.sin(f.ph) * 0.00018;
       if (f.y > 1.03) { f.y = -0.02; f.x = Math.random(); }
       const gr = snowCtx.createRadialGradient(f.x * w, f.y * h, 0, f.x * w, f.y * h, f.r * 2.5);
-      gr.addColorStop(0, f.g ? 'rgba(233,212,162,0.55)' : 'rgba(235,243,255,0.6)');
+      gr.addColorStop(0, f.g ? 'rgba(237,217,168,0.52)' : 'rgba(235,243,255,0.56)');
       gr.addColorStop(1, 'transparent');
       snowCtx.fillStyle = gr; snowCtx.beginPath(); snowCtx.arc(f.x * w, f.y * h, f.r * 2.5, 0, Math.PI * 2); snowCtx.fill();
     });
@@ -798,27 +649,31 @@
     if (now > xmas) xmas.setFullYear(xmas.getFullYear() + 1);
     const diff = Math.max(0, xmas - now);
     const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-    document.querySelectorAll('[data-xmas26]').forEach((el) => { el.textContent = d === 0 ? 'Weihnachten!' : `${d} Tage`; });
     const full = document.getElementById('xmas-countdown-full');
     if (full) full.textContent = `${d} T · ${p(h)} Std · ${p(m)} Min · ${p(s)} Sek`;
   }
   setInterval(updateClock, 1000);
 
-  function loop() {
-    t3d += 0.018;
-    prog3d += 0.0022;
-    if (prog3d > 1.08) prog3d = 0.14;
-    draw3D(document.getElementById('di-orb-canvas'), true);
-    draw3D(document.getElementById('di-big-canvas'), false);
-    draw3D(document.getElementById('sheet-3d-canvas'), false);
-    drawMoltenHorizon();
+  let lastHudTick = 0;
+  function loop(ts) {
+    if (headerPrinter) headerPrinter.render(false);
+    if (sheetPrinter) sheetPrinter.render(false);
+    if (ts - lastHudTick > 140) {
+      lastHudTick = ts;
+      const pVal = Math.min(1, Math.max(0, (headerPrinter || sheetPrinter)?.progress || 0));
+      const beam = document.getElementById('h3-laser-fill');
+      if (beam) beam.style.width = Math.round(pVal * 100) + '%';
+      const lbl = document.getElementById('sheet-layer-lbl');
+      if (lbl && sheetPrinter && sheet3D.classList.contains('is-open')) {
+        const layer = Math.max(1, Math.min(120, Math.round(sheetPrinter.progress * 120)));
+        lbl.textContent = `SCHICHT ${String(layer).padStart(3, '0')} / 120`;
+      }
+    }
     drawSnow();
     requestAnimationFrame(loop);
   }
 
-  /* ==========================================================================
-     30 MODERN 2026 IDEAS + FAVORITES
-     ========================================================================== */
+  /* 30 Curated Ideas */
   const ideasGrid = document.getElementById('h26-ideas-grid');
   function toggleFav(key) {
     if (state.favs.has(key)) { state.favs.delete(key); toast('Entfernt'); }
@@ -826,7 +681,6 @@
     document.getElementById('h26-fav-cnt').textContent = String(state.favs.size);
     renderIdeas();
   }
-
   function renderIdeas() {
     const q = state.ideaQ.trim().toLowerCase();
     const list = IDEAS_30.filter((it) => {
@@ -864,22 +718,29 @@
     ideasGrid.querySelectorAll('[data-jump-h]').forEach((b) => b.addEventListener('click', () => {
       renderHeader(Number(b.getAttribute('data-jump-h')));
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      toast(`Header 0${b.getAttribute('data-jump-h')} oben live aktiviert`);
+      toast(`Header 0${b.getAttribute('data-jump-h')} mit WebGL2-Drucker aktiv`);
     }));
     initCaustics();
   }
 
-  /* Dock, Filters & Quick-Add */
+  /* Controls */
   document.querySelectorAll('.h26-dk[data-pick-h]').forEach((b) => b.addEventListener('click', () => {
     renderHeader(Number(b.getAttribute('data-pick-h')));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
   document.getElementById('h26-copy-fav').addEventListener('click', () => {
     const pick = state.favs.size ? Array.from(state.favs).join('\n- ') : `Header 0${state.h}`;
-    navigator.clipboard?.writeText('Meine 2026 Header-Wahl:\n- ' + pick).then(() => toast('Auswahl kopiert!'), () => toast('Gemerkte Auswahl bereit'));
+    navigator.clipboard?.writeText('Meine 2026 WebGL2 Header-Wahl:\n- ' + pick).then(() => toast('Auswahl kopiert!'), () => toast('Auswahl gemerkt'));
   });
   document.querySelectorAll('[data-quick-add]').forEach((b) => b.addEventListener('click', () => addCart(b.getAttribute('data-quick-add'))));
-  document.querySelectorAll('[data-3d-shape]').forEach((b) => b.addEventListener('click', () => { state.shape = b.getAttribute('data-3d-shape'); prog3d = 0.14; }));
+  document.querySelectorAll('[data-3d-shape]').forEach((b) => b.addEventListener('click', () => {
+    state.shape = b.getAttribute('data-3d-shape');
+    if (headerPrinter) { headerPrinter.shape = state.shape; headerPrinter.progress = 0.14; }
+    if (sheetPrinter) { sheetPrinter.shape = state.shape; sheetPrinter.progress = 0.14; }
+    document.querySelectorAll('[data-3d-shape]').forEach((x) => x.classList.toggle('is-active', x === b));
+    toast('3D-Druckobjekt: ' + b.textContent);
+  }));
+  document.querySelectorAll('#sheet-3d [data-pick-fil]').forEach((b) => b.addEventListener('click', () => setFilament(Number(b.getAttribute('data-pick-fil')))));
   document.querySelectorAll('[data-idea-cat]').forEach((b) => b.addEventListener('click', () => {
     state.ideaCat = b.getAttribute('data-idea-cat');
     document.querySelectorAll('[data-idea-cat]').forEach((x) => x.classList.toggle('is-active', x === b));

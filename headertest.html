@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jenny’s 3D Druckparadies — Headertest 2026 · 4 Echte 2026 Liquid-Glass Header</title>
+  <title>Jenny’s 3D Druckparadies — Headertest 2026 · Echter WebGL2 3D-Drucker im Header</title>
   <meta
     name="description"
-    content="4 echte, einzeilige 2026 Spatial Liquid-Glass Header (Dynamic Island, Molten Horizon, Modular Bento, Frameless Couture) ohne 2011-Balkenstapel direkt über deiner echten Startseite + 30 Ideen."
+    content="4 echte 2026 Liquid-Glass Header mit klar erkennbarem, schwebendem WebGL2-PBR 3D-Drucker (Bambu Lab X2D Style) direkt im Header integriert + alle Shop-Funktionen & 30 Ideen."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,10 +28,10 @@
     <div class="ambient-orb ambient-orb--magenta"></div>
   </div>
 
-  <!-- LIVE MOUNTED SINGLE-ROW 2026 HEADER (52–72px · ZERO 2011 BAR STACKING!) -->
+  <!-- LIVE MOUNTED 2026 LIQUID-GLASS HEADER WITH REAL WEBGL2 3D PRINTER -->
   <div id="h26-header-mount"></div>
 
-  <!-- STRIPE / APPLE 2026 MORPHING PHOTO MEGA-SHEET -->
+  <!-- STRIPE / APPLE 2026 PHOTO MEGA-SHEET -->
   <div id="mega26-sheet" class="sheet26" role="dialog" aria-label="Menü Vorschau">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
       <span class="mono" id="mega26-eyebrow" style="font-size:0.68rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--h26-accent);">Online-Shop</span>
@@ -43,33 +43,42 @@
     </div>
   </div>
 
-  <!-- COMPACT LIVE 3D-CHAMBER & ATELIER COCKPIT SHEET -->
-  <div id="sheet-3d" class="sheet26" style="width:min(92vw,540px);" role="dialog" aria-label="Bambu Lab X2D Live Kammer">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
-      <div style="display:flex;align-items:center;gap:0.5rem;">
+  <!-- INTERACTIVE 360° WEBGL2 3D-PRINTER STUDIO SHEET (OPENS ON CLICKING THE HEADER PRINTER) -->
+  <div id="sheet-3d" class="sheet26" style="width:min(92vw,620px);" role="dialog" aria-label="Bambu Lab X2D WebGL2 3D-Kammer">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.7rem;">
+      <div style="display:flex;align-items:center;gap:0.55rem;">
         <span class="h26-pulse"></span>
-        <strong style="font-size:0.86rem;">Bambu Lab X2D · 0,08 mm Atelier Live</strong>
+        <strong style="font-size:0.88rem;">Bambu Lab X2D · Echtzeit Studio-PBR 3D-Drucker</strong>
       </div>
       <button type="button" class="ic26" data-close-sheets style="width:30px;height:30px;min-width:30px;">✕</button>
     </div>
-    <div class="di-3d-stage" style="height:185px;margin-bottom:0.75rem;">
+    <div class="studio-3d-sheet-stage">
       <canvas id="sheet-3d-canvas"></canvas>
-      <span class="mono" style="position:absolute;top:8px;left:10px;font-size:0.64rem;color:#e9d4a2;">65 °C KAMMER · NOZZLE 215 °C</span>
-      <span class="mono" style="position:absolute;bottom:8px;right:10px;font-size:0.66rem;color:#f44a98;" data-clock26>--:--:--</span>
+      <span class="studio-3d-hud-pill" style="top:12px;left:12px;">360° ZIEHEN · 0,08 MM · 220 °C</span>
+      <span class="studio-3d-hud-pill" style="top:12px;right:12px;color:#ffffff;" id="sheet-layer-lbl">SCHICHT 62 / 120</span>
+      <span class="studio-3d-hud-pill" style="bottom:12px;left:12px;color:var(--h26-ink-2);">100 % MARKENFREI</span>
+      <span class="studio-3d-hud-pill" style="bottom:12px;right:12px;color:#f44a98;" data-clock26>--:--:--</span>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;font-size:0.76rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;">
       <div style="display:flex;gap:0.35rem;">
-        <button type="button" class="spot-chip" data-3d-shape="vase">Aura Vase</button>
+        <button type="button" class="spot-chip is-active" data-3d-shape="vase">Aura Vase</button>
         <button type="button" class="spot-chip" data-3d-shape="star">Kristall-Stern</button>
+        <button type="button" class="spot-chip" data-3d-shape="wreath">Nordic Kranz</button>
       </div>
-      <span class="mono" style="font-size:0.68rem;color:var(--h26-accent);">✓ 100 % MARKENFREI · GRATIS-GRAVUR</span>
+      <div class="fil-orbs" title="PBR Filament live umschalten">
+        <button type="button" class="fil-orb is-active" data-pick-fil="0" style="background:#edd9a8;" title="Champagne Gold"></button>
+        <button type="button" class="fil-orb" data-pick-fil="1" style="background:#f44a98;" title="Premium Magenta"></button>
+        <button type="button" class="fil-orb" data-pick-fil="2" style="background:#f5f1e8;" title="Pearl White Silk"></button>
+        <button type="button" class="fil-orb" data-pick-fil="3" style="background:#d8e3f5;" title="Liquid Silver"></button>
+        <button type="button" class="fil-orb" data-pick-fil="4" style="background:#6d768c;" title="Carbon PA-CF"></button>
+      </div>
     </div>
   </div>
 
-  <!-- INLINE SEARCH LIVE DROPDOWN (for Header 02 & 03) -->
+  <!-- INLINE SEARCH LIVE DROPDOWN -->
   <div id="inline-sr-pop" class="inline-sr-pop"></div>
 
-  <!-- ⌘K RAYCAST / APPLE SPOTLIGHT SEARCH MODAL -->
+  <!-- ⌘K SPOTLIGHT SEARCH MODAL -->
   <div id="spot-bg" class="spot-bg" role="dialog" aria-modal="true" aria-label="Schnellsuche">
     <div class="spot-box">
       <div class="spot-inp-row">
@@ -88,7 +97,7 @@
     </div>
   </div>
 
-  <!-- ECHTE STARTSEITE DIREKT UNTER DEM SCHWEBENDEN 2026 HEADER -->
+  <!-- ECHTE STARTSEITE DIREKT UNTER DEM 2026 WEBGL2 HEADER -->
   <main class="h26-main" id="top">
     <section class="home-hero" style="padding-top:0.25rem;">
       <div class="wrap">
@@ -104,8 +113,8 @@
                 entworfen und im Atelier auf 0,08 mm präzisionsgedruckt.
               </p>
               <div class="hero-btns">
-                <a href="#ideen-30" class="s-btn-primary" style="text-decoration:none;">30 Header-Ideen ansehen</a>
-                <a href="./startseite.html" class="s-btn-secondary" style="text-decoration:none;">Zur Startseite</a>
+                <a href="./3d-designer.html" class="s-btn-primary" style="text-decoration:none;">J3D 3D-Designer starten</a>
+                <a href="#ideen-30" class="s-btn-secondary" style="text-decoration:none;">30 Header-Ideen</a>
               </div>
             </div>
           </div>
@@ -157,16 +166,16 @@
       <div class="wrap">
         <div class="sec-head" style="margin-bottom:1rem;">
           <div>
-            <span class="s-eyebrow">30 Echte 2026 Header-Ideen · Null 2011-Balken</span>
-            <h2>Moderne Details zum Kombinieren</h2>
+            <span class="s-eyebrow">30 Echte 2026 WebGL2 Header-Ideen</span>
+            <h2>Moderne 3D-Details zum Kombinieren</h2>
           </div>
-          <input type="search" id="h26-idea-search" placeholder="Ideen filtern (z. B. Island, Laser, Glas…)" style="height:36px;padding:0 0.95rem;border-radius:999px;border:1px solid var(--h26-border);background:var(--h26-glass);color:var(--h26-ink);font-size:0.8rem;min-width:240px;" />
+          <input type="search" id="h26-idea-search" placeholder="Ideen filtern (z. B. WebGL2, PBR, Suche…)" style="height:36px;padding:0 0.95rem;border-radius:999px;border:1px solid var(--h26-border);background:rgba(255,255,255,0.06);color:var(--h26-ink);font-size:0.8rem;min-width:240px;" />
         </div>
 
         <div class="cat-pills" style="margin-bottom:0.8rem;">
           <button type="button" class="cat-pill is-active" data-idea-cat="all">Alle (30)</button>
-          <button type="button" class="cat-pill" data-idea-cat="printer">3D-Drucker (5)</button>
-          <button type="button" class="cat-pill" data-idea-cat="layout">2026 Architektur (5)</button>
+          <button type="button" class="cat-pill" data-idea-cat="printer">WebGL2 3D-Drucker (5)</button>
+          <button type="button" class="cat-pill" data-idea-cat="layout">2026 Layout (5)</button>
           <button type="button" class="cat-pill" data-idea-cat="shop">Shop &amp; Suche (5)</button>
           <button type="button" class="cat-pill" data-idea-cat="interact">Micro-FX 2026 (5)</button>
           <button type="button" class="cat-pill" data-idea-cat="season">Zeit &amp; Saison (5)</button>
@@ -193,7 +202,7 @@
     <div style="padding:0.6rem 0.75rem;border-radius:14px;border:1px solid var(--h26-border);background:rgba(var(--h26-accent-rgb),0.08);font-size:0.75rem;">
       <div id="drw-ship-txt" style="font-weight:600;color:var(--h26-accent);margin-bottom:5px;">Noch 31 € bis Gratis-Versand</div>
       <div style="height:4px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
-        <div id="drw-ship-bar" style="height:100%;width:74%;background:linear-gradient(90deg,#e9d4a2,#f44a98);"></div>
+        <div id="drw-ship-bar" style="height:100%;width:74%;background:linear-gradient(90deg,#edd9a8,#f44a98);"></div>
       </div>
     </div>
     <div id="drw-cart-list" style="flex:1;overflow-y:auto;display:grid;align-content:start;gap:0.55rem;"></div>
@@ -213,23 +222,24 @@
     </div>
     <nav style="display:grid;gap:0.35rem;">
       <a href="./startseite.html" class="mega26-link"><strong>Startseite</strong><small>Bento-Überblick</small></a>
-      <a href="./startseite.html#bestseller" class="mega26-link"><strong>Online-Shop</strong><small>Vasen, Lichtobjekte &amp; Carbon</small></a>
+      <a href="./3d-designer.html" class="mega26-link"><strong>J3D 3D-Designer</strong><small>Eigene 3D-Objekte gestalten</small></a>
       <a href="./advent-und-3d-welt.html" class="mega26-link"><strong>Advent &amp; 3D-Welt</strong><small>6 Unikate &amp; Bambu Lab X2D</small></a>
       <a href="#ideen-30" class="mega26-link" data-close-drw><strong>Alle 30 Header-Ideen</strong><small>Direkt vergleichen</small></a>
     </nav>
   </aside>
 
-  <!-- SCHLANKES DOCK ZUM UMSCHALTEN DER 4 ECHTEN 2026 HEADER -->
-  <nav class="h26-dock" aria-label="4 Header-Varianten umschalten">
-    <button type="button" class="h26-dk is-active" data-pick-h="1">01 Dynamic Island</button>
-    <button type="button" class="h26-dk" data-pick-h="2">02 Molten Horizon</button>
-    <button type="button" class="h26-dk" data-pick-h="3">03 Bento Morph</button>
-    <button type="button" class="h26-dk" data-pick-h="4">04 Couture Glass</button>
+  <!-- SCHLANKES DOCK ZUM UMSCHALTEN DER 4 WEBGL2 2026 HEADER -->
+  <nav class="h26-dock" aria-label="4 WebGL2 Header-Varianten umschalten">
+    <button type="button" class="h26-dk is-active" data-pick-h="1">01 Spatial Islands</button>
+    <button type="button" class="h26-dk" data-pick-h="2">02 Center Stage 3D</button>
+    <button type="button" class="h26-dk" data-pick-h="3">03 Atelier Command</button>
+    <button type="button" class="h26-dk" data-pick-h="4">04 Filament Couture</button>
     <button type="button" class="h26-dk" id="h26-copy-fav" style="color:var(--h26-accent);">★ Auswahl kopieren</button>
   </nav>
 
   <div id="h26-toast" class="h26-toast" role="status" aria-live="polite"></div>
 
+  <script src="./scripts/header-printer-webgl.js"></script>
   <script src="./scripts/headertest-2026.js"></script>
 </body>
 </html>
