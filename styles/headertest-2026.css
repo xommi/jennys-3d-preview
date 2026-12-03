@@ -1178,42 +1178,612 @@ body.is-scrolled .couture-hdr {
   cursor: pointer;
 }
 
-/* Adaptive Main Page Spacing per Active Header Architecture */
+/* ==========================================================================
+   CONCEPT 05: VISIONOS TRIPLE ISLANDS (DETACHED CRYSTAL GLASS CAPSULES)
+   ========================================================================== */
+.v05-wrap {
+  width: min(100% - clamp(1rem, 4vw, 3.6rem), 1380px);
+  margin: 12px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.v05-isl {
+  pointer-events: auto;
+  height: 62px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+}
+.v05-isl--brand { padding: 0 1.15rem 0 0.45rem; gap: 0.35rem; }
+.v05-isl--nav { padding: 0 0.45rem; }
+.v05-isl--act { padding: 0 0.4rem 0 0.5rem; gap: 0.14rem; }
+.v05-cam {
+  width: 92px; height: 74px; margin: -10px 0 -8px -4px;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  transition: transform 0.32s var(--h26-spring);
+}
+.v05-cam:hover { transform: scale(1.08); }
+.v05-cam canvas { width: 100%; height: 100%; display: block; }
+.v05-brand { text-decoration: none; color: var(--h26-ink); line-height: 1; display: inline-flex; flex-direction: column; }
+.v05-brand strong { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.58rem; font-weight: 600; }
+.v05-brand span { font-family: "JetBrains Mono", monospace; font-size: 0.54rem; letter-spacing: 0.18em; color: var(--h26-accent); margin-top: 2px; text-transform: uppercase; }
+.v05-nav { position: relative; display: inline-flex; align-items: center; gap: 2px; }
+.v05-pill {
+  position: absolute; top: 0; bottom: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  pointer-events: none; opacity: 0;
+  transition: left 0.26s var(--h26-spring), width 0.26s var(--h26-spring), opacity 0.18s ease;
+}
+[data-mode="light"] .v05-pill { background: rgba(154, 116, 43, 0.12); }
+.v05-a {
+  position: relative; z-index: 1; height: 36px; padding: 0 0.85rem; border-radius: 999px;
+  border: 0; background: transparent; color: var(--h26-ink-2); font-size: 0.8rem; font-weight: 600;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 0.28rem; cursor: pointer; white-space: nowrap;
+}
+.v05-a:hover { color: var(--h26-ink); }
+.v05-a--hot {
+  color: var(--h26-ink);
+  background: linear-gradient(135deg, rgba(var(--h26-accent-rgb), 0.22), rgba(244, 74, 152, 0.18));
+  box-shadow: inset 0 0 0 1px rgba(var(--h26-accent-rgb), 0.42);
+}
+
+/* ==========================================================================
+   CONCEPT 06: CHAMPAGNE GOLD MONOLITH (SOLID BRUSHED METALLIC CONTRAST BAR!)
+   Warm brushed Champagne Gold with deep Carbon ink in Dark Mode;
+   Inverted deep Obsidian Monolith with Gold ink in Light Mode!
+   ========================================================================== */
+.m06-bar {
+  width: 100%;
+  height: 74px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 3px),
+    linear-gradient(112deg, #f5e8c7 0%, #e0c17d 36%, #f3e4bf 62%, #c9a356 100%);
+  color: #14110c;
+  border-bottom: 1px solid rgba(255, 250, 236, 0.65);
+  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+[data-mode="light"] .m06-bar {
+  background: linear-gradient(112deg, #12141c 0%, #1c1e29 52%, #111218 100%);
+  color: #f6eedc;
+  border-bottom: 1px solid rgba(200, 164, 93, 0.48);
+  box-shadow: 0 20px 44px -18px rgba(17, 18, 21, 0.42);
+}
+.m06-inner {
+  width: min(100% - clamp(1.2rem, 4.5vw, 4.2rem), 1380px);
+  height: 100%;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.m06-jewel {
+  width: 58px; height: 58px; border-radius: 50%;
+  border: 1.5px solid rgba(20, 17, 12, 0.28);
+  background: radial-gradient(circle at 50% 42%, #232838, #090b12 80%);
+  padding: 0; overflow: hidden; cursor: pointer; flex-shrink: 0;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+  transition: transform 0.3s var(--h26-spring);
+}
+[data-mode="light"] .m06-jewel { border-color: rgba(237, 217, 168, 0.55); }
+.m06-jewel:hover { transform: scale(1.08); }
+.m06-jewel canvas { width: 100%; height: 100%; display: block; }
+.m06-brand { text-decoration: none; color: inherit; line-height: 0.96; }
+.m06-brand strong { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.85rem; font-weight: 700; letter-spacing: 0.04em; }
+.m06-brand span { font-family: "JetBrains Mono", monospace; font-size: 0.56rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.74; }
+.m06-nav { display: inline-flex; align-items: center; gap: 0.3rem; }
+.m06-a {
+  height: 36px; padding: 0 0.85rem; border-radius: 999px; border: 0; background: transparent;
+  color: inherit; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.01em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; opacity: 0.82;
+  transition: background 0.18s ease, opacity 0.18s ease;
+}
+.m06-a:hover { opacity: 1; background: rgba(20, 17, 12, 0.09); }
+[data-mode="light"] .m06-a:hover { background: rgba(255, 255, 255, 0.1); }
+.m06-a--cta { opacity: 1; background: rgba(20, 17, 12, 0.9); color: #f6e7c5; }
+[data-mode="light"] .m06-a--cta { background: #edd9a8; color: #14110c; }
+.m06-ico {
+  width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent;
+  color: inherit; display: grid; place-items: center; cursor: pointer; opacity: 0.84;
+  transition: background 0.16s ease, opacity 0.16s ease;
+}
+.m06-ico:hover { opacity: 1; background: rgba(20, 17, 12, 0.1); }
+.m06-cart {
+  height: 38px; padding: 0 1.05rem; border-radius: 999px; border: 0;
+  background: linear-gradient(135deg, #d81b6e, #9c0f4d);
+  color: #ffffff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em;
+  display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer;
+  box-shadow: 0 10px 24px -8px rgba(156, 15, 77, 0.65);
+  transition: transform 0.2s var(--h26-ease);
+}
+.m06-cart:hover { transform: translateY(-1px); }
+
+/* ==========================================================================
+   CONCEPT 07: DYNAMIC NOTCH (TOP-DOCKED HARDWARE ISLAND — APPLE 2026)
+   Docked flat against top screen edge · Expands smoothly on hover · Open sides!
+   ========================================================================== */
+.n07-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  pointer-events: none;
+}
+.n07-notch {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 62px;
+  padding: 0 0.85rem 2px 0.6rem;
+  border-radius: 0 0 30px 30px;
+  background: #06070c;
+  border: 1px solid rgba(237, 217, 168, 0.34);
+  border-top: 0;
+  box-shadow:
+    inset 0 -1px 0 rgba(244, 74, 152, 0.45),
+    0 20px 50px -12px rgba(0, 0, 0, 0.9),
+    0 8px 26px -12px rgba(244, 74, 152, 0.35);
+  color: #ffffff;
+  transition: padding 0.35s var(--h26-spring), box-shadow 0.3s ease;
+}
+.n07-notch:hover {
+  padding: 0 1.35rem 2px 0.9rem;
+  box-shadow:
+    inset 0 -1.5px 0 rgba(237, 217, 168, 0.78),
+    0 26px 60px -12px rgba(0, 0, 0, 0.95),
+    0 12px 32px -10px rgba(237, 217, 168, 0.42);
+}
+[data-mode="light"] .n07-notch {
+  background: #fbf8f1;
+  color: #16130f;
+  border-color: rgba(154, 116, 43, 0.4);
+  box-shadow: 0 16px 38px -14px rgba(84, 60, 18, 0.28);
+}
+.n07-cam {
+  width: 56px; height: 50px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14);
+  background: radial-gradient(circle at 50% 50%, #1e2436, #06070c);
+  padding: 0; overflow: hidden; cursor: pointer; flex-shrink: 0;
+}
+[data-mode="light"] .n07-cam { background: radial-gradient(circle at 50% 50%, #ffffff, #e8dcc4); border-color: rgba(154, 116, 43, 0.3); }
+.n07-cam canvas { width: 100%; height: 100%; display: block; }
+.n07-sep { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0; }
+[data-mode="light"] .n07-sep { background: rgba(23, 20, 17, 0.14); }
+.n07-a {
+  height: 32px; padding: 0 0.65rem; border-radius: 999px; border: 0; background: transparent;
+  color: inherit; font-size: 0.77rem; font-weight: 600; text-decoration: none; opacity: 0.78;
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+  transition: opacity 0.16s ease, background 0.16s ease;
+}
+.n07-a:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+[data-mode="light"] .n07-a:hover { background: rgba(23, 20, 17, 0.06); }
+.n07-a--gold { color: var(--h26-accent); opacity: 1; }
+
+/* ==========================================================================
+   CONCEPT 08: SWISS EDITORIAL GRID (BAUHAUS / RIMOWA 0PX ARCHITECTURAL CELLS)
+   Sharp 0px corners · Visible 1px hairline vertical dividers · Magenta block!
+   ========================================================================== */
+.sw08-bar {
+  width: 100%;
+  height: 68px;
+  display: flex;
+  align-items: stretch;
+  background: rgba(9, 11, 17, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(237, 217, 168, 0.35);
+  color: #ffffff;
+}
+[data-mode="light"] .sw08-bar {
+  background: rgba(253, 250, 244, 0.96);
+  border-bottom: 1px solid rgba(23, 20, 17, 0.22);
+  color: #141210;
+}
+.sw08-cell {
+  border: 0;
+  border-right: 1px solid rgba(235, 243, 255, 0.16);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+[data-mode="light"] .sw08-cell { border-right-color: rgba(23, 20, 17, 0.14); }
+.sw08-cell:hover { background: #ffffff; color: #0a0b10; }
+[data-mode="light"] .sw08-cell:hover { background: #141210; color: #fdfaf4; }
+.sw08-cell--cam { width: 84px; padding: 0; background: #0c0f18; flex-shrink: 0; }
+[data-mode="light"] .sw08-cell--cam { background: #eee6d6; }
+.sw08-cell--cam:hover { background: #151b2b; }
+.sw08-cell--cam canvas { width: 100%; height: 100%; display: block; }
+.sw08-cell--brand { padding: 0 1.5rem; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; }
+.sw08-cell--brand strong { font-size: 1rem; letter-spacing: 0.22em; font-weight: 700; }
+.sw08-cell--brand small { font-family: "JetBrains Mono", monospace; font-size: 0.56rem; letter-spacing: 0.14em; color: var(--h26-accent); }
+.sw08-cell--brand:hover small { color: inherit; }
+.sw08-cell--gold { color: var(--h26-accent); }
+.sw08-cell--ico { width: 56px; padding: 0; flex-shrink: 0; }
+.sw08-cell--cart {
+  border-right: 0;
+  padding: 0 1.6rem;
+  background: #b8155e;
+  color: #ffffff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+.sw08-cell--cart:hover { background: #edd9a8; color: #120f0a; }
+
+/* ==========================================================================
+   CONCEPT 09: ATELIER TWO-TIER PREMIUM (MODERN 2026 E-COMMERCE FLAGSHIP)
+   Ultra-slim 26px live clock/trust ribbon + clean 60px glass search & nav bar!
+   ========================================================================== */
+.t09-wrap { width: 100%; }
+.t09-top {
+  height: 26px;
+  background: linear-gradient(90deg, #15120d 0%, #2b2213 50%, #15120d 100%);
+  border-bottom: 1px solid rgba(237, 217, 168, 0.28);
+  color: #f3e2b7;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+}
+[data-mode="light"] .t09-top {
+  background: linear-gradient(90deg, #9a742b 0%, #c8a45d 50%, #9a742b 100%);
+  color: #ffffff;
+}
+.t09-top-in, .t09-main-in {
+  width: min(100% - clamp(1.2rem, 4.5vw, 4.2rem), 1380px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+.t09-main {
+  height: 62px;
+  border-radius: 0;
+  border-top: 0; border-left: 0; border-right: 0;
+  display: flex;
+  align-items: center;
+}
+.t09-search { position: relative; flex: 1; max-width: 340px; min-width: 170px; }
+.t09-search input {
+  width: 100%; height: 36px; border-radius: 999px;
+  border: 1px solid var(--h26-border);
+  background: rgba(255, 255, 255, 0.08); color: var(--h26-ink);
+  padding: 0 2.5rem 0 2.1rem; font-size: 0.78rem; outline: none;
+}
+[data-mode="light"] .t09-search input { background: rgba(255, 255, 255, 0.88); }
+.t09-search input:focus { border-color: var(--h26-mag); }
+.t09-ring-cart {
+  display: inline-flex; align-items: center; gap: 0.42rem; height: 36px;
+  padding: 0 0.85rem 0 0.36rem; border-radius: 999px; border: 0;
+  background: linear-gradient(135deg, #f7e9ca, #c8a45d); color: #13100a;
+  font-size: 0.77rem; font-weight: 700; cursor: pointer;
+}
+
+/* ==========================================================================
+   CONCEPT 10: MAGENTA NEON HORIZON (BOLD COUTURE-STATEMENT PRISM PILL)
+   Glowing prismatic Magenta-Gold rim + live 5-filament PBR orb switcher!
+   ========================================================================== */
+.mg10-wrap {
+  width: min(100% - clamp(1rem, 4vw, 3.6rem), 1380px);
+  margin: 12px auto 0;
+  padding: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #f44a98 0%, #edd9a8 36%, #f44a98 72%, #ffffff 100%);
+  box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.82), 0 0 42px -12px rgba(244, 74, 152, 0.62);
+}
+.mg10-bar {
+  height: 66px;
+  border-radius: 999px;
+  background: linear-gradient(115deg, rgba(46, 12, 32, 0.9) 0%, rgba(12, 10, 18, 0.94) 48%, rgba(38, 12, 28, 0.9) 100%);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  color: #ffffff;
+  padding: 0 0.6rem 0 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+[data-mode="light"] .mg10-bar {
+  background: linear-gradient(115deg, rgba(255, 244, 249, 0.96) 0%, rgba(255, 253, 248, 0.98) 52%, rgba(252, 239, 246, 0.96) 100%);
+  color: #191116;
+}
+.mg10-cta {
+  height: 36px; padding: 0 1rem; border-radius: 999px; border: 0;
+  background: linear-gradient(135deg, #f44a98, #b8155e);
+  color: #ffffff; font-size: 0.78rem; font-weight: 700; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  box-shadow: 0 8px 24px -6px rgba(244, 74, 152, 0.78);
+}
+.mg10-cart {
+  height: 36px; padding: 0 1rem; border-radius: 999px; border: 0;
+  background: #ffffff; color: #120d11; font-size: 0.78rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 0.42rem; cursor: pointer;
+}
+[data-mode="light"] .mg10-cart { background: #191116; color: #ffffff; }
+
+/* ==========================================================================
+   CONCEPT 11: PURE ZEN MINIMAL (56PX ULTRA-CLEAN QUIET LUXURY — ZERO NOISE)
+   ========================================================================== */
+.z11-bar {
+  width: 100%;
+  height: 56px;
+  background: rgba(7, 8, 13, 0.34);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.3s ease;
+}
+[data-mode="light"] .z11-bar {
+  background: rgba(255, 253, 249, 0.56);
+  border-bottom-color: rgba(23, 20, 17, 0.08);
+}
+body.is-scrolled .z11-bar { background: rgba(7, 8, 13, 0.86); }
+[data-mode="light"] body.is-scrolled .z11-bar { background: rgba(255, 253, 249, 0.94); }
+.z11-in {
+  width: min(100% - clamp(1.2rem, 5vw, 4.4rem), 1340px);
+  height: 100%;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.z11-brand {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.55rem; font-weight: 500; letter-spacing: 0.04em;
+  color: var(--h26-ink); text-decoration: none;
+}
+.z11-link {
+  border: 0; background: transparent; color: var(--h26-ink-2);
+  font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em;
+  text-decoration: none; cursor: pointer; padding: 4px 2px;
+  transition: color 0.2s ease;
+}
+.z11-link:hover { color: var(--h26-ink); }
+.z11-dot-3d {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--h26-border); background: transparent; border-radius: 999px;
+  padding: 3px 10px; color: var(--h26-accent);
+  font-family: "JetBrains Mono", monospace; font-size: 0.62rem; cursor: pointer;
+}
+.z11-dot-3d:hover { border-color: var(--h26-accent); }
+
+/* ==========================================================================
+   CONCEPT 12: SCULPTURAL CENTER ARCH (VITRINE PODIUM BREAKING THE HORIZON)
+   ========================================================================== */
+.ar12-wrap {
+  width: min(100% - clamp(1rem, 4vw, 3.6rem), 1380px);
+  margin: 16px auto 0;
+}
+.ar12-bar {
+  height: 64px;
+  border-radius: 22px;
+  padding: 0 0.85rem 0 1.2rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.ar12-arch {
+  position: relative;
+  width: 132px;
+  height: 92px;
+  margin: -18px 0 -10px;
+  border-radius: 44px 44px 20px 20px;
+  border: 1.5px solid rgba(237, 217, 168, 0.58);
+  background: radial-gradient(ellipse 80% 70% at 50% 44%, rgba(36, 44, 68, 0.92), rgba(8, 10, 18, 0.97) 80%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -2px 0 rgba(244, 74, 152, 0.45),
+    0 22px 46px -14px rgba(0, 0, 0, 0.85),
+    0 0 34px -10px rgba(237, 217, 168, 0.45);
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.35s var(--h26-spring);
+}
+[data-mode="light"] .ar12-arch {
+  background: radial-gradient(ellipse 80% 70% at 50% 44%, #ffffff, #e8dcc4 84%);
+  border-color: rgba(154, 116, 43, 0.52);
+  box-shadow: 0 16px 34px -14px rgba(84, 60, 18, 0.3);
+}
+.ar12-arch:hover { transform: translateY(-3px) scale(1.05); }
+.ar12-arch canvas { width: 100%; height: 100%; display: block; }
+
+/* Adaptive Main Page Spacing per Active Header Style */
 .h26-main {
   position: relative;
   z-index: 3;
-  padding-top: 104px;
-  transition: padding 0.35s var(--h26-ease);
+  padding-top: 102px;
+  transition: padding 0.32s var(--h26-ease);
 }
-body[data-active-header="4"] .h26-main {
-  padding-top: 90px;
-  padding-left: 74px;
-}
+body[data-active-header="4"] .h26-main { padding-top: 88px; padding-left: 74px; }
+body[data-active-header="6"] .h26-main { padding-top: 94px; }
+body[data-active-header="7"] .h26-main { padding-top: 80px; }
+body[data-active-header="8"] .h26-main { padding-top: 88px; }
+body[data-active-header="9"] .h26-main { padding-top: 108px; }
+body[data-active-header="11"] .h26-main { padding-top: 74px; }
 
-.h26-ideas { padding: 3rem 0 7rem; }
+.h26-ideas { padding: 3rem 0 7.5rem; }
 .h26-ideas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-top: 1.15rem; }
 @media (max-width: 1020px) { .h26-ideas-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .h26-ideas-grid { grid-template-columns: 1fr; } }
 .h26-idea-card { border-radius: 20px; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; }
 .h26-idea-card:hover { transform: translateY(-2px); border-color: var(--h26-border-hi); }
 
-/* Bottom Switcher Dock */
+/* ==========================================================================
+   SHOWROOM ARROW-KEY CAROUSEL DOCK + 12-HEADER QUICK-JUMP OVERVIEW POPOVER
+   ========================================================================== */
 .h26-dock {
-  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 95;
-  max-width: calc(100vw - 24px); padding: 5px; border-radius: 999px;
-  display: flex; align-items: center; gap: 3px;
-  background: var(--h26-panel); border: 1px solid var(--h26-border-hi);
-  backdrop-filter: blur(32px); box-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.8);
-  overflow-x: auto; scrollbar-width: none;
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 96;
+  max-width: calc(100vw - 20px);
+  padding: 5px 6px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--h26-panel);
+  border: 1px solid var(--h26-border-hi);
+  backdrop-filter: blur(34px) saturate(200%);
+  -webkit-backdrop-filter: blur(34px) saturate(200%);
+  box-shadow: 0 26px 60px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
-.h26-dock::-webkit-scrollbar { display: none; }
+.h26-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--h26-border-hi);
+  background: linear-gradient(135deg, rgba(var(--h26-accent-rgb), 0.22), rgba(255, 255, 255, 0.06));
+  color: var(--h26-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.18s var(--h26-spring), background 0.18s ease, color 0.18s ease;
+}
+.h26-arrow:hover {
+  background: linear-gradient(135deg, #f7e9ca, #c8a45d);
+  color: #13100a;
+  transform: scale(1.07);
+}
+.h26-arrow:active { transform: scale(0.94); }
+
+.h26-now {
+  border: 0;
+  background: transparent;
+  color: var(--h26-ink);
+  padding: 0 0.65rem;
+  min-width: 225px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  cursor: pointer;
+  border-radius: 14px;
+  height: 38px;
+  justify-content: center;
+  transition: background 0.16s ease;
+}
+.h26-now:hover { background: rgba(255, 255, 255, 0.07); }
+.h26-now-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.h26-now-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--h26-accent);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(var(--h26-accent-rgb), 0.14);
+  border: 1px solid rgba(var(--h26-accent-rgb), 0.35);
+}
+.h26-now-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.57rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--h26-ink-3);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.h26-dk-sep { width: 1px; height: 22px; background: var(--h26-border); flex-shrink: 0; }
 .h26-dk {
-  flex-shrink: 0; height: 34px; padding: 0 0.88rem; border-radius: 999px; border: 0;
-  background: transparent; color: var(--h26-ink-2); font-size: 0.75rem; font-weight: 600;
-  white-space: nowrap; cursor: pointer; transition: all 0.2s ease;
+  flex-shrink: 0; height: 36px; padding: 0 0.78rem; border-radius: 999px; border: 1px solid transparent;
+  background: transparent; color: var(--h26-ink-2); font-size: 0.74rem; font-weight: 600;
+  white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
+  transition: all 0.18s ease;
 }
 .h26-dk:hover { color: var(--h26-ink); background: rgba(255, 255, 255, 0.08); }
-.h26-dk.is-active { background: linear-gradient(135deg, #f7e9ca, #c8a45d); color: #13100a; font-weight: 700; }
+.h26-dk.is-starred {
+  background: linear-gradient(135deg, #f7e9ca, #c8a45d);
+  color: #13100a;
+  font-weight: 700;
+}
+.h26-dk--copy { border-color: var(--h26-border); color: var(--h26-accent); }
+.h26-dk--copy:hover { border-color: var(--h26-border-hi); background: rgba(var(--h26-accent-rgb), 0.14); }
+
+/* Floating 12-Style Quick-Jump Grid above Dock */
+.h26-overview {
+  display: none;
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 880px);
+  max-height: 62vh;
+  overflow-y: auto;
+  z-index: 99;
+  padding: 1.05rem;
+  border-radius: 24px;
+  background: var(--h26-panel);
+  border: 1px solid var(--h26-border-hi);
+  backdrop-filter: blur(34px) saturate(200%);
+  -webkit-backdrop-filter: blur(34px) saturate(200%);
+  box-shadow: 0 34px 86px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.h26-overview.is-open {
+  display: block;
+}
+.h26-ov-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+@media (max-width: 820px) { .h26-ov-grid { grid-template-columns: repeat(2, 1fr); } }
+.h26-ov-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 0.65rem 0.72rem;
+  border: 1px solid var(--h26-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--h26-ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.18s var(--h26-ease);
+}
+[data-mode="light"] .h26-ov-card { background: rgba(23, 20, 17, 0.03); }
+.h26-ov-card:hover { border-color: var(--h26-border-hi); background: rgba(var(--h26-accent-rgb), 0.1); transform: translateY(-1px); }
+.h26-ov-card.is-active {
+  border-color: var(--h26-accent);
+  background: linear-gradient(135deg, rgba(var(--h26-accent-rgb), 0.2), rgba(244, 74, 152, 0.12));
+}
+.h26-ov-card strong { font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
+.h26-ov-card small { font-family: "JetBrains Mono", monospace; font-size: 0.58rem; color: var(--h26-ink-3); }
+.h26-ov-head { display: flex; align-items: center; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 0.64rem; font-weight: 700; color: var(--h26-accent); }
 
 .h26-toast {
   position: fixed; top: 102px; right: 1.25rem; z-index: 120;
@@ -1233,6 +1803,9 @@ body[data-active-header="4"] .h26-main {
   .rail4-side { display: none; }
   body[data-active-header="4"] .h26-main { padding-left: 0; }
 }
-@media (max-width: 680px) {
+@media (max-width: 720px) {
   .h26-sm-hide { display: none !important; }
+  .h26-now { min-width: 145px; padding: 0 0.3rem; }
+  .h26-now-sub { display: none; }
 }
+

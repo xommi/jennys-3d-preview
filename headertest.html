@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jenny’s 3D Druckparadies — Headertest 2026 · Echter WebGL2 3D-Drucker im Header</title>
+  <title>Jenny’s 3D Druckparadies — 12 Header-Styles Showroom (← → Durchklicken)</title>
   <meta
     name="description"
-    content="4 echte 2026 Liquid-Glass Header mit klar erkennbarem, schwebendem WebGL2-PBR 3D-Drucker (Bambu Lab X2D Style) direkt im Header integriert + alle Shop-Funktionen & 30 Ideen."
+    content="12 komplett verschiedene 2026 Header-Ausführungen & Stilrichtungen für Jenny's 3D Druckparadies — einfach per Pfeiltasten (← / →) durchklicken, Favoriten merken und direkt mit Live-WebGL2 3D-Drucker testen."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -249,13 +249,37 @@
     </div>
   </div>
 
-  <!-- SCHLANKES DOCK ZUM UMSCHALTEN DER 4 KOMPLETT UNTERSCHIEDLICHEN 2026 HEADER -->
-  <nav class="h26-dock" aria-label="4 komplett verschiedene Header-Konzepte umschalten">
-    <button type="button" class="h26-dk is-active" data-pick-h="1">01 Kinetic Gantry</button>
-    <button type="button" class="h26-dk" data-pick-h="2">02 Couture Editorial</button>
-    <button type="button" class="h26-dk" data-pick-h="3">03 Bento Matrix</button>
-    <button type="button" class="h26-dk" data-pick-h="4">04 Spatial Side-Rail</button>
-    <button type="button" class="h26-dk" id="h26-copy-fav" style="color:var(--h26-accent);">★ Auswahl kopieren</button>
+  <!-- SCHNELL-ÜBERSICHT: ALLE 12 HEADER-AUSFÜHRUNGEN & STYLES -->
+  <div id="h26-overview" class="h26-overview" role="dialog" aria-label="Alle 12 Header-Styles">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+      <div>
+        <span class="mono" style="font-size:0.62rem;letter-spacing:0.14em;color:var(--h26-accent);display:block;">SHOWROOM · PFEILTASTEN ← / → ZUM DURCHKLICKEN</span>
+        <strong style="font-size:0.95rem;">Alle 12 Header-Ausführungen &amp; Styles</strong>
+      </div>
+      <button type="button" class="ic26" id="h26-ov-close" aria-label="Schließen">✕</button>
+    </div>
+    <div class="h26-ov-grid" id="h26-ov-grid"></div>
+  </div>
+
+  <!-- SHOWROOM CAROUSEL DOCK: PER PFEILTASTEN (← / →) ODER KLICK DURCH ALLE 12 HEADER -->
+  <nav class="h26-dock" aria-label="12 Header-Styles per Pfeiltasten durchklicken">
+    <button type="button" class="h26-arrow" id="h26-prev" title="Vorheriger Header (Pfeiltaste ←)" aria-label="Vorheriger Header">‹</button>
+
+    <button type="button" class="h26-now" id="h26-ov-toggle" title="Klicken für Übersicht aller 12 Styles">
+      <span class="h26-now-top">
+        <span class="h26-now-num" id="h26-now-num">01 / 12</span>
+        <span id="h26-now-name">Kinetic Gantry</span>
+      </span>
+      <span class="h26-now-sub" id="h26-now-tag">3D-TECH · INDUSTRIAL · ← →</span>
+    </button>
+
+    <button type="button" class="h26-arrow" id="h26-next" title="Nächster Header (Pfeiltaste →)" aria-label="Nächster Header">›</button>
+
+    <span class="h26-dk-sep h26-sm-hide"></span>
+    <button type="button" class="h26-dk h26-sm-hide" id="h26-ov-btn" title="Alle 12 Styles anzeigen">Alle 12</button>
+    <button type="button" class="h26-dk" id="h26-star-h" title="Diesen Header als Favorit merken (Taste F)">☆ Passt!</button>
+    <button type="button" class="h26-dk h26-sm-hide" id="h26-dock-mode" title="Dark / Light Mode testen" aria-label="Dark / Light Mode"><svg class="i26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg></button>
+    <button type="button" class="h26-dk h26-dk--copy h26-sm-hide" id="h26-copy-fav" title="Gemerkte Favoriten in die Zwischenablage kopieren">★ Kopieren (<span id="h26-star-cnt">0</span>)</button>
   </nav>
 
   <div id="h26-toast" class="h26-toast" role="status" aria-live="polite"></div>

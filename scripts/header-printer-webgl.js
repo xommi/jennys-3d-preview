@@ -605,6 +605,19 @@
         if (this.progress > 1.08) this.progress = isSculpt ? 0.22 : 0.08;
       }
     }
+
+    destroy() {
+      this.ok = false;
+      if (this.gl) {
+        try {
+          if (!this.gl.isContextLost()) {
+            this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+          }
+        } catch (_) { /* ignore */ }
+        this.gl = null;
+      }
+      this.canvas = null;
+    }
   }
 
   window.J3DHeaderPrinter = { WebGLPrinter3D, FILAMENTS };
