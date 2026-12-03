@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jenny’s 3D Druckparadies — Headertest 2026 (4 Kompakte Funktions-Header + 30 Ideen)</title>
+  <title>Jenny’s 3D Druckparadies — Headertest 2026 · 4 Echte 2026 Liquid-Glass Header</title>
   <meta
     name="description"
-    content="4 passende, kompakte 2026 Crystal Liquid-Glass Header (96–116 px) mit allen echten Shop-Funktionen (Live-Suche, Foto-Dropdowns, Korb, Merkliste, Sekundenuhr, dezenter 3D-Drucker) direkt über deiner echten Startseite + 30 Ideen."
+    content="4 echte, einzeilige 2026 Spatial Liquid-Glass Header (Dynamic Island, Molten Horizon, Modular Bento, Frameless Couture) ohne 2011-Balkenstapel direkt über deiner echten Startseite + 30 Ideen."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,78 +21,91 @@
   <link rel="stylesheet" href="./styles/headertest-2026.css" />
 </head>
 <body>
+  <div class="h26-top-aura" aria-hidden="true"></div>
   <canvas id="home-fx-canvas" aria-hidden="true"></canvas>
   <div class="site-ambient" aria-hidden="true">
     <div class="ambient-orb ambient-orb--gold"></div>
     <div class="ambient-orb ambient-orb--magenta"></div>
   </div>
 
-  <!-- LIVE MOUNTED COMPACT 2026 HEADER (01 / 02 / 03 / 04 · 96–116px hoch) -->
-  <div id="ht-header-mount"></div>
+  <!-- LIVE MOUNTED SINGLE-ROW 2026 HEADER (52–72px · ZERO 2011 BAR STACKING!) -->
+  <div id="h26-header-mount"></div>
 
-  <!-- Delicate Liquid-Silver, Champagne-Gold & Magenta Fairy-Light Garland (aktiv in Weihnacht-Mode) -->
-  <div class="xmas-garland" aria-hidden="true">
-    <svg viewBox="0 0 1440 30" preserveAspectRatio="xMidYMin slice">
-      <defs>
-        <filter id="xmasGlow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="2.6" result="blur" />
-          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
-      <path d="M0,2 Q120,24 240,4 T480,4 T720,4 T960,4 T1200,4 T1440,2" fill="none" stroke="rgba(212,222,238,0.48)" stroke-width="1.2" />
-      <g filter="url(#xmasGlow)">
-        <circle class="xmas-bulb b1" cx="72" cy="11" r="3.2" fill="#E6EEF9" />
-        <circle class="xmas-bulb b2" cx="152" cy="15" r="3.4" fill="#F44A98" />
-        <circle class="xmas-bulb b3" cx="240" cy="7" r="2.9" fill="#E9D4A2" />
-        <circle class="xmas-bulb b4" cx="330" cy="15" r="3.5" fill="#F4F8FF" />
-        <circle class="xmas-bulb b1" cx="410" cy="12" r="3.1" fill="#DFBE78" />
-        <circle class="xmas-bulb b2" cx="480" cy="7" r="3.2" fill="#F44A98" />
-        <circle class="xmas-bulb b3" cx="565" cy="15" r="3.5" fill="#E6EEF9" />
-        <circle class="xmas-bulb b4" cx="655" cy="13" r="3.0" fill="#E9D4A2" />
-        <circle class="xmas-bulb b1" cx="720" cy="7" r="3.4" fill="#F4F8FF" />
-        <circle class="xmas-bulb b2" cx="805" cy="15" r="3.3" fill="#F44A98" />
-        <circle class="xmas-bulb b3" cx="890" cy="13" r="3.0" fill="#E6EEF9" />
-        <circle class="xmas-bulb b4" cx="960" cy="7" r="3.3" fill="#DFBE78" />
-        <circle class="xmas-bulb b1" cx="1045" cy="15" r="3.4" fill="#F4F8FF" />
-        <circle class="xmas-bulb b2" cx="1130" cy="13" r="3.2" fill="#F44A98" />
-        <circle class="xmas-bulb b3" cx="1200" cy="7" r="3.2" fill="#E9D4A2" />
-        <circle class="xmas-bulb b4" cx="1290" cy="15" r="3.4" fill="#E6EEF9" />
-        <circle class="xmas-bulb b1" cx="1372" cy="11" r="3.1" fill="#F4F8FF" />
-      </g>
-    </svg>
+  <!-- STRIPE / APPLE 2026 MORPHING PHOTO MEGA-SHEET -->
+  <div id="mega26-sheet" class="sheet26" role="dialog" aria-label="Menü Vorschau">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+      <span class="mono" id="mega26-eyebrow" style="font-size:0.68rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--h26-accent);">Online-Shop</span>
+      <button type="button" class="ic26" data-close-sheets aria-label="Schließen" style="width:30px;height:30px;min-width:30px;">✕</button>
+    </div>
+    <div class="mega26-grid">
+      <div class="mega26-links" id="mega26-links"></div>
+      <div class="mega26-visuals" id="mega26-visuals"></div>
+    </div>
   </div>
 
-  <!-- DEINE ECHTE STARTSEITE DIREKT UNTER DEM HEADER (1:1 Proportionen!) -->
-  <main id="top">
-    <section class="home-hero" style="padding-top:0.75rem;">
-      <div class="wrap">
-        <!-- Schmale Info-Zeile: Welcher Header ist gerade aktiv? -->
-        <div class="ht-active-strip">
-          <div style="min-width:0;flex:1;">
-            <strong class="mono" id="ht-active-name" style="color:var(--ht-accent);font-size:0.74rem;display:block;">01 · Crystal CoreXY Bar (~114 px)</strong>
-            <span id="ht-active-desc" style="color:var(--text-muted);font-size:0.76rem;"></span>
-          </div>
-          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
-            <button type="button" id="ht-star-active-h" class="ht-btn" style="height:30px;">☆ Diesen Header merken</button>
-            <a href="#ideen-30" class="ht-btn" style="height:30px;text-decoration:none;">Alle 30 Ideen ↓</a>
-          </div>
-        </div>
+  <!-- COMPACT LIVE 3D-CHAMBER & ATELIER COCKPIT SHEET -->
+  <div id="sheet-3d" class="sheet26" style="width:min(92vw,540px);" role="dialog" aria-label="Bambu Lab X2D Live Kammer">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <span class="h26-pulse"></span>
+        <strong style="font-size:0.86rem;">Bambu Lab X2D · 0,08 mm Atelier Live</strong>
+      </div>
+      <button type="button" class="ic26" data-close-sheets style="width:30px;height:30px;min-width:30px;">✕</button>
+    </div>
+    <div class="di-3d-stage" style="height:185px;margin-bottom:0.75rem;">
+      <canvas id="sheet-3d-canvas"></canvas>
+      <span class="mono" style="position:absolute;top:8px;left:10px;font-size:0.64rem;color:#e9d4a2;">65 °C KAMMER · NOZZLE 215 °C</span>
+      <span class="mono" style="position:absolute;bottom:8px;right:10px;font-size:0.66rem;color:#f44a98;" data-clock26>--:--:--</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;font-size:0.76rem;">
+      <div style="display:flex;gap:0.35rem;">
+        <button type="button" class="spot-chip" data-3d-shape="vase">Aura Vase</button>
+        <button type="button" class="spot-chip" data-3d-shape="star">Kristall-Stern</button>
+      </div>
+      <span class="mono" style="font-size:0.68rem;color:var(--h26-accent);">✓ 100 % MARKENFREI · GRATIS-GRAVUR</span>
+    </div>
+  </div>
 
-        <!-- Echter Bento Hero deiner Startseite -->
+  <!-- INLINE SEARCH LIVE DROPDOWN (for Header 02 & 03) -->
+  <div id="inline-sr-pop" class="inline-sr-pop"></div>
+
+  <!-- ⌘K RAYCAST / APPLE SPOTLIGHT SEARCH MODAL -->
+  <div id="spot-bg" class="spot-bg" role="dialog" aria-modal="true" aria-label="Schnellsuche">
+    <div class="spot-box">
+      <div class="spot-inp-row">
+        <svg class="i26" viewBox="0 0 24 24" style="color:var(--h26-accent);"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="spot-inp" placeholder="Produkte, Advent, Vasen, Carbon oder X2D suchen…" autocomplete="off" />
+        <button type="button" id="spot-esc" class="spot-chip">ESC</button>
+      </div>
+      <div class="spot-chips">
+        <button type="button" class="spot-chip" data-spot-q="Advent">Advent</button>
+        <button type="button" class="spot-chip" data-spot-q="Vase">Vasen</button>
+        <button type="button" class="spot-chip" data-spot-q="LED">LED-Licht</button>
+        <button type="button" class="spot-chip" data-spot-q="Carbon">Carbon PA-CF</button>
+        <button type="button" class="spot-chip" data-spot-q="X2D">Bambu X2D</button>
+      </div>
+      <div id="spot-list" class="spot-list"></div>
+    </div>
+  </div>
+
+  <!-- ECHTE STARTSEITE DIREKT UNTER DEM SCHWEBENDEN 2026 HEADER -->
+  <main class="h26-main" id="top">
+    <section class="home-hero" style="padding-top:0.25rem;">
+      <div class="wrap">
         <div class="bento-hero">
           <div class="bento-primary flash-shimmer">
             <img src="./assets/liquid-glass-gold-hero.jpg" alt="Jenny's 3D Druckparadies Skulptur auf Liquid Glass" />
             <div class="veil"></div>
             <div class="bento-hero-card s-glass">
-              <span class="s-eyebrow">Live-Test direkt über deiner echten Startseite · 0,08 mm</span>
+              <span class="s-eyebrow">Premium 3D Design Studio · 0,08 mm Handfinish</span>
               <h1>Skulpturale 3D-Kunst in <em>Gold, Weiß &amp; Magenta.</em></h1>
               <p>
-                Hier siehst du die exakte, passende Header-Höhe (96–116 px) mit allen echten Shop-Funktionen direkt über deiner Bento-Startseite.
-                Schalte unten über das Dock alle <strong>4 Header-Varianten</strong> live um!
+                Fein geschichtete Vasen, leuchtende Wohnobjekte und personalisierte Geschenke —
+                entworfen und im Atelier auf 0,08 mm präzisionsgedruckt.
               </p>
               <div class="hero-btns">
                 <a href="#ideen-30" class="s-btn-primary" style="text-decoration:none;">30 Header-Ideen ansehen</a>
-                <a href="./startseite.html" class="s-btn-secondary" style="text-decoration:none;">Original-Startseite</a>
+                <a href="./startseite.html" class="s-btn-secondary" style="text-decoration:none;">Zur Startseite</a>
               </div>
             </div>
           </div>
@@ -124,12 +137,11 @@
           </div>
         </div>
 
-        <!-- Weihnacht Countdown Ribbon (reagiert live auf Weihnacht-Button im Header!) -->
         <div class="xmas-ribbon s-glass">
           <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
             <div>
               <strong style="display:block;font-size:0.9rem;">Weihnachts-Atelier 2026 · Pünktlich unterm Baum</strong>
-              <span style="font-size:0.78rem;color:var(--text-muted);">Teste oben im Header den Button „Weihnacht“ — Lichterkette, Schneefall &amp; dieses Banner reagieren sofort!</span>
+              <span style="font-size:0.78rem;color:var(--text-muted);">LED-Adventskränze, 24er Kalender &amp; personalisierte Geschenke — 100 % markenfreie Eigenentwürfe.</span>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
@@ -140,119 +152,83 @@
       </div>
     </section>
 
-    <!-- 30 KONKRETE, PASSENDE 2026 HEADER-IDEEN -->
-    <section class="ht-ideas-sec" id="ideen-30">
+    <!-- 30 ECHTE 2026 HEADER-IDEEN -->
+    <section class="h26-ideas" id="ideen-30">
       <div class="wrap">
         <div class="sec-head" style="margin-bottom:1rem;">
           <div>
-            <span class="s-eyebrow">30 Praxistaugliche 2026 Header-Ideen</span>
-            <h2>Alle Funktionen &amp; 3D-Details zum Kombinieren</h2>
+            <span class="s-eyebrow">30 Echte 2026 Header-Ideen · Null 2011-Balken</span>
+            <h2>Moderne Details zum Kombinieren</h2>
           </div>
-          <input type="search" id="ht-ideas-search" placeholder="Ideen filtern (z. B. Drucker, Suche, Korb…)" style="height:36px;padding:0 0.9rem;border-radius:999px;border:1px solid rgba(233,212,162,0.4);background:rgba(18,22,34,0.55);color:var(--text-main);font-size:0.8rem;min-width:240px;" />
+          <input type="search" id="h26-idea-search" placeholder="Ideen filtern (z. B. Island, Laser, Glas…)" style="height:36px;padding:0 0.95rem;border-radius:999px;border:1px solid var(--h26-border);background:var(--h26-glass);color:var(--h26-ink);font-size:0.8rem;min-width:240px;" />
         </div>
 
         <div class="cat-pills" style="margin-bottom:0.8rem;">
           <button type="button" class="cat-pill is-active" data-idea-cat="all">Alle (30)</button>
           <button type="button" class="cat-pill" data-idea-cat="printer">3D-Drucker (5)</button>
-          <button type="button" class="cat-pill" data-idea-cat="layout">Layout 2026 (5)</button>
-          <button type="button" class="cat-pill" data-idea-cat="shop">Shop-Funktion (5)</button>
-          <button type="button" class="cat-pill" data-idea-cat="interact">Micro-FX (5)</button>
-          <button type="button" class="cat-pill" data-idea-cat="season">Saison &amp; Zeit (5)</button>
-          <button type="button" class="cat-pill" data-idea-cat="mobile">Mobile &amp; Trust (5)</button>
-          <button type="button" class="cat-pill" data-idea-cat="favs">★ Gemerkt (<span id="ht-fav-cnt">0</span>)</button>
+          <button type="button" class="cat-pill" data-idea-cat="layout">2026 Architektur (5)</button>
+          <button type="button" class="cat-pill" data-idea-cat="shop">Shop &amp; Suche (5)</button>
+          <button type="button" class="cat-pill" data-idea-cat="interact">Micro-FX 2026 (5)</button>
+          <button type="button" class="cat-pill" data-idea-cat="season">Zeit &amp; Saison (5)</button>
+          <button type="button" class="cat-pill" data-idea-cat="mobile">Mobile &amp; Speed (5)</button>
+          <button type="button" class="cat-pill" data-idea-cat="favs">★ Gemerkt (<span id="h26-fav-cnt">0</span>)</button>
         </div>
 
-        <div class="ht-ideas-grid" id="ht-ideas-grid"></div>
+        <div class="h26-ideas-grid" id="h26-ideas-grid"></div>
       </div>
     </section>
   </main>
 
-  <!-- KOMPAKTES 3D-DRUCKER POPOVER (öffnet per Klick auf X2D LIVE im Header!) -->
-  <div id="ht-3d-sheet" class="ht-pop-sheet" role="dialog" aria-label="Bambu Lab X2D Live Vorschau">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
-      <div style="display:flex;align-items:center;gap:0.45rem;">
-        <span class="ht-live-dot"></span>
-        <strong style="font-size:0.86rem;">Bambu Lab X2D · 0,08 mm Live-Kammer</strong>
-      </div>
-      <button type="button" class="ht-btn ht-btn--icon" data-close-sheet style="width:28px;height:28px;">✕</button>
-    </div>
-    <div class="ht-3d-box">
-      <canvas id="ht-3d-pop-canvas"></canvas>
-      <span class="mono" style="position:absolute;top:8px;left:10px;font-size:0.65rem;color:#e9d4a2;">65 °C KAMMER · 360° ZIEHEN</span>
-    </div>
-    <div style="margin-top:0.7rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
-      <div style="display:flex;gap:0.35rem;">
-        <button type="button" class="ht-btn ht-btn--gold" data-pop-shape="vase" style="height:28px;font-size:0.72rem;">Aura Vase</button>
-        <button type="button" class="ht-btn" data-pop-shape="star" style="height:28px;font-size:0.72rem;">Kristall-Stern</button>
-      </div>
-      <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">Nozzle 215 °C · Bett 60 °C</span>
-    </div>
-  </div>
+  <!-- WARENKORB & MOBILE DRAWERS -->
+  <div id="drw-bg" class="drw-bg"></div>
 
-  <!-- VERTRAUENS-POPOVER (öffnet per Klick auf 100 % MARKENFREI im Header) -->
-  <div id="ht-trust-sheet" class="ht-pop-sheet" role="dialog" aria-label="100 % Markenfrei Garantie">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
-      <strong style="font-size:0.9rem;color:var(--ht-accent);">✓ Bambu Lab X2D · 0,08 mm · 100 % Markenfrei</strong>
-      <button type="button" class="ht-btn ht-btn--icon" data-close-sheet style="width:28px;height:28px;">✕</button>
-    </div>
-    <p style="margin:0;font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
-      Alle Objekte bei <strong>Jenny’s 3D Druckparadies</strong> sind rechtssichere, geschützte Eigenentwürfe ohne fremde Markenlogos oder Lizenzfiguren — gefertigt im 0,08 mm Seidenglanz-Verfahren mit kostenloser Bodengravur.
-    </p>
-  </div>
-
-  <!-- ECHTER WARENKORB-DRAWER + MOBILE MENÜ-DRAWER -->
-  <div id="ht-drawer-bg" class="ht-drawer-bg"></div>
-
-  <aside id="ht-cart-drawer" class="ht-drawer" role="dialog" aria-label="Warenkorb">
+  <aside id="drw-cart" class="drw" role="dialog" aria-label="Warenkorb">
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <div>
-        <span class="mono" style="font-size:0.65rem;color:var(--ht-accent);letter-spacing:0.14em;">ATELIER WARENKORB</span>
-        <h2 style="margin:0.15rem 0 0;font-family:var(--site-display-font);font-size:1.6rem;">Deine Auswahl</h2>
+        <span class="mono" style="font-size:0.64rem;letter-spacing:0.16em;color:var(--h26-accent);">ATELIER WARENKORB</span>
+        <h2 style="margin:0.15rem 0 0;font-family:var(--site-display-font);font-size:1.65rem;">Deine Auswahl</h2>
       </div>
-      <button type="button" class="ht-btn ht-btn--icon" data-close-drawer>✕</button>
+      <button type="button" class="ic26" data-close-drw>✕</button>
     </div>
-    <div style="padding:0.55rem 0.7rem;border-radius:14px;border:1px solid rgba(233,212,162,0.28);background:rgba(233,212,162,0.08);font-size:0.75rem;">
-      <div data-ht-ship-txt style="font-weight:600;color:var(--ht-accent);margin-bottom:4px;">Noch 31 € bis Versandfrei</div>
-      <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
-        <div data-ht-ship-bar style="height:100%;width:74%;background:linear-gradient(90deg,#c8a45d,#f44a98);"></div>
+    <div style="padding:0.6rem 0.75rem;border-radius:14px;border:1px solid var(--h26-border);background:rgba(var(--h26-accent-rgb),0.08);font-size:0.75rem;">
+      <div id="drw-ship-txt" style="font-weight:600;color:var(--h26-accent);margin-bottom:5px;">Noch 31 € bis Gratis-Versand</div>
+      <div style="height:4px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
+        <div id="drw-ship-bar" style="height:100%;width:74%;background:linear-gradient(90deg,#e9d4a2,#f44a98);"></div>
       </div>
     </div>
-    <div id="ht-cart-items" style="flex:1;overflow-y:auto;display:grid;align-content:start;gap:0.55rem;"></div>
-    <div style="padding-top:0.8rem;border-top:1px solid rgba(232,240,255,0.14);display:grid;gap:0.65rem;">
+    <div id="drw-cart-list" style="flex:1;overflow-y:auto;display:grid;align-content:start;gap:0.55rem;"></div>
+    <div style="padding-top:0.8rem;border-top:1px solid var(--h26-border);display:grid;gap:0.65rem;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;">
-        <span style="font-size:0.82rem;color:var(--text-muted);">Gesamtsumme inkl. MwSt.</span>
-        <strong class="mono" id="ht-cart-total" style="font-size:1.15rem;">89,00 €</strong>
+        <span style="font-size:0.82rem;color:var(--h26-ink-2);">Gesamtsumme</span>
+        <strong class="mono" id="drw-cart-tot" style="font-size:1.15rem;">89,00 €</strong>
       </div>
-      <button type="button" class="ht-btn ht-btn--gold" style="width:100%;justify-content:center;height:40px;" data-close-drawer>Weiter zur Vorschau-Kasse</button>
+      <button type="button" class="cart26" style="width:100%;justify-content:center;height:40px;" data-close-drw>Zur Vorschau-Kasse</button>
     </div>
   </aside>
 
-  <aside id="ht-mob-drawer" class="ht-drawer" role="dialog" aria-label="Mobiles Menü">
+  <aside id="drw-mob" class="drw" role="dialog" aria-label="Menü">
     <div style="display:flex;align-items:center;justify-content:space-between;">
-      <strong class="j-serif" style="font-family:var(--site-display-font);font-size:1.55rem;">Jenny’s Menü</strong>
-      <button type="button" class="ht-btn ht-btn--icon" data-close-drawer>✕</button>
+      <strong style="font-family:var(--site-display-font);font-size:1.55rem;">Jenny’s 3D</strong>
+      <button type="button" class="ic26" data-close-drw>✕</button>
     </div>
-    <nav style="display:grid;gap:0.4rem;">
-      <a href="./startseite.html" class="ht-btn" style="justify-content:flex-start;text-decoration:none;">Startseite</a>
-      <a href="./startseite.html#bestseller" class="ht-btn" style="justify-content:flex-start;text-decoration:none;">Online-Shop · Alle Bestseller</a>
-      <a href="./advent-und-3d-welt.html" class="ht-btn" style="justify-content:flex-start;text-decoration:none;">Advent &amp; 3D-Welt</a>
-      <a href="./startseite.html#atelier-blick" class="ht-btn" style="justify-content:flex-start;text-decoration:none;">Wie es entsteht (X2D · 0,08 mm)</a>
-      <a href="./startseite.html#farbwelt" class="ht-btn" style="justify-content:flex-start;text-decoration:none;">5 Markenfarben</a>
-      <a href="./startseite.html#sonderanfertigung" class="ht-btn" style="justify-content:flex-start;text-decoration:none;">Sonderanfertigung &amp; Gravur</a>
-      <a href="#ideen-30" class="ht-btn ht-btn--gold" style="justify-content:center;text-decoration:none;" data-close-drawer>Alle 30 Header-Ideen ↓</a>
+    <nav style="display:grid;gap:0.35rem;">
+      <a href="./startseite.html" class="mega26-link"><strong>Startseite</strong><small>Bento-Überblick</small></a>
+      <a href="./startseite.html#bestseller" class="mega26-link"><strong>Online-Shop</strong><small>Vasen, Lichtobjekte &amp; Carbon</small></a>
+      <a href="./advent-und-3d-welt.html" class="mega26-link"><strong>Advent &amp; 3D-Welt</strong><small>6 Unikate &amp; Bambu Lab X2D</small></a>
+      <a href="#ideen-30" class="mega26-link" data-close-drw><strong>Alle 30 Header-Ideen</strong><small>Direkt vergleichen</small></a>
     </nav>
   </aside>
 
-  <!-- SCHLANKES SCHWEBENDES HEADER-UMSCHALT-DOCK UNTEN -->
-  <nav class="ht-dock" aria-label="4 Header-Varianten live umschalten">
-    <button type="button" class="ht-dock-btn is-active" data-pick-h="1">01 CoreXY Bar</button>
-    <button type="button" class="ht-dock-btn" data-pick-h="2">02 Capsule</button>
-    <button type="button" class="ht-dock-btn" data-pick-h="3">03 X2D Cam</button>
-    <button type="button" class="ht-dock-btn" data-pick-h="4">04 Couture</button>
-    <button type="button" class="ht-dock-btn" id="ht-copy-favs" style="color:var(--ht-accent);">★ Auswahl kopieren</button>
+  <!-- SCHLANKES DOCK ZUM UMSCHALTEN DER 4 ECHTEN 2026 HEADER -->
+  <nav class="h26-dock" aria-label="4 Header-Varianten umschalten">
+    <button type="button" class="h26-dk is-active" data-pick-h="1">01 Dynamic Island</button>
+    <button type="button" class="h26-dk" data-pick-h="2">02 Molten Horizon</button>
+    <button type="button" class="h26-dk" data-pick-h="3">03 Bento Morph</button>
+    <button type="button" class="h26-dk" data-pick-h="4">04 Couture Glass</button>
+    <button type="button" class="h26-dk" id="h26-copy-fav" style="color:var(--h26-accent);">★ Auswahl kopieren</button>
   </nav>
 
-  <div id="ht-toast" class="ht-toast" role="status" aria-live="polite"></div>
+  <div id="h26-toast" class="h26-toast" role="status" aria-live="polite"></div>
 
   <script src="./scripts/headertest-2026.js"></script>
 </body>
