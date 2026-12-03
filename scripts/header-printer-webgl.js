@@ -341,12 +341,13 @@
     constructor(canvas, opts = {}) {
       this.canvas = canvas;
       this.interactive = !!opts.interactive;
+      this.viewMode = opts.viewMode || 'printer';
       this.yaw = opts.yaw ?? -0.46;
       this.pitch = opts.pitch ?? 0.27;
       this.targetYaw = this.yaw;
       this.targetPitch = this.pitch;
-      this.dist = opts.dist ?? 2.72;
-      this.progress = 0.52;
+      this.dist = opts.dist ?? 3.18;
+      this.progress = this.viewMode === 'sculpture' ? 0.78 : 0.54;
       this.theta = 0.4;
       this.spoolAngle = 0;
       this.shape = 'vase';
@@ -476,22 +477,26 @@
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(this.prog);
 
-      if (this.interactive && !this.dragging && !paused) {
-        this.targetYaw += 0.0045;
+      if ((this.interactive || this.viewMode === 'sculpture') && !this.dragging && !paused) {
+        this.targetYaw += this.viewMode === 'sculpture' ? 0.011 : 0.0045;
       }
       this.yaw += (this.targetYaw - this.yaw) * 0.09;
       this.pitch += (this.targetPitch - this.pitch) * 0.09;
 
+      const isSculpt = this.viewMode === 'sculpture';
       const camX = Math.sin(this.yaw) * Math.cos(this.pitch) * this.dist;
-      const camY = Math.sin(this.pitch) * this.dist + 0.14;
+      const camY = Math.sin(this.pitch) * this.dist + (isSculpt ? 0.04 : 0.14);
       const camZ = Math.cos(this.yaw) * Math.cos(this.pitch) * this.dist;
-      const vp = M4.mul(M4.persp(0.55, w / Math.max(1, h), 0.1, 20), M4.lookAt(camX, camY, camZ, 0.07, 0.09, 0));
+      const vp = M4.mul(
+        M4.persp(0.55, w / Math.max(1, h), 0.1, 20),
+        M4.lookAt(camX, camY, camZ, isSculpt ? 0 : 0.07, isSculpt ? 0.0 : 0.09, 0)
+      );
 
       gl.uniformMatrix4fv(this.u.uViewProj, false, vp);
       gl.uniform3f(this.u.uCamPos, camX, camY, camZ);
 
       /* Live Print Physics */
-      const bedY = -0.52;
+      const bedY = isSculpt ? -0.46 : -0.52;
       const objMaxH = 0.96;
       const curH = Math.min(1, this.progress) * objMaxH;
       const clipY = bedY + 0.04 + curH;
@@ -505,7 +510,7 @@
       gl.uniform3f(this.u.uNozzlePos, nozX, clipY + 0.018, nozZ);
       gl.uniform3f(this.u.uNozzleCol, 1.0, 0.72, 0.36);
 
-      /* Studio Hardware Materials (Anodized Titanium + Brushed Silver + Champagne Gold) */
+      /* Studio Hardware Materials */
       const cTitan   = [0.24, 0.27, 0.34];
       const cDark    = [0.11, 0.13, 0.18];
       const cSilver  = [0.84, 0.88, 0.95];
@@ -515,91 +520,89 @@
       const cAmber   = [1.00, 0.62, 0.26];
       const cScreen  = [0.96, 0.82, 0.52];
 
-      /* 1. Sleek Anodized Base Chassis + Silver Chamfer + Gold Signature Bar */
-      this.drawMesh(this.meshes.box, M4.trs(0, -0.66, 0, 1.48, 0.16, 1.32), cTitan, 0.76, 0.26);
-      this.drawMesh(this.meshes.box, M4.trs(0, -0.585, 0.662, 1.46, 0.014, 0.016), cSilver, 0.92, 0.14);
-      this.drawMesh(this.meshes.box, M4.trs(0, -0.66, 0.666, 0.44, 0.026, 0.018), cGold, 0.90, 0.16);
+      if (isSculpt) {
+        /* PURE HAUTE-COUTURE ZERO-GRAVITY 3D SCULPTURE + FLOATING GOLD LASER RING */
+        this.drawMesh(this.meshes.cyl, M4.trs(0, bedY + 0.01, 0, 0.86, 0.022, 0.86), cGold, 0.92, 0.14);
+        this.drawMesh(this.meshes.cyl, M4.trs(0, bedY + 0.024, 0, 0.78, 0.012, 0.78), cDark, 0.4, 0.3);
+        /* Orbiting miniature glowing print spark */
+        this.drawMesh(this.meshes.cyl, M4.trs(nozX, clipY + 0.012, nozZ, 0.055, 0.032, 0.055), cAmber, 0.1, 0.1, 1.0);
+        const printMesh = this.meshes[this.shape] || this.meshes.vase;
+        this.drawMesh(printMesh, M4.trs(0, bedY + 0.032, 0, 1.08, 1.04, 1.08), fil.rgb, fil.metal, fil.rough, 0, 1);
+      } else {
+        /* FULL STUDIO-PBR BAMBU LAB X2D COREXY 3D PRINTER */
+        this.drawMesh(this.meshes.box, M4.trs(0, -0.66, 0, 1.48, 0.16, 1.32), cTitan, 0.76, 0.26);
+        this.drawMesh(this.meshes.box, M4.trs(0, -0.585, 0.662, 1.46, 0.014, 0.016), cSilver, 0.92, 0.14);
+        this.drawMesh(this.meshes.box, M4.trs(0, -0.66, 0.666, 0.44, 0.026, 0.018), cGold, 0.90, 0.16);
 
-      /* 2. Textured Heated PEI Build Plate (with Procedural Laser Grid) + Gold Front Edge */
-      this.drawMesh(this.meshes.box, M4.trs(0, bedY, 0, 1.14, 0.056, 1.08), cPlate, 0.35, 0.44, 0, 2);
-      this.drawMesh(this.meshes.box, M4.trs(0, bedY + 0.028, 0.538, 1.14, 0.012, 0.018), cGold, 0.88, 0.16);
+        this.drawMesh(this.meshes.box, M4.trs(0, bedY, 0, 1.14, 0.056, 1.08), cPlate, 0.35, 0.44, 0, 2);
+        this.drawMesh(this.meshes.box, M4.trs(0, bedY + 0.028, 0.538, 1.14, 0.012, 0.018), cGold, 0.88, 0.16);
 
-      /* 3. Open-Front CoreXY Titanium Columns + Silver Inner Trim */
-      const px = 0.68, pz = 0.60, colH = 1.46, colY = 0.07;
-      [[-px,-pz], [px,-pz], [px,pz], [-px,pz]].forEach(([x, z]) => {
-        this.drawMesh(this.meshes.box, M4.trs(x, colY, z, 0.095, colH, 0.095), cTitan, 0.78, 0.24);
-      });
-      /* Brushed Silver Outer Front Vertical Accent Strips (crisp readability!) */
-      this.drawMesh(this.meshes.box, M4.trs(-px, colY, pz + 0.05, 0.016, colH - 0.04, 0.01), cSilver, 0.92, 0.14);
-      this.drawMesh(this.meshes.box, M4.trs( px, colY, pz + 0.05, 0.016, colH - 0.04, 0.01), cSilver, 0.92, 0.14);
+        const px = 0.68, pz = 0.60, colH = 1.46, colY = 0.07;
+        [[-px,-pz], [px,-pz], [px,pz], [-px,pz]].forEach(([x, z]) => {
+          this.drawMesh(this.meshes.box, M4.trs(x, colY, z, 0.095, colH, 0.095), cTitan, 0.78, 0.24);
+        });
+        this.drawMesh(this.meshes.box, M4.trs(-px, colY, pz + 0.05, 0.016, colH - 0.04, 0.01), cSilver, 0.92, 0.14);
+        this.drawMesh(this.meshes.box, M4.trs( px, colY, pz + 0.05, 0.016, colH - 0.04, 0.01), cSilver, 0.92, 0.14);
 
-      /* Top Perimeter Bezel + Silver Rim + Integrated OLED Mini-Display */
-      this.drawMesh(this.meshes.box, M4.trs(0, 0.80, -pz, 1.46, 0.09, 0.10), cTitan, 0.78, 0.24);
-      this.drawMesh(this.meshes.box, M4.trs(0, 0.80,  pz, 1.46, 0.09, 0.10), cTitan, 0.78, 0.24);
-      this.drawMesh(this.meshes.box, M4.trs(-px, 0.80, 0, 0.10, 0.09, 1.30), cTitan, 0.78, 0.24);
-      this.drawMesh(this.meshes.box, M4.trs( px, 0.80, 0, 0.10, 0.09, 1.30), cTitan, 0.78, 0.24);
-      this.drawMesh(this.meshes.box, M4.trs(0, 0.848, pz + 0.02, 1.44, 0.014, 0.016), cSilver, 0.94, 0.12);
-      /* Top-Right Bambu-Style Glowing OLED Status Screen */
-      this.drawMesh(this.meshes.box, M4.trs(0.42, 0.80, pz + 0.054, 0.28, 0.058, 0.014), cDark, 0.2, 0.2);
-      this.drawMesh(this.meshes.box, M4.trs(0.42, 0.80, pz + 0.062, 0.22, 0.032, 0.008), cScreen, 0.1, 0.1, 0.82);
+        this.drawMesh(this.meshes.box, M4.trs(0, 0.80, -pz, 1.46, 0.09, 0.10), cTitan, 0.78, 0.24);
+        this.drawMesh(this.meshes.box, M4.trs(0, 0.80,  pz, 1.46, 0.09, 0.10), cTitan, 0.78, 0.24);
+        this.drawMesh(this.meshes.box, M4.trs(-px, 0.80, 0, 0.10, 0.09, 1.30), cTitan, 0.78, 0.24);
+        this.drawMesh(this.meshes.box, M4.trs( px, 0.80, 0, 0.10, 0.09, 1.30), cTitan, 0.78, 0.24);
+        this.drawMesh(this.meshes.box, M4.trs(0, 0.848, pz + 0.02, 1.44, 0.014, 0.016), cSilver, 0.94, 0.12);
+        this.drawMesh(this.meshes.box, M4.trs(0.42, 0.80, pz + 0.054, 0.28, 0.058, 0.014), cDark, 0.2, 0.2);
+        this.drawMesh(this.meshes.box, M4.trs(0.42, 0.80, pz + 0.062, 0.22, 0.032, 0.008), cScreen, 0.1, 0.1, 0.82);
 
-      /* Sleek Brushed Carbon Rear Panel + Dual Chrome Z-Leadscrews */
-      this.drawMesh(this.meshes.box, M4.trs(0, 0.06, -pz - 0.012, 1.28, 1.28, 0.024), cDark, 0.42, 0.42);
-      this.drawMesh(this.meshes.cyl, M4.trs(-0.46, 0.08, -0.52, 0.034, 1.24, 0.034), cSilver, 0.94, 0.14);
-      this.drawMesh(this.meshes.cyl, M4.trs( 0.46, 0.08, -0.52, 0.034, 1.24, 0.034), cSilver, 0.94, 0.14);
+        this.drawMesh(this.meshes.box, M4.trs(0, 0.06, -pz - 0.012, 1.28, 1.28, 0.024), cDark, 0.42, 0.42);
+        this.drawMesh(this.meshes.cyl, M4.trs(-0.46, 0.08, -0.52, 0.034, 1.24, 0.034), cSilver, 0.94, 0.14);
+        this.drawMesh(this.meshes.cyl, M4.trs( 0.46, 0.08, -0.52, 0.034, 1.24, 0.034), cSilver, 0.94, 0.14);
 
-      /* Warm 3000K Chamber LED Light Strips */
-      this.drawMesh(this.meshes.box, M4.trs(0, 0.742, pz - 0.055, 1.16, 0.018, 0.024), cLed, 0.1, 0.15, 0.96);
-      this.drawMesh(this.meshes.box, M4.trs(-px + 0.055, 0.742, 0, 0.024, 0.018, 0.96), cLed, 0.1, 0.15, 0.88);
+        this.drawMesh(this.meshes.box, M4.trs(0, 0.742, pz - 0.055, 1.16, 0.018, 0.024), cLed, 0.1, 0.15, 0.96);
+        this.drawMesh(this.meshes.box, M4.trs(-px + 0.055, 0.742, 0, 0.024, 0.018, 0.96), cLed, 0.1, 0.15, 0.88);
 
-      /* 4. Side-Mounted Rotating 3D Filament Spool (Right Frame) + Active Filament Color */
-      const spX = px + 0.14, spY = 0.28, spZ = -0.10;
-      this.drawMesh(this.meshes.box, M4.trs(px + 0.075, spY, spZ, 0.17, 0.055, 0.055), cSilver, 0.88, 0.18);
-      const spAxis = new Float32Array([0,1,0,0, -1,0,0,0, 0,0,1,0, 0,0,0,1]);
-      const spRot = M4.mul(M4.trs(spX, spY, spZ, 1, 1, 1), M4.mul(spAxis, M4.trs(0, 0, 0, 0.44, 0.115, 0.44, 0, this.spoolAngle)));
-      this.drawMesh(this.meshes.cyl, spRot, fil.rgb, fil.metal, fil.rough);
-      const fl1 = M4.mul(M4.trs(spX - 0.064, spY, spZ, 1, 1, 1), M4.mul(spAxis, M4.trs(0, 0, 0, 0.52, 0.018, 0.52)));
-      const fl2 = M4.mul(M4.trs(spX + 0.064, spY, spZ, 1, 1, 1), M4.mul(spAxis, M4.trs(0, 0, 0, 0.52, 0.018, 0.52)));
-      this.drawMesh(this.meshes.cyl, fl1, cTitan, 0.72, 0.26);
-      this.drawMesh(this.meshes.cyl, fl2, cTitan, 0.72, 0.26);
+        const spX = px + 0.14, spY = 0.28, spZ = -0.10;
+        this.drawMesh(this.meshes.box, M4.trs(px + 0.075, spY, spZ, 0.17, 0.055, 0.055), cSilver, 0.88, 0.18);
+        const spAxis = new Float32Array([0,1,0,0, -1,0,0,0, 0,0,1,0, 0,0,0,1]);
+        const spRot = M4.mul(M4.trs(spX, spY, spZ, 1, 1, 1), M4.mul(spAxis, M4.trs(0, 0, 0, 0.44, 0.115, 0.44, 0, this.spoolAngle)));
+        this.drawMesh(this.meshes.cyl, spRot, fil.rgb, fil.metal, fil.rough);
+        const fl1 = M4.mul(M4.trs(spX - 0.064, spY, spZ, 1, 1, 1), M4.mul(spAxis, M4.trs(0, 0, 0, 0.52, 0.018, 0.52)));
+        const fl2 = M4.mul(M4.trs(spX + 0.064, spY, spZ, 1, 1, 1), M4.mul(spAxis, M4.trs(0, 0, 0, 0.52, 0.018, 0.52)));
+        this.drawMesh(this.meshes.cyl, fl1, cTitan, 0.72, 0.26);
+        this.drawMesh(this.meshes.cyl, fl2, cTitan, 0.72, 0.26);
 
-      /* 5. CoreXY Polished Chrome Y-Rods + Sliding Carbon X-Gantry */
-      const gantryY = Math.min(0.62, clipY + 0.27);
-      this.drawMesh(this.meshes.cyl, M4.trs(-0.56, gantryY, 0, 0.036, 1.16, 0.036, Math.PI * 0.5), cSilver, 0.96, 0.10);
-      this.drawMesh(this.meshes.cyl, M4.trs( 0.56, gantryY, 0, 0.036, 1.16, 0.036, Math.PI * 0.5), cSilver, 0.96, 0.10);
-      this.drawMesh(this.meshes.box, M4.trs(0, gantryY, nozZ, 1.18, 0.044, 0.056), cTitan, 0.78, 0.22);
+        const gantryY = Math.min(0.62, clipY + 0.27);
+        this.drawMesh(this.meshes.cyl, M4.trs(-0.56, gantryY, 0, 0.036, 1.16, 0.036, Math.PI * 0.5), cSilver, 0.96, 0.10);
+        this.drawMesh(this.meshes.cyl, M4.trs( 0.56, gantryY, 0, 0.036, 1.16, 0.036, Math.PI * 0.5), cSilver, 0.96, 0.10);
+        this.drawMesh(this.meshes.box, M4.trs(0, gantryY, nozZ, 1.18, 0.044, 0.056), cTitan, 0.78, 0.22);
 
-      /* 6. Sculpted Bambu-Style CoreXY Toolhead + Brass Nozzle + Glowing Tip */
-      const headH = Math.max(0.18, gantryY - clipY - 0.06);
-      const headMidY = clipY + 0.078 + headH * 0.5;
-      this.drawMesh(this.meshes.box, M4.trs(nozX, headMidY, nozZ, 0.20, headH, 0.19), cDark, 0.62, 0.26);
-      this.drawMesh(this.meshes.box, M4.trs(nozX, headMidY + 0.01, nozZ + 0.098, 0.12, 0.024, 0.012), cGold, 0.2, 0.15, 0.9);
-      this.drawMesh(this.meshes.box, M4.trs(nozX, clipY + 0.082, nozZ, 0.095, 0.054, 0.095), cSilver, 0.94, 0.12);
-      this.drawMesh(this.meshes.cone, M4.trs(nozX, clipY + 0.036, nozZ, 0.064, 0.072, 0.064), cGold, 0.94, 0.12);
-      this.drawMesh(this.meshes.cyl, M4.trs(nozX, clipY + 0.005, nozZ, 0.040, 0.024, 0.040), cAmber, 0.1, 0.1, 1.0);
+        const headH = Math.max(0.18, gantryY - clipY - 0.06);
+        const headMidY = clipY + 0.078 + headH * 0.5;
+        this.drawMesh(this.meshes.box, M4.trs(nozX, headMidY, nozZ, 0.20, headH, 0.19), cDark, 0.62, 0.26);
+        this.drawMesh(this.meshes.box, M4.trs(nozX, headMidY + 0.01, nozZ + 0.098, 0.12, 0.024, 0.012), cGold, 0.2, 0.15, 0.9);
+        this.drawMesh(this.meshes.box, M4.trs(nozX, clipY + 0.082, nozZ, 0.095, 0.054, 0.095), cSilver, 0.94, 0.12);
+        this.drawMesh(this.meshes.cone, M4.trs(nozX, clipY + 0.036, nozZ, 0.064, 0.072, 0.064), cGold, 0.94, 0.12);
+        this.drawMesh(this.meshes.cyl, M4.trs(nozX, clipY + 0.005, nozZ, 0.040, 0.024, 0.040), cAmber, 0.1, 0.1, 1.0);
 
-      /* 7. Signature Curved Filament Guide Tube (Spool → Top Arch → Toolhead!) */
-      const tubePts = [
-        [spX, spY + 0.21, spZ],
-        [px + 0.06, 0.76, -0.06],
-        [nozX * 0.5 + 0.24, 0.92, nozZ * 0.45 - 0.04],
-        [nozX, headMidY + headH * 0.5 + 0.18, nozZ],
-        [nozX, headMidY + headH * 0.5 + 0.01, nozZ]
-      ];
-      for (let i = 0; i < tubePts.length - 1; i++) {
-        this.drawMesh(this.meshes.cyl, M4.segment(tubePts[i], tubePts[i + 1], 0.017), fil.rgb, fil.metal * 0.6, 0.25, 0.18);
+        const tubePts = [
+          [spX, spY + 0.21, spZ],
+          [px + 0.06, 0.76, -0.06],
+          [nozX * 0.5 + 0.24, 0.92, nozZ * 0.45 - 0.04],
+          [nozX, headMidY + headH * 0.5 + 0.18, nozZ],
+          [nozX, headMidY + headH * 0.5 + 0.01, nozZ]
+        ];
+        for (let i = 0; i < tubePts.length - 1; i++) {
+          this.drawMesh(this.meshes.cyl, M4.segment(tubePts[i], tubePts[i + 1], 0.017), fil.rgb, fil.metal * 0.6, 0.25, 0.18);
+        }
+
+        const printMesh = this.meshes[this.shape] || this.meshes.vase;
+        this.drawMesh(printMesh, M4.trs(0, bedY + 0.034, 0, 1, 1, 1), fil.rgb, fil.metal, fil.rough, 0, 1);
       }
-
-      /* 8. Gleaming 3D Printed Sculpture (clipped smoothly at clipY!) */
-      const printMesh = this.meshes[this.shape] || this.meshes.vase;
-      this.drawMesh(printMesh, M4.trs(0, bedY + 0.034, 0, 1, 1, 1), fil.rgb, fil.metal, fil.rough, 0, 1);
 
       /* Advance Physics */
       if (!paused) {
         this.theta += 0.115;
         this.spoolAngle += 0.028;
-        this.progress += 0.0014;
-        if (this.progress > 1.08) this.progress = 0.08;
+        this.progress += isSculpt ? 0.0009 : 0.0014;
+        if (this.progress > 1.08) this.progress = isSculpt ? 0.22 : 0.08;
       }
     }
   }

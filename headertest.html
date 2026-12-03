@@ -228,12 +228,33 @@
     </nav>
   </aside>
 
-  <!-- SCHLANKES DOCK ZUM UMSCHALTEN DER 4 WEBGL2 2026 HEADER -->
-  <nav class="h26-dock" aria-label="4 WebGL2 Header-Varianten umschalten">
-    <button type="button" class="h26-dk is-active" data-pick-h="1">01 Spatial Islands</button>
-    <button type="button" class="h26-dk" data-pick-h="2">02 Center Stage 3D</button>
-    <button type="button" class="h26-dk" data-pick-h="3">03 Atelier Command</button>
-    <button type="button" class="h26-dk" data-pick-h="4">04 Filament Couture</button>
+  <!-- HEADER 04: FULL-WIDTH EDITORIAL PHOTO-CURTAIN MENU -->
+  <div id="curtain26" class="curtain26" role="dialog" aria-modal="true" aria-label="Studio Menü">
+    <button type="button" class="ic26" id="curtain-close" style="position:absolute;top:24px;right:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--h26-border-hi);font-size:1.1rem;">✕</button>
+    <div class="curtain-inner">
+      <nav class="curtain-links">
+        <a href="./startseite.html" class="curtain-item" data-c-img="./assets/liquid-glass-gold-hero.jpg" data-c-tag="0,08 MM ATELIER" data-c-title="Lumière Gold Kollektion"><span>01</span><strong>Online-Shop</strong></a>
+        <a href="./advent-und-3d-welt.html" class="curtain-item" data-c-img="./assets/advent-wreath.jpg" data-c-tag="ADVENT 2026" data-c-title="Nordic Spiral LED-Adventskranz"><span>02</span><strong>Advent &amp; 3D-Welt</strong></a>
+        <a href="./3d-designer.html" class="curtain-item" data-c-img="./assets/making-printer.jpg" data-c-tag="J3D STUDIO CAD" data-c-title="Interaktiver 3D-Druck-Designer"><span>03</span><strong>J3D 3D-Designer</strong></a>
+        <button type="button" class="curtain-item" data-curtain-action="custom" data-c-img="./assets/product-carbon.jpg" data-c-tag="CARBON PA-CF" data-c-title="Wunschmaß &amp; Gratis-Gravur"><span>04</span><strong>Wunschmaß &amp; Gravur</strong></button>
+        <a href="#ideen-30" class="curtain-item" data-curtain-close data-c-img="./assets/liquid-glass-magenta-couture.jpg" data-c-tag="INSPIRATION" data-c-title="30 Echte 2026 Header-Ideen"><span>05</span><strong>Alle 30 Header-Ideen</strong></a>
+      </nav>
+      <div class="curtain-preview h26-desk">
+        <img id="curtain-img" src="./assets/liquid-glass-gold-hero.jpg" alt="Atelier Vorschau" />
+        <div class="curtain-preview-cap">
+          <span class="mono" id="curtain-tag" style="font-size:0.62rem;letter-spacing:0.16em;color:#edd9a8;display:block;">0,08 MM ATELIER</span>
+          <strong id="curtain-title" style="font-size:1rem;">Lumière Gold Kollektion</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHLANKES DOCK ZUM UMSCHALTEN DER 4 KOMPLETT UNTERSCHIEDLICHEN 2026 HEADER -->
+  <nav class="h26-dock" aria-label="4 komplett verschiedene Header-Konzepte umschalten">
+    <button type="button" class="h26-dk is-active" data-pick-h="1">01 Kinetic Gantry</button>
+    <button type="button" class="h26-dk" data-pick-h="2">02 Couture Editorial</button>
+    <button type="button" class="h26-dk" data-pick-h="3">03 Bento Matrix</button>
+    <button type="button" class="h26-dk" data-pick-h="4">04 Spatial Side-Rail</button>
     <button type="button" class="h26-dk" id="h26-copy-fav" style="color:var(--h26-accent);">★ Auswahl kopieren</button>
   </nav>
 
