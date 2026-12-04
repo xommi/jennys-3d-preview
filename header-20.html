@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de" data-scene="gold" data-season="winter">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jenny’s 3D — 20 Moderne Header-Ideen 2026 (Live-Testseite)</title>
+  <meta
+    name="description"
+    content="20 radikal moderne 2026 Header-Konzepte für Jenny’s 3D Druckparadies — Liquid Glass, Eloxiertes Gold, CoreXY 3D-Drucker, Editorial Minimal & Spatial HUD. Live per Pfeiltasten & im Direktvergleich."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/header-20.css" />
+</head>
+<body data-active="1" data-scene="gold">
+
+  <!-- LIVE FIXED ACTIVE HEADER (WITH REAL-TIME WEBGL2 PBR 3D ENGINE) -->
+  <div id="h20-mount" class="h20-mount" aria-label="Aktiver Live-Header"></div>
+
+  <!-- SPECIAL BOTTOM HUD FOR IDEA #20 (SPATIAL CORNERS + BOTTOM NAV) -->
+  <div id="h20-spatial-hud" class="h20-spatial-hud" aria-hidden="true"></div>
+
+  <!-- FULL-BLEED EDITORIAL PHOTO HERO STAGE -->
+  <main id="top">
+    <section class="h20-stage" aria-label="Live Header-Bühne">
+      <div class="h20-stage-media">
+        <img id="h20-scene-img" src="./assets/liquid-glass-gold-hero.jpg" alt="Jenny’s 3D Druckparadies Studio-Szene" />
+        <div class="h20-stage-veil"></div>
+      </div>
+
+      <div class="h20-stage-inner">
+        <div class="h20-hero-copy">
+          <div class="h20-kicker">
+            <span class="h20-kicker-num" id="h20-hero-num">IDEE 01 / 20</span>
+            <span class="h20-kicker-sep"></span>
+            <span id="h20-hero-cat">LIQUID GLASS · APPLE 2026</span>
+          </div>
+          <h1 class="h20-h1">
+            Skulpturale 3D-Kunst in <em>Gold, Weiß &amp; Magenta.</em>
+          </h1>
+          <p class="h20-lead" id="h20-hero-desc">
+            Du siehst oben gerade <strong id="h20-hero-name">Optical Liquid Glass</strong> als echten, klickbaren Live-Header mit WebGL2 3D-Objekt. Nutze <kbd>←</kbd> <kbd>→</kbd> oder scrolle direkt zu allen 20 Live-Entwürfen im Vergleich.
+          </p>
+          <div class="h20-hero-actions">
+            <a href="#alle-20" class="h20-btn h20-btn--primary">Alle 20 Ideen vergleichen ↓</a>
+            <button type="button" class="h20-btn h20-btn--ghost" id="h20-hero-next">Nächste Idee →</button>
+            <button type="button" class="h20-btn h20-btn--ghost" id="h20-open-3d-hero">360° X2D-Drucker</button>
+          </div>
+        </div>
+
+        <aside class="h20-hero-card" aria-label="Aktive Idee & Hintergrund">
+          <div class="h20-hc-row">
+            <span class="h20-mono-lbl">SZENE TESTEN (TASTE B)</span>
+            <div class="h20-scene-dots" role="group" aria-label="Hintergrund-Szene wählen">
+              <button type="button" class="h20-scene-btn is-active" data-scene-pick="gold" title="Helles Pearl-Gold Foto">Pearl</button>
+              <button type="button" class="h20-scene-btn" data-scene-pick="dark" title="Dunkles X2D-Atelier">Dark</button>
+              <button type="button" class="h20-scene-btn" data-scene-pick="couture" title="Magenta Couture Studio">Couture</button>
+              <button type="button" class="h20-scene-btn" data-scene-pick="sculpture" title="Skulptur Warm">Warm</button>
+            </div>
+          </div>
+          <div class="h20-hc-divider"></div>
+          <div class="h20-hc-meta">
+            <div>
+              <span class="h20-mono-lbl">HÖHE</span>
+              <strong id="h20-meta-h">64 px</strong>
+            </div>
+            <div>
+              <span class="h20-mono-lbl">3D-MODUS</span>
+              <strong id="h20-meta-3d">WebGL2 Vase</strong>
+            </div>
+            <div>
+              <span class="h20-mono-lbl">STIL</span>
+              <strong id="h20-meta-feel">Ultra-Clean</strong>
+            </div>
+          </div>
+          <p class="h20-hc-why" id="h20-meta-why">
+            Maximale optische Ruhe durch echte Lichtbrechung ohne schwere Balken oder Nadelstreifen.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ALL 20 LIVE INTERACTIVE HEADER PREVIEWS (STACKED COMPARISON GALLERY) -->
+    <section class="h20-gallery" id="alle-20" aria-label="Alle 20 modernen Header-Ideen im Direktvergleich">
+      <div class="h20-wrap">
+        <header class="h20-gal-head">
+          <div>
+            <span class="h20-mono-lbl h20-mono-lbl--gold">DIREKTVERGLEICH · 20 ECHTE LIVE-ENTWÜRFE</span>
+            <h2 class="h20-h2">20 moderne 2026 Header-Ideen</h2>
+            <p class="h20-gal-sub">
+              Jede Karte zeigt den <strong>echten, gestalteten Header</strong> in Originalproportion. Klicke auf <strong>„Live oben testen ↑“</strong>, um ihn sofort mit laufendem WebGL2-3D-Drucker oben im Vollbild auszuprobieren, oder markiere Favoriten mit <strong>☆ Passt!</strong>.
+            </p>
+          </div>
+          <div class="h20-gal-tools">
+            <div class="h20-gal-bg-switch" role="group" aria-label="Bühnen-Kontrast in der Galerie">
+              <button type="button" class="h20-pill is-active" data-gal-tone="auto">Auto-Kontrast</button>
+              <button type="button" class="h20-pill" data-gal-tone="light">Alle auf Hell</button>
+              <button type="button" class="h20-pill" data-gal-tone="dark">Alle auf Dunkel</button>
+            </div>
+            <a href="./headertest.html" class="h20-back-link">← Zur Gold-Kapsel (A.01–A.12)</a>
+          </div>
+        </header>
+
+        <nav class="h20-filters" aria-label="Ideen nach Stil filtern">
+          <button type="button" class="h20-flt is-active" data-cat="all">Alle (20)</button>
+          <button type="button" class="h20-flt" data-cat="glass">Liquid Glass (5)</button>
+          <button type="button" class="h20-flt" data-cat="gold">Modernes Gold &amp; Luxus (5)</button>
+          <button type="button" class="h20-flt" data-cat="printer">3D-Druck &amp; Tech (5)</button>
+          <button type="button" class="h20-flt" data-cat="editorial">Editorial &amp; Spatial (5)</button>
+          <button type="button" class="h20-flt h20-flt--fav" data-cat="favs">★ Favoriten (<span id="h20-fav-cnt">0</span>)</button>
+        </nav>
+
+        <div class="h20-cards" id="h20-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PHOTO MEGA-MENU SHEET -->
+  <div id="h20-mega" class="h20-sheet" role="dialog" aria-label="Menü Vorschau">
+    <div class="h20-sheet-top">
+      <span class="h20-mono-lbl h20-mono-lbl--gold" id="h20-mega-eyebrow">ONLINE-SHOP</span>
+      <button type="button" class="h20-x" data-close-sheets aria-label="Schließen">✕</button>
+    </div>
+    <div class="h20-mega-grid">
+      <div class="h20-mega-links" id="h20-mega-links"></div>
+      <div class="h20-mega-photos" id="h20-mega-photos"></div>
+    </div>
+  </div>
+
+  <!-- INLINE SEARCH LIVE DROPDOWN (FOR IDEA #15) -->
+  <div id="h20-inline-sr" class="h20-inline-sr" role="listbox" aria-label="Suchvorschläge"></div>
+
+  <!-- 360° INTERACTIVE WEBGL2 BAMBU LAB X2D STUDIO SHEET -->
+  <div id="h20-sheet-3d" class="h20-sheet h20-sheet--3d" role="dialog" aria-label="Bambu Lab X2D 360° Live">
+    <div class="h20-sheet-top">
+      <div style="display:flex;align-items:center;gap:0.55rem;">
+        <span class="h20-live-dot"></span>
+        <strong style="font-size:0.9rem;">Bambu Lab X2D · 360° WebGL2 Studio-Kammer</strong>
+      </div>
+      <button type="button" class="h20-x" data-close-sheets aria-label="Schließen">✕</button>
+    </div>
+    <div class="h20-3d-stage">
+      <canvas id="h20-sheet-canvas"></canvas>
+      <span class="h20-3d-hud" style="top:12px;left:12px;">360° ZIEHEN · 0,08 MM · 220 °C</span>
+      <span class="h20-3d-hud" style="top:12px;right:12px;color:#fff;" id="h20-sheet-layer">SCHICHT 068 / 120</span>
+      <span class="h20-3d-hud" style="bottom:12px;left:12px;">100 % MARKENFREI</span>
+      <span class="h20-3d-hud" style="bottom:12px;right:12px;color:#ff5fa8;" data-time-live>--:--:--</span>
+    </div>
+    <div class="h20-3d-controls">
+      <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+        <button type="button" class="h20-chip is-active" data-3d-shape="vase">Aura Vase</button>
+        <button type="button" class="h20-chip" data-3d-shape="star">Kristall-Stern</button>
+        <button type="button" class="h20-chip" data-3d-shape="wreath">Nordic Kranz</button>
+      </div>
+      <div class="h20-orbs" title="PBR Filament live umschalten">
+        <button type="button" class="h20-orb" data-pick-fil="0" style="--c:#edd9a8;" title="Champagne Gold" aria-label="Champagne Gold"></button>
+        <button type="button" class="h20-orb" data-pick-fil="1" style="--c:#e51d76;" title="Premium Magenta" aria-label="Premium Magenta"></button>
+        <button type="button" class="h20-orb is-active" data-pick-fil="2" style="--c:#f6f3ec;" title="Pearl White Silk" aria-label="Pearl White Silk"></button>
+        <button type="button" class="h20-orb" data-pick-fil="3" style="--c:#d6e0f2;" title="Liquid Silver" aria-label="Liquid Silver"></button>
+        <button type="button" class="h20-orb" data-pick-fil="4" style="--c:#5e6678;" title="Carbon PA-CF" aria-label="Carbon PA-CF"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⌘K SPOTLIGHT SEARCH MODAL -->
+  <div id="h20-spot-bg" class="h20-spot-bg" role="dialog" aria-modal="true" aria-label="Schnellsuche">
+    <div class="h20-spot-box">
+      <div class="h20-spot-row">
+        <svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m19.5 19.5-3.6-3.6"/></svg>
+        <input type="search" id="h20-spot-inp" placeholder="Vasen, Advent, LED, Carbon oder X2D suchen…" autocomplete="off" />
+        <button type="button" id="h20-spot-esc" class="h20-chip">ESC</button>
+      </div>
+      <div class="h20-spot-chips">
+        <button type="button" class="h20-chip" data-spot-q="Advent">Advent</button>
+        <button type="button" class="h20-chip" data-spot-q="Vase">Vasen</button>
+        <button type="button" class="h20-chip" data-spot-q="LED">LED-Licht</button>
+        <button type="button" class="h20-chip" data-spot-q="Carbon">Carbon PA-CF</button>
+        <button type="button" class="h20-chip" data-spot-q="X2D">Bambu X2D</button>
+      </div>
+      <div id="h20-spot-list" class="h20-spot-list"></div>
+    </div>
+  </div>
+
+  <!-- SLIDE-IN DRAWERS (ATELIER MENU + CART) -->
+  <div id="h20-drw-bg" class="h20-drw-bg"></div>
+
+  <aside id="h20-drw-menu" class="h20-drw" role="dialog" aria-label="Atelier Menü">
+    <div class="h20-sheet-top">
+      <div>
+        <span class="h20-mono-lbl h20-mono-lbl--gold">ATELIER · 0,08 MM</span>
+        <strong class="h20-drw-title">Jenny’s 3D</strong>
+      </div>
+      <button type="button" class="h20-x" data-close-drw aria-label="Schließen">✕</button>
+    </div>
+    <nav class="h20-drw-nav">
+      <a href="./startseite.html" class="h20-drw-link"><strong>Startseite</strong><small>Hauptseite &amp; Kollektion</small></a>
+      <button type="button" class="h20-drw-link" data-drw-mega="shop"><strong><span>Online-Shop</span><em class="h20-tag-gold">Vasen · LED</em></strong><small>Skulpturen, Licht &amp; Carbon PA-CF</small></button>
+      <a href="./advent-und-3d-welt.html" class="h20-drw-link"><strong><span>Advent &amp; 3D-Welt</span><em class="h20-tag-mag">2026</em></strong><small>6 Unikate &amp; Bambu Lab X2D</small></a>
+      <a href="./3d-designer.html" class="h20-drw-link"><strong><span>J3D 3D-Designer</span><em class="h20-tag-gold">CAD Live</em></strong><small>Eigene 3D-Objekte gestalten</small></a>
+      <button type="button" class="h20-drw-link" data-drw-3d><strong><span>360° Bambu X2D Live</span><em class="h20-tag-mag">WebGL2</em></strong><small>Drehbare 3D-Kammer &amp; 5 Filamente</small></button>
+      <button type="button" class="h20-drw-link" data-drw-mega="custom"><strong>Wunschmaß &amp; Gravur</strong><small>Individuelle Maße &amp; Gratis-Gravur</small></button>
+      <button type="button" class="h20-drw-link" data-drw-spot><strong>Schnellsuche (⌘K)</strong><small>Sofortsuche mit Produktfotos</small></button>
+      <a href="#alle-20" class="h20-drw-link" data-close-drw><strong>Alle 20 Header-Ideen</strong><small>Direktvergleich öffnen</small></a>
+    </nav>
+    <div class="h20-drw-foot">
+      <div class="h20-drw-foot-row">
+        <span data-weather-live>5°C Erfurt</span>
+        <span class="h20-kw-badge" data-kw-live>KW 49</span>
+      </div>
+      <div class="h20-drw-foot-row h20-muted">
+        <span>100 % Markenfrei</span>
+        <span><span data-date-live>Fr, 04.12.</span> <strong class="h20-mag-txt" data-time-live>--:--:--</strong></span>
+      </div>
+    </div>
+  </aside>
+
+  <aside id="h20-drw-cart" class="h20-drw" role="dialog" aria-label="Warenkorb">
+    <div class="h20-sheet-top">
+      <div>
+        <span class="h20-mono-lbl h20-mono-lbl--gold">ATELIER WARENKORB</span>
+        <strong class="h20-drw-title">Deine Auswahl</strong>
+      </div>
+      <button type="button" class="h20-x" data-close-drw aria-label="Schließen">✕</button>
+    </div>
+    <div class="h20-ship-box">
+      <div id="h20-ship-txt">Noch 31 € bis Gratis-Versand</div>
+      <div class="h20-ship-track"><div id="h20-ship-bar" style="width:74%;"></div></div>
+    </div>
+    <div id="h20-cart-list" class="h20-cart-list"></div>
+    <div class="h20-cart-foot">
+      <div class="h20-drw-foot-row">
+        <span class="h20-muted">Gesamtsumme</span>
+        <strong class="h20-mono-val" id="h20-cart-tot">89,00 €</strong>
+      </div>
+      <button type="button" class="h20-btn h20-btn--mag" style="width:100%;justify-content:center;" data-close-drw>Zur Vorschau-Kasse</button>
+    </div>
+  </aside>
+
+  <!-- FLOATING BOTTOM SHOWROOM DOCK (← / → THROUGH ALL 20 IDEAS) -->
+  <nav class="h20-dock" aria-label="20 Header-Ideen durchklicken">
+    <button type="button" class="h20-dk-arrow" id="h20-prev" title="Vorherige Idee (←)" aria-label="Vorherige Idee">‹</button>
+    <a href="#alle-20" class="h20-dk-now" id="h20-now-btn" title="Alle 20 Ideen vergleichen (Taste G)">
+      <span class="h20-dk-top">
+        <span class="h20-dk-num" id="h20-dk-num">01 / 20</span>
+        <span id="h20-dk-name">Optical Liquid Glass</span>
+      </span>
+      <span class="h20-dk-sub" id="h20-dk-sub">LIQUID GLASS · PFEILTASTEN ← →</span>
+    </a>
+    <button type="button" class="h20-dk-arrow" id="h20-next" title="Nächste Idee (→)" aria-label="Nächste Idee">›</button>
+    <span class="h20-dk-sep h20-sm-hide"></span>
+    <a href="#alle-20" class="h20-dk-btn h20-sm-hide" title="Zur Übersicht aller 20 Ideen (Taste G)">Alle 20</a>
+    <button type="button" class="h20-dk-btn" id="h20-star-btn" title="Favorit merken (Taste F)">☆ Passt!</button>
+    <button type="button" class="h20-dk-btn h20-sm-hide" id="h20-scene-cycle" title="Hintergrund-Szene wechseln (Taste B)">Szene</button>
+    <button type="button" class="h20-dk-btn h20-dk-btn--accent h20-sm-hide" id="h20-copy-fav" title="Favoriten in die Zwischenablage kopieren">★ Kopieren (<span id="h20-star-cnt">0</span>)</button>
+  </nav>
+
+  <div id="h20-toast" class="h20-toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/header-printer-webgl.js"></script>
+  <script src="./scripts/header-20.js"></script>
+</body>
+</html>
