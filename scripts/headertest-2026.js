@@ -1,66 +1,60 @@
 /* ==========================================================================
-   Jenny's 3D Druckparadies — 12 HEADER-STYLES INTERACTIVE SHOWROOM (← / →)
-   Zap through 12 radically different 2026 header architectures & styles with
-   ArrowLeft / ArrowRight keys or dock arrows, star favorites, & inspect live
-   WebGL2 Studio-PBR 3D Printer / Zero-Gravity Sculpture directly in place.
+   Jenny's 3D Druckparadies — NR. 6 GOLD MONOLITH · 12 MODERNE 2026 EDITIONEN
+   ArrowLeft / ArrowRight zapping · Pointer Metallic Gold Sheen · Glint Sweep
+   Live WebGL2 Studio-PBR 3D Printer & Sculpture · 30 Gold-Evolution Ideas
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  const HEADER_STYLES = [
-    { id: 1,  name: 'Kinetic Gantry',       tag: '3D-TECH · INDUSTRIAL',   desc: 'Echter fahrender CoreXY-Druckkopf auf Chrom-Schiene' },
-    { id: 2,  name: 'Couture Editorial',    tag: 'PARISER LUXUS · SERIF',  desc: 'Cartier/Dior-Look + schwebende 3D-Gold-Skulptur' },
-    { id: 3,  name: 'Bento Matrix',         tag: 'MODULAR · COCKPIT',      desc: '5 getrennte Hardware-Kacheln mit Live-Uhr & Versandbar' },
-    { id: 4,  name: 'Spatial Side-Rail',    tag: 'AWWWARDS · OPEN-SKY',    desc: 'Kein Top-Balken · Vertikale Rail + Foto-Vorhang-Menü' },
-    { id: 5,  name: 'VisionOS Islands',     tag: 'APPLE 2026 · GLAS',      desc: '3 freischwebende Kristallglas-Kapseln mit Gleit-Linse' },
-    { id: 6,  name: 'Gold Monolith',        tag: 'EDEL · VOLL-METALL',     desc: 'Gebürstetes Champagner-Gold (Kontrast-Statement!)' },
-    { id: 7,  name: 'Dynamic Notch',        tag: 'HARDWARE · ISLAND',      desc: 'Oben angedockte Notch — dehnt sich beim Hovern aus' },
-    { id: 8,  name: 'Swiss Grid',           tag: 'BAUHAUS · 0PX RASTER',   desc: 'Scharfe Raster-Zellen + voller Magenta-Korb-Block' },
-    { id: 9,  name: 'Atelier Two-Tier',     tag: 'E-COMMERCE · KOMPLETT',  desc: 'Schlanker 26-px Info-Faden + Live-Suche & Versandring' },
-    { id: 10, name: 'Magenta Horizon',      tag: 'BOLD · NEON COUTURE',    desc: 'Leuchtender Magenta-Gold-Rahmen + 5 Filament-Perlen' },
-    { id: 11, name: 'Pure Zen Minimal',     tag: 'QUIET LUXURY · 56 PX',   desc: 'Flach, ultraruhig, null Schatten — maximaler Fotofokus' },
-    { id: 12, name: 'Center Arch 3D',       tag: 'VITRINE · PODIUM',       desc: 'Rundbogen-Glasvitrine mit WebGL2-Drucker in der Mitte' }
+  const GOLD_EDITIONS = [
+    { id: 1,  name: 'Liquid-Gold Capsule',   tag: '6.01 · SCHWEBENDE KAPSEL',   mode: 'sculpture', dist: 2.34 },
+    { id: 2,  name: 'Gold × CoreXY Head',    tag: '6.02 · FAHRENDER DRUCKKOPF', mode: 'printer',   dist: 3.16 },
+    { id: 3,  name: 'Triple Gold Islands',   tag: '6.03 · 3 GOLD-INSELN',       mode: 'sculpture', dist: 2.34 },
+    { id: 4,  name: 'Gold / Carbon Split',   tag: '6.04 · SCHRÄGSCHNITT',       mode: 'printer',   dist: 3.16 },
+    { id: 5,  name: 'Frosted Gold Glass',    tag: '6.05 · GOLD-KRISTALLGLAS',   mode: 'sculpture', dist: 2.34 },
+    { id: 6,  name: 'Center Gold Medallion', tag: '6.06 · 3D-UHRWERK-MITTE',    mode: 'sculpture', dist: 2.22 },
+    { id: 7,  name: 'Gold Bento Cockpit',    tag: '6.07 · 5 GOLD-KACHELN',      mode: 'printer',   dist: 3.18 },
+    { id: 8,  name: 'Gold Dynamic Notch',    tag: '6.08 · HARDWARE-ISLAND',     mode: 'printer',   dist: 3.14 },
+    { id: 9,  name: 'Swiss Gold Grid',       tag: '6.09 · BAUHAUS 0PX RASTER',  mode: 'printer',   dist: 3.14 },
+    { id: 10, name: 'Pearl-Silk & Gold',     tag: '6.10 · ELFENBEIN + GOLD',    mode: 'sculpture', dist: 2.34 },
+    { id: 11, name: 'Gold Command Search',   tag: '6.11 · LIVE-SUCHE + LASER',  mode: 'printer',   dist: 3.16 },
+    { id: 12, name: 'Gold + Filament-Dial',  tag: '6.12 · 5 FARBEN + SCHICHT',  mode: 'sculpture', dist: 2.34 }
   ];
 
   const ICO = {
     search: '<svg class="i26" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     bag: '<svg class="i26" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
-    heart: '<svg class="i26" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-8.8C1.7 8 3.6 5 6.8 5c1.9 0 3.3 1 5.2 3 1.9-2 3.3-3 5.2-3 3.2 0 5.1 3 3.8 6.2C19 15.5 12 20 12 20Z"/></svg>',
     snow: '<svg class="i26" viewBox="0 0 24 24"><path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5 4.9 17.5"/></svg>',
     sun: '<svg class="i26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>',
     moon: '<svg class="i26" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>',
     chev: '<svg class="i26 i26-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
     menu: '<svg class="i26" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-    cube: '<svg class="i26 i26-sm" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m12 12 8-4.5M12 12v9M12 12 4 7.5"/></svg>',
-    spark: '<svg class="i26" viewBox="0 0 24 24"><path d="M12 3v4m0 10v4M3 12h4m10 0h4m-2.8-6.2-2.8 2.8m-6.8 6.8-2.8 2.8m0-12.4 2.8 2.8m6.8 6.8 2.8 2.8"/></svg>',
-    ruler: '<svg class="i26" viewBox="0 0 24 24"><path d="M4 16 16 4l4 4L8 20H4v-4Z"/><path d="m12 8 2 2m-5 1 2 2"/></svg>',
-    printer: '<svg class="i26" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M8 15h8M12 8v4"/></svg>'
+    cube: '<svg class="i26 i26-sm" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m12 12 8-4.5M12 12v9M12 12 4 7.5"/></svg>'
   };
 
-  /* Detailed SVG CoreXY Printhead Carriage + Brass Nozzle for Header 01 */
+  /* Luxury Gold/Obsidian CoreXY Printhead for Style 6.02 */
   const CARRIAGE_SVG = `
     <svg viewBox="0 0 44 34" aria-hidden="true">
       <defs>
-        <linearGradient id="gHead" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#3c465c"/>
-          <stop offset="55%" stop-color="#191e2b"/>
-          <stop offset="100%" stop-color="#0d1018"/>
+        <linearGradient id="gHeadG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2c3242"/>
+          <stop offset="60%" stop-color="#12141c"/>
+          <stop offset="100%" stop-color="#07080d"/>
         </linearGradient>
-        <linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#f7e6bd"/>
-          <stop offset="50%" stop-color="#c8a45d"/>
+        <linearGradient id="gBrassG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#fff0ca"/>
+          <stop offset="50%" stop-color="#d4af61"/>
           <stop offset="100%" stop-color="#8a6522"/>
         </linearGradient>
       </defs>
-      <rect x="4" y="6" width="36" height="8" rx="2.5" fill="#c8d4e8" stroke="#ffffff" stroke-width="0.6"/>
-      <rect x="8" y="8" width="28" height="4" rx="1" fill="#4f5b72"/>
-      <rect x="10" y="3" width="24" height="20" rx="4" fill="url(#gHead)" stroke="rgba(237,217,168,0.68)" stroke-width="1"/>
-      <rect x="15" y="10" width="14" height="3" rx="1.5" fill="#edd9a8"/>
-      <line x1="16" y1="16" x2="28" y2="16" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
-      <line x1="17" y1="19" x2="27" y2="19" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
-      <polygon points="18,23 26,23 23.4,30 20.6,30" fill="url(#gBrass)"/>
-      <circle cx="22" cy="31.5" r="2.3" fill="#f44a98"/>
+      <rect x="4" y="5" width="36" height="8" rx="2.5" fill="#f3e1b4" stroke="#ffffff" stroke-width="0.6"/>
+      <rect x="10" y="3" width="24" height="20" rx="4" fill="url(#gHeadG)" stroke="#edd9a8" stroke-width="1.1"/>
+      <rect x="15" y="9" width="14" height="3" rx="1.5" fill="#f44a98"/>
+      <line x1="16" y1="16" x2="28" y2="16" stroke="rgba(237,217,168,0.6)" stroke-width="1"/>
+      <line x1="17" y1="19" x2="27" y2="19" stroke="rgba(237,217,168,0.4)" stroke-width="1"/>
+      <polygon points="18,23 26,23 23.4,30 20.6,30" fill="url(#gBrassG)"/>
+      <circle cx="22" cy="31.5" r="2.4" fill="#e02175"/>
       <circle cx="22" cy="31.5" r="1.1" fill="#ffffff"/>
     </svg>`;
 
@@ -127,42 +121,43 @@
     }
   };
 
+  /* 30 Fresh Ideas specifically expanding Nr. 6 (Gold Monolith) into 2026 */
   const IDEAS_30 = [
-    { id: 1, cat: 'printer', catLabel: 'Style 01 · Gantry', tech: 'CoreXY Rail', live: 1, title: 'Der gesamte Header IST eine fahrende CoreXY-Schiene', desc: 'Gebürstete Stahlstange mit Millimeterskala und echtem beweglichem Druckkopf direkt über der Navigation.', why: 'Dein Handwerk wird direkt zur Navigation.' },
-    { id: 2, cat: 'printer', catLabel: 'Style 01 · Gantry', tech: 'Molten Trail', live: 1, title: 'Druckkopf zieht glühende Filament-Spur unterm Hover-Link', desc: 'Fährst du über einen Menüpunkt, gleitet die Messingdüse dorthin und extrudiert einen Gold-Magenta-Strahl.', why: 'Einzigartige 2026-Micro-Interaction.' },
-    { id: 3, cat: 'printer', catLabel: 'Style 02 · Couture', tech: 'Zero-G 3D', live: 2, title: 'Schwebende 3D-Gold-Skulptur ohne Druckerkäfig', desc: 'Nur die rotierende Spiralvase auf einem goldenen Ring mit kleinem Schmelzfunke — pure Luxus-Optik.', why: 'Edel statt technisch-kastig.' },
-    { id: 4, cat: 'printer', catLabel: 'Style 12 · Arch', tech: '3D Vitrine', live: 12, title: 'Rundbogen-Glasvitrine in der Header-Mitte', desc: 'Ein nach oben ragendes Schaufenster-Podest setzt den WebGL2 Bambu Lab X2D wie ein Schmuckstück in Szene.', why: 'Starker Mittelpunkt ohne Balken-Unruhe.' },
-    { id: 5, cat: 'printer', catLabel: 'Style 06 · Gold', tech: 'Juwel-Kreis', live: 6, title: 'Dunkler Juwel-Kreis auf massivem Champagner-Gold', desc: 'Die goldene 3D-Skulptur leuchtet in einem runden Carbon-Ausschnitt mitten im gebürsteten Gold-Header.', why: 'Maximaler Kontrast & Schmuckhaus-Vibe.' },
+    { id: 1, cat: 'layout', catLabel: 'Gold 6.01 · Form', tech: 'Floating Pill', live: 1, title: 'Freischwebende Liquid-Gold Kapsel statt kantigem Balken', desc: 'Rückt 12 px vom oberen Rand ab mit voll abgerundeten 999-px-Kanten — sofort moderner & leichter als eine starre Leiste.', why: 'Apple-2026-Look in eurem warmen Champagner-Gold.' },
+    { id: 2, cat: 'interact', catLabel: 'Gold 6.01 · Licht', tech: 'Caustic Sheen', live: 1, title: 'Mausfolgender Spiegelglanz auf gebürstetem Gold', desc: 'Ein weicher weiß-goldener Metallreflex wandert live mit deinem Cursor über die gesamte gebürstete Oberfläche.', why: 'Fühlt sich wie echtes gefrästes Schmuck-Metall an.' },
+    { id: 3, cat: 'interact', catLabel: 'Gold 6.01 · FX', tech: 'Glint Sweep', live: 1, title: 'Subtiler diagonaler Licht-Sweep alle 7,5 Sekunden', desc: 'Ein ganz ruhiger diagonaler Glanzschimmer huscht gelegentlich wie Sonnenlicht über die Goldkapsel.', why: 'Edel und lebendig ohne billiges Blinken.' },
+    { id: 4, cat: 'printer', catLabel: 'Gold 6.02 · CoreXY', tech: 'Gold + Rail', live: 2, title: 'Eingelassene schwarze Carbon-Schiene + fahrender Druckkopf', desc: 'Verbindet deinen Favoriten Nr. 6 mit dem echten fahrenden CoreXY-Druckkopf + goldener Führungsschiene & Magenta-Spur.', why: 'Einzigartige Kombination aus Luxus-Gold & 3D-Druck-Action.' },
+    { id: 5, cat: 'layout', catLabel: 'Gold 6.03 · VisionOS', tech: '3 Gold-Inseln', live: 3, title: 'Aufgesplittet in 3 schwebende Gold-Kapseln', desc: 'Logo+Juwel, Navigation und Aktionen schweben als 3 getrennte Gold-Inseln über dem dunklen Hero.', why: 'Maximale Luftigkeit & sofort als 2026 erkennbar.' },
 
-    { id: 6, cat: 'layout', catLabel: 'Style 02 · Couture', tech: 'Zero Pills', live: 2, title: 'Pariser Editorial-Look komplett ohne runde Buttons', desc: 'Große Cormorant-Garamond-Typografie, feine Gold-Haarlinien und scharfkantiger „TASCHE 01“-Rahmen.', why: '100 % Gegenentwurf zu 0815-Webshops.' },
-    { id: 7, cat: 'layout', catLabel: 'Style 03 · Bento', tech: '5-Tile Grid', live: 3, title: '5-Kachel Bento-Cockpit statt durchgehendem Balken', desc: 'X2D Live-Cam, Uhr-Ticker, Kombi-Suche+Nav, 5-Filament-Matrix und Korb-Kachel mit Versandbalken.', why: 'Modernes Hardware-Cockpit-Gefühl.' },
-    { id: 8, cat: 'layout', catLabel: 'Style 04 · Side-Rail', tech: 'Open Sky', live: 4, title: 'Kein Top-Balken + vertikale 54-px Studio-Rail links', desc: '80 % freier Blick aufs Hero-Kunstwerk oben, elegante Icon-Rail am linken Bildschirmrand.', why: 'Typische Awwwards-2026-Architektur.' },
-    { id: 9, cat: 'layout', catLabel: 'Style 05 · VisionOS', tech: 'Triple Island', live: 5, title: '3 freischwebende Kristallglas-Inseln mit Abstand', desc: 'Logo, Navigation und Aktionen schweben als getrennte Kapseln über der Seite.', why: 'Ultraluftige Apple-2026-Ästhetik.' },
-    { id: 10, cat: 'layout', catLabel: 'Style 07 · Notch', tech: 'Dynamic Island', live: 7, title: 'Oben angedockte Dynamic Notch mit Hover-Expansion', desc: 'Sitzt kompakt mittig am oberen Rand und dehnt sich beim Hovern geschmeidig aus.', why: 'Linke & rechte Ecke bleiben komplett frei.' },
+    { id: 6, cat: 'layout', catLabel: 'Gold 6.04 · Split', tech: 'Diagonal Cut', live: 4, title: 'Architektonischer Schrägschnitt: Gold links · Carbon rechts', desc: 'Scharfer Diagonal-Schnitt (clip-path) trennt die leuchtende Gold-Markenzone von dunklem Rauchglas rechts.', why: 'Sportlich-luxuriös wie Porsche Design & Rimowa.' },
+    { id: 7, cat: 'layout', catLabel: 'Gold 6.05 · Glas', tech: 'Frosted Gold', live: 5, title: 'Transluzentes Champagner-Gold-Kristallglas', desc: 'Halbtransparentes mattiertes Goldglas mit 28-px-Blur, durch das Hero-Lichter warm hindurchschimmern.', why: 'Weicher & gläserner als deckendes Metall.' },
+    { id: 8, cat: 'printer', catLabel: 'Gold 6.06 · Uhrwerk', tech: 'Center Medaillon', live: 6, title: 'Großes 92-px Obsidian-3D-Medaillon in der exakten Mitte', desc: 'Die Gold-Leiste öffnet sich mittig zu einer runden Uhrwerk-Fassung, in der die 3D-Skulptur rotiert.', why: 'Schweizer Luxusuhren-Aura (Audemars Piguet Style).' },
+    { id: 9, cat: 'layout', catLabel: 'Gold 6.07 · Bento', tech: '5 Kacheln', live: 7, title: '5 modulare Kacheln in Gold, Carbon & Magenta', desc: 'Carbon X2D-Monitor | Gold-Marke + Uhr | Gold-Suche + Tabs | Filament-Perlen | Voll-Magenta Warenkorb-Kachel.', why: 'Strukturierter geht es nicht — jede Funktion hat ihren Platz.' },
+    { id: 10, cat: 'layout', catLabel: 'Gold 6.08 · Notch', tech: 'Gold Island', live: 8, title: 'Oben angedockte Gold Dynamic Notch mit Hover-Dehnung', desc: 'Kompakte Gold-Insel mittig an der Oberkante, die beim Drüberfahren geschmeidig breiter wird.', why: 'Linke & rechte obere Ecke bleiben komplett frei.' },
 
-    { id: 11, cat: 'layout', catLabel: 'Style 08 · Swiss', tech: '0px Raster', live: 8, title: 'Schweizer Architektur-Raster mit 1-px-Trennlinien', desc: 'Keine Rundungen: jedes Menüfeld ist eine präzise Raster-Zelle mit hartem Invert-Hover.', why: 'Iconischer Rimowa-/Bauhaus-Stil.' },
-    { id: 12, cat: 'layout', catLabel: 'Style 09 · Two-Tier', tech: 'Flagship Shop', live: 9, title: 'Moderner 2-Zeiler: 26-px Info-Faden + Glas-Shop-Leiste', desc: 'Klassische Shop-Verständlichkeit (Uhr, Markenfrei, Suche, Versandring) modern & schlank umgesetzt.', why: 'Ideal zum Vergleich mit radikalen Layouts.' },
-    { id: 13, cat: 'layout', catLabel: 'Style 10 · Magenta', tech: 'Prism Glow', live: 10, title: 'Mutiges Magenta-Gold Statement mit Neon-Schimmer', desc: 'Setzt eure Markenfarbe Premium Magenta selbstbewusst als strahlenden Rahmen ein.', why: 'Bleibt sofort im Gedächtnis.' },
-    { id: 14, cat: 'layout', catLabel: 'Style 11 · Zen', tech: '56px Clean', live: 11, title: 'Quiet Luxury: 56 px flach, kaum sichtbar, volle Ruhe', desc: 'Kein einziger Schatten, nur feine Typografie und ein dezenter 3D-Kammer-Knopf.', why: 'Lässt eure Fotos zu 100 % sprechen.' },
-    { id: 15, cat: 'layout', catLabel: 'Style 06 · Gold', tech: 'Brushed Metal', live: 6, title: 'Vollflächiger Champagner-Gold Monolith (invertiert im Light Mode)', desc: 'Dunkle Seite + heller Gold-Header (und im Light Mode tiefer Obsidian-Header).', why: 'Sofortiger Wow-Kontrast ganz oben.' },
+    { id: 11, cat: 'layout', catLabel: 'Gold 6.09 · Swiss', tech: '0px Raster', live: 9, title: '0-px Bauhaus-Raster mit feinen dunklen Trennlinien', desc: 'Gebürstetes Gold aufgeteilt in scharfe Architektur-Zellen mit hartem Schwarz-Invert-Hover & Magenta-Korbblock.', why: 'Extrem minimalistisch, modern & galerietauglich.' },
+    { id: 12, cat: 'layout', catLabel: 'Gold 6.10 · Pearl', tech: 'Ivory + Trim', live: 10, title: 'Helles Pearl-Silk (Elfenbein) mit 3-px Flüssiggold-Kante', desc: 'Die hellere, frischere Variante von Nr. 6 — strahlendes Perlweiß mit edler gebürsteter Gold-Abschlusslinie.', why: 'Ultra-frischer Boutique-Kontrast ohne zu viel Goldfläche.' },
+    { id: 13, cat: 'shop', catLabel: 'Gold 6.11 · Search', tech: 'Inline Suche', live: 11, title: 'Eingelassene Milchglas-Suchleiste direkt im Gold-Header', desc: 'Sofort lostippen mit Foto-Ergebnissen & 1-Klick „+ Korb“, ohne erst ein Suchfenster zu öffnen.', why: 'Maximale Verkaufs-Geschwindigkeit im Shop.' },
+    { id: 14, cat: 'shop', catLabel: 'Gold 6.11 · Versand', tech: 'Shipping Ring', live: 11, title: 'Gratis-Versand-Ring im Magenta-Korb (ab 120 €)', desc: 'Feiner weiß-goldener Fortschrittsring rund um die Artikelzahl füllt sich live bei jedem Artikel.', why: 'Dezent, modern & steigert den Warenkorbwert.' },
+    { id: 15, cat: 'interact', catLabel: 'Gold 6.11 · Laser', tech: 'Layer Beam', live: 11, title: 'Glühender Magenta-Druckfortschrittsfaden an der Unterkante', desc: 'Ein 3-px-Laserstrahl wächst synchron zum echten WebGL2-Drucker von 0 % bis 100 % über die Goldkante.', why: 'Macht den 3D-Druck im gesamten Header spürbar.' },
 
-    { id: 16, cat: 'shop', catLabel: 'Shop & Suche', tech: '⌘K Spotlight', live: 1, title: '⌘K Foto-Spotlight-Suche in allen 12 Headern', desc: 'Schnell-Chips (Advent, Vasen, LED, Carbon, X2D), Produktfotos & 1-Klick „+ Korb“.', why: 'Jeder Artikel in unter 1 Sekunde.' },
-    { id: 17, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Inline Search', live: 9, title: 'Direkt tippbare Live-Suchleiste mit Foto-Dropdown', desc: 'Eingebaut in Style 03 (Bento) und Style 09 (Two-Tier) für maximale Shop-Geschwindigkeit.', why: 'Sofort lostippen ohne extra Klick.' },
-    { id: 18, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Photo Curtain', live: 4, title: 'Vollbild-Foto-Vorhang-Menü mit riesiger Typografie', desc: 'In Style 04 auf „MENÜ“ klicken — Hover wechselt das große Atelier-Foto rechts live.', why: 'Beeindruckender Boutique-Moment.' },
-    { id: 19, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Shipping Ring', live: 9, title: 'Kreisförmiger Gratis-Versand-Ring im Warenkorb', desc: 'Füllt sich in Echtzeit bis 120 € Bestellwert (und als Balken in Style 03).', why: 'Motiviert dezent zu höherem Warenkorb.' },
-    { id: 20, cat: 'shop', catLabel: 'Shop & Suche', tech: 'Filament Live', live: 10, title: '5 klickbare PBR-Filament-Perlen direkt im Header', desc: 'Färben Spule, Schlauch und 3D-Vase live um (eingebaut in Style 03, 10 & im 360°-Sheet).', why: 'Macht eure 5 Markenfarben erlebbar.' },
+    { id: 16, cat: 'printer', catLabel: 'Gold 6.12 · Dial', tech: '5 PBR-Perlen', live: 12, title: 'Dunkles Juwel-Dial mit 5 klickbaren Filament-Perlen', desc: 'Direkt im Gold-Header wechseln Kunden live zwischen Gold, Magenta, Pearl Silk, Silver & Carbon PA-CF.', why: 'Interaktiver Spielspaß mit euren 5 Markenfarben.' },
+    { id: 17, cat: 'printer', catLabel: 'Gold 6.12 · Live', tech: 'Schicht-Badge', live: 12, title: 'Eingraviertes Live-Schicht-Badge (S.064/120)', desc: 'Zählt in Echtzeit die aktuelle Druckschicht der WebGL2-Vase im Juwel mit.', why: 'Zeigt eure 0,08-mm-Präzision subtil & modern.' },
+    { id: 18, cat: 'season', catLabel: 'Alle · Light Mode', tech: 'Auto-Invert', live: 1, title: 'Dramatische Auto-Invertierung: Gold (Dark) ↔ Obsidian (Light)', desc: 'Auf dunkler Seite leuchtet gebürstetes Gold; auf heller Pearl-Seite kontrastiert tiefes Carbon mit Goldrand.', why: 'Starker Kontrast in BEIDEN Modi — nie blass!' },
+    { id: 19, cat: 'interact', catLabel: 'Alle · Hover', tech: 'Spring Lens', live: 1, title: 'Federnd gleitende Schatten-Linse hinter den Gold-Links', desc: 'Kein hartes Aufblinken — eine weiche abgedunkelte Linse gleitet per Federphysik von Link zu Link.', why: 'Fühlt sich an wie eine native 2026-App.' },
+    { id: 20, cat: 'shop', catLabel: 'Alle · CTA', tech: 'Carbon Pill', live: 1, title: 'Tiefschwarzer „3D-Designer“-Button als Anker im Gold', desc: 'Durchbricht das warme Gold mit einer scharfen Carbon-Kapsel — lenkt sofort den Blick auf euren CAD-Designer.', why: 'Maximale Klickrate für euer Alleinstellungsmerkmal.' },
 
-    { id: 21, cat: 'interact', catLabel: 'Micro-FX 2026', tech: '← → Zapping', live: 1, title: 'Blitzschnelles Durchklicken aller 12 Styles per Pfeiltasten', desc: 'Mit ← / → zappst du flüssig durch alle Ausführungen — ohne WebGL2-Speicherleck.', why: 'Direkter Vergleich auf deiner echten Startseite.' },
-    { id: 22, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Spring Lens', live: 5, title: 'Federnd gleitende Glas-Linse in der Navigation', desc: 'Gleitet in Style 05 sanft von Link zu Link wie in nativer macOS/iOS-Software.', why: 'Extrem geschmeidiges Bediengefühl.' },
-    { id: 23, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'PEI Grid', live: 1, title: 'Prozedurales PEI-Lasergitter + Bodenschatten im Shader', desc: 'Das Druckbett spiegelt ein feines goldenes Raster und wirft weichen Schatten unter die Vase.', why: 'Echte Studio-Qualität in WebGL2.' },
-    { id: 24, cat: 'interact', catLabel: 'Micro-FX 2026', tech: 'Softbox IBL', live: 2, title: 'Virtuelle Studio-Softbox-Reflexionen auf Metall & Seide', desc: 'Titan, Chromstangen und Gold-Filament reflektieren Studio-Lichtwände in Echtzeit.', why: 'Sieht nach echtem Metall statt Plastik aus.' },
-    { id: 25, cat: 'interact', catLabel: 'Micro-FX 2026', tech: '360° Studio', live: 12, title: 'Klickbares 360°-Studio-Sheet in jedem der 12 Styles', desc: 'Frei drehbar mit Live-Schichtzähler (001–120), Uhrzeit & Motivwechsel (Vase/Stern/Kranz).', why: 'Spielerisches Detail ohne den Header aufzublähen.' },
+    { id: 21, cat: 'shop', catLabel: 'Alle · Korb', tech: 'Magenta Jewel', live: 1, title: 'Glänzender Premium-Magenta Warenkorb mit Zähler-Kreis', desc: 'Die perfekte Farb-Triade: Champagner-Gold + Carbon-Schwarz + leuchtender Magenta-Korb ganz rechts.', why: 'Klarster Kauf-Button im gesamten Sichtfeld.' },
+    { id: 22, cat: 'printer', catLabel: 'Alle · 360°', tech: 'Klick-Juwel', live: 6, title: 'Doppelte Tiefe: Dunkles 3D-Juwel öffnet 360°-Atelier', desc: 'Ein Klick auf den runden Ausschnitt öffnet die große drehbare X2D-Kammer mit Vase, Stern & Kranz.', why: 'Ruhig im Alltag, beeindruckend auf Klick.' },
+    { id: 23, cat: 'interact', catLabel: 'Idee · Zukunft', tech: 'Scroll Shrink', live: 1, title: 'Scroll-Morph: Volle Leiste oben → schwebende Gold-Kapsel', desc: 'Option beim Live-Einbau: Ganz oben breit (6.09), ab 60 px Scrollen schnurrt sie animiert zur schwebenden Kapsel (6.01) zusammen.', why: 'Vereint 2 Lieblings-Styles in einem!' },
+    { id: 24, cat: 'interact', catLabel: 'Idee · Zukunft', tech: 'Micro-Texture', live: 1, title: 'Feine 1-px-Bürstung statt flachem Gelb-Verlauf', desc: 'Horizontale Haarlinien erzeugen echten gebürsteten Metall-Schliff (wie MacBook/Apple-Watch-Gehäuse).', why: 'Verhindert billige „PowerPoint-Gold“-Optik.' },
+    { id: 25, cat: 'season', catLabel: 'Idee · Saison', tech: 'Winter-Gravur', live: 1, title: 'Dezente Schneeflocken-Taste in tiefem Rubin-Magenta', desc: 'Schaltet Schneeschimmer & Weihnachts-Ribbon an/aus — im Januar mit 1 Klick ganzjährig neutral.', why: 'Flexibel für Advent & restliches Jahr.' },
 
-    { id: 26, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Weihnacht', live: 9, title: '1-Klick Schneeflocken-Schalter (Winter / Ganzjahr)', desc: 'Deaktiviert Schneeschimmer & Weihnachts-Ribbon jederzeit sauber.', why: 'Das ganze Jahr nutzbar.' },
-    { id: 27, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Live Clock', live: 3, title: 'Präzise Sekundenuhr & Advent-Countdown', desc: 'Live sichtbar in Style 03 (Ticker), Style 09 (Top-Faden) & im 360°-Sheet.', why: 'Nie aufdringlich, immer exakt.' },
-    { id: 28, cat: 'season', catLabel: 'Zeit & Saison', tech: 'Dark ↔ Light', live: 6, title: 'Alle 12 Styles für Dark & Champagne Pearl Light optimiert', desc: 'Direkt im unteren Dock mit „☀/☾“ umschaltbar beim Durchzappen.', why: 'Jeder Style glänzt bei Tag & Nacht.' },
-    { id: 29, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'Zero Leak', live: 1, title: 'Saubere WebGL2-Kontext-Freigabe & nur ~12 KB Code', desc: 'Kein schweres Three.js — lädt sofort und bleibt auch nach 100× Pfeiltaste blitzschnell.', why: 'Top Performance auf Handy & Laptop.' },
-    { id: 30, cat: 'mobile', catLabel: 'Mobile & Speed', tech: 'Mix & Match', live: 1, title: 'Beliebig kombinierbar für deine Hauptseite', desc: 'Markiere deine Favoriten mit „☆ Passt!“ (Taste F) und kopiere sie mit einem Klick.', why: 'So entsteht dein exakter Wunsch-Header.' }
+    { id: 26, cat: 'shop', catLabel: 'Idee · Mega', tech: 'Foto-Sheet', live: 1, title: 'Dunkle Glas-Mega-Menüs als Kontrast unter Gold-Header', desc: 'Klick auf Shop, Advent oder Wunschmaß öffnet schwebende Rauchglas-Panels mit großen Atelier-Fotos.', why: 'Gold oben + dunkles Glas darunter wirkt extrem edel.' },
+    { id: 27, cat: 'shop', catLabel: 'Idee · Suche', tech: '⌘K Spotlight', live: 1, title: 'Tastatur-Schnellsuche (⌘K / Strg+K) mit Schnell-Chips', desc: 'Findet sofort Advent, Vasen, LED, Carbon oder X2D inkl. Produktfoto & „+ Korb“.', why: 'Modernster E-Commerce-Standard 2026.' },
+    { id: 28, cat: 'mobile', catLabel: 'Idee · Speed', tech: 'WebGL2 Clean', live: 1, title: 'Null externe 3D-Bibliotheken + saubere Kontext-Freigabe', desc: 'Nur ~12 KB eigener WebGL2-Code, ruckelfrei beim Pfeiltasten-Wechsel und auf Smartphones.', why: 'Schnelle Ladezeit & gutes Google-Ranking.' },
+    { id: 29, cat: 'mobile', catLabel: 'Idee · Mobile', tech: 'Touch-Ready', live: 1, title: 'Auf Handy kompakt: Juwel + Jenny’s + Magenta-Korb + Menü', desc: 'Auf kleinen Displays bleibt die Gold-Ästhetik komplett erhalten ohne gequetschte Texte.', why: 'Über 70 % der Shop-Kunden kommen mobil.' },
+    { id: 30, cat: 'mobile', catLabel: 'Idee · Hybrid', tech: 'Mix & Match', live: 1, title: 'Dein Wunsch-Mix: z. B. Kapsel 6.01 + Suche 6.11 + Druckkopf 6.02', desc: 'Markiere deine 1–2 Favoriten mit „☆ Passt!“ (Taste F) — wir bauen daraus deinen exakten Live-Header.', why: '100 % maßgeschneidert für eure Hauptseite.' }
   ];
 
   const state = {
@@ -180,8 +175,6 @@
 
   let headerPrinter = null;
   let sheetPrinter = null;
-
-  /* Kinetic Gantry Printhead Physics (Style 01) */
   const gantry = { x: 520, targetX: 520, lineX: 470, lineW: 96, hovering: false, phase: 0 };
 
   const toastEl = document.getElementById('h26-toast');
@@ -190,7 +183,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add('is-show');
     clearTimeout(toastT);
-    toastT = setTimeout(() => toastEl.classList.remove('is-show'), 2100);
+    toastT = setTimeout(() => toastEl.classList.remove('is-show'), 2000);
   }
 
   function cartStats() {
@@ -223,7 +216,6 @@
       c.setAttribute('stroke-dasharray', String(circ));
       c.setAttribute('stroke-dashoffset', String(circ * (1 - pct / 100)));
     });
-
     const stxt = document.getElementById('drw-ship-txt');
     const sbar = document.getElementById('drw-ship-bar');
     if (stxt) stxt.textContent = remain === 0 ? 'Gratis-Versand erreicht!' : `Noch ${remain} € bis Gratis-Versand (ab 120 €)`;
@@ -259,21 +251,20 @@
   }
 
   /* ==========================================================================
-     RENDER ALL 12 RADICALLY DIFFERENT HEADER STYLES
+     RENDER ALL 12 ULTRA-MODERN NR. 6 GOLD-MONOLITH 2026 EDITIONS
      ========================================================================== */
   const mount = document.getElementById('h26-header-mount');
 
   function updateDock() {
-    const meta = HEADER_STYLES[state.h - 1] || HEADER_STYLES[0];
-    const numPad = String(meta.id).padStart(2, '0');
-    document.getElementById('h26-now-num').textContent = `${numPad} / ${HEADER_STYLES.length}`;
+    const meta = GOLD_EDITIONS[state.h - 1] || GOLD_EDITIONS[0];
+    document.getElementById('h26-now-num').textContent = `6.${String(meta.id).padStart(2, '0')} / 12`;
     document.getElementById('h26-now-name').textContent = meta.name;
     document.getElementById('h26-now-tag').textContent = `${meta.tag} · ← →`;
 
     const starBtn = document.getElementById('h26-star-h');
-    const isStarred = state.starredHeaders.has(meta.id);
-    starBtn.classList.toggle('is-starred', isStarred);
-    starBtn.textContent = isStarred ? '★ Gemerkt' : '☆ Passt!';
+    const on = state.starredHeaders.has(meta.id);
+    starBtn.classList.toggle('is-starred', on);
+    starBtn.textContent = on ? '★ Gemerkt' : '☆ Passt!';
     document.getElementById('h26-star-cnt').textContent = String(state.starredHeaders.size + state.favs.size);
     const modeBtn = document.getElementById('h26-dock-mode');
     if (modeBtn) modeBtn.innerHTML = state.mode === 'dark' ? ICO.sun : ICO.moon;
@@ -281,418 +272,358 @@
   }
 
   function renderHeader(rawId, opts = {}) {
-    const total = HEADER_STYLES.length;
+    const total = GOLD_EDITIONS.length;
     const id = ((rawId - 1) % total + total) % total + 1;
     state.h = id;
+    const meta = GOLD_EDITIONS[id - 1];
     document.body.setAttribute('data-active-header', String(id));
-    if (opts.updateHash !== false) {
-      history.replaceState(null, '', '#h=' + String(id).padStart(2, '0'));
-    }
+    if (opts.updateHash !== false) history.replaceState(null, '', '#h=' + String(id).padStart(2, '0'));
 
-    /* Cleanly release previous WebGL2 context so rapid arrow-key zapping never leaks! */
-    if (headerPrinter) {
-      headerPrinter.destroy();
-      headerPrinter = null;
-    }
-
+    if (headerPrinter) { headerPrinter.destroy(); headerPrinter = null; }
     closeSheets();
-    closeCurtain();
 
     const mIco = state.mode === 'dark' ? ICO.sun : ICO.moon;
     const { count, sum, remain, pct } = cartStats();
     const padCnt = String(count).padStart(2, '0');
-    const displayFilIdx = (id === 10 && state.filIdx === 0) ? 1 : state.filIdx;
-    const curFil = AURAS[displayFilIdx] || AURAS[0];
+    const curFil = AURAS[state.filIdx] || AURAS[0];
     const circ = 2 * Math.PI * 10;
     const dashOff = (circ * (1 - pct / 100)).toFixed(1);
     const orbsHTML = AURAS.map((a, idx) =>
-      `<button type="button" class="fil-orb ${idx === displayFilIdx ? 'is-active' : ''}" data-pick-fil="${idx}" title="Filament: ${a.name}" style="background:${a.hex};"></button>`
+      `<button type="button" class="fil-orb ${idx === state.filIdx ? 'is-active' : ''}" data-pick-fil="${idx}" title="3D-Filament: ${a.name}" style="background:${a.hex};"></button>`
     ).join('');
 
+    const navDefault = `
+      <nav class="g-nav h26-desk" data-g-nav>
+        <span class="g-lens"></span>
+        <button type="button" class="g-a" data-mega="shop">Shop ${ICO.chev}</button>
+        <button type="button" class="g-a" data-mega="advent">Advent &amp; 3D ${ICO.chev}</button>
+        <a href="./3d-designer.html" class="g-a g-a--dark">${ICO.cube}3D-Designer</a>
+        <button type="button" class="g-a" data-open-3d>Bambu X2D</button>
+        <button type="button" class="g-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+      </nav>`;
+
+    const actsDefault = `
+      <div style="display:flex;align-items:center;gap:0.18rem;">
+        <button type="button" class="g-ico" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
+        <button type="button" class="g-ico ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+        <button type="button" class="g-ico h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
+        <button type="button" class="g-cart-mag" data-open-cart>${ICO.bag}<span>Korb</span><span class="g-cart-cnt" data-c-cnt>${count}</span></button>
+        <button type="button" class="g-ico h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+      </div>`;
+
     let html = '';
-    let glMode = 'printer';
-    let glDist = 3.22;
 
     switch (id) {
-      case 1: /* 01: KINETIC COREXY GANTRY */
+      case 1: /* 6.01: FLOATING LIQUID-GOLD CAPSULE */
         html = `
-          <header class="gantry-hdr h26-in" id="gantry-hdr">
-            <div class="gantry-ruler" aria-hidden="true"></div>
-            <div class="gantry-rail" aria-hidden="true"></div>
-            <div class="gantry-carriage" id="gantry-carriage">${CARRIAGE_SVG}</div>
-            <div class="gantry-filament-line" id="gantry-filament-line" aria-hidden="true"></div>
-            <div class="gantry-inner">
-              <a href="./startseite.html" class="gantry-brand">
-                <span class="gantry-brand-mark">J3D</span>
-                <div class="gantry-brand-txt">
-                  <strong>Jenny’s 3D</strong>
-                  <span><span class="h26-pulse"></span>COREXY · 0,08 MM</span>
-                </div>
-              </a>
-              <nav class="gantry-nav h26-desk" id="gantry-nav">
-                <button type="button" class="gantry-link" data-gantry-link data-mega="shop"><small>01</small>Shop</button>
-                <button type="button" class="gantry-link" data-gantry-link data-mega="advent"><small>02</small>Advent &amp; 3D</button>
-                <a href="./3d-designer.html" class="gantry-link gantry-link--accent is-hot" data-gantry-link><small>03</small>${ICO.cube}3D-Designer</a>
-                <button type="button" class="gantry-link" data-gantry-link data-open-3d><small>04</small>Atelier X2D</button>
-                <button type="button" class="gantry-link" data-gantry-link data-mega="custom"><small>05</small>Wunschmaß</button>
-              </nav>
-              <div class="gantry-right">
-                <div class="gantry-telemetry h26-desk">
-                  <strong id="gantry-x-read">X 128.4 MM</strong>
-                  <span>NOZZLE 220 °C</span>
-                </div>
-                <button type="button" class="gantry-cam h26-sm-hide" data-open-3d title="Bambu Lab X2D Live-Kammer · Klick für 360°">
-                  <canvas id="hdr-webgl-printer"></canvas>
-                </button>
-                <button type="button" class="ic26" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
-                <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-                <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-                <button type="button" class="gantry-cart" data-open-cart>${ICO.bag}<span>KORB [<span data-c-pad>${padCnt}</span>]</span></button>
-                <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+          <div class="gm01-wrap h26-in">
+            <header class="gm01-bar g26-metal">
+              <div style="display:flex;align-items:center;gap:0.65rem;">
+                <button type="button" class="g-jewel" data-open-3d title="360° 3D-Atelier öffnen"><canvas id="hdr-webgl-printer"></canvas></button>
+                <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span><span class="h26-pulse"></span>Gold Atelier · 0,08 mm</span></a>
               </div>
-            </div>
-          </header>`;
-        break;
-
-      case 2: /* 02: COUTURE EDITORIAL (PARISIAN LUXURY) */
-        glMode = 'sculpture';
-        glDist = 2.46;
-        html = `
-          <header class="couture-hdr h26-in">
-            <div class="c26-inner">
-              <div class="couture-left">
-                <a href="./startseite.html" class="couture-brand">
-                  <strong>Jenny’s</strong>
-                  <em>Atelier 3D · 0,08 mm</em>
-                </a>
-                <nav class="couture-nav h26-desk">
-                  <button type="button" class="couture-link" data-mega="shop">Kollektion</button>
-                  <button type="button" class="couture-link" data-mega="advent">Advent</button>
-                  <a href="./3d-designer.html" class="couture-link couture-link--gold">3D-Studio</a>
-                </nav>
-              </div>
-              <button type="button" class="couture-sculpture-btn" data-open-3d title="Freischwebende 3D-Skulptur · Klick für 360°">
-                <canvas id="hdr-webgl-printer"></canvas>
-              </button>
-              <div class="couture-right">
-                <nav class="couture-nav h26-desk">
-                  <button type="button" class="couture-link" data-mega="custom">Wunschmaß</button>
-                  <button type="button" class="couture-link" data-open-spot>Suche</button>
-                </nav>
-                <div style="display:inline-flex;align-items:center;gap:0.15rem;">
-                  <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-                  <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-                </div>
-                <button type="button" class="couture-bag" data-open-cart>
-                  <span>Tasche</span>
-                  <strong data-c-pad>${padCnt}</strong>
-                </button>
-                <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
-              </div>
-            </div>
-          </header>`;
-        break;
-
-      case 3: /* 03: BENTO MATRIX (5-TILE HARDWARE COCKPIT) */
-        html = `
-          <header class="bento-hdr-wrap h26-in">
-            <button type="button" class="b-tile b-tile--cam" data-open-3d title="360° WebGL2 Drucker öffnen">
-              <span class="b-tile-live"><span class="h26-pulse"></span></span>
-              <canvas id="hdr-webgl-printer"></canvas>
-            </button>
-            <a href="./startseite.html" class="b-tile b-tile--brand">
-              <span class="b-tile-lbl">02//ATELIER</span>
-              <strong>Jenny’s 3D</strong>
-              <small id="bento-ticker">0,08 mm · Markenfrei</small>
-            </a>
-            <div class="b-tile b-tile--cmd">
-              <div class="b-cmd-top">
-                <span style="color:var(--h26-accent);display:inline-flex;">${ICO.search}</span>
-                <input type="search" data-inline-search placeholder="Suche Advent, Adventskranz, Vase, Carbon, X2D…" autocomplete="off" />
-                <span class="mono" style="font-size:0.58rem;color:var(--h26-ink-3);">⌘K</span>
-              </div>
-              <div class="b-cmd-tabs">
-                <button type="button" class="b-tab" data-mega="shop">Shop</button>
-                <button type="button" class="b-tab" data-mega="advent">Advent</button>
-                <a href="./3d-designer.html" class="b-tab b-tab--hot">${ICO.cube}3D-Designer</a>
-                <button type="button" class="b-tab" data-mega="custom">Wunschmaß</button>
-                <a href="#ideen-30" class="b-tab">30 Ideen</a>
-              </div>
-            </div>
-            <div class="b-tile b-tile--fil">
-              <span class="b-tile-lbl">04//FILAMENT</span>
-              <div class="b-fil-name" id="bento-fil-lbl">${curFil.short}</div>
-              <div class="b-fil-row">${orbsHTML}</div>
-            </div>
-            <div class="b-tile b-tile--cart">
-              <div class="b-cart-top">
-                <button type="button" class="b-cart-open" data-open-cart>
-                  <strong>KORB · <span data-c-cnt>${count}</span> (<span data-c-sum>${sum} €</span>)</strong>
-                  <small data-c-rem>${remain === 0 ? 'Gratis-Versand!' : `Noch ${remain} € → Gratis`}</small>
-                </button>
-                <div style="display:inline-flex;gap:2px;">
-                  <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" style="width:28px;height:28px;min-width:28px;" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-                  <button type="button" class="ic26" style="width:28px;height:28px;min-width:28px;" data-toggle-mode title="Dark / Light">${mIco}</button>
-                  <button type="button" class="ic26 h26-mob" style="width:28px;height:28px;min-width:28px;" data-open-mob aria-label="Menü">${ICO.menu}</button>
-                </div>
-              </div>
-              <div class="b-ship-bar"><div class="b-ship-fill" data-c-pct style="width:${pct}%;"></div></div>
-            </div>
-          </header>`;
-        break;
-
-      case 4: /* 04: SPATIAL SIDE-RAIL (NO TOP BAR + PHOTO CURTAIN) */
-        html = `
-          <div class="rail4-top h26-in">
-            <div class="rail4-anchor lg26">
-              <button type="button" class="rail4-cam" data-open-3d title="360° WebGL2 3D-Drucker öffnen">
-                <canvas id="hdr-webgl-printer"></canvas>
-              </button>
-              <a href="./startseite.html" class="rail4-brand">
-                <strong>Jenny’s</strong>
-                <span>3D STUDIO</span>
-              </a>
-            </div>
-            <div class="rail4-actions">
-              <button type="button" class="ic26 lg26" style="height:44px;width:44px;border-radius:50%;" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
-              <button type="button" class="cart26" style="height:44px;" data-open-cart>${ICO.bag}<span>Korb (<span data-c-cnt>${count}</span>)</span></button>
-              <button type="button" class="rail4-menu-btn" data-open-curtain>${ICO.menu}<span>Menü</span></button>
-            </div>
-          </div>
-          <aside class="rail4-side lg26 h26-in" aria-label="Vertikale Studio-Navigation">
-            <button type="button" class="rail4-btn" data-mega="shop">${ICO.bag}<span class="rail4-tip">Online-Shop</span></button>
-            <button type="button" class="rail4-btn" data-mega="advent">${ICO.spark}<span class="rail4-tip">Advent &amp; 3D-Welt</span></button>
-            <a href="./3d-designer.html" class="rail4-btn rail4-btn--accent">${ICO.cube}<span class="rail4-tip">J3D 3D-Designer</span></a>
-            <button type="button" class="rail4-btn" data-open-3d>${ICO.printer}<span class="rail4-tip">360° Bambu X2D</span></button>
-            <button type="button" class="rail4-btn" data-mega="custom">${ICO.ruler}<span class="rail4-tip">Wunschmaß &amp; Gravur</span></button>
-            <div class="rail4-scroll-track" aria-hidden="true"><div class="rail4-scroll-fill" id="rail4-scroll-fill"></div></div>
-            <button type="button" class="rail4-btn ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season>${ICO.snow}<span class="rail4-tip">Weihnacht</span></button>
-            <button type="button" class="rail4-btn" data-toggle-mode>${mIco}<span class="rail4-tip">Dark / Light</span></button>
-          </aside>`;
-        break;
-
-      case 5: /* 05: VISIONOS TRIPLE ISLANDS */
-        html = `
-          <div class="v05-wrap h26-in">
-            <div class="v05-isl v05-isl--brand lg26">
-              <button type="button" class="v05-cam" data-open-3d title="360° WebGL2 3D-Drucker öffnen"><canvas id="hdr-webgl-printer"></canvas></button>
-              <a href="./startseite.html" class="v05-brand"><strong>Jenny’s</strong><span>X2D · 0,08 mm</span></a>
-            </div>
-            <nav class="v05-isl v05-isl--nav lg26 v05-nav h26-desk" data-v05-nav>
-              <span class="v05-pill"></span>
-              <button type="button" class="v05-a" data-mega="shop">Shop ${ICO.chev}</button>
-              <button type="button" class="v05-a" data-mega="advent">Advent &amp; 3D ${ICO.chev}</button>
-              <a href="./3d-designer.html" class="v05-a v05-a--hot">${ICO.cube}3D-Designer</a>
-              <button type="button" class="v05-a" data-open-3d>Atelier</button>
-              <button type="button" class="v05-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
-            </nav>
-            <div class="v05-isl v05-isl--act lg26">
-              <button type="button" class="ic26" data-open-spot title="Suche (⌘K)">${ICO.search}<span class="mono h26-sm-hide" style="font-size:0.64rem;opacity:0.65;">⌘K</span></button>
-              <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-              <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-              <button type="button" class="cart26" data-open-cart>${ICO.bag}<span>Korb (<span data-c-cnt>${count}</span>)</span></button>
-              <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
-            </div>
-          </div>`;
-        break;
-
-      case 6: /* 06: CHAMPAGNE GOLD MONOLITH (INVERTED CONTRAST BAR) */
-        glMode = 'sculpture';
-        glDist = 2.38;
-        html = `
-          <header class="m06-bar h26-in">
-            <div class="m06-inner">
-              <div style="display:flex;align-items:center;gap:0.75rem;">
-                <button type="button" class="m06-jewel" data-open-3d title="360° 3D-Atelier öffnen"><canvas id="hdr-webgl-printer"></canvas></button>
-                <a href="./startseite.html" class="m06-brand"><strong>Jenny’s</strong><span>Gold Atelier · 0,08 mm</span></a>
-              </div>
-              <nav class="m06-nav h26-desk">
-                <button type="button" class="m06-a" data-mega="shop">Shop ${ICO.chev}</button>
-                <button type="button" class="m06-a" data-mega="advent">Advent &amp; 3D ${ICO.chev}</button>
-                <a href="./3d-designer.html" class="m06-a m06-a--cta">${ICO.cube}3D-Designer</a>
-                <button type="button" class="m06-a" data-open-3d>Bambu X2D</button>
-                <button type="button" class="m06-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
-              </nav>
-              <div style="display:flex;align-items:center;gap:0.25rem;">
-                <button type="button" class="m06-ico" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
-                <button type="button" class="m06-ico" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-                <button type="button" class="m06-ico h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-                <button type="button" class="m06-cart" data-open-cart>${ICO.bag}<span>Korb · <span data-c-cnt>${count}</span></span></button>
-                <button type="button" class="m06-ico h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
-              </div>
-            </div>
-          </header>`;
-        break;
-
-      case 7: /* 07: DYNAMIC NOTCH (TOP-DOCKED HARDWARE ISLAND) */
-        html = `
-          <div class="n07-wrap h26-in">
-            <header class="n07-notch">
-              <button type="button" class="n07-cam" data-open-3d title="360° Bambu X2D öffnen"><canvas id="hdr-webgl-printer"></canvas></button>
-              <a href="./startseite.html" style="text-decoration:none;color:inherit;font-family:'Cormorant Garamond',serif;font-size:1.38rem;font-weight:600;white-space:nowrap;padding-right:4px;">Jenny’s</a>
-              <span class="n07-sep h26-desk"></span>
-              <nav class="h26-desk" style="display:inline-flex;align-items:center;gap:2px;">
-                <button type="button" class="n07-a" data-mega="shop">Shop</button>
-                <button type="button" class="n07-a" data-mega="advent">Advent</button>
-                <a href="./3d-designer.html" class="n07-a n07-a--gold">${ICO.cube}3D-Studio</a>
-                <button type="button" class="n07-a" data-mega="custom">Wunschmaß</button>
-              </nav>
-              <span class="n07-sep"></span>
-              <button type="button" class="n07-a" style="padding:0 6px;" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
-              <button type="button" class="n07-a ${state.season === 'winter' ? 'is-lit' : ''}" style="padding:0 6px;" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-              <button type="button" class="n07-a h26-sm-hide" style="padding:0 6px;" data-toggle-mode title="Dark / Light">${mIco}</button>
-              <button type="button" class="cart26" style="height:34px;padding:0 0.78rem;" data-open-cart>${ICO.bag}<span data-c-cnt>${count}</span></button>
-              <button type="button" class="n07-a h26-mob" style="padding:0 6px;" data-open-mob aria-label="Menü">${ICO.menu}</button>
+              ${navDefault}
+              ${actsDefault}
             </header>
           </div>`;
         break;
 
-      case 8: /* 08: SWISS EDITORIAL GRID (0PX ARCHITECTURAL CELLS) */
+      case 2: /* 6.02: GOLD × KINETIC COREXY PRINTHEAD */
         html = `
-          <header class="sw08-bar h26-in">
-            <button type="button" class="sw08-cell sw08-cell--cam" data-open-3d title="360° WebGL2 Drucker öffnen"><canvas id="hdr-webgl-printer"></canvas></button>
-            <a href="./startseite.html" class="sw08-cell sw08-cell--brand">
-              <strong>JENNY’S 3D</strong>
-              <small>ATELIER // 0.08 MM // X2D</small>
-            </a>
-            <button type="button" class="sw08-cell h26-desk" data-mega="shop">Shop</button>
-            <button type="button" class="sw08-cell h26-desk" data-mega="advent">Advent</button>
-            <a href="./3d-designer.html" class="sw08-cell sw08-cell--gold h26-desk">3D-Designer ↗</a>
-            <button type="button" class="sw08-cell h26-desk" data-mega="custom">Wunschmaß</button>
-            <button type="button" class="sw08-cell sw08-cell--ico" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
-            <button type="button" class="sw08-cell sw08-cell--ico h26-sm-hide" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-            <button type="button" class="sw08-cell sw08-cell--ico h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-            <button type="button" class="sw08-cell sw08-cell--cart" data-open-cart>KORB (<span data-c-pad>${padCnt}</span>)</button>
-            <button type="button" class="sw08-cell sw08-cell--ico h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
-          </header>`;
-        break;
-
-      case 9: /* 09: ATELIER TWO-TIER PREMIUM (MODERN E-COMMERCE FLAGSHIP) */
-        html = `
-          <header class="t09-wrap h26-in">
-            <div class="t09-top">
-              <div class="t09-top-in">
-                <span>100 % MARKENFREI · 0,08 MM SPIRALDRUCK · GRATIS-VERSAND AB 120 €</span>
-                <span class="h26-sm-hide" data-clock26>--:--:--</span>
+          <header class="gm02-hdr g26-metal h26-in" id="gm02-hdr">
+            <div class="gm02-track-bg" aria-hidden="true"></div>
+            <div class="gm02-ruler" aria-hidden="true"></div>
+            <div class="gm02-rail" aria-hidden="true"></div>
+            <div class="gm02-carriage" id="gm02-carriage">${CARRIAGE_SVG}</div>
+            <div class="gm02-trail" id="gm02-trail" aria-hidden="true"></div>
+            <div class="gm02-in">
+              <div style="display:flex;align-items:center;gap:0.65rem;">
+                <button type="button" class="g-jewel" style="width:50px;height:50px;border-radius:12px;" data-open-3d title="360° Bambu X2D"><canvas id="hdr-webgl-printer"></canvas></button>
+                <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span>CoreXY Gold · 0,08 mm</span></a>
               </div>
-            </div>
-            <div class="t09-main lg26">
-              <div class="t09-main-in">
-                <div style="display:flex;align-items:center;gap:0.4rem;">
-                  <button type="button" class="gantry-cam h26-sm-hide" style="width:66px;height:50px;" data-open-3d title="360° X2D öffnen"><canvas id="hdr-webgl-printer"></canvas></button>
-                  <a href="./startseite.html" class="v05-brand"><strong>Jenny’s</strong><span>Druckparadies</span></a>
-                </div>
-                <div class="t09-search h26-sm-hide">
-                  <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--h26-accent);display:inline-flex;pointer-events:none;">${ICO.search}</span>
-                  <input type="search" data-inline-search placeholder="Suche Advent, Vase, LED, Carbon…" autocomplete="off" />
-                  <span class="mono" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:0.58rem;color:var(--h26-ink-3);">⌘K</span>
-                </div>
-                <nav class="v05-nav h26-desk" data-v05-nav>
-                  <span class="v05-pill"></span>
-                  <button type="button" class="v05-a" data-mega="shop">Shop ${ICO.chev}</button>
-                  <button type="button" class="v05-a" data-mega="advent">Advent ${ICO.chev}</button>
-                  <a href="./3d-designer.html" class="v05-a v05-a--hot">${ICO.cube}3D-Designer</a>
-                  <button type="button" class="v05-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
-                </nav>
-                <div style="display:flex;align-items:center;gap:0.2rem;">
-                  <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-                  <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-                  <button type="button" class="t09-ring-cart" data-open-cart title="Gratis-Versand ab 120 €">
-                    <svg style="width:24px;height:24px;transform:rotate(-90deg);" viewBox="0 0 24 24">
-                      <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(19,16,10,0.22)" stroke-width="2.4"/>
-                      <circle cx="12" cy="12" r="10" fill="none" stroke="#b8155e" stroke-width="2.4" stroke-linecap="round" data-ship-ring stroke-dasharray="${circ}" stroke-dashoffset="${dashOff}"/>
-                    </svg>
-                    <span data-c-cnt>${count}</span>
-                  </button>
-                  <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
-                </div>
-              </div>
-            </div>
-          </header>`;
-        break;
-
-      case 10: /* 10: MAGENTA NEON HORIZON */
-        html = `
-          <div class="mg10-wrap h26-in">
-            <header class="mg10-bar">
-              <div style="display:flex;align-items:center;gap:0.6rem;">
-                <button type="button" class="v05-cam" data-open-3d title="360° WebGL2 Drucker öffnen"><canvas id="hdr-webgl-printer"></canvas></button>
-                <a href="./startseite.html" class="v05-brand" style="color:inherit;"><strong>Jenny’s</strong><span style="color:#f44a98;">${curFil.name}</span></a>
-                <div class="fil-orbs h26-sm-hide" title="3D-Filament live wechseln">${orbsHTML}</div>
-              </div>
-              <nav class="v05-nav h26-desk" data-v05-nav>
-                <span class="v05-pill"></span>
-                <button type="button" class="v05-a" style="color:inherit;" data-mega="shop">Shop ${ICO.chev}</button>
-                <button type="button" class="v05-a" style="color:inherit;" data-mega="advent">Advent ${ICO.chev}</button>
-                <button type="button" class="v05-a" style="color:inherit;" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+              <nav class="g-nav h26-desk" id="gm02-nav">
+                <button type="button" class="g-a" data-g-link data-mega="shop">Shop</button>
+                <button type="button" class="g-a" data-g-link data-mega="advent">Advent &amp; 3D</button>
+                <a href="./3d-designer.html" class="g-a g-a--dark is-hot" data-g-link>${ICO.cube}3D-Designer</a>
+                <button type="button" class="g-a" data-g-link data-open-3d>Atelier X2D</button>
+                <button type="button" class="g-a" data-g-link data-mega="custom">Wunschmaß</button>
               </nav>
               <div style="display:flex;align-items:center;gap:0.35rem;">
-                <a href="./3d-designer.html" class="mg10-cta h26-desk">${ICO.cube}3D-Designer</a>
-                <button type="button" class="ic26" style="color:inherit;" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
-                <button type="button" class="ic26 h26-sm-hide" style="color:inherit;" data-toggle-mode title="Dark / Light">${mIco}</button>
-                <button type="button" class="mg10-cart" data-open-cart>${ICO.bag}<span><span data-c-cnt>${count}</span></span></button>
-                <button type="button" class="ic26 h26-mob" style="color:inherit;" data-open-mob aria-label="Menü">${ICO.menu}</button>
-              </div>
-            </header>
-          </div>`;
-        break;
-
-      case 11: /* 11: PURE ZEN MINIMAL (56PX QUIET LUXURY) */
-        glMode = 'none';
-        html = `
-          <header class="z11-bar h26-in">
-            <div class="z11-in">
-              <div style="display:flex;align-items:center;gap:1.1rem;">
-                <a href="./startseite.html" class="z11-brand">Jenny’s</a>
-                <button type="button" class="z11-dot-3d h26-sm-hide" data-open-3d title="360° WebGL2 3D-Drucker öffnen">
-                  <span class="h26-pulse"></span><span>3D Live</span>
-                </button>
-              </div>
-              <nav class="h26-desk" style="display:inline-flex;align-items:center;gap:2.1rem;">
-                <button type="button" class="z11-link" data-mega="shop">Shop</button>
-                <a href="./3d-designer.html" class="z11-link" style="color:var(--h26-accent);">3D-Designer</a>
-                <button type="button" class="z11-link" data-mega="advent">Advent</button>
-                <button type="button" class="z11-link" data-mega="custom">Wunschmaß</button>
-              </nav>
-              <div style="display:flex;align-items:center;gap:1.15rem;">
-                <button type="button" class="z11-link h26-sm-hide" data-open-spot>Suche</button>
-                <button type="button" class="z11-link h26-sm-hide" data-toggle-mode>${state.mode === 'dark' ? 'Hell' : 'Dunkel'}</button>
-                <button type="button" class="z11-link" data-open-cart style="color:var(--h26-ink);font-weight:600;">Korb (<span data-c-cnt>${count}</span>)</button>
-                <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+                <span class="gm02-x h26-desk" id="gm02-x">X 128.0 MM</span>
+                ${actsDefault}
               </div>
             </div>
           </header>`;
         break;
 
-      case 12: /* 12: SCULPTURAL CENTER ARCH (3D VITRINE PODIUM) */
-      default:
-        glDist = 3.06;
+      case 3: /* 6.03: TRIPLE GOLD ISLANDS */
         html = `
-          <div class="ar12-wrap h26-in">
-            <header class="ar12-bar lg26">
-              <div style="display:flex;align-items:center;gap:1rem;">
-                <a href="./startseite.html" class="v05-brand"><strong>Jenny’s</strong><span>Vitrine · 0,08 mm</span></a>
-                <nav class="v05-nav h26-desk" data-v05-nav>
-                  <span class="v05-pill"></span>
-                  <button type="button" class="v05-a" data-mega="shop">Shop ${ICO.chev}</button>
-                  <button type="button" class="v05-a" data-mega="advent">Advent ${ICO.chev}</button>
-                  <a href="./3d-designer.html" class="v05-a v05-a--hot">${ICO.cube}3D-Studio</a>
+          <div class="gm03-wrap h26-in">
+            <div class="gm03-isl gm03-isl--brand g26-metal">
+              <button type="button" class="g-jewel" style="width:50px;height:50px;" data-open-3d title="360° Studio"><canvas id="hdr-webgl-printer"></canvas></button>
+              <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span>0,08 mm Gold</span></a>
+            </div>
+            <div class="gm03-isl gm03-isl--nav g26-metal h26-desk">${navDefault}</div>
+            <div class="gm03-isl gm03-isl--act g26-metal">${actsDefault}</div>
+          </div>`;
+        break;
+
+      case 4: /* 6.04: DUAL-TONE GOLD / OBSIDIAN DIAGONAL SPLIT */
+        html = `
+          <div class="gm04-wrap h26-in">
+            <header class="gm04-bar">
+              <div class="gm04-left">
+                <button type="button" class="g-jewel" style="width:52px;height:52px;border-radius:13px;" data-open-3d title="360° X2D"><canvas id="hdr-webgl-printer"></canvas></button>
+                <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span>Gold × Carbon</span></a>
+              </div>
+              <div class="gm04-right">
+                <nav class="g-nav h26-desk" data-g-nav>
+                  <span class="g-lens" style="background:rgba(237,217,168,0.16);"></span>
+                  <button type="button" class="g-a" style="color:inherit;" data-mega="shop">Shop ${ICO.chev}</button>
+                  <button type="button" class="g-a" style="color:inherit;" data-mega="advent">Advent &amp; 3D ${ICO.chev}</button>
+                  <a href="./3d-designer.html" class="g-a" style="opacity:1;background:linear-gradient(135deg,#f6e7c4,#c8a45d);color:#14110b;">${ICO.cube}3D-Designer</a>
+                  <button type="button" class="g-a" style="color:inherit;" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+                </nav>
+                <div style="display:flex;align-items:center;gap:0.2rem;margin-left:auto;">
+                  <button type="button" class="g-ico" style="color:inherit;" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
+                  <button type="button" class="g-ico ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+                  <button type="button" class="g-ico h26-sm-hide" style="color:inherit;" data-toggle-mode title="Dark / Light">${mIco}</button>
+                  <button type="button" class="g-cart-mag" data-open-cart>${ICO.bag}<span>Korb</span><span class="g-cart-cnt" data-c-cnt>${count}</span></button>
+                  <button type="button" class="g-ico h26-mob" style="color:inherit;" data-open-mob aria-label="Menü">${ICO.menu}</button>
+                </div>
+              </div>
+            </header>
+          </div>`;
+        break;
+
+      case 5: /* 6.05: FROSTED CHAMPAGNE GLASS */
+        html = `
+          <div class="gm05-wrap h26-in">
+            <header class="gm05-bar">
+              <div style="display:flex;align-items:center;gap:0.65rem;">
+                <button type="button" class="g-jewel" data-open-3d title="360° Studio"><canvas id="hdr-webgl-printer"></canvas></button>
+                <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span>Frosted Champagne</span></a>
+              </div>
+              <nav class="g-nav h26-desk" data-g-nav>
+                <span class="g-lens" style="background:rgba(20,16,8,0.1);"></span>
+                <button type="button" class="g-a" data-mega="shop">Shop ${ICO.chev}</button>
+                <button type="button" class="g-a" data-mega="advent">Advent &amp; 3D ${ICO.chev}</button>
+                <a href="./3d-designer.html" class="g-a" style="opacity:1;background:#141008;color:#f7e9c7;">${ICO.cube}3D-Designer</a>
+                <button type="button" class="g-a" data-open-3d>Bambu X2D</button>
+                <button type="button" class="g-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+              </nav>
+              ${actsDefault}
+            </header>
+          </div>`;
+        break;
+
+      case 6: /* 6.06: SCULPTED GOLD CENTER-MEDALLION */
+        html = `
+          <div class="gm06-wrap h26-in">
+            <header class="gm06-bar g26-metal">
+              <div style="display:flex;align-items:center;gap:1.1rem;">
+                <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span>Atelier 3D</span></a>
+                <nav class="g-nav h26-desk" data-g-nav>
+                  <span class="g-lens"></span>
+                  <button type="button" class="g-a" data-mega="shop">Shop ${ICO.chev}</button>
+                  <button type="button" class="g-a" data-mega="advent">Advent ${ICO.chev}</button>
+                  <a href="./3d-designer.html" class="g-a g-a--dark">${ICO.cube}3D-Studio</a>
                 </nav>
               </div>
-              <button type="button" class="ar12-arch" data-open-3d title="Bambu Lab X2D Vitrine · Klick für 360°">
+              <button type="button" class="gm06-medallion" data-open-3d title="3D-Skulptur · Klick für 360°-Atelier">
                 <canvas id="hdr-webgl-printer"></canvas>
               </button>
               <div style="display:flex;align-items:center;justify-content:flex-end;gap:0.2rem;">
-                <nav class="v05-nav h26-desk" data-v05-nav style="margin-right:0.3rem;">
-                  <span class="v05-pill"></span>
-                  <button type="button" class="v05-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
-                  <a href="#ideen-30" class="v05-a">30 Ideen</a>
+                <nav class="g-nav h26-desk" data-g-nav style="margin-right:0.25rem;">
+                  <span class="g-lens"></span>
+                  <button type="button" class="g-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+                  <a href="#ideen-30" class="g-a">30 Ideen</a>
                 </nav>
-                <button type="button" class="ic26" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
-                <button type="button" class="ic26 ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
-                <button type="button" class="ic26 h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
-                <button type="button" class="cart26" data-open-cart>${ICO.bag}<span data-c-cnt>${count}</span></button>
-                <button type="button" class="ic26 h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+                <button type="button" class="g-ico" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
+                <button type="button" class="g-ico ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+                <button type="button" class="g-ico h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
+                <button type="button" class="g-cart-mag" data-open-cart>${ICO.bag}<span class="g-cart-cnt" data-c-cnt>${count}</span></button>
+                <button type="button" class="g-ico h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+              </div>
+            </header>
+          </div>`;
+        break;
+
+      case 7: /* 6.07: GOLD BENTO HARDWARE TILES */
+        html = `
+          <header class="gm07-grid h26-in">
+            <button type="button" class="gm07-tile gm07-cam" data-open-3d title="360° WebGL2 X2D">
+              <span class="h26-pulse" style="position:absolute;top:7px;right:7px;z-index:3;"></span>
+              <canvas id="hdr-webgl-printer"></canvas>
+            </button>
+            <a href="./startseite.html" class="gm07-tile g26-metal" style="display:flex;flex-direction:column;justify-content:flex-end;padding:0.42rem 0.72rem;text-decoration:none;">
+              <span class="gm07-lbl">GOLD//ATELIER</span>
+              <strong style="font-family:'Cormorant Garamond',serif;font-size:1.54rem;font-weight:700;line-height:1;">Jenny’s 3D</strong>
+              <small id="bento-ticker" class="mono" style="font-size:0.59rem;font-weight:700;opacity:0.74;margin-top:2px;">0,08 mm · Markenfrei</small>
+            </a>
+            <div class="gm07-tile g26-metal gm07-cmd">
+              <div class="gm07-inp-row">
+                <span style="display:inline-flex;opacity:0.75;">${ICO.search}</span>
+                <input type="search" data-inline-search placeholder="Suche Advent, Adventskranz, Vase, Carbon, X2D…" autocomplete="off" />
+                <span class="mono" style="font-size:0.58rem;opacity:0.6;">⌘K</span>
+              </div>
+              <div class="gm07-tabs">
+                <button type="button" class="gm07-tab" data-mega="shop">Shop</button>
+                <button type="button" class="gm07-tab" data-mega="advent">Advent</button>
+                <a href="./3d-designer.html" class="gm07-tab gm07-tab--hot">${ICO.cube}3D-Designer</a>
+                <button type="button" class="gm07-tab" data-mega="custom">Wunschmaß</button>
+                <a href="#ideen-30" class="gm07-tab">30 Ideen</a>
+              </div>
+            </div>
+            <div class="gm07-tile g26-metal gm07-fil-hide" style="display:flex;flex-direction:column;justify-content:flex-end;padding:0.42rem 0.62rem;gap:4px;">
+              <span class="gm07-lbl">FILAMENT</span>
+              <div class="mono" id="bento-fil-lbl" style="font-size:0.6rem;font-weight:800;">${curFil.short}</div>
+              <div class="fil-orbs" style="padding:3px 7px;justify-content:space-between;">${orbsHTML}</div>
+            </div>
+            <div class="gm07-tile gm07-cart-tile">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                <button type="button" data-open-cart style="border:0;background:transparent;padding:0;color:#fff;text-align:left;cursor:pointer;">
+                  <strong class="mono" style="display:block;font-size:0.84rem;">KORB · <span data-c-cnt>${count}</span> (<span data-c-sum>${sum} €</span>)</strong>
+                  <small data-c-rem style="font-size:0.62rem;opacity:0.9;">${remain === 0 ? 'Gratis-Versand!' : `Noch ${remain} € → Gratis`}</small>
+                </button>
+                <div style="display:inline-flex;gap:1px;">
+                  <button type="button" class="g-ico" style="color:#fff;width:27px;height:27px;" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+                  <button type="button" class="g-ico" style="color:#fff;width:27px;height:27px;" data-toggle-mode title="Dark / Light">${mIco}</button>
+                  <button type="button" class="g-ico h26-mob" style="color:#fff;width:27px;height:27px;" data-open-mob aria-label="Menü">${ICO.menu}</button>
+                </div>
+              </div>
+              <div style="height:4px;border-radius:999px;background:rgba(255,255,255,0.24);overflow:hidden;">
+                <div data-c-pct style="height:100%;width:${pct}%;background:#f8ecd0;transition:width 0.3s ease;"></div>
+              </div>
+            </div>
+          </header>`;
+        break;
+
+      case 8: /* 6.08: GOLD DYNAMIC NOTCH */
+        html = `
+          <div class="gm08-wrap h26-in">
+            <header class="gm08-notch g26-metal">
+              <button type="button" class="g-jewel" style="width:46px;height:46px;border-radius:14px;" data-open-3d title="360° X2D"><canvas id="hdr-webgl-printer"></canvas></button>
+              <a href="./startseite.html" style="text-decoration:none;color:inherit;font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;padding:0 4px;white-space:nowrap;">Jenny’s</a>
+              <span class="gm08-sep h26-desk"></span>
+              <nav class="g-nav h26-desk" data-g-nav>
+                <span class="g-lens"></span>
+                <button type="button" class="g-a" style="padding:0 0.65rem;font-size:0.76rem;" data-mega="shop">Shop</button>
+                <button type="button" class="g-a" style="padding:0 0.65rem;font-size:0.76rem;" data-mega="advent">Advent</button>
+                <a href="./3d-designer.html" class="g-a g-a--dark" style="height:32px;padding:0 0.72rem;font-size:0.74rem;">${ICO.cube}3D-Studio</a>
+                <button type="button" class="g-a" style="padding:0 0.65rem;font-size:0.76rem;" data-mega="custom">Wunschmaß</button>
+              </nav>
+              <span class="gm08-sep"></span>
+              <button type="button" class="g-ico" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
+              <button type="button" class="g-ico ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+              <button type="button" class="g-ico h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
+              <button type="button" class="g-cart-mag" style="height:36px;" data-open-cart>${ICO.bag}<span class="g-cart-cnt" data-c-cnt>${count}</span></button>
+              <button type="button" class="g-ico h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+            </header>
+          </div>`;
+        break;
+
+      case 9: /* 6.09: SWISS GOLD GRID (0PX BAUHAUS / RIMOWA) */
+        html = `
+          <header class="gm09-bar g26-metal h26-in">
+            <button type="button" class="gm09-cell gm09-cell--cam" data-open-3d title="360° X2D"><canvas id="hdr-webgl-printer"></canvas></button>
+            <a href="./startseite.html" class="gm09-cell gm09-cell--brand">
+              <strong>JENNY’S 3D</strong>
+              <small>GOLD MONOLITH // 0.08 MM</small>
+            </a>
+            <button type="button" class="gm09-cell h26-desk" data-mega="shop">Shop</button>
+            <button type="button" class="gm09-cell h26-desk" data-mega="advent">Advent</button>
+            <a href="./3d-designer.html" class="gm09-cell h26-desk" style="background:rgba(20,17,11,0.1);">3D-Designer ↗</a>
+            <button type="button" class="gm09-cell h26-desk" data-mega="custom">Wunschmaß</button>
+            <button type="button" class="gm09-cell gm09-cell--ico" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
+            <button type="button" class="gm09-cell gm09-cell--ico h26-sm-hide" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+            <button type="button" class="gm09-cell gm09-cell--ico h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
+            <button type="button" class="gm09-cell gm09-cell--cart" data-open-cart>KORB (<span data-c-pad>${padCnt}</span>)</button>
+            <button type="button" class="gm09-cell gm09-cell--ico h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+          </header>`;
+        break;
+
+      case 10: /* 6.10: PEARL-SILK & GOLD TRIM */
+        html = `
+          <div class="gm10-wrap h26-in">
+            <header class="gm10-bar">
+              <div style="display:flex;align-items:center;gap:0.65rem;">
+                <button type="button" class="g-jewel" data-open-3d title="360° Studio"><canvas id="hdr-webgl-printer"></canvas></button>
+                <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span style="color:#8c6720;opacity:1;">Pearl &amp; Gold · 0,08 mm</span></a>
+              </div>
+              <nav class="g-nav h26-desk" data-g-nav>
+                <span class="g-lens" style="background:rgba(200,164,93,0.18);"></span>
+                <button type="button" class="g-a" data-mega="shop">Shop ${ICO.chev}</button>
+                <button type="button" class="g-a" data-mega="advent">Advent &amp; 3D ${ICO.chev}</button>
+                <a href="./3d-designer.html" class="g-a gm10-badge">${ICO.cube}3D-Designer</a>
+                <button type="button" class="g-a" data-open-3d>Bambu X2D</button>
+                <button type="button" class="g-a" data-mega="custom">Wunschmaß ${ICO.chev}</button>
+              </nav>
+              ${actsDefault}
+            </header>
+          </div>`;
+        break;
+
+      case 11: /* 6.11: GOLD COMMAND BAR (LIVE-SUCHE + VERSANDRING + LASER) */
+        html = `
+          <div class="gm11-wrap h26-in">
+            <header class="gm11-bar g26-metal">
+              <div style="display:flex;align-items:center;gap:0.55rem;">
+                <button type="button" class="g-jewel" style="width:50px;height:50px;border-radius:13px;" data-open-3d title="360° X2D"><canvas id="hdr-webgl-printer"></canvas></button>
+                <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span>Gold Live-Shop</span></a>
+              </div>
+              <div class="gm11-search h26-sm-hide">
+                <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0.75;display:inline-flex;pointer-events:none;">${ICO.search}</span>
+                <input type="search" data-inline-search placeholder="Advent, Vase, LED, Carbon…" autocomplete="off" />
+                <span class="mono" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:0.58rem;opacity:0.58;">⌘K</span>
+              </div>
+              <nav class="g-nav h26-desk" data-g-nav>
+                <span class="g-lens"></span>
+                <button type="button" class="g-a" data-mega="shop">Shop ${ICO.chev}</button>
+                <button type="button" class="g-a" data-mega="advent">Advent ${ICO.chev}</button>
+                <a href="./3d-designer.html" class="g-a g-a--dark">${ICO.cube}3D-Designer</a>
+                <button type="button" class="g-a" data-mega="custom">Wunschmaß</button>
+              </nav>
+              <div style="display:flex;align-items:center;gap:0.18rem;">
+                <button type="button" class="g-ico ${state.season === 'winter' ? 'is-lit' : ''}" data-toggle-season title="Weihnacht">${ICO.snow}</button>
+                <button type="button" class="g-ico h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
+                <button type="button" class="g-cart-mag" style="padding:0 0.85rem 0 0.36rem;" data-open-cart title="Gratis-Versand ab 120 €">
+                  <svg style="width:25px;height:25px;transform:rotate(-90deg);" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.4"/>
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="#f8ecd0" stroke-width="2.4" stroke-linecap="round" data-ship-ring stroke-dasharray="${circ}" stroke-dashoffset="${dashOff}"/>
+                  </svg>
+                  <span data-c-cnt>${count}</span>
+                </button>
+                <button type="button" class="g-ico h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
+              </div>
+              <div class="gm11-laser" id="gm11-laser" aria-hidden="true"></div>
+            </header>
+          </div>`;
+        break;
+
+      case 12: /* 6.12: HAUTE-COUTURE GOLD + FILAMENT-DIAL + LIVE LAYER BADGE */
+      default:
+        html = `
+          <div class="gm12-wrap h26-in">
+            <header class="gm12-bar g26-metal">
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <button type="button" class="g-jewel" data-open-3d title="360° Studio"><canvas id="hdr-webgl-printer"></canvas></button>
+                <a href="./startseite.html" class="g-brand"><strong>Jenny’s</strong><span id="gm12-fil-sub">${curFil.name}</span></a>
+                <div class="gm12-dial h26-sm-hide" title="3D-Filament live wechseln">${orbsHTML}</div>
+              </div>
+              <nav class="g-nav h26-desk" data-g-nav>
+                <span class="g-lens"></span>
+                <button type="button" class="g-a" data-mega="shop">Shop ${ICO.chev}</button>
+                <button type="button" class="g-a" data-mega="advent">Advent ${ICO.chev}</button>
+                <a href="./3d-designer.html" class="g-a g-a--dark">${ICO.cube}3D-Designer</a>
+                <button type="button" class="g-a" data-mega="custom">Wunschmaß</button>
+              </nav>
+              <div style="display:flex;align-items:center;gap:0.25rem;">
+                <span class="gm12-layer h26-desk" id="gm12-layer">S.064 / 120</span>
+                <button type="button" class="g-ico" data-open-spot title="Suche (⌘K)">${ICO.search}</button>
+                <button type="button" class="g-ico h26-sm-hide" data-toggle-mode title="Dark / Light">${mIco}</button>
+                <button type="button" class="g-cart-mag" data-open-cart>${ICO.bag}<span>Korb</span><span class="g-cart-cnt" data-c-cnt>${count}</span></button>
+                <button type="button" class="g-ico h26-mob" data-open-mob aria-label="Menü">${ICO.menu}</button>
               </div>
             </header>
           </div>`;
@@ -702,107 +633,109 @@
     mount.innerHTML = html;
 
     const pCanvas = document.getElementById('hdr-webgl-printer');
-    if (glMode !== 'none' && pCanvas && window.J3DHeaderPrinter) {
+    if (pCanvas && window.J3DHeaderPrinter) {
       headerPrinter = new window.J3DHeaderPrinter.WebGLPrinter3D(pCanvas, {
         interactive: false,
-        viewMode: glMode,
-        dist: glDist,
-        yaw: glMode === 'sculpture' ? -0.25 : -0.46,
-        pitch: glMode === 'sculpture' ? 0.24 : 0.26
+        viewMode: meta.mode,
+        dist: meta.dist,
+        yaw: meta.mode === 'sculpture' ? -0.25 : -0.46,
+        pitch: meta.mode === 'sculpture' ? 0.24 : 0.26
       });
       headerPrinter.shape = state.shape;
-      headerPrinter.filIdx = id === 10 && state.filIdx === 0 ? 1 : state.filIdx;
+      headerPrinter.filIdx = state.filIdx;
     }
 
     bindHeader();
-    if (id === 1) initKineticGantry();
-    initV05Pills();
+    initGoldSheen();
+    initGoldLens();
+    if (id === 2) initKineticGold();
     updateClock();
     updateDock();
   }
 
   function stepHeader(delta) {
     renderHeader(state.h + delta);
-    const meta = HEADER_STYLES[state.h - 1];
-    toast(`${String(meta.id).padStart(2, '0')}/12 · ${meta.name}`);
+    const m = GOLD_EDITIONS[state.h - 1];
+    toast(`6.${String(m.id).padStart(2, '0')} · ${m.name}`);
   }
 
-  /* Spring-Gliding Pill for Styles 05, 09, 10, 12 */
-  function initV05Pills() {
-    mount.querySelectorAll('[data-v05-nav]').forEach((nav) => {
-      const pill = nav.querySelector('.v05-pill');
-      const links = nav.querySelectorAll('.v05-a');
-      if (!pill || !links.length) return;
-      links.forEach((a) => a.addEventListener('mouseenter', () => {
-        const nr = nav.getBoundingClientRect();
-        const er = a.getBoundingClientRect();
-        pill.style.left = (er.left - nr.left) + 'px';
-        pill.style.width = er.width + 'px';
-        pill.style.opacity = '1';
-      }));
-      nav.addEventListener('mouseleave', () => { pill.style.opacity = '0'; });
+  /* Pointer-Following Metallic Gold Specular Sheen */
+  function initGoldSheen() {
+    mount.querySelectorAll('.g26-metal').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, { passive: true });
     });
   }
 
-  /* Style 01: Kinetic CoreXY Printhead Physics */
-  function initKineticGantry() {
-    const hdr = document.getElementById('gantry-hdr');
-    const links = mount.querySelectorAll('[data-gantry-link]');
-    if (!hdr || !links.length) return;
+  /* Spring-Gliding Hover Lens */
+  function initGoldLens() {
+    mount.querySelectorAll('[data-g-nav]').forEach((nav) => {
+      const lens = nav.querySelector('.g-lens');
+      const links = nav.querySelectorAll('.g-a:not(.g-a--dark):not(.gm10-badge)');
+      if (!lens || !links.length) return;
+      links.forEach((a) => a.addEventListener('mouseenter', () => {
+        const nr = nav.getBoundingClientRect();
+        const er = a.getBoundingClientRect();
+        lens.style.left = (er.left - nr.left) + 'px';
+        lens.style.width = er.width + 'px';
+        lens.style.opacity = '1';
+      }));
+      nav.addEventListener('mouseleave', () => { lens.style.opacity = '0'; });
+    });
+  }
 
-    const focusLink = (el) => {
+  /* Style 6.02: Kinetic CoreXY Printhead over Gold Bar */
+  function initKineticGold() {
+    const hdr = document.getElementById('gm02-hdr');
+    const links = mount.querySelectorAll('[data-g-link]');
+    if (!hdr || !links.length) return;
+    const focus = (el) => {
       const r = el.getBoundingClientRect();
       gantry.targetX = r.left + r.width * 0.5;
       gantry.lineX = r.left;
       gantry.lineW = r.width;
-      links.forEach((l) => l.classList.toggle('is-hot', l === el));
     };
-
-    const hot = mount.querySelector('.gantry-link.is-hot') || links[2] || links[0];
+    const hot = mount.querySelector('.is-hot') || links[2] || links[0];
     if (hot) {
       const r = hot.getBoundingClientRect();
       gantry.x = r.left + r.width * 0.5;
-      focusLink(hot);
+      focus(hot);
     }
-
-    links.forEach((el) => el.addEventListener('mouseenter', () => { gantry.hovering = true; focusLink(el); }));
+    links.forEach((el) => el.addEventListener('mouseenter', () => { gantry.hovering = true; focus(el); }));
     hdr.addEventListener('mouseleave', () => { gantry.hovering = false; });
   }
 
-  function stepKineticGantry() {
-    if (state.h !== 1) return;
-    const car = document.getElementById('gantry-carriage');
-    const line = document.getElementById('gantry-filament-line');
-    const xRead = document.getElementById('gantry-x-read');
-    const nav = document.getElementById('gantry-nav');
-    if (!car || !line) return;
-
+  function stepKineticGold() {
+    if (state.h !== 2) return;
+    const car = document.getElementById('gm02-carriage');
+    const trail = document.getElementById('gm02-trail');
+    const xEl = document.getElementById('gm02-x');
+    const nav = document.getElementById('gm02-nav');
+    if (!car || !trail) return;
     if (!gantry.hovering && nav && nav.offsetWidth > 0) {
       gantry.phase += 0.015;
       const nr = nav.getBoundingClientRect();
-      const sweep = Math.sin(gantry.phase) * 0.5 + 0.5;
-      gantry.targetX = nr.left + 26 + sweep * Math.max(40, nr.width - 52);
+      const s = Math.sin(gantry.phase) * 0.5 + 0.5;
+      gantry.targetX = nr.left + 26 + s * Math.max(40, nr.width - 52);
       gantry.lineX = gantry.targetX - 48;
       gantry.lineW = 96;
     }
-
     gantry.x += (gantry.targetX - gantry.x) * 0.14;
     car.style.transform = `translate3d(${(gantry.x - 22).toFixed(1)}px, 0, 0)`;
-    line.style.transform = `translate3d(${Math.max(0, gantry.lineX).toFixed(1)}px, 0, 0)`;
-    line.style.width = `${Math.max(40, gantry.lineW).toFixed(0)}px`;
-
-    if (xRead) {
+    trail.style.transform = `translate3d(${Math.max(0, gantry.lineX).toFixed(1)}px, 0, 0)`;
+    trail.style.width = `${Math.max(40, gantry.lineW).toFixed(0)}px`;
+    if (xEl) {
       const mm = Math.max(0, Math.min(256, (gantry.x / Math.max(1, window.innerWidth)) * 256));
-      xRead.textContent = `X ${mm.toFixed(1).padStart(5, '0')} MM`;
+      xEl.textContent = `X ${mm.toFixed(1).padStart(5, '0')} MM`;
     }
   }
 
   function setFilament(idx) {
     state.filIdx = idx;
     const a = AURAS[idx];
-    const lightSafeHex = (state.mode === 'light' && (idx === 0 || idx === 2 || idx === 3)) ? '#9a742b' : a.hex;
-    document.documentElement.style.setProperty('--h26-accent', lightSafeHex);
-    document.documentElement.style.setProperty('--h26-accent-rgb', a.rgb);
     if (headerPrinter) headerPrinter.filIdx = idx;
     if (sheetPrinter) sheetPrinter.filIdx = idx;
     document.querySelectorAll('[data-pick-fil]').forEach((b) => {
@@ -810,10 +743,8 @@
     });
     const fl = document.getElementById('bento-fil-lbl');
     if (fl) fl.textContent = a.short;
-    if (state.h === 10) {
-      const sub = mount.querySelector('.v05-brand span');
-      if (sub) sub.textContent = a.name;
-    }
+    const s12 = document.getElementById('gm12-fil-sub');
+    if (s12) s12.textContent = a.name;
     toast('3D-Filament: ' + a.name);
   }
 
@@ -821,7 +752,6 @@
     mount.querySelectorAll('[data-mega]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openMega(b.getAttribute('data-mega')); }));
     mount.querySelectorAll('[data-open-spot]').forEach((b) => b.addEventListener('click', openSpot));
     mount.querySelectorAll('[data-open-3d]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); toggle3DSheet(); }));
-    mount.querySelectorAll('[data-open-curtain]').forEach((b) => b.addEventListener('click', openCurtain));
     mount.querySelectorAll('[data-toggle-season]').forEach((b) => b.addEventListener('click', toggleSeason));
     mount.querySelectorAll('[data-toggle-mode]').forEach((b) => b.addEventListener('click', toggleMode));
     mount.querySelectorAll('[data-open-cart]').forEach((b) => b.addEventListener('click', () => openDrawer('drw-cart')));
@@ -833,7 +763,7 @@
     });
   }
 
-  /* 12-Header Quick-Jump Overview Popover */
+  /* 12-Edition Overview Popover */
   const ovEl = document.getElementById('h26-overview');
   const ovGrid = document.getElementById('h26-ov-grid');
   function toggleOverview(force) {
@@ -843,15 +773,15 @@
   }
   function renderOverview() {
     if (!ovGrid) return;
-    ovGrid.innerHTML = HEADER_STYLES.map((s) => {
-      const num = String(s.id).padStart(2, '0');
+    ovGrid.innerHTML = GOLD_EDITIONS.map((s) => {
+      const code = `6.${String(s.id).padStart(2, '0')}`;
       const active = s.id === state.h ? 'is-active' : '';
       const star = state.starredHeaders.has(s.id) ? '★' : '';
       return `
         <button type="button" class="h26-ov-card ${active}" data-ov-pick="${s.id}">
-          <span class="h26-ov-head"><span>${num}</span><span style="color:#f44a98;">${star}</span></span>
+          <span class="h26-ov-head"><span>${code}</span><span style="color:#f44a98;">${star}</span></span>
           <strong>${s.name}</strong>
-          <small>${s.tag}</small>
+          <small>${s.tag.replace(/^6\.\d+\s*·\s*/, '')}</small>
         </button>`;
     }).join('');
     ovGrid.querySelectorAll('[data-ov-pick]').forEach((b) => b.addEventListener('click', () => {
@@ -863,13 +793,13 @@
 
   function toggleStarCurrent() {
     const id = state.h;
-    const meta = HEADER_STYLES[id - 1];
+    const m = GOLD_EDITIONS[id - 1];
     if (state.starredHeaders.has(id)) {
       state.starredHeaders.delete(id);
-      toast(`Entfernt: ${String(id).padStart(2, '0')} ${meta.name}`);
+      toast(`Entfernt: 6.${String(id).padStart(2, '0')} ${m.name}`);
     } else {
       state.starredHeaders.add(id);
-      toast(`★ Gemerkt: ${String(id).padStart(2, '0')} ${meta.name}`);
+      toast(`★ Gemerkt: 6.${String(id).padStart(2, '0')} ${m.name}`);
     }
     updateDock();
   }
@@ -883,50 +813,25 @@
   document.getElementById('h26-dock-mode').addEventListener('click', toggleMode);
   document.getElementById('h26-copy-fav').addEventListener('click', () => {
     const pickedH = Array.from(state.starredHeaders).sort((a, b) => a - b).map((id) => {
-      const m = HEADER_STYLES[id - 1];
-      return `Header ${String(m.id).padStart(2, '0')}: ${m.name} (${m.tag})`;
+      const m = GOLD_EDITIONS[id - 1];
+      return `Gold ${`6.${String(m.id).padStart(2, '0')}`}: ${m.name}`;
     });
     const pickedI = Array.from(state.favs);
-    const cur = HEADER_STYLES[state.h - 1];
-    const lines = pickedH.length || pickedI.length
-      ? [...pickedH, ...pickedI]
-      : [`Header ${String(cur.id).padStart(2, '0')}: ${cur.name} (${cur.tag})`];
-    navigator.clipboard?.writeText('Meine Header-Favoriten:\n- ' + lines.join('\n- '))
+    const cur = GOLD_EDITIONS[state.h - 1];
+    const lines = pickedH.length || pickedI.length ? [...pickedH, ...pickedI] : [`Gold 6.${String(cur.id).padStart(2, '0')}: ${cur.name}`];
+    navigator.clipboard?.writeText('Meine Gold-Header-Favoriten:\n- ' + lines.join('\n- '))
       .then(() => toast('Favoriten kopiert — einfach im Chat einfügen!'), () => toast('Auswahl bereit'));
   });
 
-  /* Mouse Parallax for WebGL2 Printer */
   window.addEventListener('pointermove', (e) => {
     if (!headerPrinter) return;
-    const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-    const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-    headerPrinter.setParallax(nx, ny);
+    headerPrinter.setParallax(
+      (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1,
+      (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1
+    );
   }, { passive: true });
 
-  /* Full-Width Editorial Photo-Curtain Menu (Style 04) */
-  const curtainEl = document.getElementById('curtain26');
-  const curtainImg = document.getElementById('curtain-img');
-  const curtainTag = document.getElementById('curtain-tag');
-  const curtainTitle = document.getElementById('curtain-title');
-  function openCurtain() { closeSheets(); toggleOverview(false); curtainEl.classList.add('is-open'); }
-  function closeCurtain() { curtainEl.classList.remove('is-open'); }
-  document.getElementById('curtain-close').addEventListener('click', closeCurtain);
-  curtainEl.addEventListener('click', (e) => { if (e.target === curtainEl) closeCurtain(); });
-  curtainEl.querySelectorAll('[data-curtain-close]').forEach((a) => a.addEventListener('click', closeCurtain));
-  curtainEl.querySelectorAll('[data-curtain-action]').forEach((b) => b.addEventListener('click', () => {
-    closeCurtain();
-    openMega(b.getAttribute('data-curtain-action'));
-  }));
-  curtainEl.querySelectorAll('.curtain-item').forEach((item) => {
-    item.addEventListener('mouseenter', () => {
-      const img = item.getAttribute('data-c-img');
-      if (img && curtainImg) curtainImg.src = img;
-      if (curtainTag) curtainTag.textContent = item.getAttribute('data-c-tag') || '';
-      if (curtainTitle) curtainTitle.textContent = item.getAttribute('data-c-title') || '';
-    });
-  });
-
-  /* Mega-Sheets, 360° Studio Sheet, ⌘K Spotlight, Drawers */
+  /* Sheets, Spotlight & Drawers */
   const megaEl = document.getElementById('mega26-sheet');
   const sheet3D = document.getElementById('sheet-3d');
   const inlinePop = document.getElementById('inline-sr-pop');
@@ -968,17 +873,10 @@
       sheet3D.classList.add('is-open');
       if (!sheetPrinter && window.J3DHeaderPrinter) {
         sheetPrinter = new window.J3DHeaderPrinter.WebGLPrinter3D(document.getElementById('sheet-3d-canvas'), {
-          interactive: true,
-          viewMode: 'printer',
-          dist: 3.32,
-          yaw: -0.48,
-          pitch: 0.26
+          interactive: true, viewMode: 'printer', dist: 3.32, yaw: -0.48, pitch: 0.26
         });
       }
-      if (sheetPrinter) {
-        sheetPrinter.shape = state.shape;
-        sheetPrinter.filIdx = state.filIdx;
-      }
+      if (sheetPrinter) { sheetPrinter.shape = state.shape; sheetPrinter.filIdx = state.filIdx; }
     }
   }
 
@@ -1022,15 +920,7 @@
   const spotBg = document.getElementById('spot-bg');
   const spotInp = document.getElementById('spot-inp');
   const spotList = document.getElementById('spot-list');
-  function openSpot() {
-    closeSheets();
-    closeCurtain();
-    toggleOverview(false);
-    spotBg.classList.add('is-open');
-    spotInp.value = '';
-    updateSpot('');
-    setTimeout(() => spotInp.focus(), 50);
-  }
+  function openSpot() { closeSheets(); toggleOverview(false); spotBg.classList.add('is-open'); spotInp.value = ''; updateSpot(''); setTimeout(() => spotInp.focus(), 50); }
   function closeSpot() { spotBg.classList.remove('is-open'); }
   function updateSpot(q) {
     spotList.innerHTML = renderSearchHTML(q);
@@ -1041,17 +931,8 @@
   document.getElementById('spot-esc').addEventListener('click', closeSpot);
   document.querySelectorAll('[data-spot-q]').forEach((c) => c.addEventListener('click', () => { spotInp.value = c.getAttribute('data-spot-q'); updateSpot(spotInp.value); spotInp.focus(); }));
 
-  function openDrawer(id) {
-    closeSheets();
-    closeCurtain();
-    toggleOverview(false);
-    document.getElementById('drw-bg').classList.add('is-open');
-    document.getElementById(id).classList.add('is-open');
-  }
-  function closeDrawers() {
-    document.getElementById('drw-bg').classList.remove('is-open');
-    document.querySelectorAll('.drw.is-open').forEach((d) => d.classList.remove('is-open'));
-  }
+  function openDrawer(id) { closeSheets(); toggleOverview(false); document.getElementById('drw-bg').classList.add('is-open'); document.getElementById(id).classList.add('is-open'); }
+  function closeDrawers() { document.getElementById('drw-bg').classList.remove('is-open'); document.querySelectorAll('.drw.is-open').forEach((d) => d.classList.remove('is-open')); }
   document.getElementById('drw-bg').addEventListener('click', closeDrawers);
   document.querySelectorAll('[data-close-drw]').forEach((b) => b.addEventListener('click', closeDrawers));
   document.querySelectorAll('[data-close-sheets]').forEach((b) => b.addEventListener('click', closeSheets));
@@ -1059,11 +940,8 @@
   function toggleMode() {
     state.mode = state.mode === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-mode', state.mode);
-    const a = AURAS[state.filIdx];
-    const lightSafeHex = (state.mode === 'light' && (state.filIdx === 0 || state.filIdx === 2 || state.filIdx === 3)) ? '#9a742b' : a.hex;
-    document.documentElement.style.setProperty('--h26-accent', lightSafeHex);
     renderHeader(state.h, { updateHash: false });
-    toast(state.mode === 'dark' ? 'Carbon Obsidian Dark' : 'Champagne Pearl Light');
+    toast(state.mode === 'dark' ? 'Dark · Champagner-Gold' : 'Light · Obsidian Kontrast');
   }
   function toggleSeason() {
     state.season = state.season === 'winter' ? 'off' : 'winter';
@@ -1077,39 +955,21 @@
     if (!e.target.closest('#h26-overview') && !e.target.closest('.h26-dock')) toggleOverview(false);
   });
 
-  /* KEYBOARD CONTROLS: ← / → to browse all 12 headers, F to star, ⌘K search, ESC close */
   document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      spotBg.classList.contains('is-open') ? closeSpot() : openSpot();
-      return;
-    }
-    if (e.key === 'Escape') {
-      closeSheets(); closeSpot(); closeDrawers(); closeCurtain(); toggleOverview(false);
-      return;
-    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); spotBg.classList.contains('is-open') ? closeSpot() : openSpot(); return; }
+    if (e.key === 'Escape') { closeSheets(); closeSpot(); closeDrawers(); toggleOverview(false); return; }
     if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-    if (spotBg.classList.contains('is-open') || curtainEl.classList.contains('is-open')) return;
-
+    if (spotBg.classList.contains('is-open')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); stepHeader(1); return; }
     if (e.key === 'ArrowLeft')  { e.preventDefault(); stepHeader(-1); return; }
     if (e.key.toLowerCase() === 'f') { e.preventDefault(); toggleStarCurrent(); return; }
     if (e.key.toLowerCase() === 'g') { e.preventDefault(); toggleOverview(); return; }
   });
 
-  window.addEventListener('scroll', () => {
-    document.body.classList.toggle('is-scrolled', window.scrollY > 24);
-    const sf = document.getElementById('rail4-scroll-fill');
-    if (sf) {
-      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      sf.style.height = Math.max(14, Math.min(100, (window.scrollY / maxS) * 100)) + '%';
-    }
-  }, { passive: true });
-
-  /* Snow / Gold Bokeh */
+  /* Subtle Snow Bokeh */
   const snowC = document.getElementById('home-fx-canvas');
   const snowCtx = snowC.getContext('2d');
-  const flakes = Array.from({ length: 24 }, () => ({ x: Math.random(), y: Math.random(), r: 1.1 + Math.random() * 1.9, vy: 0.00035 + Math.random() * 0.00045, ph: Math.random() * 6.28, g: Math.random() < 0.4 }));
+  const flakes = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), r: 1.1 + Math.random() * 1.8, vy: 0.00035 + Math.random() * 0.00045, ph: Math.random() * 6.28, g: Math.random() < 0.45 }));
   function drawSnow() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = window.innerWidth, h = window.innerHeight;
@@ -1121,7 +981,7 @@
       f.y += f.vy; f.ph += 0.014; f.x += Math.sin(f.ph) * 0.00018;
       if (f.y > 1.03) { f.y = -0.02; f.x = Math.random(); }
       const gr = snowCtx.createRadialGradient(f.x * w, f.y * h, 0, f.x * w, f.y * h, f.r * 2.5);
-      gr.addColorStop(0, f.g ? 'rgba(237,217,168,0.5)' : 'rgba(235,243,255,0.52)');
+      gr.addColorStop(0, f.g ? 'rgba(237,217,168,0.5)' : 'rgba(235,243,255,0.5)');
       gr.addColorStop(1, 'transparent');
       snowCtx.fillStyle = gr; snowCtx.beginPath(); snowCtx.arc(f.x * w, f.y * h, f.r * 2.5, 0, Math.PI * 2); snowCtx.fill();
     });
@@ -1134,14 +994,12 @@
     const timeOnly = `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
     const txt = `${p(now.getDate())}.${p(now.getMonth() + 1)}.${now.getFullYear()} · ${timeOnly}`;
     document.querySelectorAll('[data-clock26]').forEach((el) => { el.textContent = txt; });
-
     const bt = document.getElementById('bento-ticker');
     if (bt) {
       tickerStep++;
       const msgs = [`${timeOnly} · 0,08 mm`, '100 % Markenfrei', 'Bambu X2D · Live'];
       bt.textContent = msgs[Math.floor(tickerStep / 3) % msgs.length];
     }
-
     const xmas = new Date(now.getFullYear(), 11, 24, 23, 59, 59);
     if (now > xmas) xmas.setFullYear(xmas.getFullYear() + 1);
     const diff = Math.max(0, xmas - now);
@@ -1155,20 +1013,24 @@
   function loop(ts) {
     if (headerPrinter) headerPrinter.render(false);
     if (sheetPrinter) sheetPrinter.render(false);
-    stepKineticGantry();
+    stepKineticGold();
     if (ts - lastHudTick > 140) {
       lastHudTick = ts;
+      const pVal = Math.min(1, Math.max(0, (headerPrinter || sheetPrinter)?.progress || 0));
+      const laser = document.getElementById('gm11-laser');
+      if (laser) laser.style.width = Math.round(pVal * 100) + '%';
+      const l12 = document.getElementById('gm12-layer');
+      if (l12 && headerPrinter) l12.textContent = `S.${String(Math.max(1, Math.min(120, Math.round(pVal * 120)))).padStart(3, '0')} / 120`;
       const lbl = document.getElementById('sheet-layer-lbl');
       if (lbl && sheetPrinter && sheet3D.classList.contains('is-open')) {
-        const layer = Math.max(1, Math.min(120, Math.round(sheetPrinter.progress * 120)));
-        lbl.textContent = `SCHICHT ${String(layer).padStart(3, '0')} / 120`;
+        lbl.textContent = `SCHICHT ${String(Math.max(1, Math.min(120, Math.round(sheetPrinter.progress * 120)))).padStart(3, '0')} / 120`;
       }
     }
     drawSnow();
     requestAnimationFrame(loop);
   }
 
-  /* 30 Curated Ideas Grid */
+  /* 30 Gold-Monolith Evolution Ideas */
   const ideasGrid = document.getElementById('h26-ideas-grid');
   function toggleFav(key) {
     if (state.favs.has(key)) { state.favs.delete(key); toast('Entfernt'); }
@@ -1188,7 +1050,7 @@
     });
     ideasGrid.innerHTML = list.length ? list.map((it) => {
       const num = String(it.id).padStart(2, '0');
-      const livePad = String(it.live).padStart(2, '0');
+      const code = `6.${String(it.live).padStart(2, '0')}`;
       const fk = `Idee #${num}: ${it.title}`;
       const on = state.favs.has(fk);
       return `
@@ -1201,27 +1063,24 @@
             <h3 style="margin:0.45rem 0 0.28rem;font-size:0.9rem;font-weight:600;line-height:1.3;">${it.title}</h3>
             <p style="margin:0;font-size:0.78rem;color:var(--h26-ink-2);line-height:1.5;">${it.desc}</p>
             <div style="margin-top:0.55rem;padding-top:0.5rem;border-top:1px solid var(--h26-border);font-size:0.73rem;color:var(--h26-ink-3);">
-              <strong style="color:var(--h26-accent);">Stärke:</strong> ${it.why}
+              <strong style="color:var(--h26-accent);">Gold-Vorteil:</strong> ${it.why}
             </div>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
-            <button type="button" data-jump-h="${it.live}" style="border:0;background:transparent;padding:0;color:var(--h26-mag);font-size:0.74rem;font-weight:600;cursor:pointer;">In Style ${livePad} ansehen ↑</button>
+            <button type="button" data-jump-h="${it.live}" style="border:0;background:transparent;padding:0;color:var(--h26-mag);font-size:0.74rem;font-weight:600;cursor:pointer;">In Edition ${code} testen ↑</button>
             <button type="button" class="spot-chip" data-fav-k="${fk}" style="${on ? 'border-color:var(--h26-border-hi);color:var(--h26-accent);' : ''}">${on ? '★ Gemerkt' : '☆ Merken'}</button>
           </div>
         </article>`;
     }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--h26-ink-3);">Keine passenden Ideen.</div>`;
-
     ideasGrid.querySelectorAll('[data-fav-k]').forEach((b) => b.addEventListener('click', () => toggleFav(b.getAttribute('data-fav-k'))));
     ideasGrid.querySelectorAll('[data-jump-h]').forEach((b) => b.addEventListener('click', () => {
       const target = Number(b.getAttribute('data-jump-h'));
       renderHeader(target);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      const m = HEADER_STYLES[target - 1];
-      toast(`${String(m.id).padStart(2, '0')}/12 · ${m.name}`);
+      toast(`6.${String(target).padStart(2, '0')} · ${GOLD_EDITIONS[target - 1].name}`);
     }));
   }
 
-  /* Quick Add, 360° Controls & Idea Filters */
   document.querySelectorAll('[data-quick-add]').forEach((b) => b.addEventListener('click', () => addCart(b.getAttribute('data-quick-add'))));
   document.querySelectorAll('[data-3d-shape]').forEach((b) => b.addEventListener('click', () => {
     state.shape = b.getAttribute('data-3d-shape');
@@ -1238,9 +1097,8 @@
   }));
   document.getElementById('h26-idea-search').addEventListener('input', (e) => { state.ideaQ = e.target.value; renderIdeas(); });
 
-  /* Boot (respects #h=XX hash on reload!) */
   const hashMatch = /^#h=(\d+)$/.exec(window.location.hash);
-  const startId = hashMatch ? Math.max(1, Math.min(HEADER_STYLES.length, Number(hashMatch[1]))) : 1;
+  const startId = hashMatch ? Math.max(1, Math.min(GOLD_EDITIONS.length, Number(hashMatch[1]))) : 1;
   renderHeader(startId, { updateHash: false });
   syncCart();
   renderIdeas();
