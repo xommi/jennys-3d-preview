@@ -31,48 +31,19 @@ import {
 import {
   autoArrangePlate,
   buildPreset,
+  isCustomerAllowedPreset,
   makeObj,
   rebuildAdventAssembly,
   uid,
 } from '../engine/presets';
 import { getObjectGeometry, getObjectWorldDims, invalidateBakedCache, normalizeGeometry, subdivideGeometryOnce } from '../engine/geometry';
-import {
-  runManifoldBoolean,
-  runManifoldHollow,
-  runManifoldHull,
-  runManifoldPlaneCut,
-  serializeObjectMesh,
-} from '../engine/manifoldCad';
 import { findBlockedBrand } from '../engine/trademark';
-import {
-  isAdminSessionActive,
-  isCustomerAllowedPreset,
-  lockAdminSession,
-} from '../engine/adminAuth';
 
-export const AUTOSAVE_KEY = 'j3d_studio_v7_autosave_admin';
 export const AUTOSAVE_CUSTOMER_KEY = 'j3d_studio_v7_autosave_customer';
 const QUEUE_KEY = 'j3d_studio_v7_queue';
 
 function loadInitialQueue(): QueueJob[] {
-  try {
-    const raw = localStorage.getItem(QUEUE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch { /* ignore */ }
-  return [
-    {
-      id: 'J3D-01',
-      title: 'Nordic Adventshaus 2026',
-      customer: 'Atelier Muster',
-      dims: '124×68×148 mm',
-      platesCount: 1,
-      material: 'PLA',
-      priceEur: 89,
-      tmApproved: true,
-      status: 'Bereit für Druck',
-      createdAt: 'Heute',
-    },
-  ];
+  return [];
 }
 
 function nowTime(): string {
@@ -99,9 +70,8 @@ function scheduleAutoSave(state: {
             : o,
         ),
       }));
-      const targetKey = state.isAdmin ? AUTOSAVE_KEY : AUTOSAVE_CUSTOMER_KEY;
       localStorage.setItem(
-        targetKey,
+        AUTOSAVE_CUSTOMER_KEY,
         JSON.stringify({
           version: 8,
           savedAt: nowTime(),
@@ -116,11 +86,13 @@ function scheduleAutoSave(state: {
   }, 550);
 }
 
-const initialIsAdmin = isAdminSessionActive();
-const initialPresetId = initialIsAdmin ? 'adventshaus' : 'empty';
-const initialBuilt = initialIsAdmin
-  ? buildPreset('adventshaus')
-  : { title: 'Mein Wunsch-Design', amsSlots: ['pearl', 'gold', 'berry', 'obsidian'], objects: [] as SceneObject[] };
+const initialIsAdmin = false;
+const initialPresetId = 'empty';
+const initialBuilt = {
+  title: 'Mein Wunsch-Design',
+  amsSlots: ['pearl', 'gold', 'berry', 'obsidian'],
+  objects: [] as SceneObject[],
+};
 const firstPlateId = 'plate_1';
 const initialPlates: BuildPlate[] = [
   { id: firstPlateId, name: 'Platte 1', objects: initialBuilt.objects },
@@ -308,7 +280,7 @@ export interface StudioState {
 function makeInitialHistory(): HistoryEntry {
   return {
     id: uid('h'),
-    label: initialIsAdmin ? 'Start: Nordic Adventshaus' : 'Start: Freie Bauplatte',
+    label: 'Start: Freie Bauplatte',
     time: nowTime(),
     platesJson: JSON.stringify(initialPlates),
     activePlateId: firstPlateId,
@@ -336,38 +308,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
 
   return {
     isAdmin: initialIsAdmin,
-    setAdminUnlocked: (unlocked) => {
-      if (unlocked) {
-        set({ isAdmin: true });
-        get().notify('Inhaber-Bereich freigeschaltet (2.028 Vorlagen & PRO-CAD aktiv)');
-      } else {
-        lockAdminSession();
-        const st = get();
-        const mustClear = !isCustomerAllowedPreset(st.activePresetId);
-        const nextPlates: BuildPlate[] = mustClear
-          ? [{ id: firstPlateId, name: 'Platte 1', objects: [] }]
-          : [st.plates.find((p) => p.id === st.activePlateId) || st.plates[0]];
-        document.documentElement.dataset.theme = 'hybrid';
-        set({
-          isAdmin: false,
-          appMode: 'customer',
-          theme: 'hybrid',
-          workspace: st.workspace === 'cad' || st.workspace === 'sculpt' || st.workspace === 'print' ? 'design' : st.workspace,
-          inspectorTab: st.inspectorTab === 'cad' || st.inspectorTab === 'print' ? 'form' : st.inspectorTab,
-          toolMode: st.toolMode === 'sculpt' || st.toolMode === 'stamp' ? 'move' : st.toolMode,
-          shadeMode: st.shadeMode === 'xray' || st.shadeMode === 'zebra' || st.shadeMode === 'overhang' ? 'pbr' : st.shadeMode,
-          slicerOpen: false,
-          slicePct: 100,
-          activePresetId: mustClear ? 'empty' : st.activePresetId,
-          projectTitle: mustClear ? 'Mein Wunsch-Design' : st.projectTitle,
-          plates: nextPlates,
-          activePlateId: nextPlates[0].id,
-          selectedIds: [],
-        });
-        if (mustClear) get().triggerAutoFrame();
-        get().notify('Inhaber-Bereich gesperrt — Kunden-Ansicht aktiv');
-      }
-    },
+    setAdminUnlocked: () => {},
 
     appMode: 'customer',
     theme: 'hybrid',
@@ -598,7 +539,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
 
     restoreAutoSave: () => {
       try {
-        const key = get().isAdmin ? AUTOSAVE_KEY : AUTOSAVE_CUSTOMER_KEY;
+        const key = AUTOSAVE_CUSTOMER_KEY;
         const raw = localStorage.getItem(key);
         if (!raw) { get().notify('Kein lokaler Auto-Save gefunden'); return false; }
         const d = JSON.parse(raw);
@@ -1503,26 +1444,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
       get().notify(`An „${ref.name}“ (${Math.round(refSpan)} mm) angeglichen`);
     },
 
-    bakeSelected: () => {
-      const sel = new Set(get().selectedIds);
-      if (!sel.size) return;
-      mutateActiveObjects((objs) =>
-        objs.map((o) => {
-          if (!sel.has(o.id)) return o;
-          const baked = serializeObjectMesh(o);
-          invalidateBakedCache(o.id);
-          return {
-            ...o,
-            kind: 'mesh-baked',
-            mods: defaultMods(),
-            bakedMesh: baked,
-            cadOps: [...o.cadOps.slice(-6), { id: uid('op'), label: 'Eingebacken (Bake)', type: 'bake' }],
-          };
-        }),
-      );
-      get().pushHistory('Verformungen eingebacken');
-      get().notify('Geometrie dauerhaft eingebacken');
-    },
+    bakeSelected: () => {},
 
     subdivideSelectedHD: () => {
       const o = get().getSelectedObjects()[0];
@@ -1574,194 +1496,13 @@ export const useStudioStore = create<StudioState>((set, get) => {
     },
 
     // Real manifold-3d WASM CAD Operations!
-    runBoolean: async (op) => {
-      const st = get();
-      const plateObjs = st.getActivePlate().objects.filter((o) => o.visible);
-      const selected = st.getSelectedObjects();
-      let target: SceneObject | undefined;
-      let tools: SceneObject[] = [];
+    runBoolean: async () => {},
 
-      if (op === 'subtract') {
-        const holes = plateObjs.filter((o) => o.isHole);
-        if (holes.length && selected.length <= 1) {
-          target = selected.find((o) => !o.isHole) || plateObjs.find((o) => !o.isHole);
-          tools = holes;
-        } else if (selected.length >= 2) {
-          const selHoles = selected.filter((o) => o.isHole);
-          if (selHoles.length) {
-            target = selected.find((o) => !o.isHole);
-            tools = selHoles;
-          } else {
-            target = selected[0];
-            tools = selected.slice(1);
-          }
-        }
-      } else {
-        if (selected.length >= 2) {
-          target = selected[0];
-          tools = selected.slice(1);
-        }
-      }
+    runPlaneCut: async () => {},
 
-      if (!target || !tools.length) {
-        get().notify(
-          op === 'subtract'
-            ? 'Platziere ein Loch-Objekt oder wähle 2 Teile (Shift+Klick)'
-            : 'Wähle mindestens 2 Teile (Shift+Klick)',
-        );
-        return;
-      }
+    runHollow: async () => {},
 
-      set({ busyLabel: 'manifold-3d WASM rechnet…' });
-      try {
-        const res = await runManifoldBoolean(target, tools, op);
-        const removeIds = new Set(tools.map((t) => t.id));
-        const opLbl = op === 'subtract' ? 'Boolean Schnitt (WASM)' : op === 'union' ? 'Boolean Vereinigung (WASM)' : 'Boolean Schnittmenge (WASM)';
-        invalidateBakedCache(target.id);
-        mutateActiveObjects((objs) =>
-          objs
-            .filter((o) => !removeIds.has(o.id))
-            .map((o) =>
-              o.id === target!.id
-                ? {
-                    ...o,
-                    kind: 'mesh-baked',
-                    pos: res.pos,
-                    rot: [0, 0, 0],
-                    scale: [1, 1, 1],
-                    mods: defaultMods(),
-                    isHole: false,
-                    bakedMesh: res.bakedMesh,
-                    cadOps: [...o.cadOps.slice(-6), { id: uid('op'), label: opLbl, type: op === 'subtract' ? 'boolean-sub' : op === 'union' ? 'boolean-union' : 'boolean-inter', detail: `${res.triCount} Tris` }],
-                  }
-                : o,
-            ),
-        );
-        set({ selectedIds: [target.id], busyLabel: null, wasmStatus: 'ready' });
-        get().pushHistory(opLbl);
-        get().notify(`Wasserdichtes ${opLbl} fertig (${res.triCount.toLocaleString('de-DE')} Dreiecke)`);
-      } catch (err) {
-        set({ busyLabel: null });
-        get().notify(`CAD-Hinweis: ${(err as Error).message}`);
-      }
-    },
-
-    runPlaneCut: async (axis) => {
-      const target = get().getSelectedObjects()[0];
-      if (!target) { get().notify('Zuerst ein 3D-Objekt zum Teilen wählen'); return; }
-      set({ busyLabel: `Teile an ${axis.toUpperCase()}-Ebene…` });
-      try {
-        const { partA, partB } = await runManifoldPlaneCut(target, axis, get().cutRatio);
-        const idB = uid('cut');
-        invalidateBakedCache(target.id);
-        const copyB: SceneObject = {
-          ...JSON.parse(JSON.stringify(target)),
-          id: idB,
-          name: `${target.name} (Teil 2)`,
-          kind: 'mesh-baked',
-          pos: partB.pos,
-          rot: [0, 0, 0],
-          scale: [1, 1, 1],
-          mods: defaultMods(),
-          bakedMesh: partB.bakedMesh,
-          cadOps: [...target.cadOps.slice(-5), { id: uid('op'), label: `Plane Cut ${axis.toUpperCase()} (${Math.round(get().cutRatio * 100)}%)`, type: 'plane-cut' }],
-        };
-        mutateActiveObjects((objs) => [
-          ...objs.map((o) =>
-            o.id === target.id
-              ? {
-                  ...o,
-                  name: `${target.name} (Teil 1)`,
-                  kind: 'mesh-baked' as const,
-                  pos: partA.pos,
-                  rot: [0, 0, 0] as [number, number, number],
-                  scale: [1, 1, 1] as [number, number, number],
-                  mods: defaultMods(),
-                  bakedMesh: partA.bakedMesh,
-                  cadOps: [...o.cadOps.slice(-5), { id: uid('op'), label: `Plane Cut ${axis.toUpperCase()} (${Math.round(get().cutRatio * 100)}%)`, type: 'plane-cut' as const }],
-                }
-              : o,
-          ),
-          copyB,
-        ]);
-        set({ selectedIds: [target.id, idB], busyLabel: null, wasmStatus: 'ready' });
-        get().pushHistory(`Plane Cut ${axis.toUpperCase()}`);
-        get().notify(`Sauber & geschlossen in 2 druckbare Hälften geteilt`);
-      } catch (err) {
-        set({ busyLabel: null });
-        get().notify(`Schnitt-Hinweis: ${(err as Error).message}`);
-      }
-    },
-
-    runHollow: async () => {
-      const target = get().getSelectedObjects()[0];
-      if (!target) { get().notify('Zuerst ein 3D-Objekt zum Aushöhlen wählen'); return; }
-      const wall = get().hollowWall;
-      set({ busyLabel: 'Höhle Körper aus (WASM)…' });
-      try {
-        const res = await runManifoldHollow(target, wall);
-        invalidateBakedCache(target.id);
-        mutateActiveObjects((objs) =>
-          objs.map((o) =>
-            o.id === target.id
-              ? {
-                  ...o,
-                  kind: 'mesh-baked',
-                  pos: res.pos,
-                  rot: [0, 0, 0],
-                  scale: [1, 1, 1],
-                  mods: defaultMods(),
-                  bakedMesh: res.bakedMesh,
-                  cadOps: [...o.cadOps.slice(-6), { id: uid('op'), label: `Ausgehöhlt (${wall.toFixed(1)} mm)`, type: 'boolean-sub' }],
-                }
-              : o,
-          ),
-        );
-        set({ busyLabel: null, wasmStatus: 'ready' });
-        get().pushHistory(`Ausgehöhlt (${wall.toFixed(1)} mm)`);
-        get().notify(`Wasserdicht ausgehöhlt (Wandstärke ${wall.toFixed(1)} mm)`);
-      } catch (err) {
-        set({ busyLabel: null });
-        get().notify(`Aushöhlen-Hinweis: ${(err as Error).message}`);
-      }
-    },
-
-    runHull: async () => {
-      const targets = get().getSelectedObjects();
-      if (!targets.length) { get().notify('Objekte für konvexe Hülle wählen'); return; }
-      set({ busyLabel: 'Berechne Hülle (WASM)…' });
-      try {
-        const res = await runManifoldHull(targets);
-        const primary = targets[0];
-        const remove = new Set(targets.slice(1).map((t) => t.id));
-        invalidateBakedCache(primary.id);
-        mutateActiveObjects((objs) =>
-          objs
-            .filter((o) => !remove.has(o.id))
-            .map((o) =>
-              o.id === primary.id
-                ? {
-                    ...o,
-                    name: `${primary.name} (Hülle)`,
-                    kind: 'mesh-baked',
-                    pos: res.pos,
-                    rot: [0, 0, 0],
-                    scale: [1, 1, 1],
-                    mods: defaultMods(),
-                    bakedMesh: res.bakedMesh,
-                    cadOps: [...o.cadOps.slice(-6), { id: uid('op'), label: 'Konvexe Hülle (WASM)', type: 'boolean-union' }],
-                  }
-                : o,
-            ),
-        );
-        set({ selectedIds: [primary.id], busyLabel: null, wasmStatus: 'ready' });
-        get().pushHistory('Konvexe Hülle');
-        get().notify('Konvexe 3D-Hülle erstellt');
-      } catch (err) {
-        set({ busyLabel: null });
-        get().notify(`Hülle-Hinweis: ${(err as Error).message}`);
-      }
-    },
+    runHull: async () => {},
 
     // Project JSON & Queue
     exportProjectJson: () => {

@@ -1,31 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
-import fs from 'node:fs';
 
-/** Remove duplicate hashed manifold-*.wasm in assets/ because public/wasm/manifold.wasm is loaded via locateFile */
-function dedupeManifoldWasm() {
-  return {
-    name: 'j3d-dedupe-manifold-wasm',
-    closeBundle() {
-      const assetsDir = path.resolve(__dirname, '../studio-pro/assets');
-      if (!fs.existsSync(assetsDir)) return;
-      for (const f of fs.readdirSync(assetsDir)) {
-        if (/^manifold-.*\.wasm$/i.test(f)) {
-          fs.unlinkSync(path.join(assetsDir, f));
-        }
-      }
-    },
-  };
-}
-
+/**
+ * Öffentlicher Kunden-Build (J3D Wunsch-Studio):
+ * Enthält KEINE fertigen Atelier-Vorlagen, KEINE Drucktests, KEIN manifold-3d WASM
+ * und KEINE .3MF/.STL/.OBJ-Exporter. Das volle Inhaber-Studio liegt im privaten Repo
+ * xommi/jennys-3d-studio-admin.
+ */
 export default defineConfig({
-  plugins: [react(), dedupeManifoldWasm()],
+  plugins: [react()],
   base: './',
-  optimizeDeps: {
-    exclude: ['manifold-3d'],
-  },
-  assetsInclude: ['**/*.wasm'],
   build: {
     outDir: path.resolve(__dirname, '../studio-pro'),
     emptyOutDir: true,
@@ -37,7 +22,6 @@ export default defineConfig({
           three: ['three'],
           react: ['react', 'react-dom', 'zustand'],
           icons: ['lucide-react'],
-          cad: ['manifold-3d', 'fflate'],
         },
       },
     },

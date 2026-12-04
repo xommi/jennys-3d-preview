@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { PRESET_DEFS, SHAPE_DEFS } from '../data/catalog';
-import { ALL_PRESETS } from '../data/megaCatalog';
+import { SHAPE_DEFS } from '../data/catalog';
 import { useStudioStore } from '../store/useStudioStore';
 import type { AuditResult, CostBreakdown } from '../types';
 
@@ -15,15 +14,9 @@ interface ModalsProps {
   inquirySnap: string;
   ctxMenu: { x: number; y: number } | null;
   onCloseCtx: () => void;
-  onExport3MF: () => void;
-  onExportSTL: () => void;
-  onExportOBJ: () => void;
   onExportPNG: (transparent: boolean) => void;
   onOpenSketch: () => void;
   onOpenLitho: () => void;
-  onShareLink: () => void;
-  onOpenCatalog: (cat?: 'all' | 'test') => void;
-  onOpenGuide: (presetId?: string) => void;
   onOpenAdminAuth: () => void;
 }
 
@@ -35,15 +28,9 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
   inquirySnap,
   ctxMenu,
   onCloseCtx,
-  onExport3MF,
-  onExportSTL,
-  onExportOBJ,
   onExportPNG,
   onOpenSketch,
   onOpenLitho,
-  onShareLink,
-  onOpenCatalog,
-  onOpenGuide,
   onOpenAdminAuth,
 }) => {
   const store = useStudioStore();
@@ -66,14 +53,14 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
   }, [activeModal]);
 
   const commands = useMemo(() => {
-    const safeShapes = store.isAdmin ? SHAPE_DEFS : SHAPE_DEFS.filter((s) => !s.isHole);
-    const common = [
+    const safeShapes = SHAPE_DEFS.filter((s) => !s.isHole);
+    return [
       { title: 'Freie Bauplatte (Eigene Wunsch-Idee starten)', cat: 'START', run: () => store.loadPreset('empty') },
       { title: 'Wunschtext-Plakette (Rohling)', cat: 'START', run: () => store.loadPreset('customer-plaque') },
       { title: 'Schlüsselanhänger (Rohling)', cat: 'START', run: () => store.loadPreset('customer-tag') },
       { title: '2D-Skizzierer & Drehkörper (Lathe) öffnen', cat: 'STUDIO', run: onOpenSketch },
       { title: 'Foto-Relief & 3D-Lithophan Studio öffnen', cat: 'FOTO', run: onOpenLitho },
-      ...safeShapes.map((s) => ({ title: `Form einfügen: ${s.name}`, cat: s.isHole ? 'LOCH' : 'FORM', run: () => store.addShape(s.kind, !!s.isHole) })),
+      ...safeShapes.map((s) => ({ title: `Form einfügen: ${s.name}`, cat: 'FORM', run: () => store.addShape(s.kind, false) })),
       { title: 'Theme: Atelier Hell', cat: 'LOOK', run: () => store.setTheme('daylight') },
       { title: 'Theme: Graphit Dunkel', cat: 'LOOK', run: () => store.setTheme('graphite') },
       { title: 'Theme: Maker Hybrid', cat: 'LOOK', run: () => store.setTheme('hybrid') },
@@ -81,61 +68,15 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
       { title: 'Kamera: Orthografisch / Perspektive umschalten', cat: 'ANSICHT', run: () => store.toggleOrtho() },
       { title: 'Zen-Fokusmodus ein-/ausschalten', cat: 'ANSICHT', run: () => store.toggleZen() },
       { title: 'Vorschaubild (.PNG) speichern', cat: 'BILD', run: () => onExportPNG(false) },
-      { title: store.isAdmin ? 'Inhaber-Bereich verwalten / sperren' : 'Inhaber- & Admin-Login (Strg+Shift+A)', cat: 'ADMIN', run: onOpenAdminAuth },
+      { title: 'Privates Inhaber-Studio (Info & Link)', cat: 'ADMIN', run: onOpenAdminAuth },
     ];
-    if (!store.isAdmin) return common;
-    return [
-      { title: `Alle ${ALL_PRESETS.length.toLocaleString('de-DE')} Vorlagen durchsuchen (Groß-Katalog)`, cat: 'KATALOG', run: () => onOpenCatalog('all') },
-      { title: '100 Drucktests & Kalibrier-Labor mit Anleitung öffnen', cat: 'TEST', run: () => onOpenCatalog('test') },
-      { title: 'Druck-, Mal- & Test-Guide zur aktuellen Vorlage', cat: 'GUIDE', run: () => onOpenGuide(store.activePresetId) },
-      { title: 'Auf-Fläche-Stempeln (Motive & Zahlen 1–24)', cat: 'TOOL', run: () => store.setToolMode('stamp') },
-      { title: 'Projekt-Link kopieren (URL teilen)', cat: 'TEILEN', run: onShareLink },
-      ...PRESET_DEFS.map((p) => ({ title: `Vorlage laden: ${p.title}`, cat: 'VORLAGE', run: () => store.loadPreset(p.id) })),
-      { title: 'Kunden-Modus (Maker Hybrid)', cat: 'MODUS', run: () => store.setAppMode('customer') },
-      { title: 'Jenny PRO Workstation (Graphit PRO)', cat: 'MODUS', run: () => store.setAppMode('pro') },
-      { title: 'Boolean Ausschneiden (manifold-3d WASM)', cat: 'CAD', run: () => void store.runBoolean('subtract') },
-      { title: 'Boolean Vereinen (manifold-3d WASM)', cat: 'CAD', run: () => void store.runBoolean('union') },
-      { title: 'Gefäß / Box wasserdicht aushöhlen (WASM)', cat: 'CAD', run: () => void store.runHollow() },
-      { title: 'Horizontal teilen — Plane Cut Z (WASM)', cat: 'CAD', run: () => void store.runPlaneCut('z') },
-      { title: 'Auf AMS-Farb-Platten trennen', cat: 'PLATTEN', run: () => store.splitActivePlateByColor() },
-      { title: 'Neue Bauplatte hinzufügen', cat: 'PLATTEN', run: () => store.addPlate() },
-      { title: 'Auto-Layout auf aktiver Platte', cat: 'PLATTEN', run: () => store.arrangeActivePlate() },
-      { title: '3D-Pinsel (Sculpting)', cat: 'TOOL', run: () => store.setToolMode('sculpt') },
-      { title: 'Shader: Ton (ZBrush Clay)', cat: 'SHADER', run: () => store.setShadeMode('clay') },
-      { title: 'Shader: Röntgen (X-Ray)', cat: 'SHADER', run: () => store.setShadeMode('xray') },
-      { title: 'Shader: Zebra-Reflexionscheck', cat: 'SHADER', run: () => store.setShadeMode('zebra') },
-      { title: 'Shader: Überhang-Analyse (>45°)', cat: 'SHADER', run: () => store.setShadeMode('overhang') },
-      { title: 'Shader: PBR Studio Real', cat: 'SHADER', run: () => store.setShadeMode('pbr') },
-      { title: 'Mehrfarb-.3MF exportieren', cat: 'EXPORT', run: onExport3MF },
-      { title: 'Binär-.STL exportieren', cat: 'EXPORT', run: onExportSTL },
-      { title: 'Wavefront .OBJ exportieren', cat: 'EXPORT', run: onExportOBJ },
-      { title: 'Freigestelltes transparentes .PNG speichern', cat: 'EXPORT', run: () => onExportPNG(true) },
-      ...common,
-    ];
-  }, [store, onExport3MF, onExportSTL, onExportOBJ, onExportPNG, onOpenSketch, onOpenLitho, onShareLink, onOpenCatalog, onOpenGuide, onOpenAdminAuth]);
+  }, [store, onExportPNG, onOpenSketch, onOpenLitho, onOpenAdminAuth]);
 
   const cmdMatches = useMemo(() => {
     const terms = cmdQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) return commands.slice(0, 14);
-    const baseHits = commands.filter((c) => terms.every((t) => `${c.title} ${c.cat}`.toLowerCase().includes(t))).slice(0, 10);
-    if (!store.isAdmin) return baseHits;
-    const extraNeeded = Math.max(0, 18 - baseHits.length);
-    if (!extraNeeded) return baseHits;
-    const megaHits: { title: string; cat: string; run: () => void }[] = [];
-    for (const p of ALL_PRESETS) {
-      if (p.isFlagship) continue;
-      const hay = `${p.code || ''} ${p.title} ${p.subtitle} ${p.tags}`.toLowerCase();
-      if (terms.every((t) => hay.includes(t))) {
-        megaHits.push({
-          title: `${p.code}: ${p.title}`,
-          cat: p.category === 'test' ? 'TEST' : p.category === 'paint' ? 'MALEN' : 'DESIGN',
-          run: () => store.loadPreset(p.id),
-        });
-        if (megaHits.length >= extraNeeded) break;
-      }
-    }
-    return [...baseHits, ...megaHits];
-  }, [commands, cmdQ, store]);
+    return commands.filter((c) => terms.every((t) => `${c.title} ${c.cat}`.toLowerCase().includes(t))).slice(0, 14);
+  }, [commands, cmdQ]);
 
   const shortcuts: [string, string][] = [
     ['Schnellsuche (Spotlight)', 'Strg + K'],

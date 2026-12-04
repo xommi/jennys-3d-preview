@@ -44,40 +44,8 @@ export const MATERIAL_TYPES: MaterialTypeProfile[] = [
 
 export const MATERIAL_TYPE_MAP: Record<string, MaterialTypeProfile> = Object.fromEntries(MATERIAL_TYPES.map((m) => [m.id, m]));
 
-export const PRESET_DEFS: PresetDef[] = [
-  // Kalender & Boxen
-  { id: 'adventshaus', title: 'Nordic Adventshaus', subtitle: 'Holz-PLA + LED-Fenster', category: 'calendar', badge: 'NEU', tags: 'adventskalender haus holz led fenster schubladen weihnachten', customerFeatured: true },
-  { id: 'adventsbaum', title: 'Adventskalender Baum', subtitle: '24 Schubladen + Stern', category: 'calendar', badge: '24 Fächer', tags: 'adventskalender baum tanne 24 schubladen zahlen weihnachten', customerFeatured: true },
-  { id: 'adventskommode', title: 'Advents-Kommode', subtitle: '4×6 Schrank + Knäufe', category: 'calendar', tags: 'adventskalender kommode schrank 24 fächer' },
-  { id: 'lighthaus', title: 'LED-Lichthaus', subtitle: 'Warmes Fensterlicht', category: 'home', badge: 'Beliebt', tags: 'lichthaus led teelicht fenster deko weihnachten', customerFeatured: true },
-  { id: 'giftbox', title: 'Geschenkbox + Deckel', subtitle: 'Passender Deckel + Schleife', category: 'gift', tags: 'geschenkbox box deckel schleife verpackung' },
-  // Deko & Atelier
-  { id: 'vase-duo', title: 'Atelier Duo: Dose & Vase', subtitle: 'Dual-Silk + Milchglas', category: 'home', badge: 'PRO', tags: 'vase dose schraubdose dual silk milchglas glas', customerFeatured: true },
-  { id: 'vase', title: 'Spiral-Vase (Plissee)', subtitle: 'Geflutet & doppelwandig', category: 'home', tags: 'vase blumen spiral plissee rippen deko', customerFeatured: true },
-  { id: 'jewelry', title: 'Schmuck-Schale', subtitle: 'Ablage + Ring-Kegel', category: 'home', tags: 'schmuck schale ring kegel marmor deko', customerFeatured: true },
-  { id: 'lamp', title: 'Plissee LED-Lampe', subtitle: 'Rippenschirm + Sockel', category: 'home', tags: 'lampe leuchte led plissee schirm licht' },
-  { id: 'planter', title: 'Pflanztopf + Schale', subtitle: 'Holz-Fuß & Ablaufloch', category: 'home', tags: 'pflanztopf blumentopf topf sukkulente', customerFeatured: true },
-  { id: 'adventskranz', title: 'Skulptur-Adventskranz', subtitle: 'Spiral-Ring + 4 LED-Halter', category: 'calendar', tags: 'adventskranz kranz weihnachten kerze led 4' },
-  { id: 'displaystand', title: 'Stufen-Display', subtitle: '3-Ebenen Etagere', category: 'home', tags: 'display ständer etagere stufen treppe verkauf' },
-  // Technik & System
-  { id: 'threadjar', title: 'Schraub-Dose + Deckel', subtitle: 'Echtes 3D-Gewinde & Rändel', category: 'tech', badge: 'Gewinde', tags: 'schraubdose dose gewinde deckel rändel aufbewahrung', customerFeatured: true },
-  { id: 'gridfinity', title: 'Gridfinity Pro-Box', subtitle: '42 mm System + Füße', category: 'tech', badge: '42 mm', tags: 'gridfinity box system werkstatt organizer modular', customerFeatured: true },
-  { id: 'phonestand', title: 'Handy- & Tablet-Ständer', subtitle: 'Kabel-Schlitz & Winkel', category: 'tech', tags: 'handy ständer tablet halter schreibtisch' },
-  { id: 'gearset', title: 'Zahnrad-Getriebe', subtitle: '2 Zahnräder + Achsen', category: 'tech', tags: 'zahnrad getriebe mechanik ritzel' },
-  { id: 'cableclip', title: 'Kabel-Organizer', subtitle: '5 Slots für Schreibtisch', category: 'tech', tags: 'kabel clip organizer halter schreibtisch' },
-  { id: 'coaster', title: 'Hex-Untersetzer Set', subtitle: 'Sechseck + Gold-Rand', category: 'home', tags: 'untersetzer coaster hex tisch glas' },
-  // Geschenke & Personalisiert
-  { id: 'keychain', title: 'Schlüsselanhänger', subtitle: 'Holz-Look + Gravur + Öse', category: 'gift', tags: 'schlüsselanhänger anhänger öse gravur name', customerFeatured: true },
-  { id: 'namesign', title: 'Namensschild / Aufsteller', subtitle: 'Rahmen + 3D-Typografie', category: 'gift', tags: 'name schild türschild aufsteller text gravur', customerFeatured: true },
-  { id: 'cutter', title: 'Keksausstecher', subtitle: 'Blume / Herz / Stern', category: 'gift', tags: 'keksausstecher ausstecher backen plätzchen küche', customerFeatured: true },
-  { id: 'stamp', title: 'Atelier-Stempel', subtitle: 'Griff + erhabenes Motiv', category: 'gift', tags: 'stempel griff ton keramik keks motiv' },
-  { id: 'topper', title: 'Torten-Topper 3D', subtitle: 'Schriftzug + Stäbe', category: 'gift', tags: 'torten topper kuchen geburtstag hochzeit' },
-  { id: 'lithophane-arc', title: 'Foto-Lithophan Bogen', subtitle: 'Eigenes Foto + LED-Sockel', category: 'gift', badge: 'FOTO', tags: 'foto lithophan relief bild lampe bogen led geschenk personalisiert', customerFeatured: true },
-  { id: 'hingebox', title: 'Scharnier-Schatulle', subtitle: 'Klapp-Box + Einsatz', category: 'home', badge: 'NEU', tags: 'scharnier box schatulle schmuck deckel klappbox print in place', customerFeatured: true },
-  { id: 'planetary', title: 'Planetengetriebe 3D', subtitle: 'Sonne + 3 Planeten + Ring', category: 'tech', badge: 'CAD', tags: 'planet getriebe zahnrad mechanik kugellager technik fidget' },
-  { id: 'gold-monogram', title: 'Atelier Gold-Siegel', subtitle: 'Medaillon 0,08 mm + Öse', category: 'gift', badge: 'GOLD', tags: 'gold siegel medaillon monogramm atelier anhänger logo', customerFeatured: true },
-  { id: 'empty', title: 'Leere Bauplatte', subtitle: 'Frei von Grund auf', category: 'tech', tags: 'leer frei neu starten konstruktion' },
-];
+/** Öffentlicher Kunden-Build: Alle fertigen Atelier-Vorlagen liegen ausschließlich im privaten Inhaber-Repo. */
+export const PRESET_DEFS: PresetDef[] = [];
 
 export const SHAPE_DEFS: ShapeDef[] = [
   // Basis

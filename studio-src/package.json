@@ -1,17 +1,17 @@
 {
-  "name": "j3d-studio-pro",
-  "version": "7.0.0",
+  "name": "j3d-wunsch-studio-customer",
+  "version": "8.2.0",
   "private": true,
   "type": "module",
+  "description": "Öffentlicher Kunden-Build (J3D Wunsch-Studio) ohne fertige Atelier-Vorlagen, Drucktests, manifold-3d WASM oder .3MF/.STL/.OBJ-Exporter.",
   "scripts": {
     "dev": "vite --port 5173",
+    "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173"
   },
   "dependencies": {
-    "fflate": "^0.8.2",
     "lucide-react": "^0.469.0",
-    "manifold-3d": "^3.0.0",
     "opentype.js": "^1.3.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
