@@ -232,11 +232,22 @@
     if (dEl) dEl.textContent = `${DAYS[now.getDay()]}, ${p(now.getDate())}. ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
     if (kEl) kEl.textContent = `KW ${p(getISOWeek(now))}`;
 
-    const frac = now.getSeconds() / 60;
+    const sec = now.getSeconds();
+    const frac = sec / 60;
     const arc = document.getElementById('logoChronoArc');
     const dot = document.getElementById('logoChronoDot');
-    if (arc) arc.style.strokeDashoffset = (207.35 * (1 - frac)).toFixed(2);
-    if (dot) dot.setAttribute('transform', `rotate(${(frac * 360).toFixed(1)} 36 36)`);
+    if (arc) {
+      arc.classList.toggle('is-wrap', sec === 0);
+      arc.style.strokeDashoffset = (100 * (1 - frac)).toFixed(2);
+      if (dot && typeof arc.getTotalLength === 'function') {
+        const len = arc.getTotalLength();
+        if (len > 0) {
+          const pt = arc.getPointAtLength(len * frac);
+          dot.setAttribute('cx', pt.x.toFixed(2));
+          dot.setAttribute('cy', pt.y.toFixed(2));
+        }
+      }
+    }
   }
 
   /* --- 4. Season Engine --- */
@@ -471,7 +482,47 @@
 
   window.addEventListener('resize', resizeParticles);
 
-  /* --- 10. Boot --- */
+  /* --- 10. Official J3D 6-Stage 3D Logo Animation & Click-to-Replay --- */
+  const j3dStage = document.getElementById('phJ3dStage');
+  const j3dReplayBtn = document.getElementById('phJ3dReplay');
+  const brandLockup = j3dStage ? j3dStage.closest('.ph-brand-lockup') : null;
+  let j3dDoneTimer = null;
+  let j3dPulseTimer = null;
+
+  function playLogoAnimation(notify = false) {
+    if (!j3dStage) return;
+    clearTimeout(j3dDoneTimer);
+    clearTimeout(j3dPulseTimer);
+
+    if (reducedMotion) {
+      j3dStage.classList.remove('is-playing', 'is-done');
+      j3dStage.classList.add('is-static');
+      if (notify) showToast('Bewegung reduziert — statisches 3D-Logo aktiv');
+      return;
+    }
+
+    j3dStage.classList.remove('is-static', 'is-done', 'is-playing');
+    if (brandLockup) brandLockup.classList.remove('is-replaying');
+    /* Force layout reflow so CSS keyframe timelines restart cleanly on every replay */
+    void j3dStage.getBoundingClientRect();
+    j3dStage.classList.add('is-playing');
+    if (brandLockup) {
+      brandLockup.classList.add('is-replaying');
+      j3dPulseTimer = setTimeout(() => brandLockup.classList.remove('is-replaying'), 760);
+    }
+
+    j3dDoneTimer = setTimeout(() => {
+      j3dStage.classList.remove('is-playing');
+      j3dStage.classList.add('is-done');
+    }, 2860);
+
+    if (notify) showToast('3D-Logo-Animation wird abgespielt');
+  }
+
+  j3dReplayBtn?.addEventListener('click', () => playLogoAnimation(true));
+  window.J3DReplayHeaderLogo = () => playLogoAnimation(false);
+
+  /* --- 11. Boot --- */
   const savedMode = (() => { try { return localStorage.getItem(MODE_KEY); } catch (_) { return null; } })();
   applyTheme(savedMode || 'light', false);
   applyShape(false);
@@ -482,4 +533,5 @@
   fetchErfurtWeather();
   resizeParticles();
   requestAnimationFrame(renderParticles);
+  playLogoAnimation(false);
 })();
