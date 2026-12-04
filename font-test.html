@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>150 Kleingewerbe-Fonts — Typografie-Testseite · Jenny’s 3D Druckparadies</title>
+  <meta
+    name="description"
+    content="Interaktive Testseite mit 150 geprüften, kommerziell frei nutzbaren Open-Source-Schriften (SIL OFL 1.1, Apache 2.0, Ubuntu 1.0) für Kleingewerbe, Online-Shop, Branding & 3D-Druck bei Jenny’s 3D Druckparadies. Alle 150 Fonts geprüft auf ÄÖÜäöüß€."
+  />
+  <meta name="theme-color" content="#f6f4ef" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- UI-Basisschriften der Testseite -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/brand-tokens.css" />
+  <link rel="stylesheet" href="./styles/font-test.css" />
+</head>
+<body class="ft-body">
+  <a class="ft-skip" href="#font-galerie">Direkt zu den 150 Fonts springen</a>
+
+  <!-- =================================================================== -->
+  <!-- 1. Sticky Atelier Topbar                                            -->
+  <!-- =================================================================== -->
+  <header class="ft-topbar" role="banner">
+    <div class="ft-wrap ft-topbar__inner">
+      <a class="ft-brand" href="./index.html" aria-label="Zurück zur Startseite von Jenny’s 3D Druckparadies">
+        <img class="ft-brand__emblem" src="./assets/branding/monogram-j3d.webp" alt="J3D Monogramm" width="40" height="28" />
+        <span class="ft-brand__sep" aria-hidden="true"></span>
+        <span class="ft-brand__text">
+          <span class="ft-brand__name">Jenny’s 3D</span>
+          <span class="ft-brand__sub">Font-Labor · 150</span>
+        </span>
+      </a>
+
+      <nav class="ft-nav" aria-label="Plattform-Navigation">
+        <a class="ft-nav__link" href="./index.html">Startseite</a>
+        <a class="ft-nav__link" href="./studio-pro/?preset=frei">3D-Studio</a>
+        <a class="ft-nav__link" href="./logo-ideen.html">Logo-Ideen</a>
+        <a class="ft-nav__link" href="./header-20.html">Header-20</a>
+        <a class="ft-nav__link" href="./menue-ideen.html">Menü-Ideen</a>
+        <a class="ft-nav__link is-active" href="./font-test.html" aria-current="page">150 Fonts</a>
+      </nav>
+
+      <div class="ft-topbar__actions">
+        <button
+          id="ft-load-all-btn"
+          class="ft-load-pill"
+          type="button"
+          title="Alle 150 Google Fonts auf einmal vorladen (sonst automatisches Lazy-Loading beim Scrollen)"
+        >
+          <span class="ft-load-bar" aria-hidden="true"><span class="ft-load-bar__fill" id="ft-load-fill"></span></span>
+          <span id="ft-load-label">0 / 150</span>
+        </button>
+
+        <button id="ft-mode-btn" class="ft-btn ft-btn--ghost ft-btn--sm" type="button" aria-label="Zwischen Hell- und Dunkelmodus wechseln">
+          <span id="ft-mode-icon" aria-hidden="true">◐</span>
+          <span class="ft-btn__label-sm-hide" id="ft-mode-text">Dunkel</span>
+        </button>
+
+        <button id="ft-open-favs-btn" class="ft-btn ft-btn--primary ft-btn--sm" type="button" aria-haspopup="dialog">
+          <span aria-hidden="true">♥</span>
+          <span class="ft-btn__label-sm-hide">Merkliste</span>
+          <span class="ft-count-badge" id="ft-fav-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="hauptinhalt">
+    <!-- ================================================================= -->
+    <!-- 2. Editorial Hero + Live Stats + Kleingewerbe-Rechtsleitfaden     -->
+    <!-- ================================================================= -->
+    <section class="ft-hero" aria-labelledby="ft-page-title">
+      <div class="ft-wrap">
+        <div class="ft-hero__grid">
+          <div>
+            <p class="ft-kicker">Typografie-Testseite · Plattform, Branding &amp; 3D-Druck</p>
+            <h1 class="ft-hero__title" id="ft-page-title">
+              150 Fonts für dein <em>Kleingewerbe.</em>
+            </h1>
+            <p class="ft-hero__lead">
+              Alle 150 Schriften sind <strong>100&nbsp;% lizenzfrei kommerziell nutzbar</strong>
+              (geprüft gegen die offiziellen Open-Source-Lizenzordner von Google Fonts),
+              unterstützen vollständig <strong>Ä Ö Ü ä ö ü ß €</strong> und sind nach
+              <strong>Plattform-Einsatz</strong> sowie <strong>3D-Druck-Eignung</strong>
+              (0,4&nbsp;mm Düse, Gravur, Anhänger &amp; Cake-Topper) bewertet.
+            </p>
+            <div class="ft-hero__actions">
+              <a class="ft-btn ft-btn--accent" href="#font-galerie">Alle 150 Schriften testen</a>
+              <button class="ft-btn" type="button" id="ft-hero-pairing-btn">Live-Pairing-Bühne öffnen</button>
+              <button class="ft-btn ft-btn--ghost" type="button" id="ft-hero-relief-btn">3D-Druck-Relief Modus</button>
+            </div>
+          </div>
+
+          <div class="ft-stats" aria-label="Kennzahlen des Datensatzes">
+            <div class="ft-stat">
+              <div class="ft-stat__num" id="ft-stat-total">150</div>
+              <div class="ft-stat__label">Verifizierte Open-Source-Fonts in 7 Kategorien</div>
+            </div>
+            <div class="ft-stat">
+              <div class="ft-stat__num" id="ft-stat-lic">141 · 7 · 2</div>
+              <div class="ft-stat__label">SIL OFL 1.1 · Apache 2.0 · Ubuntu 1.0</div>
+            </div>
+            <div class="ft-stat">
+              <div class="ft-stat__num">150 / 150</div>
+              <div class="ft-stat__label">Echte TTF-Glyphen für ÄÖÜäöüß€ geprüft</div>
+            </div>
+            <div class="ft-stat">
+              <div class="ft-stat__num" id="ft-stat-3d">90</div>
+              <div class="ft-stat__label">„Top für 3D-Druck“ (ab 9–13&nbsp;mm Höhe)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kleingewerbe & DSGVO Leitfaden (kompakt einklappbar) -->
+        <details class="ft-legal-guide" id="ft-legal-guide">
+          <summary>
+            <span class="ft-legal-guide__sum-left">
+              <span class="ft-legal-guide__tag">Rechtssicher im Kleingewerbe</span>
+              <span>Lizenz-Check (OFL 1.1 / Apache 2.0 / Ubuntu 1.0) &amp; wichtiger DSGVO-Hinweis für die Live-Website</span>
+            </span>
+            <span class="ft-legal-guide__chev" aria-hidden="true">▼</span>
+          </summary>
+          <div class="ft-legal-guide__body">
+            <div class="ft-legal-guide__col">
+              <h3>✓ Was im Kleingewerbe erlaubt ist</h3>
+              <ul>
+                <li><strong>Website, Shop &amp; Blog:</strong> Unbegrenzte Nutzung ohne Abokosten oder Seitenaufruf-Limit.</li>
+                <li><strong>Logos &amp; Markenauftritt:</strong> Wortmarken, Visitenkarten, Rechnungen, Flyer, Verpackungen, Social Media &amp; Canva.</li>
+                <li><strong>3D-Druck-Produkte verkaufen:</strong> Schlüsselanhänger, Namensschilder, Cake-Topper, Trophäen, Stempel, Lightboxes &amp; Gravuren.</li>
+                <li><strong>J3D Studio PRO:</strong> <code>.TTF</code>-Dateien von Google Fonts direkt per Schrift-Import für 3D-Extrusion nutzen.</li>
+              </ul>
+            </div>
+            <div class="ft-legal-guide__col">
+              <h3>✕ Was nicht erlaubt ist</h3>
+              <ul>
+                <li><strong>Kein isolierter Font-Weiterverkauf:</strong> Die rohe Schriftdatei (<code>.ttf</code>/<code>.otf</code>/<code>.woff2</code>) darf nicht allein verkauft werden.</li>
+                <li><strong>Lizenztext aufbewahren:</strong> Bei Einbettung/Weitergabe die Datei <code>OFL.txt</code> bzw. <code>LICENSE.txt</code> mit im Projektordner sichern (CSV-Export enthält alle Original-Links).</li>
+                <li><strong>Reservierte Namen (OFL):</strong> Modifizierte Schriften dürfen nicht unter dem geschützten Originalnamen veröffentlicht werden.</li>
+              </ul>
+            </div>
+            <div class="ft-legal-guide__col">
+              <h3>! Wichtig: DSGVO für die Live-Plattform</h3>
+              <ul>
+                <li>Auf dieser <strong>internen Testseite</strong> werden die 150 Schriften komfortabel per Google Fonts CDN nachgeladen.</li>
+                <li>Für den <strong>öffentlichen Live-Shop</strong> gilt (u.&nbsp;a. LG München I, 20.01.2022): Ausgewählte Favoriten <strong>lokal selbst hosten</strong> (<code>.woff2</code> unter <code>assets/branding/typography/</code>), genau wie bei eurem bestehenden <code>Montserrat</code> &amp; <code>Manrope</code>.</li>
+                <li>In jedem <strong>Detail-Modal</strong> findest du den 1-Klick-Link zum fertigen <code>.woff2</code>-Download (<em>google-webfonts-helper</em>) + <code>@font-face</code>-Snippet.</li>
+              </ul>
+            </div>
+            <div class="ft-legal-guide__foot">
+              <span>Stand Lizenzzuordnung: direkt abgeglichen mit <code>github.com/google/fonts</code> (Ordner <code>ofl/</code>, <code>apache/</code>, <code>ufl/</code>).</span>
+              <span>Hinweis: Sorgfältig geprüfte Praxis-Übersicht — ersetzt im Zweifel keine individuelle Rechtsberatung.</span>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 3. Live Font-Pairing & 3D-Anhänger-Bühne                          -->
+    <!-- ================================================================= -->
+    <section class="ft-pairing" id="ft-pairing" aria-label="Live Schrift-Kombination und 3D-Anhänger-Vorschau">
+      <div class="ft-wrap">
+        <div class="ft-pairing__bar">
+          <div class="ft-pairing__slots">
+            <span class="ft-slot-chip">
+              <span class="ft-slot-chip__role">H1</span>
+              <span>Headline:</span>
+              <strong id="ft-slot-head">Cormorant Garamond</strong>
+            </span>
+            <span class="ft-slot-chip">
+              <span class="ft-slot-chip__role">Aa</span>
+              <span>Fließtext:</span>
+              <strong id="ft-slot-body">Plus Jakarta Sans</strong>
+            </span>
+            <span class="ft-slot-chip">
+              <span class="ft-slot-chip__role">3D</span>
+              <span>Gravur / Druck:</span>
+              <strong id="ft-slot-print">Montserrat</strong>
+            </span>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <button id="ft-pairing-save-favs" class="ft-btn ft-btn--ghost ft-btn--sm" type="button" title="Aktuelles Trio in die Merkliste übernehmen">Trio ♥ merken</button>
+            <button id="ft-pairing-toggle" class="ft-btn ft-btn--sm" type="button" aria-expanded="false" aria-controls="ft-pairing-panel">
+              Live-Vorschau öffnen ▼
+            </button>
+          </div>
+        </div>
+
+        <div class="ft-pairing__panel" id="ft-pairing-panel" hidden>
+          <div class="ft-pairing__presets" id="ft-pairing-presets">
+            <span class="ft-pairing__presets-label">Kuratierte Combos:</span>
+          </div>
+
+          <div class="ft-pairing__stage">
+            <!-- Website & Shop Mini-Preview -->
+            <div class="ft-mock-web">
+              <div class="ft-mock-web__chrome">
+                <span class="ft-mock-web__brand" id="ft-mock-brand">Jenny’s <span>3D Druckparadies</span></span>
+                <span class="ft-mock-web__nav" id="ft-mock-nav">
+                  <span>Shop</span>
+                  <span>3D-Studio</span>
+                  <span>Advent</span>
+                  <span>Kontakt</span>
+                </span>
+              </div>
+              <div class="ft-mock-web__body">
+                <div>
+                  <div class="ft-mock-web__eyebrow">0,08 mm Atelier-Präzision · Bambu Lab X2D</div>
+                  <h2 class="ft-mock-web__h" id="ft-mock-h">Jenny formt Zukunft – <em>in 3D.</em></h2>
+                  <p class="ft-mock-web__p" id="ft-mock-p">
+                    Skulpturale Wohnobjekte, edle Lichtkunst &amp; personalisierte Geschenke mit Wunschgravur —
+                    präzise gefertigt in Kleinserie für dein Zuhause. Umlaute: ÄÖÜ äöü ß.
+                  </p>
+                  <div class="ft-mock-web__meta">
+                    <span class="ft-mock-web__price" id="ft-mock-price">29,90 €</span>
+                    <span class="ft-mock-web__cta" id="ft-mock-cta">Jetzt konfigurieren</span>
+                  </div>
+                </div>
+                <div class="ft-mock-web__spec">
+                  <div>
+                    <strong>Headline</strong>
+                    <span id="ft-mock-spec-h">Cormorant Garamond</span>
+                  </div>
+                  <div>
+                    <strong>Fließtext</strong>
+                    <span id="ft-mock-spec-b">Plus Jakarta Sans</span>
+                  </div>
+                  <div>
+                    <strong>Tipp</strong>
+                    <span>Klicke unten auf <code>H1</code>, <code>Aa</code> oder <code>3D</code> an jeder Karte.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3D-Schlüsselanhänger / Namensschild Simulator -->
+            <div class="ft-mock-3d">
+              <div class="ft-mock-3d__head">
+                <span>3D-Anhänger Live-Test · Klick zum Tippen</span>
+                <span id="ft-mock-3d-badge">Top · ab 10 mm</span>
+              </div>
+              <div class="ft-mock-3d__stage">
+                <div class="ft-keychain" id="ft-keychain" data-base="carbon">
+                  <span class="ft-keychain__hole" aria-hidden="true"></span>
+                  <span
+                    class="ft-keychain__text ft-extrude"
+                    id="ft-keychain-text"
+                    data-filament="gold"
+                    contenteditable="true"
+                    spellcheck="false"
+                    aria-label="Editierbarer 3D-Schlüsselanhänger Text"
+                  >LENA ♥</span>
+                </div>
+              </div>
+              <div class="ft-mock-3d__foot">
+                <span id="ft-mock-3d-font">Montserrat · SIL OFL 1.1</span>
+                <div class="ft-swatches" role="group" aria-label="Filament-Farbe für 3D-Vorschau wählen" id="ft-pairing-swatches">
+                  <button type="button" class="ft-swatch ft-swatch--gold is-active" data-fil="gold" title="Champagne Gold Silk"></button>
+                  <button type="button" class="ft-swatch ft-swatch--magenta" data-fil="magenta" title="Premium Magenta Silk"></button>
+                  <button type="button" class="ft-swatch ft-swatch--dual" data-fil="dual" title="Dual Silk Gold/Magenta"></button>
+                  <button type="button" class="ft-swatch ft-swatch--pearl" data-fil="pearl" title="Pearl White PLA"></button>
+                  <button type="button" class="ft-swatch ft-swatch--carbon" data-fil="carbon" title="Carbon Black auf Pearl-Platte"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 4. Sticky Typo-Steuerleiste                                       -->
+    <!-- ================================================================= -->
+    <section class="ft-controls-wrap" aria-label="Filter und Typografie-Steuerung">
+      <div class="ft-wrap">
+        <div class="ft-controls" id="ft-controls">
+          <!-- Row 1: Preview Text + Search -->
+          <div class="ft-row-inputs">
+            <label class="ft-field">
+              <span class="ft-field__label">Text</span>
+              <input
+                type="text"
+                id="ft-preview-input"
+                value="Jenny’s 3D Druckparadies"
+                placeholder="Eigenen Testtext eingeben (z. B. Kundenname, Slogan, ÄÖÜ ß)…"
+                autocomplete="off"
+                aria-label="Vorschautext für alle 150 Schriften"
+              />
+              <button type="button" class="ft-field__clear" id="ft-preview-clear" title="Standardtext wiederherstellen" aria-label="Standardtext wiederherstellen">↺</button>
+            </label>
+
+            <label class="ft-field ft-field--search">
+              <span class="ft-field__label">Suche</span>
+              <input
+                type="search"
+                id="ft-search-input"
+                placeholder="Font, Designer, Stil, Cake…"
+                autocomplete="off"
+                aria-label="150 Schriften durchsuchen"
+              />
+            </label>
+
+            <button
+              type="button"
+              class="ft-btn ft-btn--sm ft-mobile-filter-btn"
+              id="ft-mobile-filter-btn"
+              aria-expanded="false"
+            >
+              Filter ▾
+            </button>
+          </div>
+
+          <!-- Row 1b: Text Presets -->
+          <div class="ft-presets-strip" id="ft-text-presets" aria-label="Schnell-Textvorlagen">
+            <button type="button" class="ft-chip is-active" data-preset="Jenny’s 3D Druckparadies">Jenny’s 3D</button>
+            <button type="button" class="ft-chip" data-preset="Jenny 3D-Druckatelier">Druckatelier</button>
+            <button type="button" class="ft-chip" data-preset="Jenny formt Zukunft – in 3D.">Marken-Slogan</button>
+            <button type="button" class="ft-chip" data-preset="ÄÖÜ äöü ß · 29,90 €">Umlaute &amp; €</button>
+            <button type="button" class="ft-chip" data-preset="LENA &amp; MAX">Anhänger</button>
+            <button type="button" class="ft-chip" data-preset="Alles Gute zum Geburtstag!">Cake-Topper</button>
+            <button type="button" class="ft-chip" data-preset="Frohe Weihnachten 2026">Advent &amp; Fest</button>
+            <button type="button" class="ft-chip" data-preset="0,08 mm · Bambu Lab X2D · 14,90 €">CAD &amp; Preise</button>
+            <button type="button" class="ft-chip" data-preset="Präziser 3D-Druck in Kleinserie: edle Wohnobjekte, Lichtdesign und persönliche Geschenke mit Wunschgravur.">Fließtext</button>
+          </div>
+
+          <!-- Row 2: Category Tabs -->
+          <div class="ft-tabs" id="ft-cat-tabs" role="tablist" aria-label="Schriftkategorien"></div>
+
+          <!-- Row 3: Sliders, Switches, Selects & View Modes -->
+          <div class="ft-row-tools">
+            <div class="ft-sliders">
+              <label class="ft-slider" title="Schriftgröße der Vorschau">
+                <span>Größe</span>
+                <input type="range" id="ft-size-range" min="16" max="72" step="1" value="32" />
+                <span class="ft-slider__val" id="ft-size-val">32 px</span>
+              </label>
+
+              <label class="ft-slider" title="Zeichenabstand (Letter-Spacing)">
+                <span>Abstand</span>
+                <input type="range" id="ft-track-range" min="-6" max="24" step="1" value="0" />
+                <span class="ft-slider__val" id="ft-track-val">0.00</span>
+              </label>
+
+              <select id="ft-weight-select" class="ft-select" aria-label="Schriftschnitt wählen" title="Schriftschnitt (wählt nächstverfügbaren Schnitt pro Font)">
+                <option value="auto">Schnitt: Standard</option>
+                <option value="300">Light (300)</option>
+                <option value="400">Regular (400)</option>
+                <option value="500">Medium (500)</option>
+                <option value="600">SemiBold (600)</option>
+                <option value="700">Bold (700)</option>
+                <option value="800">ExtraBold (800)</option>
+              </select>
+
+              <div class="ft-seg" role="group" aria-label="Textformatierung">
+                <button type="button" id="ft-caps-btn" title="Großbuchstaben (UPPERCASE)">AA</button>
+                <button type="button" id="ft-italic-btn" title="Kursiv-Vorschau" style="font-style:italic;">I</button>
+                <button type="button" id="ft-umlaut-btn" class="is-active" title="Umlaut- & Ziffernzeile ein/aus">Äöüß</button>
+              </div>
+            </div>
+
+            <div class="ft-selects">
+              <select id="ft-use-select" class="ft-select" aria-label="Nach Einsatzbereich filtern">
+                <option value="all">Einsatz: Alle</option>
+                <option value="web">Website &amp; Shop</option>
+                <option value="logo">Logo &amp; Branding</option>
+                <option value="print3d">3D-Druck &amp; Gravur</option>
+                <option value="topper">Cake-Topper</option>
+                <option value="numbers">Preise &amp; Zahlen</option>
+              </select>
+
+              <select id="ft-3d-select" class="ft-select" aria-label="Nach 3D-Druck-Eignung filtern">
+                <option value="all">3D-Druck: Alle</option>
+                <option value="top">Top für 3D-Druck</option>
+                <option value="good">Gut (ab ca. 14–20 mm)</option>
+                <option value="relief">Web / Großes Relief</option>
+                <option value="connected">Verbunden (Topper)</option>
+              </select>
+
+              <select id="ft-lic-select" class="ft-select" aria-label="Nach Lizenz filtern">
+                <option value="all">Lizenz: Alle</option>
+                <option value="SIL OFL 1.1">SIL OFL 1.1</option>
+                <option value="Apache 2.0">Apache 2.0</option>
+                <option value="Ubuntu 1.0">Ubuntu 1.0</option>
+              </select>
+
+              <select id="ft-sort-select" class="ft-select" aria-label="Sortierung wählen">
+                <option value="curated">Sort: Kuratiert</option>
+                <option value="az">Name A → Z</option>
+                <option value="za">Name Z → A</option>
+                <option value="weights">Meiste Schnitte</option>
+                <option value="print3d">Beste 3D-Eignung</option>
+                <option value="popular">Beliebteste zuerst</option>
+              </select>
+
+              <div class="ft-seg" role="group" aria-label="Ansichtsmodus">
+                <button type="button" class="is-active" data-view="grid" title="Karten-Raster">Raster</button>
+                <button type="button" data-view="list" title="1-spaltige Vergleichsliste">Liste</button>
+                <button type="button" data-view="relief" title="3D-Druck Filament-Relief Vorschau">3D-Relief</button>
+              </div>
+
+              <button type="button" class="ft-btn ft-btn--sm" id="ft-only-favs-btn" aria-pressed="false" title="Nur gemerkte Favoriten anzeigen">
+                ♥ <span id="ft-only-favs-n">0</span>
+              </button>
+
+              <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" id="ft-reset-btn" title="Alle Filter zurücksetzen">Reset</button>
+            </div>
+          </div>
+
+          <!-- Filament Swatch Bar (only shown in 3D-Relief mode) -->
+          <div class="ft-filament-bar" id="ft-filament-bar" hidden>
+            <span>3D-Relief Filament:</span>
+            <div class="ft-swatches" role="group" aria-label="Filament-Farbe für alle 150 Karten" id="ft-grid-swatches">
+              <button type="button" class="ft-swatch ft-swatch--gold is-active" data-fil="gold" title="Champagne Gold Silk"></button>
+              <button type="button" class="ft-swatch ft-swatch--magenta" data-fil="magenta" title="Premium Magenta Silk"></button>
+              <button type="button" class="ft-swatch ft-swatch--dual" data-fil="dual" title="Dual Silk Gold/Magenta"></button>
+              <button type="button" class="ft-swatch ft-swatch--pearl" data-fil="pearl" title="Pearl White PLA"></button>
+              <button type="button" class="ft-swatch ft-swatch--carbon" data-fil="carbon" title="Carbon Black Matt auf Pearl"></button>
+            </div>
+            <small id="ft-filament-name" style="color:rgba(246,244,239,0.75);">Champagne Gold Silk · simulierte 0,16&nbsp;mm FDM-Extrusion</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 5. 150-Font Specimen Gallery                                      -->
+    <!-- ================================================================= -->
+    <section class="ft-gallery-section" id="font-galerie" aria-label="Schriften-Galerie">
+      <div class="ft-wrap">
+        <div class="ft-results-bar">
+          <div aria-live="polite">
+            Zeige <strong id="ft-visible-count">150</strong> von <strong>150</strong> geprüften Kleingewerbe-Fonts
+            <span id="ft-active-filter-hint"></span>
+          </div>
+          <div class="ft-mono" style="font-size:0.72rem;display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+            <span>Tipp: Direkt in jede Vorschau klicken &amp; eigenen Text tippen</span>
+            <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" id="ft-filter-brand-btn">Nur 6 aktive Projekt-Fonts</button>
+          </div>
+        </div>
+
+        <div class="ft-grid" id="ft-grid" data-view="grid" data-umlauts="true" data-filament="gold"></div>
+
+        <div class="ft-empty" id="ft-empty" hidden>
+          <h2>Keine Schriftart passt zu dieser Filter-Kombination</h2>
+          <p>Setze die Filter oder die Suche zurück, um wieder alle 150 geprüften Fonts zu sehen.</p>
+          <button type="button" class="ft-btn ft-btn--primary" id="ft-empty-reset-btn">Alle 150 Fonts anzeigen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- 6. Footer                                                           -->
+  <!-- =================================================================== -->
+  <footer class="ft-footer" role="contentinfo">
+    <div class="ft-wrap ft-footer__inner">
+      <div>
+        <strong style="color:var(--text-main);">Jenny’s 3D Druckparadies</strong> · Typografie-Testseite (150 verifizierte Open-Source-Fonts)
+        <div style="font-size:0.73rem;color:var(--text-subtle);margin-top:0.2rem;">
+          Lizenzen geprüft gegen <code>github.com/google/fonts</code> · Für die Live-Plattform Favoriten lokal als <code>.woff2</code> hosten (DSGVO).
+        </div>
+      </div>
+      <div class="ft-footer__links">
+        <a href="./index.html">Startseite</a>
+        <a href="./studio-pro/?preset=frei">Wunsch-Studio</a>
+        <a href="./logo-ideen.html">Logo-Ideen</a>
+        <a href="./header-20.html">Header-20</a>
+        <a href="./headertest.html">Headertest</a>
+        <a href="./menue-ideen.html">Menü-Ideen</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- 7. Detail Inspector Modal                                           -->
+  <!-- =================================================================== -->
+  <div class="ft-modal-bg" id="ft-modal-bg" role="dialog" aria-modal="true" aria-labelledby="ft-modal-title" hidden>
+    <div class="ft-modal" id="ft-modal">
+      <div class="ft-modal__head">
+        <div>
+          <h2 id="ft-modal-title">Schriftart</h2>
+          <div class="ft-modal__sub" id="ft-modal-sub"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+          <button type="button" class="ft-btn ft-btn--ghost ft-btn--icon" id="ft-modal-prev" title="Vorherige Schrift (←)" aria-label="Vorherige Schrift">←</button>
+          <button type="button" class="ft-btn ft-btn--ghost ft-btn--icon" id="ft-modal-next" title="Nächste Schrift (→)" aria-label="Nächste Schrift">→</button>
+          <button type="button" class="ft-btn ft-btn--sm" id="ft-modal-fav">♥ Merken</button>
+          <button type="button" class="ft-btn ft-btn--ghost ft-btn--icon" id="ft-modal-close" title="Schließen (ESC)" aria-label="Modal schließen">✕</button>
+        </div>
+      </div>
+      <div class="ft-modal__body" id="ft-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- 8. Merkliste / Vergleich / Export Drawer                            -->
+  <!-- =================================================================== -->
+  <div class="ft-drawer-bg" id="ft-drawer-bg" hidden></div>
+  <aside class="ft-drawer" id="ft-drawer" role="dialog" aria-modal="true" aria-labelledby="ft-drawer-title" hidden>
+    <div class="ft-drawer__head">
+      <div>
+        <h2 id="ft-drawer-title">Merkliste &amp; Vergleich</h2>
+        <div style="font-size:0.75rem;color:var(--text-muted);" id="ft-drawer-sub">0 Schriften gespeichert</div>
+      </div>
+      <div style="display:flex;gap:0.35rem;">
+        <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" id="ft-fav-clear-btn">Leeren</button>
+        <button type="button" class="ft-btn ft-btn--ghost ft-btn--icon" id="ft-drawer-close" aria-label="Merkliste schließen">✕</button>
+      </div>
+    </div>
+    <div class="ft-drawer__body" id="ft-drawer-body"></div>
+    <div class="ft-drawer__foot">
+      <button type="button" class="ft-btn ft-btn--accent" id="ft-exp-prompt" style="width:100%;">
+        Wunschliste kopieren (fertig für Chat / Einbau)
+      </button>
+      <div class="ft-export-grid">
+        <button type="button" class="ft-btn ft-btn--sm" id="ft-exp-share">Auswahl-Link teilen</button>
+        <button type="button" class="ft-btn ft-btn--sm" id="ft-exp-csv">CSV (Lizenz-Doku)</button>
+        <button type="button" class="ft-btn ft-btn--sm" id="ft-exp-json">JSON (Studio/CI)</button>
+        <button type="button" class="ft-btn ft-btn--sm" id="ft-exp-css">CSS @font-face</button>
+      </div>
+    </div>
+  </aside>
+
+  <button type="button" class="ft-totop" id="ft-totop" aria-label="Nach oben scrollen" title="Nach oben">↑</button>
+  <div class="ft-toast" id="ft-toast" role="status" aria-live="polite"></div>
+
+  <script src="./scripts/font-test-data.js"></script>
+  <script src="./scripts/font-test.js"></script>
+</body>
+</html>
