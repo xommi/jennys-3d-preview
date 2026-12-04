@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Check, ExternalLink, Lock, ShieldCheck, X } from 'lucide-react';
 
 const OWNER_URL_KEY = 'j3d_owner_studio_url_v1';
-const DEFAULT_PRIVATE_REPO_URL = 'https://github.com/xommi/jennys-3d-studio-admin';
+const DEFAULT_PRIVATE_REPO_URL =
+  'https://github.com/login?return_to=%2Fxommi%2Fjennys-3d-studio-admin';
 
 function readOwnerUrl(): string {
   try {
@@ -106,8 +107,13 @@ export const OwnerPortalModal: React.FC<Props> = ({ open, reason, onClose }) => 
               style={{ textDecoration: 'none', justifyContent: 'center' }}
             >
               <ExternalLink size={12} />
-              {customUrl ? 'Privates Inhaber-Studio öffnen' : 'Privates Inhaber-Repo (GitHub) öffnen'}
+              {customUrl ? 'Privates Inhaber-Studio öffnen' : 'Privates Inhaber-Repo (GitHub-Login) öffnen'}
             </a>
+            {!customUrl && (
+              <span style={{ fontSize: 10, color: 'var(--muted)', textAlign: 'center', lineHeight: 1.35 }}>
+                Nur mit angemeldetem Inhaber-Konto sichtbar — nicht angemeldete Besucher sehen bei GitHub absichtlich „404“.
+              </span>
+            )}
 
             <button
               type="button"
