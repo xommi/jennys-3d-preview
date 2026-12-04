@@ -482,41 +482,44 @@
 
   window.addEventListener('resize', resizeParticles);
 
-  /* --- 10. Official J3D 6-Stage 3D Logo Animation & Click-to-Replay --- */
+  /* --- 10. Official 8-Stage J3D 3D Logo Choreography & Click-to-Replay (Idee #03) --- */
   const j3dStage = document.getElementById('phJ3dStage');
   const j3dReplayBtn = document.getElementById('phJ3dReplay');
-  const brandLockup = j3dStage ? j3dStage.closest('.ph-brand-lockup') : null;
+  const brandLockup = document.getElementById('phBrandLockup') || (j3dStage ? j3dStage.closest('.ph-brand-lockup') : null);
   let j3dDoneTimer = null;
-  let j3dPulseTimer = null;
 
   function playLogoAnimation(notify = false) {
     if (!j3dStage) return;
     clearTimeout(j3dDoneTimer);
-    clearTimeout(j3dPulseTimer);
 
     if (reducedMotion) {
       j3dStage.classList.remove('is-playing', 'is-done');
       j3dStage.classList.add('is-static');
+      if (brandLockup) {
+        brandLockup.classList.remove('is-playing', 'is-done');
+        brandLockup.classList.add('is-static');
+      }
       if (notify) showToast('Bewegung reduziert — statisches 3D-Logo aktiv');
       return;
     }
 
     j3dStage.classList.remove('is-static', 'is-done', 'is-playing');
-    if (brandLockup) brandLockup.classList.remove('is-replaying');
-    /* Force layout reflow so CSS keyframe timelines restart cleanly on every replay */
+    if (brandLockup) brandLockup.classList.remove('is-static', 'is-done', 'is-playing');
+    /* Force reflow so all 8 CSS keyframe stages restart cleanly on every click */
     void j3dStage.getBoundingClientRect();
     j3dStage.classList.add('is-playing');
-    if (brandLockup) {
-      brandLockup.classList.add('is-replaying');
-      j3dPulseTimer = setTimeout(() => brandLockup.classList.remove('is-replaying'), 760);
-    }
+    if (brandLockup) brandLockup.classList.add('is-playing');
 
     j3dDoneTimer = setTimeout(() => {
       j3dStage.classList.remove('is-playing');
       j3dStage.classList.add('is-done');
-    }, 2860);
+      if (brandLockup) {
+        brandLockup.classList.remove('is-playing');
+        brandLockup.classList.add('is-done');
+      }
+    }, 2720);
 
-    if (notify) showToast('3D-Logo-Animation wird abgespielt');
+    if (notify) showToast('8-Stufen 3D-Logo-Animation wird abgespielt');
   }
 
   j3dReplayBtn?.addEventListener('click', () => playLogoAnimation(true));

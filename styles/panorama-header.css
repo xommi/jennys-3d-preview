@@ -79,14 +79,21 @@ html[data-mode="dark"] {
   border-radius: 32px;
 }
 
-/* 1. Base Gradient: Champagne Gold (Light) / Carbon Obsidian Atelier (Dark) */
+/* 1. Base Gradient: Silky Champagne Gold 2026 (Light) / Carbon Obsidian Atelier (Dark) */
 .ph-bg-grad {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, #f6e8c3 0%, #e4c882 50%, #d4b062 100%);
   transition: background 0.45s ease;
 }
-[data-mode="dark"] .ph-bg-grad {
+.ph-header:not(.li-live-header) .ph-bg-grad {
+  background:
+    radial-gradient(ellipse 56% 120% at 14% -6%, rgba(255, 254, 249, 0.88) 0%, transparent 64%),
+    radial-gradient(ellipse 44% 92% at 88% 15%, rgba(255, 245, 222, 0.42) 0%, transparent 66%),
+    linear-gradient(108deg, #faf3e2 0%, #eedbb0 46%, #dcbe7c 100%);
+}
+[data-mode="dark"] .ph-bg-grad,
+[data-mode="dark"] .ph-header:not(.li-live-header) .ph-bg-grad {
   background: linear-gradient(95deg, #090b10 0%, #141722 48%, #0b0d14 100%);
 }
 
@@ -107,7 +114,11 @@ html[data-mode="dark"] {
   );
   opacity: 1;
 }
-[data-mode="dark"] .ph-ribbing-gold { opacity: 0; }
+.ph-header:not(.li-live-header) .ph-ribbing-gold {
+  opacity: 0.22;
+}
+[data-mode="dark"] .ph-ribbing-gold,
+[data-mode="dark"] .ph-header:not(.li-live-header) .ph-ribbing-gold { opacity: 0; }
 
 .ph-ribbing-dark {
   background-image: repeating-linear-gradient(
@@ -353,111 +364,88 @@ html[data-mode="dark"] {
   flex-wrap: nowrap;
 }
 
+/* ==========================================================================
+   IDEE #03 — 8-STUFEN ORIGINAL-CHOREOGRAFIE (FREIGESTELLT, OHNE OVAL)
+   monogram-j3d.webp + Jenny 3D-Druckatelier + 3-Schicht-Trennlinie + Claim
+   ========================================================================== */
 .ph-brand-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   flex-shrink: 0;
   min-width: 0;
 }
 
-.ph-brand-link {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  color: inherit;
-  min-width: 0;
-}
-.ph-brand-link:focus-visible,
-.ph-j3d-badge:focus-visible {
-  outline: 2px solid var(--ph-mag);
-  outline-offset: 3px;
-}
-
-/* 60s Live Chrono Pill Orbit framing the 3D J3D Obsidian Jewel (exact concentric 5px gap) */
-.ph-chrono {
-  position: relative;
-  width: 106px;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.ph-chrono-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: rgba(92, 67, 20, 0.5);
-  pointer-events: none;
-}
-html[data-mode="dark"] .ph-chrono-svg {
-  color: rgba(243, 223, 171, 0.38);
-}
-.ph-chrono-arc {
-  transition: stroke-dashoffset 0.28s linear;
-}
-.ph-chrono-arc.is-wrap {
-  transition: none;
-}
-
-/* Dark Carbon-Obsidian Jewel Medallion — high contrast for brushed gold J3D in Light & Dark Mode */
-.ph-j3d-badge {
+.ph-j3d-emblem {
   position: relative;
   width: 88px;
-  height: 50px;
+  height: 60px;
   padding: 0;
-  border-radius: 999px;
-  background: radial-gradient(ellipse at 48% 34%, #2d251d 0%, #151210 66%, #0a0908 100%);
-  border: 1.5px solid rgba(212, 175, 55, 0.65);
-  box-shadow:
-    inset 0 1px 0 rgba(246, 229, 172, 0.34),
-    inset 0 -1px 0 rgba(194, 24, 99, 0.18),
-    0 8px 20px -6px rgba(24, 18, 10, 0.54);
+  border: 0;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  flex-shrink: 0;
   cursor: pointer;
-  transition: transform 0.3s var(--ph-ease), border-color 0.24s ease, box-shadow 0.3s ease;
+  transition: transform 0.32s var(--ph-ease);
 }
-html[data-mode="dark"] .ph-j3d-badge {
-  background: radial-gradient(ellipse at 48% 32%, #24212a 0%, #111116 68%, #07070a 100%);
-  border-color: rgba(243, 223, 171, 0.54);
-  box-shadow:
-    inset 0 1px 0 rgba(246, 229, 172, 0.3),
-    0 0 24px -8px rgba(194, 24, 99, 0.42),
-    0 12px 26px -8px rgba(0, 0, 0, 0.88);
+.ph-j3d-emblem:hover {
+  transform: translateY(-1.5px) scale(1.04);
 }
-.ph-j3d-badge::after {
-  content: "";
+.ph-j3d-emblem:active {
+  transform: scale(0.97);
+}
+.ph-j3d-emblem:focus-visible,
+.ph-brand-link:focus-visible {
+  outline: 2px solid #c50078;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+/* Soft luminous backing lifts brushed gold J cleanly off gold without any visible box */
+.ph-j3d-halo {
   position: absolute;
-  inset: -4px;
-  width: 46%;
-  background: linear-gradient(90deg, transparent, rgba(255, 248, 225, 0.28), transparent);
-  transform: translateX(-180%) skewX(-22deg);
-  transition: transform 0.72s var(--ph-ease);
+  inset: -8px -14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 48% 48%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 252, 244, 0.24) 50%,
+    transparent 74%
+  );
+  pointer-events: none;
+  transition: background 0.35s ease;
+}
+html[data-mode="dark"] .ph-j3d-halo {
+  background: radial-gradient(
+    ellipse at 48% 48%,
+    rgba(212, 175, 55, 0.16) 0%,
+    rgba(197, 0, 120, 0.12) 48%,
+    transparent 74%
+  );
+}
+
+/* Delicate grounded studio contact shadow under floating 3D sculpture */
+.ph-j3d-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  right: 14%;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(64, 44, 12, 0.22), transparent 72%);
   pointer-events: none;
 }
-.ph-j3d-badge:hover {
-  transform: translateY(-1px) scale(1.04);
-  border-color: rgba(246, 229, 172, 0.94);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 248, 225, 0.44),
-    0 12px 26px -6px rgba(194, 24, 99, 0.34),
-    0 10px 22px -6px rgba(0, 0, 0, 0.58);
-}
-.ph-j3d-badge:hover::after {
-  transform: translateX(300%) skewX(-22deg);
-}
-.ph-j3d-badge:active {
-  transform: scale(0.97);
+html[data-mode="dark"] .ph-j3d-shadow {
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.65), transparent 72%);
 }
 
 .ph-j3d-svg {
-  width: 66px;
-  height: 45px;
+  position: relative;
+  z-index: 1;
+  width: 84px;
+  height: 57px;
   display: block;
   overflow: visible;
   pointer-events: none;
@@ -466,8 +454,9 @@ html[data-mode="dark"] .ph-j3d-badge {
 /* Alpha-masked CSS metallic sheen overlay (keeps underlying WebP 2x Retina razor-sharp!) */
 .ph-j3d-gloss {
   position: absolute;
-  width: 66px;
-  height: 45px;
+  z-index: 2;
+  width: 84px;
+  height: 57px;
   pointer-events: none;
   overflow: hidden;
   -webkit-mask-image: url("../assets/branding/monogram-j3d.webp");
@@ -488,15 +477,86 @@ html[data-mode="dark"] .ph-j3d-badge {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.72) 45%,
-    rgba(246, 229, 172, 0.88) 55%,
+    rgba(255, 255, 255, 0.78) 46%,
+    rgba(246, 229, 172, 0.9) 54%,
     rgba(255, 255, 255, 0) 100%
   );
-  transform: translateX(-190%) skewX(-24deg);
+  transform: translateX(-200%) skewX(-24deg);
 }
 
-/* Official J3D 6-Stage Sculpted 3D Logo Animation (Header-Tuned ~2.8s + Ambient Sheen) */
-/* Default / no-JS state shows crisp full monogram immediately */
+/* Right official lockup column: Wordmark + Gold 3-Layer Diamond Divider + Claim */
+.ph-brand-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-decoration: none;
+  color: #18181b;
+  min-width: 0;
+}
+html[data-mode="dark"] .ph-brand-link {
+  color: #f8f6f2;
+}
+
+.ph-brand-word {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: "Montserrat", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #18181b;
+  transition: color 0.2s ease;
+}
+.ph-brand-word b {
+  font-weight: 600;
+  color: #c50078;
+}
+html[data-mode="dark"] .ph-brand-word {
+  color: #faf6ee;
+}
+html[data-mode="dark"] .ph-brand-word b {
+  color: #f45aa5;
+}
+.ph-brand-link:hover .ph-brand-word b {
+  color: #e60087;
+}
+html[data-mode="dark"] .ph-brand-link:hover .ph-brand-word b {
+  color: #ff74b8;
+}
+
+.ph-brand-div {
+  width: 100%;
+  height: 14px;
+  display: block;
+  margin: 5px 0 3px;
+  transform-origin: center;
+}
+
+.ph-brand-claim {
+  display: block;
+  font-family: "Montserrat", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.525rem;
+  font-weight: 500;
+  letter-spacing: 0.165em;
+  color: rgba(24, 24, 27, 0.78);
+  white-space: nowrap;
+}
+.ph-brand-claim i {
+  font-style: normal;
+  color: #c50078;
+  font-weight: 700;
+}
+html[data-mode="dark"] .ph-brand-claim {
+  color: rgba(248, 246, 242, 0.78);
+}
+html[data-mode="dark"] .ph-brand-claim i {
+  color: #f45aa5;
+}
+
+/* Default / no-JS state: full crisp 3D logo & wordmark immediately visible */
 .ph-j3d-stage .ph-an-filament,
 .ph-j3d-stage .ph-an-filament-glow,
 .ph-j3d-stage .ph-an-wmag,
@@ -510,10 +570,10 @@ html[data-mode="dark"] .ph-j3d-badge {
   opacity: 1;
 }
 
-/* Active playback state: golden filament extrusion -> waves -> J -> 3 -> D -> full -> metallic sheen */
+/* Stages 1–6: Filament -> Magenta & Gold Waves -> J -> 3 -> D -> Full -> Gloss */
 .ph-j3d-stage.is-playing .ph-an-full {
   opacity: 0;
-  animation: phJ3dFadeFull 0.28s ease 1.74s forwards;
+  animation: phJ3dFadeFull 0.26s ease 1.48s forwards;
 }
 .ph-j3d-stage.is-playing .ph-an-filament,
 .ph-j3d-stage.is-playing .ph-an-filament-glow {
@@ -521,37 +581,51 @@ html[data-mode="dark"] .ph-j3d-badge {
   stroke-dashoffset: 980;
   opacity: 0;
   animation:
-    phJ3dFilamentDraw 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards,
-    phJ3dFilamentFade 0.34s ease 0.78s forwards;
+    phJ3dFilamentDraw 0.56s var(--ph-ease) 0.04s forwards,
+    phJ3dFilamentFade 0.28s ease 0.64s forwards;
 }
 .ph-j3d-stage.is-playing .ph-an-wmag {
   opacity: 0;
-  animation: phJ3dLayerBuild 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
+  animation: phJ3dLayerBuild 0.44s var(--ph-ease) 0.26s forwards;
 }
 .ph-j3d-stage.is-playing .ph-an-wgold {
   opacity: 0;
-  animation: phJ3dLayerBuild 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
+  animation: phJ3dLayerBuild 0.42s var(--ph-ease) 0.48s forwards;
 }
 .ph-j3d-stage.is-playing .ph-an-j {
   opacity: 0;
   transform-box: view-box;
   transform-origin: 280px 320px;
-  animation: phJ3dSculptAppear 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards;
+  animation: phJ3dSculptAppear 0.46s var(--ph-ease) 0.72s forwards;
 }
 .ph-j3d-stage.is-playing .ph-an-3 {
   opacity: 0;
   transform-box: view-box;
   transform-origin: 540px 310px;
-  animation: phJ3dSculptAppear 0.50s cubic-bezier(0.16, 1, 0.3, 1) 1.16s forwards;
+  animation: phJ3dSculptAppear 0.42s var(--ph-ease) 0.96s forwards;
 }
 .ph-j3d-stage.is-playing .ph-an-d {
   opacity: 0;
   transform-box: view-box;
   transform-origin: 700px 250px;
-  animation: phJ3dSculptAppear 0.52s cubic-bezier(0.16, 1, 0.3, 1) 1.42s forwards;
+  animation: phJ3dSculptAppear 0.44s var(--ph-ease) 1.20s forwards;
 }
 .ph-j3d-stage.is-playing + .ph-j3d-gloss::before {
-  animation: phJ3dMetallicSheen 0.86s cubic-bezier(0.4, 0, 0.2, 1) 1.88s forwards;
+  animation: phJ3dMetallicSheen 0.8s cubic-bezier(0.4, 0, 0.2, 1) 1.6s forwards;
+}
+
+/* Stages 7–8: Wordmark -> Tapered Gold 3-Layer Diamond Divider -> Claim */
+.ph-brand-lockup.is-playing .ph-brand-word {
+  opacity: 0;
+  animation: phJ3dWordGlide 0.5s var(--ph-ease) 1.55s forwards;
+}
+.ph-brand-lockup.is-playing .ph-brand-div {
+  opacity: 0;
+  animation: phJ3dDivExpand 0.52s var(--ph-ease) 1.85s forwards;
+}
+.ph-brand-lockup.is-playing .ph-brand-claim {
+  opacity: 0;
+  animation: phJ3dFadeFull 0.45s ease 2.1s forwards;
 }
 
 /* Completed idle state: crisp untransformed WebP + subtle periodic metallic glint */
@@ -582,14 +656,18 @@ html[data-mode="dark"] .ph-j3d-badge {
 .ph-j3d-stage.is-static + .ph-j3d-gloss {
   display: none;
 }
-.ph-j3d-stage.is-static .ph-an-full {
+.ph-j3d-stage.is-static .ph-an-full,
+.ph-brand-lockup.is-static .ph-brand-word,
+.ph-brand-lockup.is-static .ph-brand-div,
+.ph-brand-lockup.is-static .ph-brand-claim {
   opacity: 1;
+  transform: none;
   animation: none;
 }
 
 @keyframes phJ3dFilamentDraw {
   0% { stroke-dashoffset: 980; opacity: 0; }
-  14% { opacity: 1; }
+  15% { opacity: 1; }
   100% { stroke-dashoffset: 0; opacity: 1; }
 }
 @keyframes phJ3dFilamentFade {
@@ -600,79 +678,28 @@ html[data-mode="dark"] .ph-j3d-badge {
   100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes phJ3dSculptAppear {
-  0% { opacity: 0; transform: translateY(24px) scale(0.92); }
+  0% { opacity: 0; transform: translateY(20px) scale(0.92); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes phJ3dFadeFull {
   to { opacity: 1; }
 }
 @keyframes phJ3dMetallicSheen {
-  0% { transform: translateX(-190%) skewX(-24deg); }
-  100% { transform: translateX(340%) skewX(-24deg); }
+  0% { transform: translateX(-200%) skewX(-24deg); }
+  100% { transform: translateX(350%) skewX(-24deg); }
 }
 @keyframes phJ3dAmbientSheen {
-  0%, 84% { transform: translateX(-190%) skewX(-24deg); }
-  97%, 100% { transform: translateX(340%) skewX(-24deg); }
+  0%, 84% { transform: translateX(-200%) skewX(-24deg); }
+  97%, 100% { transform: translateX(350%) skewX(-24deg); }
 }
-
-/* Official subtle vertical gold divider hairline between J3D medallion and wordmark */
-.ph-brand-sep {
-  width: 1px;
-  height: 36px;
-  flex-shrink: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(110, 80, 22, 0) 0%,
-    rgba(110, 80, 22, 0.5) 50%,
-    rgba(110, 80, 22, 0) 100%
-  );
-  transition: transform 0.35s var(--ph-ease), opacity 0.35s ease;
+@keyframes phJ3dWordGlide {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
-html[data-mode="dark"] .ph-brand-sep {
-  background: linear-gradient(
-    180deg,
-    rgba(243, 223, 171, 0) 0%,
-    rgba(243, 223, 171, 0.56) 50%,
-    rgba(243, 223, 171, 0) 100%
-  );
+@keyframes phJ3dDivExpand {
+  0% { opacity: 0; transform: scaleX(0.18); }
+  100% { opacity: 1; transform: scaleX(1); }
 }
-.ph-brand-lockup.is-replaying .ph-brand-sep {
-  animation: phSepPulse 0.72s var(--ph-ease);
-}
-@keyframes phSepPulse {
-  0% { transform: scaleY(0.28); opacity: 0.35; }
-  55% { transform: scaleY(1.12); opacity: 1; }
-  100% { transform: scaleY(1); opacity: 1; }
-}
-
-.ph-wordmark { line-height: 1; }
-.ph-wordmark strong {
-  display: block;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 2.15rem;
-  font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.015em;
-  color: #1e1813;
-  transition: color 0.2s ease;
-}
-.ph-brand-link:hover .ph-wordmark strong {
-  color: #0e0b08;
-}
-html[data-mode="dark"] .ph-wordmark strong { color: #faf3e1; }
-html[data-mode="dark"] .ph-brand-link:hover .ph-wordmark strong { color: #ffffff; }
-.ph-wordmark span {
-  display: block;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.23em;
-  text-transform: uppercase;
-  color: #4e3f28;
-  margin-top: 5px;
-  white-space: nowrap;
-}
-html[data-mode="dark"] .ph-wordmark span { color: rgba(243, 223, 171, 0.8); }
 
 /* Right Actions Cluster */
 .ph-actions {
@@ -1073,38 +1100,38 @@ html[data-mode="dark"] .ph-nav-rail .ph-shape-btn:hover {
   align-items: center;
   gap: 8px;
   text-decoration: none;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.32rem;
-  font-weight: 700;
-  color: var(--text-main);
+  font-family: "Montserrat", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #18181b;
   max-width: 0;
   opacity: 0;
   overflow: hidden;
   white-space: nowrap;
   transition: max-width 0.34s var(--ph-ease), opacity 0.24s ease, margin 0.34s ease;
 }
-.ph-mini-j3d-wrap {
-  width: 34px;
-  height: 22px;
-  border-radius: 999px;
-  background: radial-gradient(ellipse at 50% 35%, #2a231c 0%, #12100e 78%);
-  border: 1px solid rgba(212, 175, 55, 0.52);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.36);
+.ph-nav-mini-brand b {
+  font-weight: 600;
+  color: #c50078;
+}
+html[data-mode="dark"] .ph-nav-mini-brand {
+  color: #faf6ee;
+}
+html[data-mode="dark"] .ph-nav-mini-brand b {
+  color: #f45aa5;
 }
 .ph-mini-j3d {
-  width: 26px;
-  height: 18px;
+  width: 32px;
+  height: 22px;
   object-fit: contain;
   display: block;
+  flex-shrink: 0;
 }
 .ph-nav-rail.is-scrolled .ph-nav-mini-brand {
-  max-width: 150px;
+  max-width: 170px;
   opacity: 1;
-  margin-right: 10px;
+  margin-right: 12px;
 }
 
 .ph-nav-rail .sn-nav-row {
@@ -1277,14 +1304,21 @@ html[data-mode="dark"] .ph-nav-rail .ph-shape-btn:hover {
   .ph-inner { padding: 10px 12px 32px; }
   .ph-row1 { gap: 8px; }
   .ph-waves { height: 28px; }
-  .ph-chrono { width: 70px; height: 45px; }
-  .ph-j3d-badge { width: 58px; height: 33px; }
+  .ph-brand-lockup { gap: 9px; }
+  .ph-j3d-emblem { width: 54px; height: 37px; }
+  .ph-j3d-halo { inset: -5px -9px; }
   .ph-j3d-svg,
-  .ph-j3d-gloss { width: 44px; height: 30px; }
-  .ph-brand-lockup { gap: 8px; }
-  .ph-brand-sep { display: none; }
-  .ph-wordmark strong { font-size: 1.48rem; }
-  .ph-wordmark span { font-size: 0.455rem; letter-spacing: 0.08em; margin-top: 3px; }
+  .ph-j3d-gloss { width: 52px; height: 35px; }
+  .ph-brand-word {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    font-size: 0.92rem;
+    line-height: 1.04;
+  }
+  .ph-brand-word b { font-size: 0.78rem; }
+  .ph-brand-div { width: 0; min-width: 100%; height: 7px; margin: 2px 0 0; }
+  .ph-brand-claim { display: none; }
   .ph-actions { gap: 5px; }
   .ph-ico-btn { width: 34px; height: 34px; }
   .ph-ico-btn--hide-xs { display: none; }
@@ -1300,13 +1334,13 @@ html[data-mode="dark"] .ph-nav-rail .ph-shape-btn:hover {
 @media (max-width: 400px) {
   .ph-inner { padding-inline: 10px; }
   .ph-row1 { gap: 6px; }
-  .ph-brand-lockup { gap: 6px; }
-  .ph-chrono { width: 62px; height: 40px; }
-  .ph-j3d-badge { width: 51px; height: 29px; }
+  .ph-brand-lockup { gap: 7px; }
+  .ph-j3d-emblem { width: 48px; height: 33px; }
   .ph-j3d-svg,
-  .ph-j3d-gloss { width: 39px; height: 26px; }
-  .ph-wordmark strong { font-size: 1.36rem; }
-  .ph-wordmark span { font-size: 0.425rem; letter-spacing: 0.06em; }
+  .ph-j3d-gloss { width: 46px; height: 31px; }
+  .ph-brand-word { font-size: 0.86rem; }
+  .ph-brand-word b { font-size: 0.72rem; }
+  .ph-brand-div { height: 6.5px; }
   .ph-actions { gap: 4px; }
   .ph-ico-btn,
   .ph-menu-btn { width: 32px; height: 32px; }
@@ -1326,9 +1360,15 @@ html[data-mode="dark"] .ph-nav-rail .ph-shape-btn:hover {
   .ph-dot-live,
   .ph-j3d-stage,
   .ph-j3d-stage *,
-  .ph-j3d-gloss::before,
-  .ph-brand-sep {
+  .ph-j3d-gloss::before {
     animation: none !important;
+  }
+  .ph-brand-word,
+  .ph-brand-div,
+  .ph-brand-claim {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
   .ph-j3d-stage .ph-an-filament,
   .ph-j3d-stage .ph-an-filament-glow,

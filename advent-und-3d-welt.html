@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles/brand-tokens.css" />
@@ -103,61 +103,77 @@
 
       <div class="ph-inner" id="studio-header" data-nav-page="advent">
         <div class="ph-row1">
-          <div class="ph-brand-lockup">
-            <div class="ph-chrono">
-              <svg viewBox="0 0 106 68" class="ph-chrono-svg" aria-hidden="true">
-                <path d="M 53 4 L 72 4 A 30 30 0 0 1 72 64 L 34 64 A 30 30 0 0 1 34 4 Z" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.3 4.2" />
-                <path id="logoChronoArc" d="M 53 4 L 72 4 A 30 30 0 0 1 72 64 L 34 64 A 30 30 0 0 1 34 4 Z" fill="none" stroke="#c21863" stroke-width="2" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="42" class="ph-chrono-arc" />
-                <circle id="logoChronoDot" cx="53" cy="4" r="2.8" fill="#c21863" />
-              </svg>
-              <button
-                type="button"
-                id="phJ3dReplay"
-                class="ph-j3d-badge"
-                title="Klicken: 3D-Logo-Animation erneut abspielen"
-                aria-label="J3D 3D-Logo-Animation erneut abspielen"
+          <div id="phBrandLockup" class="ph-brand-lockup">
+            <button
+              type="button"
+              id="phJ3dReplay"
+              class="ph-j3d-emblem"
+              title="Klicken: 8-Stufen 3D-Logo-Animation erneut abspielen"
+              aria-label="8-Stufen 3D-Logo-Animation erneut abspielen"
+            >
+              <span class="ph-j3d-halo" aria-hidden="true"></span>
+              <svg
+                id="phJ3dStage"
+                class="ph-j3d-svg ph-j3d-stage"
+                viewBox="0 0 940 636"
+                role="img"
+                aria-label="Jenny 3D-Druckatelier Monogramm J3D"
               >
-                <svg
-                  id="phJ3dStage"
-                  class="ph-j3d-svg ph-j3d-stage"
-                  viewBox="0 0 940 636"
-                  role="img"
-                  aria-label="Jenny’s 3D-Druckatelier Monogramm J3D"
-                >
-                  <defs>
-                    <linearGradient id="phJ3dGoldFil" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#FFF5CF" />
-                      <stop offset="45%" stop-color="#E5C158" />
-                      <stop offset="100%" stop-color="#C5A059" />
-                    </linearGradient>
-                    <clipPath id="phJ3dClipWM"><path d="M 178 620 C 230 535, 345 488, 520 468 C 685 448, 815 415, 895 295 L 935 305 L 935 636 L 165 636 Z" /></clipPath>
-                    <clipPath id="phJ3dClipWG"><path d="M 175 620 C 218 518, 305 458, 435 430 C 575 400, 725 388, 812 332 C 868 296, 896 248, 898 205 L 925 255 C 912 340, 850 422, 715 456 C 565 492, 360 492, 210 622 Z" /></clipPath>
-                    <clipPath id="phJ3dClipJ"><path d="M 0 0 L 548 0 L 516 135 L 440 164 L 382 428 C 312 456, 228 514, 174 612 L 0 612 Z" /></clipPath>
-                    <clipPath id="phJ3dClip3"><path d="M 426 198 L 652 198 L 656 392 C 570 404, 474 416, 404 426 L 426 198 Z" /></clipPath>
-                    <clipPath id="phJ3dClipD"><path d="M 442 124 L 935 124 L 935 320 L 820 358 L 656 380 L 652 198 L 434 198 Z" /></clipPath>
-                  </defs>
-                  <!-- Stage 1: Extrudierter Champagner-Gold-Filamentfaden -->
-                  <path class="ph-an-filament-glow" d="M 178 606 C 310 584, 510 572, 665 554 C 795 538, 882 456, 916 335" fill="none" stroke="#F6E5AC" stroke-opacity="0.34" stroke-width="34" stroke-linecap="round" />
-                  <path class="ph-an-filament" d="M 178 606 C 310 584, 510 572, 665 554 C 795 538, 882 456, 916 335" fill="none" stroke="url(#phJ3dGoldFil)" stroke-width="15" stroke-linecap="round" />
-                  <!-- Stages 2–5: Schichtweiser Aufbau (Magenta-Wellen, Gold-Band, J, 3, D) -->
-                  <g class="ph-an-wmag"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClipWM)" /></g>
-                  <g class="ph-an-wgold"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClipWG)" /></g>
-                  <g class="ph-an-j"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClipJ)" /></g>
-                  <g class="ph-an-3"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClip3)" /></g>
-                  <g class="ph-an-d"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClipD)" /></g>
-                  <!-- Nahtloses 3D-Monogramm -->
-                  <image class="ph-an-full" href="./assets/branding/monogram-j3d.webp" width="940" height="636" />
-                </svg>
-                <!-- Stage 6 + dezenter Dauer-Glanz: Alpha-maskierter Metall-Lichtreflex -->
-                <span class="ph-j3d-gloss" aria-hidden="true"></span>
-              </button>
-            </div>
-            <span class="ph-brand-sep" aria-hidden="true"></span>
-            <a href="./index.html" class="ph-brand-link" aria-label="Jenny’s 3D Druckparadies Startseite">
-              <div class="ph-wordmark">
-                <strong>Jenny’s</strong>
-                <span>GOLD ATELIER · 0,08 MM</span>
-              </div>
+                <defs>
+                  <linearGradient id="phJ3dGoldFil" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFF5CF" />
+                    <stop offset="48%" stop-color="#D4AF37" />
+                    <stop offset="100%" stop-color="#C5A059" />
+                  </linearGradient>
+                  <clipPath id="phJ3dClipWM"><path d="M 178 620 C 230 535, 345 488, 520 468 C 685 448, 815 415, 895 295 L 935 305 L 935 636 L 165 636 Z" /></clipPath>
+                  <clipPath id="phJ3dClipWG"><path d="M 175 620 C 218 518, 305 458, 435 430 C 575 400, 725 388, 812 332 C 868 296, 896 248, 898 205 L 925 255 C 912 340, 850 422, 715 456 C 565 492, 360 492, 210 622 Z" /></clipPath>
+                  <clipPath id="phJ3dClipJ"><path d="M 0 0 L 548 0 L 516 135 L 440 164 L 382 428 C 312 456, 228 514, 174 612 L 0 612 Z" /></clipPath>
+                  <clipPath id="phJ3dClip3"><path d="M 426 198 L 652 198 L 656 392 C 570 404, 474 416, 404 426 L 426 198 Z" /></clipPath>
+                  <clipPath id="phJ3dClipD"><path d="M 442 124 L 935 124 L 935 320 L 820 358 L 656 380 L 652 198 L 434 198 Z" /></clipPath>
+                </defs>
+                <!-- Stage 1: Extrudierter Champagner-Gold-Filamentfaden -->
+                <path class="ph-an-filament-glow" d="M 178 606 C 310 584, 510 572, 665 554 C 795 538, 882 456, 916 335" fill="none" stroke="#F6E5AC" stroke-opacity="0.38" stroke-width="32" stroke-linecap="round" />
+                <path class="ph-an-filament" d="M 178 606 C 310 584, 510 572, 665 554 C 795 538, 882 456, 916 335" fill="none" stroke="url(#phJ3dGoldFil)" stroke-width="15" stroke-linecap="round" />
+                <!-- Stages 2–5: Schichtweiser Aufbau (Magenta-Wellen, Gold-Band, J, 3, D) -->
+                <g class="ph-an-wmag"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClipWM)" /></g>
+                <g class="ph-an-wgold"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClipWG)" /></g>
+                <g class="ph-an-j"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClipJ)" /></g>
+                <g class="ph-an-3"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClip3)" /></g>
+                <g class="ph-an-d"><image href="./assets/branding/monogram-j3d.webp" width="940" height="636" clip-path="url(#phJ3dClipD)" /></g>
+                <!-- Nahtloses 3D-Monogramm -->
+                <image class="ph-an-full" href="./assets/branding/monogram-j3d.webp" width="940" height="636" />
+              </svg>
+              <!-- Stage 6 + dezenter Dauer-Glanz: Alpha-maskierter Metall-Lichtreflex -->
+              <span class="ph-j3d-gloss" aria-hidden="true"></span>
+              <span class="ph-j3d-shadow" aria-hidden="true"></span>
+            </button>
+
+            <a href="./index.html" class="ph-brand-link" aria-label="Jenny 3D-Druckatelier Startseite">
+              <!-- Stage 7: Offizielle Wortmarke -->
+              <span class="ph-brand-word">Jenny <b>3D-Druckatelier</b></span>
+              <!-- Stage 8: Offizielle goldene Trennlinie mit 3-Schicht-Diamant-Icon -->
+              <svg class="ph-brand-div" viewBox="0 0 1100 72" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="phDivGradL" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#C5A059" stop-opacity="0" />
+                    <stop offset="40%" stop-color="#C5A059" stop-opacity="0.88" />
+                    <stop offset="100%" stop-color="#D4AF37" stop-opacity="1" />
+                  </linearGradient>
+                  <linearGradient id="phDivGradR" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#D4AF37" stop-opacity="1" />
+                    <stop offset="60%" stop-color="#C5A059" stop-opacity="0.88" />
+                    <stop offset="100%" stop-color="#C5A059" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon points="0,36 476,33 476,39" fill="url(#phDivGradL)" />
+                <polygon points="1100,36 624,33 624,39" fill="url(#phDivGradR)" />
+                <g transform="translate(550,33) scale(1.25)">
+                  <polygon points="0,-16 30,-4 0,8 -30,-4" fill="#D4AF37" />
+                  <polygon points="-30,4 0,16 30,4 23,1 0,10 -23,1" fill="#C50078" />
+                  <polygon points="-30,13 0,25 30,13 23,10 0,19 -23,10" fill="#C5A059" />
+                </g>
+              </svg>
+              <span class="ph-brand-claim">futuristisch <i>•</i> präzise <i>•</i> exklusiv <i>•</i> schichtbasiert</span>
             </a>
           </div>
 
@@ -241,10 +257,8 @@
     <div class="ph-nav-inner">
       <div style="display:flex;align-items:center;min-width:0;">
         <a href="./index.html" class="ph-nav-mini-brand">
-          <span class="ph-mini-j3d-wrap" aria-hidden="true">
-            <img src="./assets/branding/monogram-j3d.webp" alt="" width="26" height="18" class="ph-mini-j3d" />
-          </span>
-          <span>Jenny’s</span>
+          <img src="./assets/branding/monogram-j3d.webp" alt="" width="32" height="22" class="ph-mini-j3d" />
+          <span>Jenny <b>3D</b></span>
         </a>
         <div class="sn-nav-row">
           <a href="./index.html" class="home-link">Startseite</a>
