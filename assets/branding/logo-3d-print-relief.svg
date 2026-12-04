@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 940" width="1400" height="940">
+  <rect width="1400" height="940" fill="#F8F6F2"/>
+  <rect x="28" y="28" width="1344" height="884" rx="18" fill="#FFFFFF" stroke="#C5A059" stroke-width="2.5"/>
+  <text x="72" y="92" font-family="'Montserrat', sans-serif" font-weight="600" font-size="28" letter-spacing="2" fill="#18181B">JENNY 3D-DRUCKATELIER — PHYSISCHES 3D-DRUCK-RELIEF (STL / GLB)</text>
+  <text x="72" y="128" font-family="'Manrope', sans-serif" font-weight="400" font-size="18" fill="#C5A059">Maßstab 1:1 | Breite: 86,4 mm × Höhe: 56,8 mm × Z-Höhe: 7,4 mm | Empfohlene Schichthöhe: 0,16 mm | Filamentwechsel ab Z = 5,2 mm</text>
+  <g transform="translate(180, 140) scale(0.92)">
+    <g fill="#F8F6F2" stroke="#18181B" stroke-width="3" stroke-dasharray="10,6">
+      <path d="M 538 176 L 712 174 C 824 174, 892 222, 888 288 C 886 316, 870 338, 844 356 L 826 338 C 846 322, 852 304, 848 286 C 842 248, 794 232, 708 232 L 476 232 L 486 196 Z"/>
+      <path d="M 314 150 L 566 74 L 533 172 L 462 194 C 444 278, 424 382, 404 460 C 394 484, 344 504, 282 538 C 242 560, 218 588, 204 614 C 142 604, 84 560, 66 514 C 55 486, 70 440, 96 410 L 200 372 C 188 426, 182 470, 198 486 C 214 500, 256 488, 282 448 C 306 410, 330 322, 348 228 L 266 258 Z"/>
+      <path d="M 312 634 C 362 614, 430 600, 526 596 C 648 590, 762 582, 848 536 C 902 506, 930 462, 934 416 C 936 468, 906 528, 850 572 C 794 614, 716 622, 608 622 C 488 622, 392 620, 312 634 Z"/>
+    </g>
+    <path d="M 312 634 C 362 614, 430 600, 526 596 C 648 590, 762 582, 848 536 C 902 506, 930 462, 934 416 C 936 468, 906 528, 850 572 C 794 614, 716 622, 608 622 C 488 622, 392 620, 312 634 Z" fill="#C50078" opacity="0.55" stroke="#18181B" stroke-width="1.5"/>
+    <path d="M 280 632 C 324 600, 392 574, 492 564 C 614 550, 746 542, 840 490 C 898 456, 928 408, 932 360 C 940 390, 930 434, 898 476 C 852 532, 770 564, 646 574 C 526 584, 420 584, 346 608 C 322 616, 304 624, 294 632 Z" fill="#C50078" opacity="0.70" stroke="#18181B" stroke-width="1.5"/>
+    <path d="M 248 630 C 290 580, 362 548, 472 532 C 594 514, 734 504, 830 448 C 890 412, 922 362, 924 310 C 934 338, 928 380, 898 422 C 856 478, 774 516, 654 530 C 534 544, 424 548, 344 576 C 304 590, 278 608, 264 630 Z" fill="#C50078" opacity="0.85" stroke="#18181B" stroke-width="1.5"/>
+    <path d="M 538 176 L 712 174 C 824 174, 892 222, 888 288 C 886 316, 870 338, 844 356 L 826 338 C 846 322, 852 304, 848 286 C 842 248, 794 232, 708 232 L 476 232 L 486 196 Z" fill="#E60087" opacity="0.90" stroke="#18181B" stroke-width="1.5"/>
+    <path d="M 474 246 L 654 246 C 659 246, 659 253, 654 258 L 580 318 C 636 320, 672 350, 666 398 C 662 426, 638 438, 594 444 L 474 460 C 468 461, 466 454, 472 450 C 538 438, 574 424, 574 402 C 574 384, 554 374, 522 374 L 458 374 L 458 344 L 548 278 L 466 278 Z" fill="#E60087" opacity="0.90" stroke="#18181B" stroke-width="1.5"/>
+    <path d="M 668 248 L 708 248 C 776 248, 818 274, 818 316 C 818 336, 808 354, 788 370 L 772 358 C 788 346, 796 332, 796 316 C 796 286, 766 268, 706 268 L 668 268 Z" fill="#C5A059" stroke="#18181B" stroke-width="1.5"/>
+    <path d="M 218 628 C 256 550, 336 498, 460 474 C 594 448, 732 436, 822 386 C 878 354, 906 312, 906 266 C 918 292, 916 330, 890 368 C 854 420, 778 460, 670 478 C 554 498, 438 504, 348 536 C 288 558, 250 590, 232 628 Z" fill="#C5A059" stroke="#18181B" stroke-width="1.5"/>
+    <path d="M 314 150 L 566 74 L 533 172 L 462 194 C 444 278, 424 382, 404 460 C 394 484, 344 504, 282 538 C 242 560, 218 588, 204 614 C 142 604, 84 560, 66 514 C 55 486, 70 440, 96 410 L 200 372 C 188 426, 182 470, 198 486 C 214 500, 256 488, 282 448 C 306 410, 330 322, 348 228 L 266 258 Z" fill="#D4AF37" stroke="#18181B" stroke-width="2"/>
+  </g>
+  <g transform="translate(72, 790)" font-family="'Manrope', sans-serif" font-size="17" fill="#18181B">
+    <rect x="0" y="0" width="22" height="22" rx="4" fill="#F8F6F2" stroke="#18181B"/><text x="32" y="17">Basisplatte: Z 0,0 – 2,0 mm</text>
+    <rect x="295" y="0" width="22" height="22" rx="4" fill="#C50078"/><text x="327" y="17">Print-Schichten (3 Stufen): Z 3,4 – 4,2 mm</text>
+    <rect x="705" y="0" width="22" height="22" rx="4" fill="#E60087"/><text x="737" y="17">Zahl 3 &amp; D-Bogen: Z 5,0 mm</text>
+    <rect x="0" y="42" width="22" height="22" rx="4" fill="#C5A059"/><text x="32" y="59">Gold-Welle &amp; D-Innenkante: Z 6,0 – 6,2 mm (Filamentwechsel Gold)</text>
+    <rect x="640" y="42" width="22" height="22" rx="4" fill="#D4AF37"/><text x="672" y="59">Monumentales J (Hero-Ebene): Z 7,4 mm</text>
+  </g>
+</svg>
