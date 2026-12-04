@@ -1,27 +1,225 @@
 <!doctype html>
-<html lang="de" data-theme="hybrid">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>J3D Wunsch-Studio — Eigene 3D-Idee gestalten | Jennys 3D Druckparadies</title>
-    <meta
-      name="description"
-      content="Gestalte im öffentlichen J3D Wunsch-Studio von Jennys 3D Druckparadies deine eigene 3D-Idee — Wunschtext-Plakette, Schlüsselanhänger, Foto-Lithophan oder 2D-Skizze — und sende sie als unverbindliche Anfrage."
-    />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Persönliche Wunsch-Anfertigung | Jenny’s 3D Druckparadies</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-DUZVTqPd.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/react-BMRAhZ3I.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-DfmF7pOf.js">
-    <link rel="modulepreload" crossorigin href="./assets/icons-DJ2cqw1M.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-Dh6fLsch.css">
+    <style>
+      :root {
+        --bg: #f6f3ee;
+        --surface: rgba(255, 255, 255, 0.88);
+        --fg: #1b1917;
+        --muted: #5d5750;
+        --border: rgba(27, 25, 23, 0.11);
+        --gold: #b38b46;
+        --gold-soft: rgba(179, 139, 70, 0.14);
+        --magenta: #b81d66;
+        --magenta-hi: #9f1656;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: var(--fg);
+        background:
+          radial-gradient(900px 520px at 14% 12%, rgba(179, 139, 70, 0.14), transparent 60%),
+          radial-gradient(760px 480px at 88% 86%, rgba(184, 29, 102, 0.09), transparent 62%),
+          var(--bg);
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 28px 18px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 600px;
+        background: var(--surface);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(179, 139, 70, 0.34);
+        border-radius: 28px;
+        padding: 44px 38px 34px;
+        box-shadow: 0 28px 64px -28px rgba(27, 25, 23, 0.22);
+        text-align: center;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 7px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: var(--fg);
+        text-decoration: none;
+        margin-bottom: 22px;
+      }
+      .brand span {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .icon-badge {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 18px;
+        border-radius: 16px;
+        background: var(--gold-soft);
+        border: 1px solid rgba(179, 139, 70, 0.32);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gold);
+      }
+      .eyebrow {
+        display: inline-block;
+        font-size: 0.69rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 10px;
+      }
+      h1 {
+        margin: 0 0 14px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(2rem, 4.4vw, 2.75rem);
+        line-height: 1.08;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      h1 em {
+        font-style: italic;
+        color: var(--magenta);
+      }
+      p.lead {
+        margin: 0 auto 28px;
+        max-width: 46ch;
+        font-size: 0.94rem;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 11px;
+        justify-content: center;
+        margin-bottom: 28px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 22px;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn--primary {
+        background: var(--magenta);
+        color: #fff;
+        box-shadow: 0 10px 24px -10px rgba(184, 29, 102, 0.55);
+      }
+      .btn--primary:hover { background: var(--magenta-hi); }
+      .btn--secondary {
+        background: #fff;
+        color: var(--fg);
+        border: 1px solid var(--border);
+      }
+      .btn--secondary:hover { border-color: rgba(179, 139, 70, 0.55); }
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 0 0 18px;
+      }
+      .foot-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+      .foot-meta a {
+        color: var(--muted);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .foot-meta a:hover { color: var(--fg); }
+      @media (max-width: 520px) {
+        .shell { padding: 32px 22px 24px; border-radius: 22px; }
+        .btn { width: 100%; }
+        .foot-meta { justify-content: center; }
+      }
+    </style>
   </head>
   <body>
-    <h1 class="sr-only">J3D Wunsch-Studio — Eigene 3D-Idee gestalten bei Jennys 3D Druckparadies</h1>
-    <div id="root"></div>
+    <main class="shell" id="studio-closed-notice">
+      <a class="brand" href="../index.html">
+        Jenny’s <span>3D Druckparadies</span>
+      </a>
+
+      <div class="icon-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <span class="eyebrow">Atelier-Pause · Neues Konzept in Arbeit</span>
+      <h1>Persönliche Wunsch-Anfertigung — <em>bald neu für dich.</em></h1>
+      <p class="lead">
+        Unser 3D-Studio ist für Kunden aktuell geschlossen und nur intern für unser Atelier aktiv.
+        Wir arbeiten an einer ganz neuen, noch schöneren Lösung für individuelle Wünsche.
+        Entdecke bis dahin unsere fertige Kollektion oder schreib uns deine Idee direkt per Anfrage.
+      </p>
+
+      <div class="actions">
+        <a class="btn btn--primary" href="../index.html#bestseller">
+          <span>Kollektion im Shop ansehen</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+        <a class="btn btn--secondary" href="../index.html#sonderanfertigung">
+          Sonderanfertigung anfragen
+        </a>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="foot-meta">
+        <a href="../index.html">Zur Startseite</a>
+        <a href="../admin/" id="link-admin-cms" title="Nur für Inhaber &amp; Administratoren">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Admin / CMS</span>
+        </a>
+      </div>
+    </main>
   </body>
 </html>

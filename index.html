@@ -261,17 +261,6 @@
           <a href="./index.html" class="home-link is-active">Startseite</a>
 
           <div class="sn-dd-wrap">
-            <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-designer" aria-expanded="false">✦ 3D-Designer ▾</button>
-            <div class="sn-dd-pop" id="dd-designer">
-              <a href="./studio-pro/?preset=frei" class="sn-dd-item"><strong>Freies Wunsch-Design</strong><span>Leere Bauplatte für deine eigene 3D-Idee</span></a>
-              <a href="./studio-pro/?preset=plakette" class="sn-dd-item"><strong>3D-Plakette &amp; Wunschtext</strong><span>Schlichter Rohling mit deinem Namen</span></a>
-              <a href="./studio-pro/?preset=anhaenger" class="sn-dd-item"><strong>Schlüsselanhänger-Rohling</strong><span>Eigener Text als unverbindliche Anfrage</span></a>
-              <a href="./studio-pro/?tool=litho" class="sn-dd-item"><strong>Eigenes Foto-Lithophan</strong><span>Dein Foto als leuchtendes 3D-Relief</span></a>
-              <a href="./studio-pro/?tool=sketch" class="sn-dd-item"><strong>2D-Skizze → 3D-Anfrage</strong><span>Eigene Kontur zeichnen &amp; anfragen</span></a>
-            </div>
-          </div>
-
-          <div class="sn-dd-wrap">
             <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-shop" aria-expanded="false">Online-Shop ▾</button>
             <div class="sn-dd-pop" id="dd-shop">
               <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="all"><strong>Alle Bestseller (6)</strong><span>Komplette Atelier-Vorschau</span></a>
@@ -321,11 +310,11 @@
     <div class="ph-sr-box">
       <div class="ph-sr-head">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16.35" y2="16.35" /></svg>
-        <input type="search" id="studio-live-search" placeholder="Suche z. B. 3D-Designer, Adventskranz, Vase, Carbon, X2D…" aria-label="Produkte und Themen durchsuchen" autocomplete="off" />
+        <input type="search" id="studio-live-search" placeholder="Suche z. B. Sonderanfertigung, Adventskranz, Vase, Carbon, X2D…" aria-label="Produkte und Themen durchsuchen" autocomplete="off" />
         <button type="button" id="ph-sr-esc" class="ph-sr-esc">ESC</button>
       </div>
       <div class="ph-sr-chips">
-        <button type="button" class="ph-sr-chip" data-ph-q="3D-Designer">3D-Designer</button>
+        <button type="button" class="ph-sr-chip" data-ph-q="Sonderanfertigung">Sonderanfertigung</button>
         <button type="button" class="ph-sr-chip" data-ph-q="Advent">Advent</button>
         <button type="button" class="ph-sr-chip" data-ph-q="Vase">Vasen</button>
         <button type="button" class="ph-sr-chip" data-ph-q="LED">LED-Licht</button>
@@ -353,8 +342,8 @@
                 entworfen und im Atelier auf 0,08 mm präzisionsgedruckt.
               </p>
               <div class="hero-btns">
-                <a href="./studio-pro/?preset=frei" class="s-btn-primary" style="text-decoration:none;">Wunsch-Unikat gestalten →</a>
-                <a href="#bestseller" class="s-btn-secondary" style="text-decoration:none;">Kollektion entdecken</a>
+                <a href="#bestseller" class="s-btn-primary" style="text-decoration:none;">Kollektion entdecken →</a>
+                <a href="#sonderanfertigung" class="s-btn-secondary" style="text-decoration:none;">Sonderanfertigung anfragen</a>
               </div>
             </div>
           </div>
@@ -373,10 +362,10 @@
             </div>
 
             <div class="bento-tiles">
-              <a href="./studio-pro/?preset=frei" class="bento-tile is-gold fx-tilt">
-                <span class="mono" style="font-size:0.64rem;opacity:0.88;letter-spacing:0.12em;">NEU · LIVE 3D</span>
-                <strong>Wunsch-Studio</strong>
-                <span style="font-size:0.75rem;opacity:0.92;">Eigene Idee · Text &amp; Foto</span>
+              <a href="#sonderanfertigung" class="bento-tile is-gold fx-tilt">
+                <span class="mono" style="font-size:0.64rem;opacity:0.88;letter-spacing:0.12em;">ATELIER SERVICE</span>
+                <strong>Wunsch-Unikat</strong>
+                <span style="font-size:0.75rem;opacity:0.92;">Farbe, Gravur &amp; Maßanfertigung</span>
               </a>
               <a href="#farbwelt" class="bento-tile is-magenta fx-tilt">
                 <span class="mono" style="font-size:0.64rem;opacity:0.88;letter-spacing:0.12em;">MARKENPALETTE</span>
@@ -401,23 +390,22 @@
           </div>
         </div>
 
-        <!-- Integrated J3D Studio Customer Custom-Idea Launch Strip -->
+        <!-- Personal Custom Order / Sonderanfertigung Strip -->
         <div class="s-glass" style="margin-top:0.9rem;padding:1.15rem 1.35rem;border-radius:24px;border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
           <div style="max-width:56ch;">
-            <span class="s-eyebrow">J3D Wunsch-Studio · Sonderanfertigung auf Anfrage</span>
+            <span class="s-eyebrow">Persönliche Sonderanfertigung · Auf Anfrage</span>
             <h2 style="margin:0.25rem 0 0.35rem;font-family:var(--site-display-font);font-size:clamp(1.45rem,2.4vw,2rem);line-height:1.1;">
-              Skizziere deine eigene 3D-Idee direkt im Browser — wir drucken dein Unikat.
+              Dein persönliches Wunsch-Unikat — direkt im Atelier für dich gefertigt.
             </h2>
             <p style="margin:0;font-size:0.83rem;color:var(--text-muted);">
-              Erstelle eine persönliche Wunschtext-Plakette, lade dein eigenes Foto als leuchtendes Lithophan hoch oder zeichne eine freie 2D-Skizze und sende sie als unverbindliche Anfrage. Fertige Shop-Kollektionen findest du direkt im Online-Shop.
+              Ob Wunschfarbe, persönliche Namensgravur, besonderes Maß oder Geschenkidee: Schreib uns kurz deinen Wunsch und wir beraten dich persönlich und unverbindlich.
             </p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:0.48rem;align-items:center;">
-            <a href="./studio-pro/?preset=frei" class="icon-pill" style="text-decoration:none;">Freie Bauplatte</a>
-            <a href="./studio-pro/?preset=plakette" class="icon-pill" style="text-decoration:none;">Wunschtext-Plakette</a>
-            <a href="./studio-pro/?preset=anhaenger" class="icon-pill" style="text-decoration:none;">Anhänger</a>
-            <a href="./studio-pro/?tool=litho" class="icon-pill" style="text-decoration:none;">Foto-Lithophan</a>
-            <a href="./studio-pro/?tool=sketch" class="s-btn-primary" style="text-decoration:none;padding:0.55rem 1.1rem;font-size:0.8rem;">Eigene Idee starten →</a>
+            <a href="#bestseller" class="icon-pill" style="text-decoration:none;">Bestseller</a>
+            <a href="#farbwelt" class="icon-pill" style="text-decoration:none;">Farbwelt</a>
+            <a href="./advent-und-3d-welt.html#advent-kollektion" class="icon-pill" style="text-decoration:none;">Advent-Kollektion</a>
+            <a href="#sonderanfertigung" class="s-btn-primary" style="text-decoration:none;padding:0.55rem 1.1rem;font-size:0.8rem;">Wunsch anfragen →</a>
           </div>
         </div>
       </div>
@@ -616,7 +604,7 @@
           <div class="roadmap-pills">
             <span class="rm-pill is-done">✓ 01 Startseite (Fertig)</span>
             <span class="rm-pill">02 Online-Shop</span>
-            <a href="./studio-pro/?preset=frei" class="rm-pill is-done" style="text-decoration:none;">✓ 03 Wunsch-Studio (LIVE)</a>
+            <span class="rm-pill">03 Wunsch-Konfigurator (In Planung)</span>
             <span class="rm-pill">04 Wie es entsteht</span>
             <span class="rm-pill">05 Kontakt &amp; Rechtliches</span>
             <span class="rm-pill">06 Warenverwaltung</span>
@@ -638,13 +626,12 @@
         </p>
       </div>
       <div>
-        <h4>Shop &amp; Studio</h4>
-        <a href="./studio-pro/?preset=frei" style="display:block;color:var(--text-gold);font-weight:600;margin-bottom:0.42rem;text-decoration:none;">Wunsch-Studio (Eigene Idee) →</a>
+        <h4>Shop &amp; Atelier</h4>
         <a href="./advent-und-3d-welt.html" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Advent &amp; 3D-Welt (X2D) →</a>
         <a href="#bestseller" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Bestseller &amp; Vasen</a>
         <a href="#atelier-blick" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Wie es entsteht</a>
         <a href="#sonderanfertigung" style="display:block;color:var(--text-muted);margin-bottom:0.42rem;text-decoration:none;">Sonderanfertigung</a>
-        <a href="./studio-pro/?admin=1" style="display:block;color:var(--text-muted);opacity:0.72;font-size:0.76rem;margin-top:0.55rem;text-decoration:none;">Inhaber-Login (Admin)</a>
+        <a href="./admin/" style="display:block;color:var(--text-muted);opacity:0.55;font-size:0.74rem;margin-top:0.55rem;text-decoration:none;">Admin / CMS</a>
       </div>
       <div>
         <h4>Rechtliches</h4>
@@ -671,7 +658,7 @@
       </div>
       <div class="mobile-sheet-links">
         <a href="./index.html" data-close-mobile>01 · Startseite</a>
-        <a href="./studio-pro/?preset=frei">02 · Wunsch-Studio (Eigene Idee)</a>
+        <a href="#atelier-blick" data-close-mobile>02 · Wie es entsteht</a>
         <div class="mob-acc-group is-open">
           <button type="button" class="mob-acc-head" data-mob-acc><span>03 · Online-Shop</span><span>▾</span></button>
           <div class="mob-acc-body">

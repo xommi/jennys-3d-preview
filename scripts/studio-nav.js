@@ -8,9 +8,7 @@
 
   /* Unified Live Search Catalog (Startseite Bestsellers + Advent & 3D-Welt) */
   const SEARCH_ITEMS = [
-    { id: 'j3d-designer-frei', name: 'Wunsch-Studio: Eigene 3D-Idee frei gestalten', cat: 'J3D Studio · Sonderanfertigung', price: 'Auf Anfrage', img: './assets/making-cad.jpg', page: 'designer', url: './studio-pro/?preset=frei' },
-    { id: 'j3d-designer-plakette', name: '3D-Wunschtext, Plakette & Schlüsselanhänger', cat: 'J3D Studio · Personalisiert', price: 'Auf Anfrage', img: './assets/atelier-materials.jpg', page: 'designer', url: './studio-pro/?preset=plakette' },
-    { id: 'j3d-designer-litho', name: 'Eigenes Foto-Lithophan (Lichtbild anfragen)', cat: 'J3D Studio · Markenfrei', price: 'Auf Anfrage', img: './assets/advent-tree-lantern.jpg', page: 'designer', url: './studio-pro/?tool=litho' },
+    { id: 'sonderanfertigung-info', name: 'Persönliche Sonderanfertigung & Gravur (Auf Anfrage)', cat: 'Atelier-Service · Unikat', price: 'Auf Anfrage', img: './assets/atelier-materials.jpg', page: 'home', url: './index.html#sonderanfertigung' },
     { id: 'adv-kranz', name: 'Nordic Spiral Adventskranz (4-fach LED)', cat: 'Advent & Licht', price: '69,00 €', img: './assets/advent-wreath.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-kalender', name: 'Hexa-Pyramide Adventskalender (24 Boxen)', cat: 'Advent · Kalender & Tisch', price: '129,00 €', img: './assets/advent-calendar.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-tanne', name: 'Aurora Spiral-Leuchttanne (LED 2700K)', cat: 'Advent & Licht', price: '54,00 €', img: './assets/advent-tree-lantern.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },

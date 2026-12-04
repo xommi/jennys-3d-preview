@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>Admin &amp; CMS | Jenny’s 3D Druckparadies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        accent-color: #c91872;
+        --bg: #131211;
+        --panel: #1b1917;
+        --card: #22201d;
+        --card-hi: #292622;
+        --fg: #f3efe8;
+        --muted: #a69f95;
+        --border: rgba(243, 239, 232, 0.10);
+        --border-strong: rgba(243, 239, 232, 0.18);
+        --gold: #d3b277;
+        --gold-soft: rgba(211, 178, 119, 0.14);
+        --gold-ring: rgba(211, 178, 119, 0.42);
+        --magenta: #c91872;
+        --magenta-hi: #b01362;
+        --ok: #3fb97c;
+        --ok-soft: rgba(63, 185, 124, 0.14);
+        --warn: #e0a642;
+        --warn-soft: rgba(224, 166, 66, 0.14);
+        --danger: #e05d68;
+        --danger-soft: rgba(224, 93, 104, 0.14);
+        --mono: 'JetBrains Mono', ui-monospace, monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      a { color: inherit; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      .hidden { display: none !important; }
+
+      /* ── LOGIN GATE ── */
+      .gate-wrap {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background:
+          radial-gradient(780px 440px at 18% 12%, rgba(211, 178, 119, 0.10), transparent 60%),
+          radial-gradient(640px 420px at 85% 88%, rgba(201, 24, 114, 0.10), transparent 62%),
+          var(--bg);
+      }
+      .gate-card {
+        width: 100%;
+        max-width: 430px;
+        background: var(--panel);
+        border: 1px solid var(--gold-ring);
+        border-radius: 22px;
+        padding: 34px 30px 28px;
+        box-shadow: 0 32px 72px -30px rgba(0, 0, 0, 0.72);
+      }
+      .brand-lock {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 22px;
+      }
+      .brand-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--gold-soft);
+        border: 1px solid var(--gold-ring);
+        color: var(--gold);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .brand-lock strong {
+        display: block;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 1.45rem;
+        line-height: 1.05;
+      }
+      .brand-lock span {
+        display: block;
+        font-size: 0.68rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .gate-card h1 {
+        margin: 0 0 6px;
+        font-size: 1.12rem;
+        font-weight: 600;
+      }
+      .gate-sub {
+        margin: 0 0 20px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 13px;
+      }
+      .field label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .in-row {
+        display: flex;
+        gap: 6px;
+      }
+      .inp, .sel, .txt {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.88rem;
+        outline: none;
+        transition: border-color 0.14s;
+      }
+      .inp:focus, .sel:focus, .txt:focus { border-color: var(--gold); }
+      .chk-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 16px;
+        cursor: pointer;
+      }
+      .err-box {
+        background: var(--danger-soft);
+        border: 1px solid rgba(224, 93, 104, 0.42);
+        color: #f7a6ad;
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 0.79rem;
+        margin-bottom: 14px;
+      }
+      .ok-box {
+        background: var(--ok-soft);
+        border: 1px solid rgba(63, 185, 124, 0.42);
+        color: #9ae6be;
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 0.79rem;
+        margin-top: 10px;
+      }
+
+      /* ── BUTTONS ── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--card);
+        color: var(--fg);
+        font-size: 0.81rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.14s, border-color 0.14s, transform 0.12s;
+        white-space: nowrap;
+      }
+      .btn:hover { background: var(--card-hi); border-color: var(--gold-ring); }
+      .btn--primary { background: var(--magenta); border-color: transparent; color: #fff; }
+      .btn--primary:hover { background: var(--magenta-hi); border-color: transparent; }
+      .btn--gold { background: var(--gold-soft); border-color: var(--gold-ring); color: var(--gold); }
+      .btn--gold:hover { background: rgba(211, 178, 119, 0.22); }
+      .btn--danger { background: var(--danger-soft); border-color: rgba(224, 93, 104, 0.35); color: #f7a6ad; }
+      .btn--danger:hover { background: rgba(224, 93, 104, 0.24); }
+      .btn--ghost { background: transparent; border-color: transparent; color: var(--muted); }
+      .btn--ghost:hover { background: var(--card); color: var(--fg); }
+      .btn--sm { padding: 6px 10px; font-size: 0.75rem; border-radius: 8px; }
+      .btn--full { width: 100%; }
+      .btn--icon { padding: 0 11px; flex-shrink: 0; }
+
+      .gate-foot {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+      .gate-foot a { text-decoration: none; }
+      .gate-foot a:hover { color: var(--fg); }
+
+      /* ── CMS SHELL ── */
+      .cms-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+      }
+      .sidebar {
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .side-brand {
+        padding: 4px 10px 16px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+      .side-brand strong {
+        display: block;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 1.38rem;
+        line-height: 1.05;
+      }
+      .side-brand small {
+        font-size: 0.66rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 700;
+      }
+      .nav-lbl {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+        padding: 10px 10px 4px;
+        font-weight: 700;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 9px;
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.12s, color 0.12s, border-color 0.12s;
+      }
+      .nav-item-l { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+      .nav-item:hover { background: var(--card); color: var(--fg); }
+      .nav-item.is-active {
+        background: var(--gold-soft);
+        border-color: var(--gold-ring);
+        color: var(--gold);
+      }
+      .pill {
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-weight: 600;
+        border: 1px solid var(--border-strong);
+        color: var(--muted);
+      }
+      .pill--ok { background: var(--ok-soft); border-color: rgba(63, 185, 124, 0.4); color: var(--ok); }
+      .pill--closed { background: var(--danger-soft); border-color: rgba(224, 93, 104, 0.4); color: #f7a6ad; }
+      .pill--gold { background: var(--gold-soft); border-color: var(--gold-ring); color: var(--gold); }
+      .pill--warn { background: var(--warn-soft); border-color: rgba(224, 166, 66, 0.4); color: var(--warn); }
+
+      .side-spacer { flex: 1; }
+      .side-foot {
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      /* ── MAIN WORKSPACE ── */
+      .main-col {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .topbar {
+        height: 58px;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(27, 25, 23, 0.85);
+        backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .topbar-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .topbar-title strong { font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+      .content {
+        padding: 24px;
+        max-width: 1180px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px 20px;
+      }
+      .card--gold { border-color: var(--gold-ring); }
+      .kpi span {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .kpi strong {
+        display: block;
+        font-size: 1.32rem;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .kpi small {
+        display: block;
+        margin-top: 5px;
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .sec-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .sec-head h2 { margin: 0; font-size: 1.02rem; font-weight: 650; }
+      .sec-head p { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+      .list-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: var(--card);
+        border: 1px solid var(--border);
+      }
+      .list-stack { display: flex; flex-direction: column; gap: 8px; }
+      .list-row strong { display: block; font-size: 0.84rem; }
+      .list-row small { display: block; font-size: 0.74rem; color: var(--muted); }
+
+      .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        font-size: 0.82rem;
+      }
+      .check-item.is-done {
+        background: var(--ok-soft);
+        border-color: rgba(63, 185, 124, 0.35);
+      }
+      .check-item.is-done span {
+        text-decoration: line-through;
+        color: var(--muted);
+      }
+      .check-item input { margin-top: 3px; flex-shrink: 0; }
+
+      .studio-frame-wrap {
+        margin-top: 12px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--gold-ring);
+        background: #0d0c0b;
+      }
+      .studio-frame-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+      .studio-frame {
+        width: 100%;
+        height: 640px;
+        border: 0;
+        display: block;
+      }
+      code.hash {
+        display: block;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        background: var(--bg);
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        padding: 8px 10px;
+        overflow-x: auto;
+        color: var(--gold);
+      }
+      .mob-nav { display: none; }
+      @media (max-width: 1020px) {
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-2 { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 780px) {
+        .cms-shell { grid-template-columns: 1fr; }
+        .sidebar { display: none; }
+        .mob-nav {
+          display: flex;
+          gap: 6px;
+          overflow-x: auto;
+          padding: 10px 14px;
+          border-bottom: 1px solid var(--border);
+          background: var(--panel);
+        }
+        .topbar { padding: 0 14px; }
+        .content { padding: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ══ LOCKED LOGIN GATE (shown before authentication) ══ -->
+    <main id="cms-gate" class="gate-wrap">
+      <div class="gate-card">
+        <div class="brand-lock">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <strong>Jenny’s Atelier</strong>
+            <span>Admin &amp; CMS Zugang</span>
+          </div>
+        </div>
+
+        <h1>Interner Verwaltungsbereich</h1>
+        <p class="gate-sub">
+          Nur für Inhaber &amp; Administratoren. Der 3D-Designer ist für Shop-Kunden vollständig geschlossen und ausschließlich hier nach Anmeldung sichtbar.
+        </p>
+
+        <form id="login-form" autocomplete="off">
+          <div class="field">
+            <label for="inp-pass">Admin-Passcode</label>
+            <div class="in-row">
+              <input id="inp-pass" type="password" class="inp" placeholder="Passcode eingeben…" required />
+              <button type="button" id="btn-toggle-pass" class="btn btn--icon" title="Anzeigen / Verbergen" aria-label="Passcode anzeigen">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <label class="chk-row">
+            <input type="checkbox" id="chk-remember" checked />
+            <span>Auf diesem Gerät angemeldet bleiben</span>
+          </label>
+
+          <div id="login-err" class="err-box hidden"></div>
+
+          <button type="submit" id="btn-login" class="btn btn--primary btn--full">
+            Im Admin-CMS anmelden
+          </button>
+        </form>
+
+        <div class="gate-foot">
+          <a href="../index.html">← Zurück zum öffentlichen Online-Shop</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- ══ UNLOCKED ADMIN CMS SHELL (strictly hidden until passcode matches) ══ -->
+    <div id="cms-app" class="cms-shell hidden">
+      <aside class="sidebar" aria-label="CMS Navigation">
+        <div class="side-brand">
+          <strong>Jenny’s Atelier</strong>
+          <small>Admin CMS · v1.0</small>
+        </div>
+
+        <span class="nav-lbl">Verwaltung</span>
+        <button type="button" class="nav-item is-active" data-tab="overview">
+          <span class="nav-item-l">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            Übersicht
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="studio" id="nav-tab-studio">
+          <span class="nav-item-l">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            3D-Designer
+          </span>
+          <span class="pill pill--gold">ADMIN</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="pages">
+          <span class="nav-item-l">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg>
+            Seiten &amp; Ideen
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="requests">
+          <span class="nav-item-l">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            Anfragen
+          </span>
+          <span class="pill" id="req-count-pill">0</span>
+        </button>
+
+        <span class="nav-lbl">System</span>
+        <button type="button" class="nav-item" data-tab="security">
+          <span class="nav-item-l">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Sicherheit &amp; PIN
+          </span>
+        </button>
+
+        <div class="side-spacer"></div>
+        <div class="side-foot">
+          <a href="../index.html" target="_blank" rel="noopener noreferrer" class="btn btn--sm btn--full">
+            Öffentlichen Shop ansehen
+          </a>
+          <button type="button" id="btn-logout-side" class="btn btn--sm btn--danger btn--full">
+            Abmelden / Sperren
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <header class="topbar">
+          <div class="topbar-title">
+            <strong id="topbar-heading">Übersicht</strong>
+            <span class="pill pill--closed">Kunden-3D-Designer: ZU</span>
+          </div>
+          <div class="topbar-actions">
+            <span class="pill pill--ok">Admin aktiv</span>
+            <button type="button" id="btn-logout-top" class="btn btn--sm btn--ghost">Sperren</button>
+          </div>
+        </header>
+
+        <nav class="mob-nav" aria-label="Mobile CMS Navigation">
+          <button type="button" class="btn btn--sm btn--gold" data-tab="overview">Übersicht</button>
+          <button type="button" class="btn btn--sm" data-tab="studio">3D-Designer</button>
+          <button type="button" class="btn btn--sm" data-tab="pages">Seiten &amp; Ideen</button>
+          <button type="button" class="btn btn--sm" data-tab="requests">Anfragen</button>
+          <button type="button" class="btn btn--sm" data-tab="security">Sicherheit</button>
+        </nav>
+
+        <main class="content">
+          <!-- TAB 1: OVERVIEW -->
+          <section data-pane="overview" class="list-stack" style="gap:16px;">
+            <div class="kpi-grid">
+              <div class="card kpi">
+                <span>Kunden-3D-Designer</span>
+                <strong style="color:#f7a6ad;">Geschlossen</strong>
+                <small>Alle öffentlichen Links entfernt</small>
+              </div>
+              <div class="card kpi">
+                <span>Admin 3D-Studio</span>
+                <strong style="color:var(--gold);">v8.2 PRO</strong>
+                <small>2.028 Vorlagen im privaten Repo</small>
+              </div>
+              <div class="card kpi">
+                <span>Drucktest-Labor</span>
+                <strong>100 Tests</strong>
+                <small>10 Archetypen inkl. Anleitung</small>
+              </div>
+              <div class="card kpi">
+                <span>Vorlagen im Shop-Code</span>
+                <strong style="color:var(--ok);">0 (geschützt)</strong>
+                <small>Kein STL/3MF-Code öffentlich</small>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card card--gold">
+                <div class="sec-head">
+                  <div>
+                    <h2>Interner 3D-Designer (nur für Admins)</h2>
+                    <p>Für Shop-Kunden komplett unsichtbar — deine 2.028 Vorlagen &amp; 100 Drucktests sind sicher im privaten Inhaber-Studio gespeichert.</p>
+                  </div>
+                  <span class="pill pill--gold">Privat</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button type="button" class="btn btn--primary" data-jump-tab="studio">3D-Designer Bereich öffnen</button>
+                  <a href="../studio-pro/" target="_blank" rel="noopener noreferrer" class="btn">Kunden-Sperrseite prüfen</a>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="sec-head">
+                  <div>
+                    <h2>Neues Kunden-Konzept planen</h2>
+                    <p>Sammle Ideen, was deine Kunden statt dem alten 3D-Designer bekommen sollen (z. B. Farb-Konfigurator, Foto-Upload oder Wunsch-Formular).</p>
+                  </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button type="button" class="btn btn--gold" data-jump-tab="pages">Zum Ideen-Board</button>
+                  <button type="button" class="btn" data-jump-tab="requests">Kunden-Anfragen verwalten</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: 3D-DESIGNER (ADMIN ONLY) -->
+          <section data-pane="studio" class="list-stack hidden" style="gap:16px;">
+            <div class="card card--gold">
+              <div class="sec-head">
+                <div>
+                  <h2>J3D Studio v8.2 PRO — Nur für Admins sichtbar</h2>
+                  <p>
+                    Status für Kunden: <strong>Komplett geschlossen</strong> (<code>/studio-pro/</code> und <code>/3d-designer.html</code> zeigen eine ruhige „Bald neu“-Seite ohne 3D-Code).
+                    Dein volles Profi-Studio (2.028 Vorlagen, 100 Drucktests, manifold-3d WASM CAD, .3MF/.STL/.OBJ) liegt sicher getrennt im privaten Repository <code>xommi/jennys-3d-studio-admin</code>.
+                  </p>
+                </div>
+                <span class="pill pill--closed">Kunden: AUS</span>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px;">
+                <a id="btn-launch-studio" href="https://github.com/login?return_to=%2Fxommi%2Fjennys-3d-studio-admin" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+                  Privates Inhaber-Repo (GitHub-Login) öffnen
+                </a>
+                <a id="btn-launch-tests" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--gold hidden">
+                  100 Drucktests direkt öffnen (?tool=tests)
+                </a>
+                <button type="button" id="btn-embed-studio" class="btn hidden">
+                  Hier im CMS einblenden
+                </button>
+              </div>
+
+              <form id="studio-url-form" class="card" style="background:var(--card);padding:14px 16px;">
+                <div class="field" style="margin-bottom:10px;">
+                  <label for="inp-studio-url">Eigene private Studio-Adresse (optional — für 1-Klick-Start direkt im CMS)</label>
+                  <div class="in-row">
+                    <input id="inp-studio-url" type="url" class="inp" placeholder="z. B. https://studio-intern.deine-domain.de oder http://127.0.0.1:4173/" />
+                    <button type="submit" class="btn btn--gold">Speichern</button>
+                    <button type="button" id="btn-clear-studio-url" class="btn btn--ghost">Leeren</button>
+                  </div>
+                </div>
+                <small style="color:var(--muted);font-size:0.75rem;">
+                  Tipp: Startest du auf deinem PC <code>start-admin-studio.bat</code> (oder verbindest das private Repo kostenlos mit Cloudflare Pages + Access), trage hier die Adresse ein — dann kannst du das volle Studio mit einem Klick öffnen oder direkt unten im CMS einbetten.
+                </small>
+                <div id="studio-url-saved" class="ok-box hidden">Private Studio-Adresse in diesem Browser gespeichert.</div>
+              </form>
+
+              <div id="studio-frame-wrap" class="studio-frame-wrap hidden">
+                <div class="studio-frame-bar">
+                  <span id="studio-frame-label">J3D Studio v8.2 PRO (eingebettet)</span>
+                  <div style="display:flex;gap:6px;">
+                    <a id="studio-frame-pop" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Vollbild (neuer Tab)</a>
+                    <button type="button" id="btn-close-frame" class="btn btn--sm btn--ghost">Schließen</button>
+                  </div>
+                </div>
+                <iframe id="studio-frame" class="studio-frame" title="J3D Studio v8.2 PRO (Admin)"></iframe>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="sec-head">
+                  <div>
+                    <h2>Schnell-Anleitung: Studio auf deinem PC öffnen</h2>
+                    <p>So öffnest du deine 2.028 Vorlagen offline ohne fremden Server.</p>
+                  </div>
+                </div>
+                <div class="list-stack">
+                  <div class="list-row">
+                    <div><strong>1. Bei GitHub einloggen</strong><small>Mit Konto <code>xommi</code> anmelden (sonst zeigt GitHub als Schutz „404“).</small></div>
+                  </div>
+                  <div class="list-row">
+                    <div><strong>2. ZIP herunterladen &amp; entpacken</strong><small>Grüner Knopf <code>Code</code> → <code>Download ZIP</code> → Ordner entpacken.</small></div>
+                  </div>
+                  <div class="list-row">
+                    <div><strong>3. Doppelklick auf start-admin-studio.bat</strong><small>Unter macOS/Linux: <code>./start-admin-studio.sh</code>.</small></div>
+                  </div>
+                  <div class="list-row">
+                    <div><strong>4. Admin-Passcode eingeben</strong><small>Danach stehen alle 2.028 Vorlagen, 100 Drucktests &amp; .3MF/.STL bereit.</small></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="sec-head">
+                  <div>
+                    <h2>Checkliste: Erste 2 Probedrucke</h2>
+                    <p>Empfohlene Reihenfolge zum Testen eures Druckers (lokal gespeichert).</p>
+                  </div>
+                </div>
+                <div id="test-checklist" class="list-stack"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: PAGES & NEW CONCEPT IDEAS -->
+          <section data-pane="pages" class="list-stack hidden" style="gap:16px;">
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2>Öffentliche Website-Seiten</h2>
+                  <p>Alle Kunden-Links auf den 3D-Designer wurden entfernt.</p>
+                </div>
+              </div>
+              <div class="list-stack">
+                <div class="list-row">
+                  <div><strong>Startseite (Shop-Vorschau)</strong><small><code>index.html</code> — Kollektion, Bestseller &amp; Sonderanfertigung</small></div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="pill pill--ok">LIVE</span>
+                    <a href="../index.html" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Öffnen</a>
+                  </div>
+                </div>
+                <div class="list-row">
+                  <div><strong>Advent &amp; 3D-Welt (X2D)</strong><small><code>advent-und-3d-welt.html</code> — Saison-Beispiele &amp; Markenrecht</small></div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="pill pill--ok">LIVE</span>
+                    <a href="../advent-und-3d-welt.html" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Öffnen</a>
+                  </div>
+                </div>
+                <div class="list-row">
+                  <div><strong>Alter 3D-Designer-Link (Kunden-Ansicht)</strong><small><code>/studio-pro/</code> &amp; <code>/3d-designer.html</code> — zeigt „Bald neu“-Sperrseite</small></div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="pill pill--closed">GESPERRT</span>
+                    <a href="../studio-pro/" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Prüfen</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2>Ideen-Board: Neues Kunden-Erlebnis</h2>
+                  <p>Notiere hier, was ihr euch Neues für Kunden überlegt (wird in diesem Browser gespeichert).</p>
+                </div>
+              </div>
+              <form id="idea-form" class="in-row" style="margin-bottom:12px;">
+                <input id="inp-idea" type="text" class="inp" placeholder="Neue Idee eintragen (z. B. Farb-Konfigurator mit 5 Atelier-Farben)…" required />
+                <button type="submit" class="btn btn--primary">Hinzufügen</button>
+              </form>
+              <div id="idea-list" class="list-stack"></div>
+            </div>
+          </section>
+
+          <!-- TAB 4: CUSTOMER REQUESTS -->
+          <section data-pane="requests" class="list-stack hidden" style="gap:16px;">
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2>Sonderanfertigungen &amp; Kundenwünsche</h2>
+                  <p>Einfache interne Merkliste (lokal im Browser gespeichert, jederzeit als CSV exportierbar).</p>
+                </div>
+                <button type="button" id="btn-export-csv" class="btn btn--sm btn--gold">Als .CSV exportieren</button>
+              </div>
+              <form id="req-form" class="grid-2" style="gap:10px;margin-bottom:14px;">
+                <input id="req-name" type="text" class="inp" placeholder="Kunde / Name" required />
+                <input id="req-item" type="text" class="inp" placeholder="Wunsch (z. B. Vase Gold 22 cm, Gravur)" required />
+                <input id="req-note" type="text" class="inp" placeholder="Farbe / Maße / Termin (optional)" />
+                <button type="submit" class="btn btn--primary">Anfrage anlegen</button>
+              </form>
+              <div id="req-list" class="list-stack"></div>
+            </div>
+          </section>
+
+          <!-- TAB 5: SECURITY & PASSCODE -->
+          <section data-pane="security" class="list-stack hidden" style="gap:16px;">
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2>Admin-Passcode ändern</h2>
+                  <p>Passcodes werden ausschließlich als gesalzener SHA-256-Hash gespeichert — niemals im Klartext.</p>
+                </div>
+              </div>
+              <form id="pin-form" style="max-width:440px;">
+                <div class="field">
+                  <label for="inp-new-pin1">Neuer Passcode (mind. 6 Zeichen)</label>
+                  <input id="inp-new-pin1" type="password" class="inp" required />
+                </div>
+                <div class="field">
+                  <label for="inp-new-pin2">Neuen Passcode wiederholen</label>
+                  <input id="inp-new-pin2" type="password" class="inp" required />
+                </div>
+                <div id="pin-err" class="err-box hidden"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="submit" class="btn btn--primary">Auf diesem Gerät speichern</button>
+                  <button type="button" id="btn-reset-pin" class="btn">Standard wiederherstellen</button>
+                </div>
+                <div id="pin-hash-box" class="hidden" style="margin-top:14px;">
+                  <small style="display:block;color:var(--muted);margin-bottom:5px;">Dein neuer SHA-256-Hash (schick ihn mir im Chat, falls er dauerhaft für alle Geräte gelten soll):</small>
+                  <code class="hash" id="pin-hash-val"></code>
+                  <button type="button" id="btn-copy-hash" class="btn btn--sm btn--gold" style="margin-top:8px;">Hash kopieren</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2>Sicherheitsstatus (2-Repo-Trennung)</h2>
+                  <p>So sind deine Designs aktuell geschützt.</p>
+                </div>
+              </div>
+              <div class="list-stack">
+                <div class="list-row">
+                  <div><strong>Öffentlicher Shop (<code>xommi/jennys-3d-preview</code>)</strong><small>Enthält 0 fertige Vorlagen, 0 Drucktests, kein 3D-Studio-JS und keine STL/3MF-Exporter.</small></div>
+                  <span class="pill pill--ok">SAUBER</span>
+                </div>
+                <div class="list-row">
+                  <div><strong>Privates Inhaber-Studio (<code>xommi/jennys-3d-studio-admin</code>)</strong><small>Auf GitHub als <code>PRIVATE</code> geschützt (zeigt unangemeldeten Besuchern absichtlich 404).</small></div>
+                  <span class="pill pill--ok">PRIVAT</span>
+                </div>
+                <div class="list-row">
+                  <div><strong>Suchmaschinen-Schutz (<code>noindex, nofollow</code>)</strong><small>Sowohl <code>/admin/</code> als auch <code>/studio-pro/</code> werden nicht von Google indexiert.</small></div>
+                  <span class="pill pill--ok">AKTIV</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        'use strict';
+
+        const AUTH_SALT = 'j3d-atelier-v8::';
+        const DEFAULT_HASH = 'ba5cdb1f2e14aa39a2bc4d5f49e40bc1dd786ac6be9cf9f049996592f142a0dd';
+        const KEY_HASH = 'j3d_cms_admin_hash_v1';
+        const KEY_SESS = 'j3d_cms_session_v1';
+        const KEY_REM = 'j3d_cms_remember_v1';
+        const KEY_STUDIO_URL = 'j3d_owner_studio_url_v1';
+        const KEY_IDEAS = 'j3d_cms_ideas_v1';
+        const KEY_REQS = 'j3d_cms_requests_v1';
+        const KEY_TEST_CHK = 'j3d_cms_test_chk_v1';
+        const DEFAULT_REPO_LOGIN = 'https://github.com/login?return_to=%2Fxommi%2Fjennys-3d-studio-admin';
+
+        const $ = (id) => document.getElementById(id);
+
+        /* Pure-JS SHA-256 fallback (for non-HTTPS contexts) */
+        function sha256Fallback(str) {
+          const bytes = new TextEncoder().encode(str);
+          const K = new Uint32Array([
+            0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+            0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+            0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+            0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+            0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+            0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+            0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+            0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+          ]);
+          const H = new Uint32Array([
+            0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+            0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+          ]);
+          const bitLen = bytes.length * 8;
+          const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+          const buf = new Uint8Array(padLen);
+          buf.set(bytes);
+          buf[bytes.length] = 0x80;
+          const dv = new DataView(buf.buffer);
+          dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+          dv.setUint32(padLen - 4, bitLen >>> 0, false);
+          const W = new Uint32Array(64);
+          const r = (x, n) => (x >>> n) | (x << (32 - n));
+          for (let off = 0; off < padLen; off += 64) {
+            for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+            for (let i = 16; i < 64; i++) {
+              const s0 = r(W[i-15], 7) ^ r(W[i-15], 18) ^ (W[i-15] >>> 3);
+              const s1 = r(W[i-2], 17) ^ r(W[i-2], 19) ^ (W[i-2] >>> 10);
+              W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+            }
+            let [a,b,c,d,e,f,g,h] = H;
+            for (let i = 0; i < 64; i++) {
+              const S1 = r(e, 6) ^ r(e, 11) ^ r(e, 25);
+              const ch = (e & f) ^ (~e & g);
+              const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+              const S0 = r(a, 2) ^ r(a, 13) ^ r(a, 22);
+              const maj = (a & b) ^ (a & c) ^ (b & c);
+              const t2 = (S0 + maj) >>> 0;
+              h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+            }
+            H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+            H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+          }
+          return Array.from(H).map((v) => v.toString(16).padStart(8, '0')).join('');
+        }
+
+        async function hashPin(raw) {
+          const payload = AUTH_SALT + raw.trim();
+          try {
+            if (window.crypto && crypto.subtle) {
+              const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+              return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            }
+          } catch {}
+          return sha256Fallback(payload);
+        }
+
+        function eqHex(a, b) {
+          if (a.length !== b.length) return false;
+          let diff = 0;
+          for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+          return diff === 0;
+        }
+
+        function activeHash() {
+          try {
+            const c = localStorage.getItem(KEY_HASH);
+            if (c && /^[0-9a-f]{64}$/.test(c)) return c;
+          } catch {}
+          return DEFAULT_HASH;
+        }
+
+        function isAuthed() {
+          const exp = activeHash();
+          try { if (sessionStorage.getItem(KEY_SESS) === exp) return true; } catch {}
+          try { if (localStorage.getItem(KEY_REM) === exp) return true; } catch {}
+          return false;
+        }
+
+        function setScreen(unlocked) {
+          $('cms-gate').classList.toggle('hidden', unlocked);
+          $('cms-app').classList.toggle('hidden', !unlocked);
+          if (unlocked) {
+            renderStudioUrl();
+            renderTestChecklist();
+            renderIdeas();
+            renderRequests();
+          } else {
+            $('studio-frame').src = 'about:blank';
+            $('studio-frame-wrap').classList.add('hidden');
+            $('inp-pass').value = '';
+            setTimeout(() => $('inp-pass').focus(), 40);
+          }
+        }
+
+        function lock() {
+          try { sessionStorage.removeItem(KEY_SESS); } catch {}
+          try { localStorage.removeItem(KEY_REM); } catch {}
+          setScreen(false);
+        }
+
+        /* Login form */
+        $('btn-toggle-pass').addEventListener('click', () => {
+          const inp = $('inp-pass');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+
+        $('login-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const err = $('login-err');
+          err.classList.add('hidden');
+          const raw = $('inp-pass').value.trim();
+          if (!raw) return;
+          const got = await hashPin(raw);
+          const exp = activeHash();
+          if (!eqHex(got, exp)) {
+            err.textContent = 'Passcode nicht korrekt. Bitte erneut prüfen.';
+            err.classList.remove('hidden');
+            return;
+          }
+          try { sessionStorage.setItem(KEY_SESS, exp); } catch {}
+          if ($('chk-remember').checked) {
+            try { localStorage.setItem(KEY_REM, exp); } catch {}
+          } else {
+            try { localStorage.removeItem(KEY_REM); } catch {}
+          }
+          setScreen(true);
+        });
+
+        $('btn-logout-side').addEventListener('click', lock);
+        $('btn-logout-top').addEventListener('click', lock);
+
+        /* Tabs */
+        const TAB_TITLES = {
+          overview: 'Übersicht',
+          studio: '3D-Designer (Nur Admin)',
+          pages: 'Seiten & Ideen',
+          requests: 'Kunden-Anfragen',
+          security: 'Sicherheit & Passcode',
+        };
+        function showTab(name) {
+          document.querySelectorAll('[data-pane]').forEach((el) => {
+            el.classList.toggle('hidden', el.dataset.pane !== name);
+          });
+          document.querySelectorAll('.sidebar [data-tab]').forEach((el) => {
+            el.classList.toggle('is-active', el.dataset.tab === name);
+          });
+          document.querySelectorAll('.mob-nav [data-tab]').forEach((el) => {
+            el.classList.toggle('btn--gold', el.dataset.tab === name);
+          });
+          $('topbar-heading').textContent = TAB_TITLES[name] || 'Admin CMS';
+        }
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => showTab(btn.dataset.tab));
+        });
+        document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => showTab(btn.dataset.jumpTab));
+        });
+
+        /* Private Studio URL */
+        function readStudioUrl() {
+          try {
+            const v = (localStorage.getItem(KEY_STUDIO_URL) || '').trim();
+            if (/^https?:\/\//i.test(v)) return v;
+          } catch {}
+          return '';
+        }
+        function renderStudioUrl() {
+          const url = readStudioUrl();
+          $('inp-studio-url').value = url;
+          const launch = $('btn-launch-studio');
+          const tests = $('btn-launch-tests');
+          const embed = $('btn-embed-studio');
+          if (url) {
+            launch.href = url;
+            launch.textContent = 'J3D Studio v8.2 PRO öffnen';
+            const sep = url.includes('?') ? '&' : '?';
+            tests.href = url + sep + 'tool=tests';
+            tests.classList.remove('hidden');
+            embed.classList.remove('hidden');
+          } else {
+            launch.href = DEFAULT_REPO_LOGIN;
+            launch.textContent = 'Privates Inhaber-Repo (GitHub-Login) öffnen';
+            tests.classList.add('hidden');
+            embed.classList.add('hidden');
+            $('studio-frame-wrap').classList.add('hidden');
+            $('studio-frame').src = 'about:blank';
+          }
+        }
+        $('studio-url-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const v = $('inp-studio-url').value.trim();
+          if (!v) {
+            try { localStorage.removeItem(KEY_STUDIO_URL); } catch {}
+          } else if (/^https?:\/\//i.test(v)) {
+            try { localStorage.setItem(KEY_STUDIO_URL, v); } catch {}
+          } else {
+            return;
+          }
+          renderStudioUrl();
+          $('studio-url-saved').classList.remove('hidden');
+          setTimeout(() => $('studio-url-saved').classList.add('hidden'), 2400);
+        });
+        $('btn-clear-studio-url').addEventListener('click', () => {
+          try { localStorage.removeItem(KEY_STUDIO_URL); } catch {}
+          renderStudioUrl();
+        });
+        $('btn-embed-studio').addEventListener('click', () => {
+          const url = readStudioUrl();
+          if (!url) return;
+          $('studio-frame').src = url;
+          $('studio-frame-pop').href = url;
+          $('studio-frame-label').textContent = 'J3D Studio v8.2 PRO · ' + url;
+          $('studio-frame-wrap').classList.remove('hidden');
+        });
+        $('btn-close-frame').addEventListener('click', () => {
+          $('studio-frame').src = 'about:blank';
+          $('studio-frame-wrap').classList.add('hidden');
+        });
+
+        /* Quick Print-Test Checklist */
+        const TEST_STEPS = [
+          'Bauplatte (Textured PEI) warm mit Spüli fettfrei reinigen',
+          'A0008 Erste-Schicht-Haftungskarte (9 min · 3 g) als .3MF drucken & 5 Punkte prüfen',
+          'A0001 Atelier Mini-Kombitest (22 min · 9 g) ohne Stützen drucken',
+          'Sockelmaß 56,0 × 38,0 mm (±0,15 mm) mit Messschieber kontrollieren',
+          '18 mm Brücke, 45°-Giebeldach, Plissee-Vase & „J3D“-Schrift prüfen',
+        ];
+        function renderTestChecklist() {
+          let state = {};
+          try { state = JSON.parse(localStorage.getItem(KEY_TEST_CHK) || '{}'); } catch {}
+          const host = $('test-checklist');
+          host.innerHTML = '';
+          TEST_STEPS.forEach((text, i) => {
+            const lbl = document.createElement('label');
+            lbl.className = 'check-item' + (state[i] ? ' is-done' : '');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = !!state[i];
+            cb.addEventListener('change', () => {
+              state[i] = cb.checked;
+              try { localStorage.setItem(KEY_TEST_CHK, JSON.stringify(state)); } catch {}
+              renderTestChecklist();
+            });
+            const sp = document.createElement('span');
+            sp.textContent = text;
+            lbl.append(cb, sp);
+            host.appendChild(lbl);
+          });
+        }
+
+        /* Ideas Board */
+        const DEFAULT_IDEAS = [
+          { id: 1, text: 'Einfacher Farb- & Größen-Wähler direkt auf jeder Produktkarte (ohne 3D-Bauplan)', done: false },
+          { id: 2, text: 'Geführtes Wunsch-Formular mit Foto-Upload (Kunde schickt Inspiration, Jenny erstellt Angebot)', done: false },
+          { id: 3, text: 'Namensgravur-Vorschau (reines 2D-Bild mit Schriftart & 5 Atelier-Farben)', done: false },
+        ];
+        function readIdeas() {
+          try {
+            const raw = localStorage.getItem(KEY_IDEAS);
+            if (raw) return JSON.parse(raw);
+          } catch {}
+          return DEFAULT_IDEAS;
+        }
+        function saveIdeas(list) {
+          try { localStorage.setItem(KEY_IDEAS, JSON.stringify(list)); } catch {}
+        }
+        function renderIdeas() {
+          const list = readIdeas();
+          const host = $('idea-list');
+          host.innerHTML = '';
+          if (!list.length) {
+            host.innerHTML = '<small style="color:var(--muted);">Noch keine Ideen eingetragen.</small>';
+            return;
+          }
+          list.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'list-row';
+            const lbl = document.createElement('label');
+            lbl.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-width:0;';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = !!item.done;
+            cb.addEventListener('change', () => {
+              item.done = cb.checked;
+              saveIdeas(list);
+              renderIdeas();
+            });
+            const sp = document.createElement('span');
+            sp.textContent = item.text;
+            sp.style.cssText = item.done ? 'text-decoration:line-through;color:var(--muted);font-size:0.83rem;' : 'font-size:0.83rem;';
+            lbl.append(cb, sp);
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'btn btn--sm btn--ghost';
+            del.textContent = 'Entfernen';
+            del.addEventListener('click', () => {
+              saveIdeas(list.filter((x) => x.id !== item.id));
+              renderIdeas();
+            });
+            row.append(lbl, del);
+            host.appendChild(row);
+          });
+        }
+        $('idea-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const txt = $('inp-idea').value.trim();
+          if (!txt) return;
+          const list = readIdeas();
+          list.unshift({ id: Date.now(), text: txt, done: false });
+          saveIdeas(list);
+          $('inp-idea').value = '';
+          renderIdeas();
+        });
+
+        /* Customer Requests */
+        const STATUSES = ['Neu', 'In Prüfung', 'Im Druck', 'Fertig'];
+        function readReqs() {
+          try { return JSON.parse(localStorage.getItem(KEY_REQS) || '[]'); } catch { return []; }
+        }
+        function saveReqs(list) {
+          try { localStorage.setItem(KEY_REQS, JSON.stringify(list)); } catch {}
+        }
+        function renderRequests() {
+          const list = readReqs();
+          $('req-count-pill').textContent = String(list.length);
+          const host = $('req-list');
+          host.innerHTML = '';
+          if (!list.length) {
+            host.innerHTML = '<small style="color:var(--muted);">Noch keine Anfragen gespeichert. Lege oben den ersten Kundenwunsch an.</small>';
+            return;
+          }
+          list.forEach((r) => {
+            const row = document.createElement('div');
+            row.className = 'list-row';
+            const info = document.createElement('div');
+            const stg = document.createElement('strong');
+            stg.textContent = r.name + ' — ' + r.item;
+            const sm = document.createElement('small');
+            sm.textContent = (r.note ? r.note + ' · ' : '') + r.date;
+            info.append(stg, sm);
+            const act = document.createElement('div');
+            act.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
+            const stBtn = document.createElement('button');
+            stBtn.type = 'button';
+            stBtn.className = 'btn btn--sm ' + (r.status === 'Fertig' ? '' : 'btn--gold');
+            stBtn.textContent = r.status;
+            stBtn.title = 'Klicken für nächsten Status';
+            stBtn.addEventListener('click', () => {
+              const idx = (STATUSES.indexOf(r.status) + 1) % STATUSES.length;
+              r.status = STATUSES[idx];
+              saveReqs(list);
+              renderRequests();
+            });
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'btn btn--sm btn--ghost';
+            del.textContent = 'Löschen';
+            del.addEventListener('click', () => {
+              saveReqs(list.filter((x) => x.id !== r.id));
+              renderRequests();
+            });
+            act.append(stBtn, del);
+            row.append(info, act);
+            host.appendChild(row);
+          });
+        }
+        $('req-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = $('req-name').value.trim();
+          const item = $('req-item').value.trim();
+          const note = $('req-note').value.trim();
+          if (!name || !item) return;
+          const list = readReqs();
+          list.unshift({
+            id: Date.now(),
+            name,
+            item,
+            note,
+            status: 'Neu',
+            date: new Date().toLocaleDateString('de-DE'),
+          });
+          saveReqs(list);
+          $('req-name').value = '';
+          $('req-item').value = '';
+          $('req-note').value = '';
+          renderRequests();
+        });
+        $('btn-export-csv').addEventListener('click', () => {
+          const list = readReqs();
+          const esc = (s) => '"' + String(s || '').replace(/"/g, '""') + '"';
+          const csv = [
+            'Datum;Kunde;Wunsch;Notiz;Status',
+            ...list.map((r) => [r.date, r.name, r.item, r.note, r.status].map(esc).join(';')),
+          ].join('\n');
+          const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'jennys-anfragen.csv';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        });
+
+        /* Change Passcode */
+        $('pin-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const err = $('pin-err');
+          err.classList.add('hidden');
+          const p1 = $('inp-new-pin1').value.trim();
+          const p2 = $('inp-new-pin2').value.trim();
+          if (p1.length < 6) {
+            err.textContent = 'Der neue Passcode muss mindestens 6 Zeichen lang sein.';
+            err.classList.remove('hidden');
+            return;
+          }
+          if (p1 !== p2) {
+            err.textContent = 'Beide Eingaben stimmen nicht überein.';
+            err.classList.remove('hidden');
+            return;
+          }
+          const h = await hashPin(p1);
+          try {
+            localStorage.setItem(KEY_HASH, h);
+            sessionStorage.setItem(KEY_SESS, h);
+            if (localStorage.getItem(KEY_REM)) localStorage.setItem(KEY_REM, h);
+          } catch {}
+          $('inp-new-pin1').value = '';
+          $('inp-new-pin2').value = '';
+          $('pin-hash-val').textContent = h;
+          $('pin-hash-box').classList.remove('hidden');
+        });
+        $('btn-reset-pin').addEventListener('click', () => {
+          try {
+            localStorage.removeItem(KEY_HASH);
+            sessionStorage.setItem(KEY_SESS, DEFAULT_HASH);
+            if (localStorage.getItem(KEY_REM)) localStorage.setItem(KEY_REM, DEFAULT_HASH);
+          } catch {}
+          $('pin-hash-box').classList.add('hidden');
+        });
+        $('btn-copy-hash').addEventListener('click', async () => {
+          const val = $('pin-hash-val').textContent;
+          if (!val) return;
+          try {
+            await navigator.clipboard.writeText(val);
+            $('btn-copy-hash').textContent = 'Kopiert';
+            setTimeout(() => ($('btn-copy-hash').textContent = 'Hash kopieren'), 1600);
+          } catch {}
+        });
+
+        setScreen(isAuthed());
+      })();
+    </script>
+  </body>
+</html>
