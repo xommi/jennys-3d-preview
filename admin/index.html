@@ -621,7 +621,7 @@
               </div>
               <div class="card kpi">
                 <span>Admin 3D-Studio</span>
-                <strong style="color:var(--gold);">v8.2 PRO</strong>
+                <strong style="color:var(--gold);">v8.3 PRO</strong>
                 <small>2.028 Vorlagen im privaten Repo</small>
               </div>
               <div class="card kpi">
@@ -671,7 +671,7 @@
             <div class="card card--gold">
               <div class="sec-head">
                 <div>
-                  <h2>J3D Studio v8.2 PRO — Nur für Admins sichtbar</h2>
+                  <h2>J3D Studio v8.3 PRO — Nur für Admins sichtbar</h2>
                   <p>
                     Status für Kunden: <strong>Komplett geschlossen</strong> (<code>/studio-pro/</code> und <code>/3d-designer.html</code> zeigen eine ruhige „Bald neu“-Seite ohne 3D-Code).
                     Dein volles Profi-Studio (2.028 Vorlagen, 100 Drucktests, manifold-3d WASM CAD, .3MF/.STL/.OBJ) liegt sicher getrennt im privaten Repository <code>xommi/jennys-3d-studio-admin</code>.
@@ -709,13 +709,13 @@
 
               <div id="studio-frame-wrap" class="studio-frame-wrap hidden">
                 <div class="studio-frame-bar">
-                  <span id="studio-frame-label">J3D Studio v8.2 PRO (eingebettet)</span>
+                  <span id="studio-frame-label">J3D Studio v8.3 PRO (eingebettet)</span>
                   <div style="display:flex;gap:6px;">
                     <a id="studio-frame-pop" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Vollbild (neuer Tab)</a>
                     <button type="button" id="btn-close-frame" class="btn btn--sm btn--ghost">Schließen</button>
                   </div>
                 </div>
-                <iframe id="studio-frame" class="studio-frame" title="J3D Studio v8.2 PRO (Admin)"></iframe>
+                <iframe id="studio-frame" class="studio-frame" title="J3D Studio v8.3 PRO (Admin)"></iframe>
               </div>
             </div>
 
@@ -1078,7 +1078,7 @@
           const embed = $('btn-embed-studio');
           if (url) {
             launch.href = url;
-            launch.textContent = 'J3D Studio v8.2 PRO öffnen';
+            launch.textContent = 'J3D Studio v8.3 PRO öffnen';
             const sep = url.includes('?') ? '&' : '?';
             tests.href = url + sep + 'tool=tests';
             tests.classList.remove('hidden');
@@ -1115,7 +1115,7 @@
           if (!url) return;
           $('studio-frame').src = url;
           $('studio-frame-pop').href = url;
-          $('studio-frame-label').textContent = 'J3D Studio v8.2 PRO · ' + url;
+          $('studio-frame-label').textContent = 'J3D Studio v8.3 PRO · ' + url;
           $('studio-frame-wrap').classList.remove('hidden');
         });
         $('btn-close-frame').addEventListener('click', () => {
