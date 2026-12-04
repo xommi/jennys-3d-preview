@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  BookOpen,
   ChevronDown,
   ChevronLeft,
   Clock,
   Download,
   FilePlus2,
+  FlaskConical,
   FolderOpen,
   History,
   Image as ImageIcon,
@@ -45,6 +47,8 @@ interface TopbarProps {
   onOpenSpotlight: () => void;
   onOpenSketch: () => void;
   onOpenLitho: () => void;
+  onOpenCatalog: (cat?: 'all' | 'test') => void;
+  onOpenGuide: (presetId?: string) => void;
 }
 
 const WS_ITEMS: { id: WorkspaceId; label: string }[] = [
@@ -72,6 +76,8 @@ export const Topbar: React.FC<TopbarProps> = ({
   onOpenSpotlight,
   onOpenSketch,
   onOpenLitho,
+  onOpenCatalog,
+  onOpenGuide,
 }) => {
   const {
     appMode,
@@ -183,6 +189,19 @@ export const Topbar: React.FC<TopbarProps> = ({
                 <kbd>Lokal</kbd>
               </button>
               <div className="drop-sep" />
+              <button type="button" className="drop-item" id="fm-catalog" onClick={() => { setOpenMenu(null); onOpenCatalog('all'); }}>
+                <span className="drop-item-l"><BookOpen size={13} /> Alle 2.028 Vorlagen (Katalog)</span>
+                <kbd>2028</kbd>
+              </button>
+              <button type="button" className="drop-item" id="fm-tests" onClick={() => { setOpenMenu(null); onOpenCatalog('test'); }}>
+                <span className="drop-item-l"><FlaskConical size={13} /> 100 Drucktests &amp; Anleitung</span>
+                <kbd>Test</kbd>
+              </button>
+              <button type="button" className="drop-item" id="fm-guide" onClick={() => { setOpenMenu(null); onOpenGuide(); }}>
+                <span className="drop-item-l"><BookOpen size={13} /> Druck- &amp; Mal-Guide (Vorlage)</span>
+                <kbd>Tipps</kbd>
+              </button>
+              <div className="drop-sep" />
               <button type="button" className="drop-item" id="fm-sketch" onClick={() => { setOpenMenu(null); onOpenSketch(); }}>
                 <span className="drop-item-l"><PenTool size={13} /> 2D-CAD-Skizzierer &amp; Lathe</span>
                 <kbd>2D</kbd>
@@ -243,7 +262,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             type="text"
             id="proj-title"
             className="proj-input"
-            style={{ width: 220, textAlign: 'center' }}
+            style={{ width: 264, textAlign: 'center', textOverflow: 'ellipsis' }}
             value={projectTitle}
             maxLength={40}
             aria-label="Projektname"

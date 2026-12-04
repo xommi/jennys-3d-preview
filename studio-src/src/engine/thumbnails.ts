@@ -6,10 +6,54 @@ import { buildMaterialForObject } from './materials';
 import { sceneObjToThreeMatrix } from './exporters';
 import type { SceneObject } from '../types';
 
+interface ThumbJob {
+  key: string;
+  priority?: boolean;
+  run: (r: THREE.WebGLRenderer, s: THREE.Scene, g: THREE.Group, c: THREE.PerspectiveCamera) => string;
+}
+
 const thumbCache = new Map<string, string>();
 let activeRun = false;
-let pendingQueue: { key: string; run: (r: THREE.WebGLRenderer, s: THREE.Scene, g: THREE.Group, c: THREE.PerspectiveCamera) => string }[] = [];
+let pendingQueue: ThumbJob[] = [];
 const listeners = new Set<(snap: Record<string, string>) => void>();
+
+const TEST_THUMB_IDS = [
+  'test-atelier-mini',
+  'test-cube',
+  'test-overhang',
+  'test-bridge',
+  'test-tolerance',
+  'test-stringing',
+  'test-temptower',
+  'test-firstlayer',
+  'test-flow',
+  'test-thread',
+];
+
+const PAINT_THUMB_SAMPLES: Array<[string, string]> = [
+  ['preset:paint-crystal', 'a1841'],
+  ['preset:paint-trees', 'a1877'],
+  ['preset:paint-village', 'a1911'],
+  ['preset:paint-trophy', 'a1943'],
+  ['preset:paint-crest', 'a1971'],
+];
+
+function enqueueOrPromote(job: ThumbJob, toFront: boolean): void {
+  if (thumbCache.has(job.key)) return;
+  const idx = pendingQueue.findIndex((j) => j.key === job.key);
+  if (idx !== -1) {
+    if (!toFront) return;
+    const [existing] = pendingQueue.splice(idx, 1);
+    existing.priority = true;
+    pendingQueue.unshift(existing);
+    return;
+  }
+  if (toFront) {
+    pendingQueue.unshift({ ...job, priority: true });
+  } else {
+    pendingQueue.push(job);
+  }
+}
 
 function renderSnapshot(
   renderer: THREE.WebGLRenderer,
@@ -118,6 +162,7 @@ function pumpQueue() {
       }
       renderer.dispose();
       activeRun = false;
+      if (pendingQueue.length > 0) pumpQueue();
       return;
     }
 
@@ -128,16 +173,17 @@ function pumpQueue() {
       } catch { /* ignore */ }
     }
 
-    if (renderedSinceEmit >= 4 || pendingQueue.length === 0) {
+    if (job.priority || renderedSinceEmit >= 2 || pendingQueue.length === 0) {
       renderedSinceEmit = 0;
       emitUpdate();
     }
 
-    // Yield generously so UI & main viewport stay silky responsive on every GPU
-    setTimeout(step, 45);
+    // Yield so UI & main viewport stay silky responsive on every GPU
+    const delay = pendingQueue[0]?.priority ? 12 : 30;
+    setTimeout(step, delay);
   };
 
-  setTimeout(step, 300);
+  setTimeout(step, pendingQueue[0]?.priority ? 20 : 120);
 }
 
 export function subscribeThumbnails(onUpdate: (snap: Record<string, string>) => void): () => void {
@@ -147,17 +193,77 @@ export function subscribeThumbnails(onUpdate: (snap: Record<string, string>) => 
 }
 
 export function requestPresetThumbnails(): void {
-  const existing = new Set(pendingQueue.map((j) => j.key));
   for (const preset of PRESET_DEFS) {
-    const k = `preset:${preset.id}`;
-    if (thumbCache.has(k) || existing.has(k)) continue;
-    pendingQueue.push({
-      key: k,
-      run: (r, s, g, c) => {
-        const built = buildPreset(preset.id);
-        return renderSnapshot(r, s, g, c, built.objects, built.amsSlots || ['wood', 'pearl', 'berry', 'gold']);
+    enqueueOrPromote(
+      {
+        key: `preset:${preset.id}`,
+        run: (r, s, g, c) => {
+          const built = buildPreset(preset.id);
+          return renderSnapshot(r, s, g, c, built.objects, built.amsSlots || ['wood', 'pearl', 'berry', 'gold']);
+        },
       },
-    });
+      false,
+    );
+  }
+  // Quietly pre-render the 10 print-test archetypes & 5 paint-blank sculptures inside the same WebGL pass
+  for (const id of TEST_THUMB_IDS) {
+    enqueueOrPromote(
+      {
+        key: `preset:${id}`,
+        run: (r, s, g, c) => {
+          const built = buildPreset(id);
+          return renderSnapshot(r, s, g, c, built.objects, built.amsSlots || ['pearl', 'gold', 'berry', 'obsidian']);
+        },
+      },
+      false,
+    );
+  }
+  for (const [key, sampleId] of PAINT_THUMB_SAMPLES) {
+    enqueueOrPromote(
+      {
+        key,
+        run: (r, s, g, c) => {
+          const built = buildPreset(sampleId);
+          return renderSnapshot(r, s, g, c, built.objects, built.amsSlots || ['pearl', 'marble', 'gold', 'wood']);
+        },
+      },
+      false,
+    );
+  }
+  pumpQueue();
+}
+
+export function requestTestThumbnails(): void {
+  // Promote uncached print-test thumbnails right to the front of the active queue with per-card streaming!
+  for (let i = TEST_THUMB_IDS.length - 1; i >= 0; i--) {
+    const id = TEST_THUMB_IDS[i];
+    enqueueOrPromote(
+      {
+        key: `preset:${id}`,
+        run: (r, s, g, c) => {
+          const built = buildPreset(id);
+          return renderSnapshot(r, s, g, c, built.objects, built.amsSlots || ['pearl', 'gold', 'berry', 'obsidian']);
+        },
+      },
+      true,
+    );
+  }
+  pumpQueue();
+}
+
+export function requestPaintThumbnails(): void {
+  for (let i = PAINT_THUMB_SAMPLES.length - 1; i >= 0; i--) {
+    const [key, sampleId] = PAINT_THUMB_SAMPLES[i];
+    enqueueOrPromote(
+      {
+        key,
+        run: (r, s, g, c) => {
+          const built = buildPreset(sampleId);
+          return renderSnapshot(r, s, g, c, built.objects, built.amsSlots || ['pearl', 'marble', 'gold', 'wood']);
+        },
+      },
+      true,
+    );
   }
   pumpQueue();
 }

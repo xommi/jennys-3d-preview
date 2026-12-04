@@ -1,5 +1,7 @@
 import { defaultMods, type SceneObject } from '../types';
 import { BUILTIN_SVGS } from '../data/catalog';
+import { MEGA_SPECS, PRESET_BY_ID, type MegaVariantSpec } from '../data/megaCatalog';
+import { PRINT_TEST_MAP, buildPrintTestModel, type PrintTestKind } from './printTests';
 
 let seq = 1;
 export function uid(prefix = 'obj'): string {
@@ -362,8 +364,561 @@ export function buildAdventKommode(cfg?: { count?: number; openPct?: number; cel
   return objs;
 }
 
-/* ── Master Preset Builder (All 24 Presets!) ── */
+function buildMegaSpec(spec: MegaVariantSpec, title: string): { title: string; amsSlots: string[]; objects: SceneObject[] } {
+  const pal = spec.palette.length >= 4 ? spec.palette : ['pearl', 'gold', 'berry', 'wood'];
+  const [f0, f1, f2, f3] = pal;
+  const p = spec.p;
+  const n = (k: string, d: number) => (typeof p[k] === 'number' ? p[k] : Number(p[k] ?? d));
+  const s = (k: string, d: string) => (typeof p[k] === 'string' ? p[k] : d);
+  const b = (k: string, d: boolean) => (typeof p[k] === 'boolean' ? p[k] : d);
+  const sc = spec.scale || 1;
+  const svgById = (id: string) => BUILTIN_SVGS.find((m) => m.id === id)?.svg || BUILTIN_SVGS[0].svg;
+  const mods = spec.mods ? { ...defaultMods(), ...spec.mods } : undefined;
+
+  switch (spec.family) {
+    case 'printtest':
+      return buildPrintTestModel(spec.testKind || 'test-atelier-mini', {
+        scale: sc,
+        palette: pal,
+        label: s('label', title),
+        startTemp: n('startTemp', 225),
+        stepCount: n('stepCount', 5),
+        wallMm: n('wallMm', 0.8),
+        boltDia: n('boltDia', 24),
+        clearance: n('clearance', 0.22),
+      });
+
+    case 'advent-haus': {
+      const objs = buildNordicAdventHouse({
+        count: n('count', 4),
+        cellW: n('cellW', 52),
+        depth: n('depth', 68),
+        openPct: n('openPct', 12),
+        ledGlow: b('ledGlow', true),
+      });
+      return { title, amsSlots: pal, objects: objs };
+    }
+    case 'advent-baum':
+      return {
+        title,
+        amsSlots: pal,
+        objects: buildAdventTree({
+          count: n('count', 24),
+          cellW: n('cellW', 26),
+          depth: n('depth', 48),
+          openPct: n('openPct', 16),
+        }),
+      };
+    case 'advent-kommode':
+      return {
+        title,
+        amsSlots: pal,
+        objects: buildAdventKommode({
+          count: n('count', 24),
+          cellW: n('cellW', 27),
+          depth: n('depth', 48),
+          openPct: n('openPct', 16),
+        }),
+      };
+    case 'advent-kranz': {
+      const dia = n('diameter', 215);
+      const rw = n('ringWidth', 40);
+      const rMid = dia * 0.5 - rw * 0.5;
+      const holders = [0, 90, 180, 270].map((deg, idx) => {
+        const a = (deg * Math.PI) / 180;
+        return makeObj({
+          name: `LED-Kerzenhalter ${idx + 1}`,
+          kind: 'tube',
+          params: { diameter: 42, wall: 3.2, h: 16, segs: 40 },
+          filamentId: f1,
+          amsSlot: 1,
+          pos: [Number((Math.cos(a) * rMid).toFixed(1)), Number((Math.sin(a) * rMid).toFixed(1)), 28],
+        });
+      });
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: `Kranz-Ring Ø${dia}`, kind: 'wreath', params: { diameter: dia, ringWidth: rw }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0], mods }),
+          ...holders,
+        ],
+      };
+    }
+
+    case 'vase': {
+      const h = n('h', 168);
+      const r = n('radius', 48);
+      const flutes = n('flutes', 20);
+      const twist = n('twist', 36);
+      const sil = s('silhouette', 'amphora');
+      const objs: SceneObject[] = [
+        makeObj({
+          name: `${title}`,
+          kind: 'vase',
+          params: { h, radius: r, flutes, twist, silhouette: sil },
+          filamentId: f0,
+          amsSlot: 0,
+          pos: b('duo', false) ? [r + 8, 0, 0] : [0, 0, 0],
+          mods,
+        }),
+      ];
+      if (b('withRing', false)) {
+        objs.push(
+          makeObj({ name: 'Atelier-Sockelring', kind: 'cylinder', params: { diameter: r * 1.42, topDiameter: r * 1.32, h: 7, segs: 56 }, filamentId: f1, amsSlot: 1, pos: [b('duo', false) ? r + 8 : 0, 0, 0] }),
+        );
+      }
+      if (b('duo', false)) {
+        const h2 = Math.round(h * 0.64);
+        const r2 = Math.round(r * 0.78);
+        objs.push(
+          makeObj({ name: 'Partner-Vase S', kind: 'vase', params: { h: h2, radius: r2, flutes: Math.max(0, flutes - 4), twist: -twist, silhouette: 'tulip' }, filamentId: f1, amsSlot: 1, pos: [-(r2 + 8), 0, 0], mods }),
+        );
+      }
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'lamp': {
+      const h = n('h', 148);
+      const r = n('radius', 54);
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: 'Plissee-Lampenschirm', kind: 'lamp', params: { h, radius: r, flutes: n('flutes', 32), twist: n('twist', 18) }, filamentId: f0, amsSlot: 0, pos: [0, 0, 14] }),
+          makeObj({ name: 'LED-Sockel', kind: 'cylinder', params: { diameter: r * 2.08, topDiameter: r * 1.98, h: 16, segs: 56 }, filamentId: f1, amsSlot: 1, pos: [0, 0, 0] }),
+          makeObj({ name: 'LED-Kern (Vorschau)', kind: 'cylinder', params: { diameter: 42, topDiameter: 42, h: 20, segs: 32 }, filamentId: f2, amsSlot: 2, pos: [0, 0, 14], emissiveHex: '#ffd891', emissiveIntensity: 1.9 }),
+        ],
+      };
+    }
+
+    case 'lighthaus': {
+      const w = n('w', 76), d = n('d', 64), h = n('h', 84), roofH = n('roofH', 38);
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: 'Lichthaus-Korpus', kind: 'lighthaus', params: { w, d, h }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Giebeldach', kind: 'roof', params: { w: w + 12, d: d + 10, h: roofH, overhang: 6 }, filamentId: f1, amsSlot: 1, pos: [0, 0, h - 1] }),
+          makeObj({ name: 'LED-Fenster (warm)', kind: 'box', params: { w: Math.round(w * 0.34), d: 2.2, h: Math.round(h * 0.30) }, filamentId: f2, amsSlot: 2, pos: [0, d * 0.5 - 0.6, h * 0.46], emissiveHex: '#ffd98e', emissiveIntensity: 1.85 }),
+          makeObj({ name: 'Eingangstür', kind: 'roundedbox', params: { w: Math.round(w * 0.22), d: 2.4, h: Math.round(h * 0.30), radius: 1.5 }, filamentId: f1, amsSlot: 1, pos: [0, d * 0.5 - 0.5, 0] }),
+        ],
+      };
+    }
+
+    case 'litho': {
+      const w = n('w', 122), h = n('h', 90), curve = n('curve', 68);
+      const sample = s('sample', 'mountains');
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: `Lithophan (${sample})`, kind: 'lithophane', params: { w, h, curve, sample }, filamentId: 'pearl', amsSlot: 0, pos: [0, 2, 7.6], emissiveHex: '#ffe3b3', emissiveIntensity: 0.08 }),
+          makeObj({ name: 'LED-Standfuß', kind: 'roundedbox', params: { w: w + 8, d: curve > 0 ? Math.max(44, Math.round(w * 0.38)) : 38, h: 9, radius: 3.2 }, filamentId: f1, amsSlot: 1, pos: [0, 0, 0] }),
+          makeObj({ name: 'Warm-LED Teelicht', kind: 'cylinder', params: { diameter: 36, topDiameter: 36, h: 11, segs: 32 }, filamentId: f2, amsSlot: 2, pos: [0, -13, 8.6], emissiveHex: '#ffd180', emissiveIntensity: 1.9 }),
+        ],
+      };
+    }
+
+    case 'threadjar': {
+      const d = n('diameter', 80), h = n('h', 78);
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: `Schraub-Dose Ø${d}`, kind: 'threadjar', params: { diameter: d, h, wall: n('wall', 3.0) }, filamentId: f0, amsSlot: 0, pos: [-(d * 0.56), 0, 0], mods }),
+          makeObj({ name: `Rändel-Deckel Ø${d}`, kind: 'jarlid', params: { diameter: d + 3, h: 16 }, filamentId: f1, amsSlot: 1, pos: [d * 0.56, 0, 0] }),
+        ],
+      };
+    }
+
+    case 'hingebox': {
+      const w = n('w', 112), d = n('d', 78), h = n('h', 36), divs = n('dividers', 1);
+      const objs: SceneObject[] = [
+        makeObj({ name: 'Schatulle Unterteil', kind: 'giftbox', params: { w, d, h }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+        makeObj({ name: 'Klapp-Deckel', kind: 'roundedbox', params: { w, d, h: 11, radius: 3.2 }, filamentId: f2, amsSlot: 2, pos: [0, -(d * 0.56), h + 24], rot: [-60, 0, 0] }),
+        makeObj({ name: 'Scharnier Links', kind: 'cylinder', params: { diameter: 9, topDiameter: 9, h: 20, segs: 24 }, filamentId: f1, amsSlot: 1, pos: [-w * 0.28, -d * 0.51, h - 2], rot: [0, 90, 0] }),
+        makeObj({ name: 'Scharnier Rechts', kind: 'cylinder', params: { diameter: 9, topDiameter: 9, h: 20, segs: 24 }, filamentId: f1, amsSlot: 1, pos: [w * 0.28, -d * 0.51, h - 2], rot: [0, 90, 0] }),
+        makeObj({ name: 'Verschluss-Spange', kind: 'roundedbox', params: { w: 26, d: 6.5, h: 10, radius: 2 }, filamentId: f1, amsSlot: 1, pos: [0, d * 0.51, h * 0.62] }),
+      ];
+      for (let i = 1; i <= divs; i++) {
+        const dx = -w * 0.5 + (w / (divs + 1)) * i;
+        objs.push(makeObj({ name: `Fachtrenner ${i}`, kind: 'box', params: { w: 2.6, d: d - 8, h: Math.max(12, h - 10) }, filamentId: f3, amsSlot: 3, pos: [Number(dx.toFixed(1)), 0, 3.2] }));
+      }
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'giftbox': {
+      const w = n('w', 88), d = n('d', 88), h = n('h', 52);
+      const objs: SceneObject[] = [
+        makeObj({ name: 'Box-Unterteil', kind: 'giftbox', params: { w, d, h }, filamentId: f1, amsSlot: 1, pos: [-(w * 0.58), 0, 0] }),
+        makeObj({ name: 'Passender Deckel', kind: 'roundedbox', params: { w: w + 6, d: d + 6, h: 16, radius: 3.6 }, filamentId: f0, amsSlot: 0, pos: [w * 0.58, 0, 0] }),
+      ];
+      if (b('ribbon', true)) {
+        objs.push(
+          makeObj({ name: 'Schleifen-Band X', kind: 'box', params: { w: w + 8, d: 13, h: 17.4 }, filamentId: f2, amsSlot: 2, pos: [w * 0.58, 0, 0] }),
+          makeObj({ name: 'Schleifen-Band Y', kind: 'box', params: { w: 13, d: d + 8, h: 17.4 }, filamentId: f2, amsSlot: 2, pos: [w * 0.58, 0, 0] }),
+        );
+      }
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'jewelry': {
+      const dia = n('diameter', 124), coneH = n('coneH', 48);
+      const objs: SceneObject[] = [
+        makeObj({ name: `Schmuck-Schale Ø${dia}`, kind: 'jewelry', params: { diameter: dia }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0], mods }),
+      ];
+      if (coneH > 0) {
+        objs.push(makeObj({ name: 'Ring-Kegel', kind: 'cone', params: { diameter: Math.round(dia * 0.21), h: coneH, segs: 40 }, filamentId: f1, amsSlot: 1, pos: [0, 0, 5] }));
+      }
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'planter': {
+      const d = n('diameter', 108), h = n('h', 98);
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: `Pflanztopf Ø${d}`, kind: 'planter', params: { diameter: d, h, flutes: n('flutes', 0) }, filamentId: f0, amsSlot: 0, pos: [0, 0, 11], mods }),
+          makeObj({ name: 'Ablauf-Untersetzer', kind: 'cylinder', params: { diameter: d + 12, topDiameter: d + 16, h: 12, segs: 56 }, filamentId: f1, amsSlot: 1, pos: [0, 0, 0] }),
+        ],
+      };
+    }
+
+    case 'coaster': {
+      const dia = n('diameter', 100), shape = s('shape', 'hex'), mono = s('mono', 'J'), pair = b('pair', false);
+      const objs: SceneObject[] = [
+        makeObj({ name: `Untersetzer Ø${dia}`, kind: 'coaster', params: { diameter: dia, shape }, filamentId: f0, amsSlot: 0, pos: [pair ? -(dia * 0.56) : 0, 0, 0] }),
+        makeObj({ name: `Monogramm „${mono}“`, kind: 'text3d', params: { text: mono, font: 'helvetiker_bold', size: Math.round(dia * 0.28), depth: 1.8, bevel: 0.35, arcRadius: 0, standing: false }, filamentId: f1, amsSlot: 1, pos: [pair ? -(dia * 0.56) : 0, 0, 4.2] }),
+      ];
+      if (pair) {
+        objs.push(
+          makeObj({ name: `Untersetzer 2 Ø${dia}`, kind: 'coaster', params: { diameter: dia, shape }, filamentId: f2, amsSlot: 2, pos: [dia * 0.56, 0, 0] }),
+          makeObj({ name: `Monogramm 2 „${mono}“`, kind: 'text3d', params: { text: mono, font: 'helvetiker_bold', size: Math.round(dia * 0.28), depth: 1.8, bevel: 0.35, arcRadius: 0, standing: false }, filamentId: f1, amsSlot: 1, pos: [dia * 0.56, 0, 4.2] }),
+        );
+      }
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'display':
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: title, kind: 'displaystand', params: { w: n('w', 180), d: n('d', 120), h: n('h', 86) }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+        ],
+      };
+
+    case 'frame': {
+      const w = n('w', 124), d = n('d', 172), h = n('h', 12), border = n('border', 12);
+      const objs: SceneObject[] = [
+        makeObj({ name: `Bilderrahmen ${w}×${d}`, kind: 'frame', params: { w, d, h, border }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+        makeObj({ name: 'Rückwand-Einlage', kind: 'box', params: { w: w - border * 1.4, d: d - border * 1.4, h: 2.2 }, filamentId: f1, amsSlot: 1, pos: [0, 0, 0] }),
+      ];
+      if (b('wallHook', false)) {
+        objs.push(makeObj({ name: 'Aufhänge-Öse', kind: 'eyelet', params: { diameter: 16, h: 5 }, filamentId: f2, amsSlot: 2, pos: [0, -(d * 0.5 + 4), 0] }));
+      }
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'sculpture': {
+      const sh = s('shape', 'diamond') as SceneObject['kind'];
+      const skParams: Record<string, number> =
+        sh === 'torusknot' ? { radius: 24 * sc, tube: 6.2 * sc }
+        : sh === 'torus' ? { radius: 28 * sc, tube: 9.5 * sc }
+        : sh === 'capsule' ? { diameter: 36 * sc, h: 76 * sc }
+        : sh === 'dome' ? { diameter: 66 * sc, h: 38 * sc }
+        : { diameter: 54 * sc, h: 66 * sc };
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: 'Atelier-Sockel', kind: 'cylinder', params: { diameter: 68 * sc, topDiameter: 62 * sc, h: 14, segs: 56 }, filamentId: f1, amsSlot: 1, pos: [0, 0, 0] }),
+          makeObj({ name: title, kind: sh, params: skParams, filamentId: f0, amsSlot: 0, pos: [0, 0, 13], mods: { ...defaultMods(), twist: n('twist', 0), flute: n('flute', 0), bevel: 0.35 } }),
+        ],
+      };
+    }
+
+    case 'gridfinity':
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: title, kind: 'gridfinity', params: { gx: n('gx', 2), gy: n('gy', 2), h: n('h', 42), divX: n('divX', 1) }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+        ],
+      };
+
+    case 'phonestand':
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: title, kind: 'phonestand', params: { w: n('w', 84), h: n('h', 108), angle: n('angle', 24) }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+        ],
+      };
+
+    case 'cableclip':
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: title, kind: 'cableclip', params: { slots: n('slots', 5), cableD: n('cableD', 6.4) }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+        ],
+      };
+
+    case 'gear': {
+      const teeth = n('teeth', 16), mod = n('module', 3.4), h = n('h', 12), bore = n('bore', 10);
+      const objs: SceneObject[] = [
+        makeObj({ name: `Zahnrad ${teeth}Z`, kind: 'gear', params: { teeth, module: mod, h, bore }, filamentId: f0, amsSlot: 0, pos: [b('pair', false) ? -(teeth * mod * 0.48) : 0, 0, 0] }),
+      ];
+      if (b('pair', false)) {
+        const z2 = Math.max(10, Math.round(teeth * 0.65));
+        const dist = (teeth + z2) * mod * 0.5 + 0.6;
+        objs.push(makeObj({ name: `Gegen-Ritzel ${z2}Z`, kind: 'gear', params: { teeth: z2, module: mod, h, bore: Math.max(6, bore - 2) }, filamentId: f1, amsSlot: 1, pos: [Number((-(teeth * mod * 0.48) + dist).toFixed(1)), 0, 0], rot: [0, 0, 14] }));
+      }
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'planetary': {
+      const sunZ = n('sunZ', 12), planetZ = n('planetZ', 10), mod = n('mod', 3.0), h = n('h', 15);
+      const orbitR = ((sunZ + planetZ) * mod) * 0.5 + 0.8;
+      const ringD = Math.round((sunZ + 2 * planetZ + 7) * mod);
+      const planets = [0, 120, 240].map((deg, idx) => {
+        const a = (deg * Math.PI) / 180;
+        return makeObj({ name: `Planetenrad ${idx + 1} (${planetZ}Z)`, kind: 'gear', params: { teeth: planetZ, module: mod, h, bore: 8 }, filamentId: f1, amsSlot: 1, pos: [Number((Math.cos(a) * orbitR).toFixed(1)), Number((Math.sin(a) * orbitR).toFixed(1)), 0], rot: [0, 0, deg + 18] });
+      });
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: `Hohlrad Ø${ringD}`, kind: 'tube', params: { diameter: ringD, wall: 8, h: h + 1, segs: 60 }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: `Sonnenrad (${sunZ}Z)`, kind: 'gear', params: { teeth: sunZ, module: mod, h: h + 2, bore: 10 }, filamentId: f2, amsSlot: 2, pos: [0, 0, 0] }),
+          ...planets,
+        ],
+      };
+    }
+
+    case 'hardware': {
+      const hw = s('hwType', 'lbracket');
+      if (hw === 'bolt') {
+        const d = Math.round(24 * sc);
+        return {
+          title,
+          amsSlots: pal,
+          objects: [
+            makeObj({ name: `Bolzen M${d}`, kind: 'bolt', params: { diameter: d, h: Math.round(54 * sc), pitch: 3.8, headH: 10 }, filamentId: f0, amsSlot: 0, pos: [-d * 0.9, 0, 0] }),
+            makeObj({ name: `Mutter M${d}`, kind: 'nut', params: { diameter: Math.round(d * 1.48), bore: Number((d - 4.3).toFixed(1)), h: 13 }, filamentId: f1, amsSlot: 1, pos: [d * 0.9, 0, 0] }),
+          ],
+        };
+      }
+      const hwParams: Record<string, number> =
+        hw === 'tslot' ? { size: Math.round(28 * sc), h: Math.round(88 * sc) }
+        : hw === 'elbow' ? { radius: Math.round(32 * sc), diameter: Math.round(26 * sc), wall: 3.8 }
+        : hw === 'spring' ? { radius: Math.round(20 * sc), wire: 3.2, turns: 5, h: Math.round(62 * sc) }
+        : { w: Math.round(64 * sc), d: Math.round(32 * sc), h: Math.round(58 * sc), thick: Math.max(4, Math.round(6 * sc)) };
+      return {
+        title,
+        amsSlots: pal,
+        objects: [makeObj({ name: title, kind: hw as SceneObject['kind'], params: hwParams, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] })],
+      };
+    }
+
+    case 'knob': {
+      const dia = n('diameter', 28), set4 = b('set4', false), si = n('styleIdx', 0);
+      const kind: SceneObject['kind'] = si === 2 ? 'hex' : si === 3 ? 'diamond' : 'knob';
+      const kp: Record<string, number> = si === 2 ? { diameter: dia, h: Math.round(dia * 0.72), sides: 6 } : si === 3 ? { diameter: dia, h: Math.round(dia * 0.9) } : { diameter: dia, h: Math.round(dia * 0.78) };
+      const km = si === 1 ? { ...defaultMods(), flute: 1.6, bevel: 0.3 } : undefined;
+      const coords: [number, number][] = set4 ? [[-dia * 0.72, -dia * 0.72], [dia * 0.72, -dia * 0.72], [-dia * 0.72, dia * 0.72], [dia * 0.72, dia * 0.72]] : [[0, 0]];
+      return {
+        title,
+        amsSlots: pal,
+        objects: coords.map(([x, y], i) => makeObj({ name: `Möbel-Knauf ${i + 1}`, kind, params: kp, filamentId: i % 2 === 0 ? f0 : f1, amsSlot: i % 2 === 0 ? 0 : 1, pos: [Number(x.toFixed(1)), Number(y.toFixed(1)), 0], mods: km })),
+      };
+    }
+
+    case 'keychain': {
+      const w = n('w', 82), word = s('word', 'JENNY'), svgId = s('svgId', 'star');
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: 'Anhänger-Plakette', kind: 'keychain', params: { w, d: 33, h: 5.2 }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Motiv 3D', kind: 'svg3d', svgSource: svgById(svgId), params: { sizeMm: 19, height: 2.3, bevel: 0.3, mode: 'solid' }, filamentId: f1, amsSlot: 1, pos: [-w * 0.16, 0, 4.9] }),
+          makeObj({ name: `Text „${word}“`, kind: 'text3d', params: { text: word, font: 'helvetiker_bold', size: word.length > 7 ? 6.8 : 8.6, depth: 2.3, bevel: 0.25, arcRadius: 0, standing: false }, filamentId: f1, amsSlot: 1, pos: [w * 0.16, 0, 4.9] }),
+        ],
+      };
+    }
+
+    case 'namesign': {
+      const word = s('word', 'ATELIER'), w = n('w', 164), standing = b('standing', false);
+      if (standing) {
+        return {
+          title,
+          amsSlots: pal,
+          objects: [
+            makeObj({ name: `Aufsteller „${word}“`, kind: 'text3d', params: { text: word, font: 'helvetiker_bold', size: word.length > 7 ? 17 : 22, depth: 8, bevel: 0.6, arcRadius: 0, standing: true }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+          ],
+        };
+      }
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: 'Schild-Rahmen', kind: 'frame', params: { w, d: 58, h: 11, border: 8 }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Schild-Platte', kind: 'signboard', params: { w: w - 10, d: 48, h: 7.5 }, filamentId: f1, amsSlot: 1, pos: [0, 0, 0] }),
+          makeObj({ name: `3D-Text „${word}“`, kind: 'text3d', params: { text: word, font: 'helvetiker_bold', size: word.length > 7 ? 15 : 20, depth: 4.0, bevel: 0.45, arcRadius: 0, standing: false }, filamentId: f2, amsSlot: 2, pos: [0, 0, 7.2] }),
+        ],
+      };
+    }
+
+    case 'topper': {
+      const word = s('word', 'HAPPY'), w = n('w', 114);
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: 'Topper-Stecker', kind: 'topper', params: { w }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: `Schrift „${word}“`, kind: 'text3d', params: { text: word, font: 'helvetiker_bold', size: word.length > 6 ? 16 : 21, depth: 4.6, bevel: 0.45, arcRadius: 0, standing: false }, filamentId: f1, amsSlot: 1, pos: [0, 0, 66], rot: [90, 0, 0] }),
+        ],
+      };
+    }
+
+    case 'medallion': {
+      const dia = n('dia', 82), useMotif = b('useMotif', false), ch = s('ch', 'J'), svgId = s('svgId', 'crown');
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: `Siegel-Platte Ø${dia}`, kind: 'cylinder', params: { diameter: dia, topDiameter: dia - 4, h: 7, segs: 60 }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Plissee-Zierring', kind: 'tube', params: { diameter: dia + 2, wall: 4.6, h: 9.6, segs: 60 }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0], mods: { ...defaultMods(), flute: 1.5, bevel: 0.35 } }),
+          makeObj({ name: 'Siegel-Inlay', kind: 'cylinder', params: { diameter: dia - 12, topDiameter: dia - 12, h: 7.7, segs: 60 }, filamentId: f1, amsSlot: 1, pos: [0, 0, 0] }),
+          useMotif
+            ? makeObj({ name: 'Relief-Motiv', kind: 'svg3d', svgSource: svgById(svgId), params: { sizeMm: Math.round(dia * 0.48), height: 3.0, bevel: 0.4, mode: 'solid' }, filamentId: f2, amsSlot: 2, pos: [0, 0, 7.5] })
+            : makeObj({ name: `Monogramm „${ch}“`, kind: 'text3d', params: { text: ch, font: 'helvetiker_bold', size: Math.round(dia * 0.38), depth: 3.0, bevel: 0.45, arcRadius: 0, standing: false }, filamentId: f2, amsSlot: 2, pos: [0, 0, 7.5] }),
+          makeObj({ name: 'Aufhänge-Öse', kind: 'eyelet', params: { diameter: 16, h: 6 }, filamentId: f0, amsSlot: 0, pos: [0, -(dia * 0.5 + 5), 0] }),
+        ],
+      };
+    }
+
+    case 'cutter':
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: title, kind: 'svg3d', svgSource: svgById(s('svgId', 'star')), params: { sizeMm: n('sizeMm', 76), height: n('height', 15), bevel: 0, mode: 'cutter' }, filamentId: f0, amsSlot: 0, pos: [0, 0, 0] }),
+        ],
+      };
+
+    case 'stamp': {
+      const dia = n('diameter', 56);
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: `Stempel-Griff Ø${dia}`, kind: 'stamp', params: { diameter: dia }, filamentId: f0, amsSlot: 0, pos: [-(dia * 0.54), 0, 0] }),
+          makeObj({ name: 'Stempel-Motivplatte', kind: 'svg3d', svgSource: svgById(s('svgId', 'heart')), params: { sizeMm: Math.round(dia * 0.62), height: 3.2, bevel: 0.25, mode: 'solid' }, filamentId: f1, amsSlot: 1, pos: [dia * 0.54, 0, 0] }),
+        ],
+      };
+    }
+
+    case 'paint-crystal': {
+      const cnt = Math.max(3, Math.min(5, n('count', 4)));
+      const seed = n('seed', 0);
+      const objs: SceneObject[] = [
+        makeObj({ name: 'Druse-Sockel (Rohling)', kind: 'hex', params: { diameter: 66 * sc, h: 10 * sc, sides: 7 }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 0] }),
+        makeObj({ name: 'Haupt-Kristall', kind: 'diamond', params: { diameter: 26 * sc, h: 58 * sc }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 8 * sc], rot: [4, -4, seed * 15] }),
+      ];
+      for (let i = 0; i < cnt - 1; i++) {
+        const a = ((i / (cnt - 1)) * Math.PI * 2) + seed * 0.4;
+        const rr = 17 * sc;
+        const h = (32 + (i % 3) * 10) * sc;
+        objs.push(
+          makeObj({
+            name: `Neben-Kristall ${i + 1}`,
+            kind: 'diamond',
+            params: { diameter: (16 + (i % 2) * 4) * sc, h },
+            filamentId: 'pearl',
+            amsSlot: 0,
+            pos: [Number((Math.cos(a) * rr).toFixed(1)), Number((Math.sin(a) * rr).toFixed(1)), 7 * sc],
+            rot: [Number((Math.sin(a) * 18).toFixed(1)), Number((-Math.cos(a) * 18).toFixed(1)), i * 32],
+          }),
+        );
+      }
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'paint-trees': {
+      const tm = { ...defaultMods(), twist: n('twist', 0), flute: n('flute', 0) };
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: 'Wald-Platte (Rohling)', kind: 'roundedbox', params: { w: 112 * sc, d: 52 * sc, h: 7 * sc, radius: 3 }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Tanne Groß', kind: 'tree', params: { diameter: 42 * sc, h: 80 * sc }, filamentId: 'pearl', amsSlot: 0, pos: [0, -3 * sc, 6.5 * sc], mods: tm }),
+          makeObj({ name: 'Tanne Mittel', kind: 'tree', params: { diameter: 32 * sc, h: 60 * sc }, filamentId: 'pearl', amsSlot: 0, pos: [-34 * sc, 4 * sc, 6.5 * sc], mods: tm }),
+          makeObj({ name: 'Tanne Klein', kind: 'tree', params: { diameter: 26 * sc, h: 48 * sc }, filamentId: 'pearl', amsSlot: 0, pos: [33 * sc, 5 * sc, 6.5 * sc], mods: tm }),
+        ],
+      };
+    }
+
+    case 'paint-village': {
+      const hs = [
+        { x: -40, w: 32, d: 28, h: 42, rh: 22 },
+        { x: 0, w: 38, d: 34, h: 56, rh: 28 },
+        { x: 40, w: 30, d: 28, h: 36, rh: 20 },
+      ];
+      const objs: SceneObject[] = [
+        makeObj({ name: 'Dorf-Sockel (Rohling)', kind: 'roundedbox', params: { w: 132 * sc, d: 46 * sc, h: 7 * sc, radius: 2.8 }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 0] }),
+      ];
+      hs.forEach((it, i) => {
+        objs.push(
+          makeObj({ name: `Häuschen ${i + 1}`, kind: 'roundedbox', params: { w: it.w * sc, d: it.d * sc, h: it.h * sc, radius: 1.4 }, filamentId: 'pearl', amsSlot: 0, pos: [it.x * sc, 0, 6.5 * sc] }),
+          makeObj({ name: `Dach ${i + 1}`, kind: 'roof', params: { w: (it.w + 6) * sc, d: (it.d + 6) * sc, h: it.rh * sc, overhang: 3 }, filamentId: 'marble', amsSlot: 1, pos: [it.x * sc, 0, (6.2 + it.h) * sc] }),
+        );
+      });
+      return { title, amsSlots: pal, objects: objs };
+    }
+
+    case 'paint-trophy':
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: 'Pokal-Fuß', kind: 'hex', params: { diameter: 58 * sc, h: 16 * sc, sides: 8 }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Pokal-Schaft', kind: 'cylinder', params: { diameter: 20 * sc, topDiameter: 16 * sc, h: 28 * sc, segs: 36 }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 15 * sc] }),
+          makeObj({ name: 'Kelch-Körper (Rohling)', kind: 'vase', params: { h: 72 * sc, radius: 34 * sc, flutes: n('flutes', 16), twist: n('twist', 20), silhouette: 'chalice' }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 41 * sc] }),
+        ],
+      };
+
+    case 'paint-crest': {
+      const dia = n('dia', 86);
+      return {
+        title,
+        amsSlots: pal,
+        objects: [
+          makeObj({ name: `Mal-Plakette Ø${dia}`, kind: 'cylinder', params: { diameter: dia, topDiameter: dia - 4, h: 7.5, segs: 56 }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Zier-Rahmen', kind: 'tube', params: { diameter: dia, wall: 5.5, h: 10.2, segs: 56 }, filamentId: 'pearl', amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Erhabenes Mal-Relief', kind: 'svg3d', svgSource: svgById(s('svgId', 'flower')), params: { sizeMm: Math.round(dia * 0.56), height: 3.4, bevel: 0.45, mode: 'solid' }, filamentId: 'marble', amsSlot: 1, pos: [0, 0, 7.2] }),
+        ],
+      };
+    }
+
+    default:
+      return { title, amsSlots: pal, objects: [] };
+  }
+}
+
+/* ── Master Preset Builder (All 2.028 Presets + 10 Standalone Print Tests!) ── */
 export function buildPreset(presetId: string): { title: string; amsSlots?: string[]; objects: SceneObject[] } {
+  if (presetId in PRINT_TEST_MAP) {
+    return buildPrintTestModel(presetId as PrintTestKind);
+  }
+  const mega = MEGA_SPECS.get(presetId);
+  if (mega) {
+    const def = PRESET_BY_ID.get(presetId);
+    return buildMegaSpec(mega, def ? `${def.code} · ${def.title}` : presetId);
+  }
+
   switch (presetId) {
     case 'adventshaus':
       return {

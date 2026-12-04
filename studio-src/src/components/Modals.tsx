@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { PRESET_DEFS, SHAPE_DEFS } from '../data/catalog';
+import { ALL_PRESETS } from '../data/megaCatalog';
 import { useStudioStore } from '../store/useStudioStore';
 import type { AuditResult, CostBreakdown } from '../types';
 
@@ -21,6 +22,8 @@ interface ModalsProps {
   onOpenSketch: () => void;
   onOpenLitho: () => void;
   onShareLink: () => void;
+  onOpenCatalog: (cat?: 'all' | 'test') => void;
+  onOpenGuide: (presetId?: string) => void;
 }
 
 export const ModalsAndContext: React.FC<ModalsProps> = ({
@@ -38,6 +41,8 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
   onOpenSketch,
   onOpenLitho,
   onShareLink,
+  onOpenCatalog,
+  onOpenGuide,
 }) => {
   const store = useStudioStore();
   const [cmdQ, setCmdQ] = useState('');
@@ -60,6 +65,9 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
 
   const commands = useMemo(
     () => [
+      { title: `Alle ${ALL_PRESETS.length.toLocaleString('de-DE')} Vorlagen durchsuchen (Groß-Katalog)`, cat: 'KATALOG', run: () => onOpenCatalog('all') },
+      { title: '100 Drucktests & Kalibrier-Labor mit Anleitung öffnen', cat: 'TEST', run: () => onOpenCatalog('test') },
+      { title: 'Druck-, Mal- & Test-Guide zur aktuellen Vorlage', cat: 'GUIDE', run: () => onOpenGuide(store.activePresetId) },
       { title: '2D-CAD-Skizzierer & Drehkörper (Lathe) öffnen', cat: 'STUDIO', run: onOpenSketch },
       { title: 'Foto-Relief & 3D-Lithophan Studio öffnen', cat: 'FOTO', run: onOpenLitho },
       { title: 'Auf-Fläche-Stempeln (Motive & Zahlen 1–24)', cat: 'TOOL', run: () => store.setToolMode('stamp') },
@@ -93,14 +101,30 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
       { title: 'Studio-Foto (.PNG) speichern', cat: 'EXPORT', run: () => onExportPNG(false) },
       { title: 'Freigestelltes transparentes .PNG speichern', cat: 'EXPORT', run: () => onExportPNG(true) },
     ],
-    [store, onExport3MF, onExportSTL, onExportOBJ, onExportPNG, onOpenSketch, onOpenLitho, onShareLink],
+    [store, onExport3MF, onExportSTL, onExportOBJ, onExportPNG, onOpenSketch, onOpenLitho, onShareLink, onOpenCatalog, onOpenGuide],
   );
 
   const cmdMatches = useMemo(() => {
     const terms = cmdQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) return commands.slice(0, 14);
-    return commands.filter((c) => terms.every((t) => `${c.title} ${c.cat}`.toLowerCase().includes(t))).slice(0, 18);
-  }, [commands, cmdQ]);
+    const baseHits = commands.filter((c) => terms.every((t) => `${c.title} ${c.cat}`.toLowerCase().includes(t))).slice(0, 10);
+    const extraNeeded = Math.max(0, 18 - baseHits.length);
+    if (!extraNeeded) return baseHits;
+    const megaHits: { title: string; cat: string; run: () => void }[] = [];
+    for (const p of ALL_PRESETS) {
+      if (p.isFlagship) continue;
+      const hay = `${p.code || ''} ${p.title} ${p.subtitle} ${p.tags}`.toLowerCase();
+      if (terms.every((t) => hay.includes(t))) {
+        megaHits.push({
+          title: `${p.code}: ${p.title}`,
+          cat: p.category === 'test' ? 'TEST' : p.category === 'paint' ? 'MALEN' : 'DESIGN',
+          run: () => store.loadPreset(p.id),
+        });
+        if (megaHits.length >= extraNeeded) break;
+      }
+    }
+    return [...baseHits, ...megaHits];
+  }, [commands, cmdQ, store]);
 
   const shortcuts: [string, string][] = [
     ['Schnellsuche (Spotlight)', 'Strg + K'],

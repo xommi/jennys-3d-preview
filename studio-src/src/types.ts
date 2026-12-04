@@ -213,14 +213,79 @@ export interface QueueJob {
   thumb?: string;
 }
 
+export type PresetCategory = 'calendar' | 'home' | 'tech' | 'gift' | 'paint' | 'test';
+export type PresetDifficulty = 'Anfänger' | 'Mittel' | 'Profi';
+export type PresetSupportLabel = 'Keine' | 'Baumstützen' | 'Normal';
+
 export interface PresetDef {
   id: string;
+  code?: string;
   title: string;
   subtitle: string;
-  category: 'calendar' | 'home' | 'tech' | 'gift';
+  category: PresetCategory;
   badge?: string;
   tags: string;
   customerFeatured?: boolean;
+  isFlagship?: boolean;
+  /** Real Three.js PBR thumbnail key (e.g. 'preset:vase' or 'preset:test-cube') */
+  thumbKey?: string;
+  printMin?: number;
+  grams?: number;
+  difficulty?: PresetDifficulty;
+  supports?: PresetSupportLabel;
+  layerMm?: number;
+  nozzleMm?: number;
+  infillPct?: number;
+  walls?: number;
+  adhesion?: 'skirt' | 'brim' | 'none';
+  materialType?: 'PLA' | 'PETG' | 'ABS' | 'ASA' | 'TPU' | 'PACF';
+  amsPalette?: string[];
+  dimsText?: string;
+}
+
+export interface PrintTestDiagnostic {
+  check: string;
+  perfect: string;
+  fix: string;
+}
+
+export interface PrintTestGuide {
+  testKind: string;
+  goal: string;
+  expectedSpec: string;
+  steps: string[];
+  diagnostics: PrintTestDiagnostic[];
+  checklist: string[];
+}
+
+export interface PresetGuide {
+  presetId: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  category: PresetCategory;
+  summary: string;
+  printMin: number;
+  grams: number;
+  meters: number;
+  difficulty: PresetDifficulty;
+  supports: PresetSupportLabel;
+  supportMode: 'none' | 'tree' | 'grid';
+  adhesion: 'skirt' | 'brim' | 'none';
+  layerMm: number;
+  nozzleMm: number;
+  infillPct: number;
+  walls: number;
+  materialType: 'PLA' | 'PETG' | 'ABS' | 'ASA' | 'TPU' | 'PACF';
+  nozzleTemp: number;
+  bedTemp: number;
+  dimsText: string;
+  recommendedPrinter: string;
+  amsPalette: string[];
+  needs: { item: string; qty: string; note?: string; optional?: boolean }[];
+  paintTips: { step: string; title: string; detail: string; swatches?: { label: string; hex: string }[] }[];
+  safetyNote: string;
+  testGuide?: PrintTestGuide;
 }
 
 export interface ShapeDef {

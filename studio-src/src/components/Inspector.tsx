@@ -2,9 +2,11 @@ import React, { useMemo, useState } from 'react';
 import {
   AlignCenterHorizontal,
   ArrowDownToLine,
+  BookOpen,
   Brush,
   CheckCircle2,
   Copy,
+  FlaskConical,
   Layers,
   Lock,
   RotateCcw,
@@ -21,6 +23,7 @@ import {
   PRINTER_PROFILES,
 } from '../data/catalog';
 import { useStudioStore } from '../store/useStudioStore';
+import { PRESET_BY_ID, formatPrintTime } from '../data/megaCatalog';
 import { getObjectWorldDims } from '../engine/geometry';
 import { formatMinutes } from '../engine/exporters';
 import type { AuditResult, CostBreakdown, FilamentFinish, SceneObject } from '../types';
@@ -32,6 +35,7 @@ interface InspectorProps {
   onOpenInquiry: () => void;
   onExport3MF: () => void;
   onOpenLitho: () => void;
+  onOpenGuide: (presetId: string) => void;
 }
 
 const RingGauge: React.FC<{ score: number }> = ({ score }) => {
@@ -258,12 +262,13 @@ const ParamSliders: React.FC<{ obj: SceneObject; onOpenLitho: () => void }> = ({
   );
 };
 
-export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpenInquiry, onExport3MF, onOpenLitho }) => {
+export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpenInquiry, onExport3MF, onOpenLitho, onOpenGuide }) => {
   const store = useStudioStore();
   const {
     appMode,
     rightOpen,
     inspectorTab,
+    activePresetId,
     plates,
     activePlateId,
     selectedIds,
@@ -414,6 +419,36 @@ export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpen
                 </div>
               </div>
             )}
+
+            {/* 1-Click Print, BOM, Paint Tips & Print-Test Guide Button */}
+            {activePresetId && activePresetId !== 'empty' && (() => {
+              const curDef = PRESET_BY_ID.get(activePresetId);
+              if (!curDef) return null;
+              const isTest = curDef.category === 'test';
+              return (
+                <button
+                  type="button"
+                  id="btn-insp-open-guide"
+                  className="insp-guide-btn"
+                  onClick={() => onOpenGuide(activePresetId)}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    {isTest ? (
+                      <FlaskConical size={15} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                    ) : (
+                      <BookOpen size={15} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <strong>{isTest ? 'Drucktest-Anleitung & Check' : 'Bedarf, Druckzeit & Maltipps'}</strong>
+                      <small>
+                        {curDef.code} · {formatPrintTime(curDef.printMin ?? 60)} · {curDef.grams ?? 0} g · {curDef.difficulty}
+                      </small>
+                    </div>
+                  </div>
+                  <span className="tree-tag" style={{ color: 'var(--accent)' }}>Guide</span>
+                </button>
+              );
+            })()}
 
             {/* Live Advent Calendar Assembly Configurator (whenever an Advent assembly is on plate!) */}
             {adventObj?.assemblyCfg && (

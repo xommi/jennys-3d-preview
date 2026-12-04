@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PRESET_DEFS, PRINTER_MAP } from './data/catalog';
+import { PRINTER_MAP } from './data/catalog';
+import { PRESET_BY_ID } from './data/megaCatalog';
+import { PRINT_TEST_MAP } from './engine/printTests';
 import { useStudioStore } from './store/useStudioStore';
 import { J3DStudioViewport, type HudState } from './engine/viewport';
 import { getObjectGeometry, invalidateTextCache } from './engine/geometry';
 import { warmOrbCache } from './engine/materials';
-import { requestPresetThumbnails, requestShapeThumbnails, subscribeThumbnails } from './engine/thumbnails';
+import { requestPaintThumbnails, requestPresetThumbnails, requestShapeThumbnails, requestTestThumbnails, subscribeThumbnails } from './engine/thumbnails';
 import { initManifold } from './engine/manifoldCad';
 import { subscribeFontLoaded } from './engine/textAndSvg';
 import { buildShareProjectUrl, parseShareProjectHash } from './engine/projectShare';
@@ -24,6 +26,8 @@ import { ViewportOverlays } from './components/BottomDock';
 import { ModalsAndContext, type ActiveModal } from './components/Modals';
 import { SketchPadModal } from './components/SketchPadModal';
 import { LithophaneModal } from './components/LithophaneModal';
+import { PresetGuideModal, type GuideModalView } from './components/PresetGuideModal';
+import type { PresetCategory } from './types';
 
 export const App: React.FC = () => {
   const store = useStudioStore();
@@ -33,6 +37,7 @@ export const App: React.FC = () => {
     leftOpen,
     rightOpen,
     zenMode,
+    activePresetId,
     plates,
     activePlateId,
     selectedIds,
@@ -62,6 +67,12 @@ export const App: React.FC = () => {
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [fontRev, setFontRev] = useState(0);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [catalogModal, setCatalogModal] = useState<{
+    open: boolean;
+    view: GuideModalView;
+    presetId: string;
+    category: 'all' | 'top' | PresetCategory;
+  }>({ open: false, view: 'browser', presetId: 'adventshaus', category: 'all' });
   const [inquirySnap, setInquirySnap] = useState('');
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
   const [toastOpen, setToastOpen] = useState(false);
@@ -72,6 +83,32 @@ export const App: React.FC = () => {
     measureDistMm: null,
     measureDelta: null,
   });
+
+  const openCatalog = useCallback((cat: 'all' | 'top' | PresetCategory = 'all') => {
+    setActiveModal(null);
+    if (cat === 'test') requestTestThumbnails();
+    else if (cat === 'paint') requestPaintThumbnails();
+    setCatalogModal({
+      open: true,
+      view: 'browser',
+      presetId: useStudioStore.getState().activePresetId || 'adventshaus',
+      category: cat,
+    });
+  }, []);
+
+  const openGuide = useCallback((presetId?: string) => {
+    setActiveModal(null);
+    const id = presetId || useStudioStore.getState().activePresetId || 'adventshaus';
+    const def = PRESET_BY_ID.get(id);
+    if (def?.category === 'test' || id.startsWith('test-')) requestTestThumbnails();
+    else if (def?.category === 'paint') requestPaintThumbnails();
+    setCatalogModal((prev) => ({
+      open: true,
+      view: 'guide',
+      presetId: id,
+      category: prev.category,
+    }));
+  }, []);
 
   const activePlate = useMemo(
     () => plates.find((p) => p.id === activePlateId) || plates[0],
@@ -92,7 +129,7 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Boot manifold-3d WASM CAD kernel, lazy font listener, shared URL hash & yielding 3D PBR thumbnail studio
+  // Boot manifold-3d WASM CAD kernel, lazy font listener, shared URL hash / deep links & yielding 3D PBR thumbnail studio
   useEffect(() => {
     initManifold()
       .then(() => useStudioStore.getState().setWasmStatus('ready'))
@@ -136,16 +173,27 @@ export const App: React.FC = () => {
         duo: 'vase-duo',
         schatulle: 'hingebox',
         siegel: 'gold-monogram',
+        drucktest: 'a0001',
+        test: 'a0001',
+        wuerfel: 'a0002',
       };
       const mapped = PRESET_ALIASES[rawPreset] || rawPreset;
-      if (mapped && mapped !== st.activePresetId && PRESET_DEFS.some((p) => p.id === mapped)) {
+      if (mapped && mapped !== st.activePresetId && (PRESET_BY_ID.has(mapped) || mapped in PRINT_TEST_MAP)) {
         st.loadPreset(mapped);
       }
 
       const rawTool = (qs.get('tool') || '').toLowerCase();
       if (rawTool === 'litho' || rawTool === 'foto') setActiveModal('litho');
       else if (rawTool === 'sketch' || rawTool === 'lathe') setActiveModal('sketch');
-      else if (rawTool === 'stamp' || rawTool === 'measure' || (rawTool === 'sculpt' && useStudioStore.getState().appMode === 'pro')) {
+      else if (rawTool === 'tests' || rawTool === 'drucktest') {
+        requestTestThumbnails();
+        setCatalogModal({ open: true, view: 'browser', presetId: 'a0001', category: 'test' });
+      } else if (rawTool === 'catalog' || rawTool === 'katalog') {
+        requestTestThumbnails();
+        setCatalogModal({ open: true, view: 'browser', presetId: useStudioStore.getState().activePresetId, category: 'all' });
+      } else if (rawTool === 'guide' || rawTool === 'anleitung') {
+        setCatalogModal({ open: true, view: 'guide', presetId: useStudioStore.getState().activePresetId, category: 'all' });
+      } else if (rawTool === 'stamp' || rawTool === 'measure' || (rawTool === 'sculpt' && useStudioStore.getState().appMode === 'pro')) {
         st.setToolMode(rawTool);
       }
     }
@@ -276,8 +324,8 @@ export const App: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePlate.objects, amsSlots, slicer, fontRev]);
 
-  const fileSlug = useCallback(() => {
-    return (projectTitle || 'j3d-entwurf')
+  const fileSlug = useCallback((customTitle?: string) => {
+    return ((customTitle ?? projectTitle) || 'j3d-entwurf')
       .toLowerCase()
       .replace(/[^a-z0-9äöüß]+/gi, '-')
       .replace(/^-|-$/g, '') || 'j3d-entwurf';
@@ -294,8 +342,19 @@ export const App: React.FC = () => {
     const items = activePlate.objects.map((obj) => ({ obj, geo: getObjectGeometry(obj) }));
     const bytes = exportMultiColor3MF(items, amsSlots, projectTitle);
     downloadBlob(bytes as unknown as BlobPart, `${fileSlug()}-ams.3mf`, 'model/3mf');
-    store.notify('Mehrfarb-.3MF für Bambu Studio / Prusa gespeichert');
+    store.notify('Mehrfarb-.3MF für Slicer gespeichert');
   }, [activePlate.objects, amsSlots, projectTitle, fileSlug, store]);
+
+  const handleLoadAndExport3MF = useCallback((presetId: string) => {
+    const st = useStudioStore.getState();
+    st.loadPreset(presetId);
+    const next = useStudioStore.getState();
+    const pl = next.plates.find((p) => p.id === next.activePlateId) || next.plates[0];
+    const items = pl.objects.map((obj) => ({ obj, geo: getObjectGeometry(obj) }));
+    const bytes = exportMultiColor3MF(items, next.amsSlots, next.projectTitle);
+    downloadBlob(bytes as unknown as BlobPart, `${fileSlug(next.projectTitle)}-ams.3mf`, 'model/3mf');
+    next.notify(`${next.projectTitle} geladen & als .3MF gespeichert`);
+  }, [fileSlug]);
 
   const handleExportOBJ = useCallback(() => {
     const items = activePlate.objects.map((obj) => ({ obj, geo: getObjectGeometry(obj) }));
@@ -390,15 +449,16 @@ export const App: React.FC = () => {
     const onKey = (e: KeyboardEvent) => {
       const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement as HTMLElement)?.tagName || '');
       const k = e.key.toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); setActiveModal('spotlight'); return; }
+      if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); setCatalogModal((m) => ({ ...m, open: false })); setActiveModal('spotlight'); return; }
       if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); handleSaveProject(); return; }
       if (e.key === 'Escape') {
         setCtxMenu(null);
         setActiveModal(null);
+        setCatalogModal((m) => ({ ...m, open: false }));
         if (useStudioStore.getState().zenMode) useStudioStore.getState().toggleZen(false);
         return;
       }
-      if (inField || activeModal) return;
+      if (inField || activeModal || catalogModal.open) return;
       const st = useStudioStore.getState();
       if (e.key === 'Tab') { e.preventDefault(); st.toggleZen(); return; }
       if (e.key === '?') { e.preventDefault(); setActiveModal('shortcuts'); return; }
@@ -424,7 +484,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeModal, handleSaveProject]);
+  }, [activeModal, catalogModal.open, handleSaveProject]);
 
   const shellCls = [
     'studio-shell',
@@ -457,6 +517,8 @@ export const App: React.FC = () => {
         onOpenSpotlight={() => setActiveModal('spotlight')}
         onOpenSketch={() => setActiveModal('sketch')}
         onOpenLitho={() => setActiveModal('litho')}
+        onOpenCatalog={(cat) => openCatalog(cat || 'all')}
+        onOpenGuide={(id) => openGuide(id || activePresetId)}
       />
 
       {/* Signature Left Vertical Icon Rail + Floating Multi-Pane Drawer + CAD Tree */}
@@ -470,6 +532,8 @@ export const App: React.FC = () => {
         onOpenInquiry={handleOpenInquiry}
         onOpenSketch={() => setActiveModal('sketch')}
         onOpenLitho={() => setActiveModal('litho')}
+        onOpenCatalog={openCatalog}
+        onOpenGuide={(id) => openGuide(id)}
       />
 
       {/* Floating Viewport Chrome: View Pill, Printer Chip, 3D ViewCube, Multi-Plates & Tool Capsule */}
@@ -490,6 +554,7 @@ export const App: React.FC = () => {
         onOpenInquiry={handleOpenInquiry}
         onExport3MF={handleExport3MF}
         onOpenLitho={() => setActiveModal('litho')}
+        onOpenGuide={(id) => openGuide(id)}
       />
 
       {/* Modals & Right-Click Context Menu */}
@@ -508,11 +573,24 @@ export const App: React.FC = () => {
         onOpenSketch={() => setActiveModal('sketch')}
         onOpenLitho={() => setActiveModal('litho')}
         onShareLink={handleShareLink}
+        onOpenCatalog={(cat) => openCatalog(cat || 'all')}
+        onOpenGuide={(id) => openGuide(id)}
       />
 
-      {/* Phase 4 Interactive 2D-CAD Sketcher / Lathe & Photo-Lithophane Studios */}
+      {/* Interactive 2D-CAD Sketcher / Lathe & Photo-Lithophane Studios */}
       <SketchPadModal open={activeModal === 'sketch'} onClose={() => setActiveModal(null)} />
       <LithophaneModal open={activeModal === 'litho'} onClose={() => setActiveModal(null)} />
+
+      {/* Full 2.028+ Preset Browser & Print / Paint / Print-Test Guide Modal */}
+      <PresetGuideModal
+        open={catalogModal.open}
+        initialView={catalogModal.view}
+        initialPresetId={catalogModal.presetId}
+        initialCategory={catalogModal.category}
+        thumbs={thumbs}
+        onClose={() => setCatalogModal((m) => ({ ...m, open: false }))}
+        onLoadAndExport3MF={handleLoadAndExport3MF}
+      />
 
       {/* Subtle Floating Toast / WASM Busy Banner */}
       <div className={`toast ${busyLabel || toastOpen ? 'is-open' : ''}`} id="toast" role="status" aria-live="polite">

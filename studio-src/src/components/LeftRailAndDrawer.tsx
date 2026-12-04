@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   Box,
   Brush,
   Combine,
@@ -7,6 +8,7 @@ import {
   Cpu,
   Eye,
   EyeOff,
+  FlaskConical,
   FlipHorizontal,
   FlipVertical,
   HelpCircle,
@@ -33,14 +35,20 @@ import {
   BUILTIN_FONTS,
   BUILTIN_SVGS,
   FILAMENT_MAP,
-  PRESET_DEFS,
   SHAPE_DEFS,
   STYLE_PRESETS,
 } from '../data/catalog';
+import {
+  ALL_PRESETS,
+  CATEGORY_COUNTS,
+  TOTAL_PRESET_COUNT,
+  formatPrintTime,
+} from '../data/megaCatalog';
+import { requestPaintThumbnails, requestTestThumbnails } from '../engine/thumbnails';
 import { useStudioStore } from '../store/useStudioStore';
 import { ensureFontLoaded, listCustomFonts, registerCustomFont } from '../engine/textAndSvg';
 import { findBlockedBrand } from '../engine/trademark';
-import type { ModifierStack, WorkspaceId } from '../types';
+import type { ModifierStack, PresetCategory, WorkspaceId } from '../types';
 
 interface LeftProps {
   thumbs: Record<string, string>;
@@ -52,10 +60,12 @@ interface LeftProps {
   onOpenInquiry: () => void;
   onOpenSketch: () => void;
   onOpenLitho: () => void;
+  onOpenCatalog: (cat?: 'all' | 'top' | PresetCategory) => void;
+  onOpenGuide: (presetId: string) => void;
 }
 
 const RAIL_ITEMS: { id: WorkspaceId; label: string; icon: React.ReactNode; title: string; sub: string }[] = [
-  { id: 'design', label: 'Vorlagen', icon: <LayoutGrid size={18} strokeWidth={1.7} />, title: 'Produkt-Galerie', sub: `${PRESET_DEFS.length} parametrische 3D-Baukästen` },
+  { id: 'design', label: 'Vorlagen', icon: <LayoutGrid size={18} strokeWidth={1.7} />, title: 'Produkt-Galerie', sub: `${TOTAL_PRESET_COUNT.toLocaleString('de-DE')} eigendesignte 3D-Vorlagen` },
   { id: 'shapes', label: 'Formen', icon: <Box size={18} strokeWidth={1.7} />, title: 'Formen & CAD', sub: `${SHAPE_DEFS.length} Grund-, Technik- & Loch-Teile` },
   { id: 'text', label: 'Text/SVG', icon: <Type size={18} strokeWidth={1.7} />, title: 'Text, Foto & 2D', sub: 'Schriften, SVG, Foto-Relief & Skizze' },
   { id: 'sculpt', label: 'Stylen', icon: <Brush size={18} strokeWidth={1.7} />, title: 'Stylen & Sculpt', sub: '10 Stile, 11 Deformer, Pinsel & Stempel' },
@@ -73,6 +83,8 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
   onOpenInquiry,
   onOpenSketch,
   onOpenLitho,
+  onOpenCatalog,
+  onOpenGuide,
 }) => {
   const store = useStudioStore();
   const {
@@ -136,7 +148,9 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
 
   // Local panel filter & input states
   const [presetQuery, setPresetQuery] = useState('');
-  const [presetCat, setPresetCat] = useState<string>('all');
+  const [presetCat, setPresetCat] = useState<'all' | 'top' | PresetCategory>('all');
+  const [presetQuick, setPresetQuick] = useState<'all' | 'fast' | 'easy' | 'nosup'>('all');
+  const [presetLimit, setPresetLimit] = useState(48);
   const [shapeQuery, setShapeQuery] = useState('');
   const [shapeCat, setShapeCat] = useState<string>('all');
   const [treeQuery, setTreeQuery] = useState('');
@@ -163,13 +177,18 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
   const [hlxDz, setHlxDz] = useState(12);
 
   const filteredPresets = useMemo(() => {
-    const q = presetQuery.trim().toLowerCase();
-    return PRESET_DEFS.filter((p) => {
-      if (presetCat !== 'all' && p.category !== presetCat) return false;
-      if (!q) return true;
-      return `${p.title} ${p.subtitle} ${p.tags}`.toLowerCase().includes(q);
+    const terms = presetQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return ALL_PRESETS.filter((p) => {
+      if (presetCat === 'top' && !p.isFlagship) return false;
+      if (presetCat !== 'all' && presetCat !== 'top' && p.category !== presetCat) return false;
+      if (presetQuick === 'fast' && (p.printMin ?? 999) > 60) return false;
+      if (presetQuick === 'easy' && p.difficulty !== 'Anfänger') return false;
+      if (presetQuick === 'nosup' && (p.supports || 'Keine') !== 'Keine') return false;
+      if (!terms.length) return true;
+      const hay = `${p.code || ''} ${p.title} ${p.subtitle} ${p.tags} ${p.materialType || ''}`.toLowerCase();
+      return terms.every((t) => hay.includes(t));
     });
-  }, [presetQuery, presetCat]);
+  }, [presetQuery, presetCat, presetQuick]);
 
   const filteredShapes = useMemo(() => {
     const q = shapeQuery.trim().toLowerCase();
@@ -256,66 +275,148 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
         </div>
 
         <div className="panel-scroll">
-          {/* ── PANE: DESIGN (24 Real 3D Thumbnail Cards!) ── */}
+          {/* ── PANE: DESIGN (2.028 Original Parametric 3D Presets + Print Tests + Paint Guides!) ── */}
           {workspace === 'design' && (
             <>
+              <div className="field-grid-2" style={{ gap: 5 }}>
+                <button type="button" id="btn-open-mega-catalog" className="btn btn--gold btn--sm" onClick={() => onOpenCatalog('all')}>
+                  <BookOpen size={11} /> {TOTAL_PRESET_COUNT.toLocaleString('de-DE')} Katalog
+                </button>
+                <button
+                  type="button"
+                  id="btn-open-print-tests"
+                  className="btn btn--sm"
+                  onClick={() => {
+                    requestTestThumbnails();
+                    onOpenCatalog('test');
+                  }}
+                >
+                  <FlaskConical size={11} /> 100 Drucktests
+                </button>
+              </div>
               <div className="search-wrap">
                 <Search size={13} />
                 <input
                   id="studio-search"
                   type="search"
                   className="search-in"
-                  placeholder="Vorlagen suchen (z. B. Vase, Haus)…"
+                  placeholder={`${TOTAL_PRESET_COUNT.toLocaleString('de-DE')} Vorlagen / Test / A0001…`}
                   value={presetQuery}
-                  onChange={(e) => setPresetQuery(e.target.value)}
+                  onChange={(e) => { setPresetQuery(e.target.value); setPresetLimit(48); }}
                 />
               </div>
               <div className="pill-row" id="studio-cat-pills">
-                {[
-                  ['all', `Alle (${PRESET_DEFS.length})`],
+                {([
+                  ['all', `Alle (${CATEGORY_COUNTS.all.toLocaleString('de-DE')})`],
+                  ['top', `Top (${CATEGORY_COUNTS.top})`],
+                  ['test', `Tests (${CATEGORY_COUNTS.test})`],
                   ['calendar', 'Kalender'],
                   ['home', 'Deko'],
                   ['tech', 'Technik'],
                   ['gift', 'Geschenke'],
-                ].map(([k, lbl]) => (
+                  ['paint', 'Bemalen'],
+                ] as ['all' | 'top' | PresetCategory, string][]).map(([k, lbl]) => (
                   <button
                     key={k}
                     type="button"
                     data-scat={k}
                     className={`fpill ${presetCat === k ? 'is-active' : ''}`}
-                    onClick={() => setPresetCat(k)}
+                    onClick={() => {
+                      setPresetCat(k);
+                      setPresetLimit(48);
+                      if (k === 'test') requestTestThumbnails();
+                      else if (k === 'paint') requestPaintThumbnails();
+                    }}
                   >
                     {lbl}
                   </button>
                 ))}
               </div>
+              <div className="pill-row" style={{ gap: 3 }}>
+                {([
+                  ['all', 'Alle Zeiten'],
+                  ['fast', '< 1 h'],
+                  ['easy', 'Anfänger'],
+                  ['nosup', '0 Stützen'],
+                ] as const).map(([k, lbl]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`fpill fpill--tiny ${presetQuick === k ? 'is-active' : ''}`}
+                    onClick={() => { setPresetQuick(k); setPresetLimit(48); }}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+              <div style={{ fontSize: 9.6, color: 'var(--muted)', display: 'flex', justifyContent: 'space-between', padding: '0 2px' }}>
+                <span>{filteredPresets.length.toLocaleString('de-DE')} Treffer · markenfrei</span>
+                <span>{Math.min(presetLimit, filteredPresets.length)} sichtbar</span>
+              </div>
               <div className="thumb-grid">
-                {filteredPresets.map((p) => {
-                  const img = thumbs[`preset:${p.id}`];
+                {filteredPresets.slice(0, presetLimit).map((p) => {
+                  const img = thumbs[p.thumbKey || `preset:${p.id}`];
+                  const pal = p.amsPalette || ['pearl', 'gold'];
                   return (
-                    <button
+                    <div
                       key={p.id}
-                      type="button"
                       data-preset={p.id}
+                      role="button"
+                      tabIndex={0}
                       className={`thumb-card ${activePresetId === p.id ? 'is-active' : ''}`}
                       onClick={() => loadPreset(p.id)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loadPreset(p.id); } }}
                     >
                       <div className="thumb-img-box">
                         {img ? (
-                          <img src={img} alt={p.title} loading="lazy" />
+                          <img src={img} alt={p.title} />
                         ) : (
                           <Box size={22} style={{ opacity: 0.25 }} />
                         )}
-                        {p.badge && <span className="thumb-badge">{p.badge}</span>}
+                        {p.badge ? (
+                          <span className="thumb-badge">{p.badge}</span>
+                        ) : p.code && !p.isFlagship ? (
+                          <span className="thumb-badge">{p.code}</span>
+                        ) : null}
+                        <button
+                          type="button"
+                          className="thumb-guide-btn"
+                          title={p.category === 'test' ? 'Drucktest-Anleitung & Soll-Maße' : 'Druckzeit, Bedarf & Maltipps'}
+                          aria-label={`Guide für ${p.title}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenGuide(p.id);
+                          }}
+                        >
+                          <BookOpen size={10} />
+                        </button>
                       </div>
                       <div className="thumb-meta">
                         <strong>{p.title}</strong>
                         <span>{p.subtitle}</span>
+                        <div className="thumb-foot">
+                          <span className="thumb-time">{formatPrintTime(p.printMin ?? 60)} · {p.grams ?? 0}g</span>
+                          <span className="ams-mini-dots">
+                            {pal.slice(0, 3).map((fid, i) => (
+                              <i key={i} style={{ background: FILAMENT_MAP[fid]?.hex || '#efeae2' }} />
+                            ))}
+                          </span>
+                        </div>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
+              {presetLimit < filteredPresets.length && (
+                <button
+                  type="button"
+                  id="btn-drawer-more-presets"
+                  className="btn btn--sm btn--full"
+                  onClick={() => setPresetLimit((n) => n + 48)}
+                >
+                  +48 weitere laden (noch {(filteredPresets.length - presetLimit).toLocaleString('de-DE')})
+                </button>
+              )}
             </>
           )}
 
