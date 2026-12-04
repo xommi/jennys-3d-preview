@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PRINTER_MAP } from './data/catalog';
+import { PRESET_DEFS, PRINTER_MAP } from './data/catalog';
 import { useStudioStore } from './store/useStudioStore';
 import { J3DStudioViewport, type HudState } from './engine/viewport';
 import { getObjectGeometry, invalidateTextCache } from './engine/geometry';
@@ -107,6 +107,47 @@ export const App: React.FC = () => {
         amsSlots: Array.isArray(shared.ams) ? shared.ams : useStudioStore.getState().amsSlots,
         slicer: shared.sl,
       });
+    } else if (window.location.search) {
+      const qs = new URLSearchParams(window.location.search);
+      const st = useStudioStore.getState();
+      const rawMode = (qs.get('mode') || '').toLowerCase();
+      if (rawMode === 'pro') st.setAppMode('pro');
+      else if (rawMode === 'customer' || rawMode === 'kunde') st.setAppMode('customer');
+
+      const rawTheme = (qs.get('theme') || '').toLowerCase();
+      if (rawTheme === 'daylight' || rawTheme === 'graphite' || rawTheme === 'hybrid') {
+        st.setTheme(rawTheme);
+      }
+
+      const rawPreset = (qs.get('preset') || '').toLowerCase().trim();
+      const PRESET_ALIASES: Record<string, string> = {
+        plakette: 'namesign',
+        schild: 'namesign',
+        leuchte: 'lithophane-arc',
+        lithophan: 'lithophane-arc',
+        lithophane: 'lithophane-arc',
+        frei: 'empty',
+        leer: 'empty',
+        adventskalender: 'adventshaus',
+        kalender: 'adventshaus',
+        baum: 'adventsbaum',
+        kommode: 'adventskommode',
+        dose: 'threadjar',
+        duo: 'vase-duo',
+        schatulle: 'hingebox',
+        siegel: 'gold-monogram',
+      };
+      const mapped = PRESET_ALIASES[rawPreset] || rawPreset;
+      if (mapped && mapped !== st.activePresetId && PRESET_DEFS.some((p) => p.id === mapped)) {
+        st.loadPreset(mapped);
+      }
+
+      const rawTool = (qs.get('tool') || '').toLowerCase();
+      if (rawTool === 'litho' || rawTool === 'foto') setActiveModal('litho');
+      else if (rawTool === 'sketch' || rawTool === 'lathe') setActiveModal('sketch');
+      else if (rawTool === 'stamp' || rawTool === 'measure' || (rawTool === 'sculpt' && useStudioStore.getState().appMode === 'pro')) {
+        st.setToolMode(rawTool);
+      }
     }
 
     const unsubFonts = subscribeFontLoaded(() => {
