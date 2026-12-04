@@ -3,13 +3,14 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ModifierStack, SceneObject } from '../types';
 import { buildSvgGeometry, buildText3DGeometry } from './textAndSvg';
+import { buildSampleLithophaneGeometry, type LithoSampleId } from './lithophane';
 
 /* ── Guarantee Clean Non-Indexed Normals + World-Scale Triplanar Box UVs ── */
 export function normalizeGeometry(raw: THREE.BufferGeometry, groundY = true, smoothNormals = false): THREE.BufferGeometry {
   const g = raw.index ? raw.toNonIndexed() : raw.clone();
   // Strip any incompatible attributes before merging/using
   for (const key of Object.keys(g.attributes)) {
-    if (key !== 'position' && key !== 'normal' && key !== 'uv') {
+    if (key !== 'position' && key !== 'normal' && key !== 'uv' && key !== 'color') {
       g.deleteAttribute(key);
     }
   }
@@ -54,54 +55,71 @@ export function applyTriplanarBoxUVs(geo: THREE.BufferGeometry): void {
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }
 
-export function computeWeldedSmoothNormals(geo: THREE.BufferGeometry, creaseDeg = 52): void {
+export function computeWeldedSmoothNormals(geo: THREE.BufferGeometry, creaseDeg = 54): void {
   const pos = geo.getAttribute('position');
   if (!pos) return;
   const count = pos.count;
-  if (count > 18000) {
+  if (count > 85000) {
     geo.computeVertexNormals();
     return;
   }
   const faceNormals = new Float32Array(count * 3);
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  const ab = new THREE.Vector3(), ac = new THREE.Vector3(), fn = new THREE.Vector3();
-  const acc = new Map<string, [number, number, number]>();
-  const keys = new Array<string>(count);
+  const arr = pos.array as Float32Array;
+  // Packed 53-bit integer key: 3 × 17-bit signed coords quantized at 0.01 mm (safe ±650 mm range)
+  const BIAS = 65536;
+  const S1 = 131072;
+  const S2 = 17179869184;
+  const acc = new Map<number, number>();
+  const sumBuf = new Float32Array(count * 3);
+  let uniqueN = 0;
+  const vGroup = new Int32Array(count);
 
   for (let i = 0; i + 2 < count; i += 3) {
-    a.fromBufferAttribute(pos, i);
-    b.fromBufferAttribute(pos, i + 1);
-    c.fromBufferAttribute(pos, i + 2);
-    ab.subVectors(b, a);
-    ac.subVectors(c, a);
-    fn.crossVectors(ab, ac);
-    const len = fn.length();
-    if (len > 1e-8) fn.divideScalar(len);
+    const i0 = i * 3, i1 = i0 + 3, i2 = i0 + 6;
+    const ax = arr[i0], ay = arr[i0 + 1], az = arr[i0 + 2];
+    const abx = arr[i1] - ax, aby = arr[i1 + 1] - ay, abz = arr[i1 + 2] - az;
+    const acx = arr[i2] - ax, acy = arr[i2 + 1] - ay, acz = arr[i2 + 2] - az;
+    let fx = aby * acz - abz * acy;
+    let fy = abz * acx - abx * acz;
+    let fz = abx * acy - aby * acx;
+    const len = Math.hypot(fx, fy, fz);
+    if (len > 1e-8) { fx /= len; fy /= len; fz /= len; }
     for (let k = 0; k < 3; k++) {
       const vi = i + k;
-      faceNormals[vi * 3] = fn.x;
-      faceNormals[vi * 3 + 1] = fn.y;
-      faceNormals[vi * 3 + 2] = fn.z;
-      const key = `${Math.round(pos.getX(vi) * 200)},${Math.round(pos.getY(vi) * 200)},${Math.round(pos.getZ(vi) * 200)}`;
-      keys[vi] = key;
-      const cur = acc.get(key);
-      if (cur) { cur[0] += fn.x; cur[1] += fn.y; cur[2] += fn.z; }
-      else acc.set(key, [fn.x, fn.y, fn.z]);
+      const o = vi * 3;
+      faceNormals[o] = fx;
+      faceNormals[o + 1] = fy;
+      faceNormals[o + 2] = fz;
+      const qx = Math.round(arr[o] * 100) + BIAS;
+      const qy = Math.round(arr[o + 1] * 100) + BIAS;
+      const qz = Math.round(arr[o + 2] * 100) + BIAS;
+      const key = qx + qy * S1 + qz * S2;
+      let gi = acc.get(key);
+      if (gi === undefined) {
+        gi = uniqueN++;
+        acc.set(key, gi);
+      }
+      vGroup[vi] = gi;
+      const go = gi * 3;
+      sumBuf[go] += fx;
+      sumBuf[go + 1] += fy;
+      sumBuf[go + 2] += fz;
     }
   }
 
   const minDot = Math.cos(THREE.MathUtils.degToRad(creaseDeg));
   const out = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
-    const fx = faceNormals[i * 3], fy = faceNormals[i * 3 + 1], fz = faceNormals[i * 3 + 2];
-    const sum = acc.get(keys[i])!;
-    const sl = Math.hypot(sum[0], sum[1], sum[2]) || 1;
-    const sx = sum[0] / sl, sy = sum[1] / sl, sz = sum[2] / sl;
-    const d = fx * sx + fy * sy + fz * sz;
-    if (d >= minDot) {
-      out[i * 3] = sx; out[i * 3 + 1] = sy; out[i * 3 + 2] = sz;
+    const o = i * 3;
+    const fx = faceNormals[o], fy = faceNormals[o + 1], fz = faceNormals[o + 2];
+    const go = vGroup[i] * 3;
+    const sx0 = sumBuf[go], sy0 = sumBuf[go + 1], sz0 = sumBuf[go + 2];
+    const sl = Math.hypot(sx0, sy0, sz0) || 1;
+    const sx = sx0 / sl, sy = sy0 / sl, sz = sz0 / sl;
+    if (fx * sx + fy * sy + fz * sz >= minDot) {
+      out[o] = sx; out[o + 1] = sy; out[o + 2] = sz;
     } else {
-      out[i * 3] = fx; out[i * 3 + 1] = fy; out[i * 3 + 2] = fz;
+      out[o] = fx; out[o + 1] = fy; out[o + 2] = fz;
     }
   }
   geo.setAttribute('normal', new THREE.BufferAttribute(out, 3));
@@ -564,6 +582,9 @@ export function buildRawGeometry(obj: SceneObject): THREE.BufferGeometry {
   if (obj.kind === 'mesh-baked' && obj.bakedMesh?.positions?.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(obj.bakedMesh.positions, 3));
+    if (obj.bakedMesh.colors?.length === obj.bakedMesh.positions.length) {
+      g.setAttribute('color', new THREE.Float32BufferAttribute(obj.bakedMesh.colors, 3));
+    }
     if (obj.bakedMesh.normals?.length === obj.bakedMesh.positions.length) {
       g.setAttribute('normal', new THREE.Float32BufferAttribute(obj.bakedMesh.normals, 3));
       applyTriplanarBoxUVs(g);
@@ -983,20 +1004,9 @@ export function buildRawGeometry(obj: SceneObject): THREE.BufferGeometry {
       return body;
     }
     case 'lithophane': {
-      const w = num('w', 124), h = num('h', 92), curveDeg = num('curve', 55);
-      const geo = new THREE.BoxGeometry(w, h, 3.2, 48, 36, 1);
-      const pos = geo.getAttribute('position');
-      const angSpan = THREE.MathUtils.degToRad(Math.max(10, curveDeg));
-      const rad = w / angSpan;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-        const u = x / w, v = y / h;
-        const relief = z > 0 ? Math.sin(u * 14) * Math.cos(v * 10) * 0.7 + 0.6 * Math.exp(-(u * u + v * v) * 8) : 0;
-        const a = u * angSpan;
-        const rr = rad + z + relief;
-        pos.setXYZ(i, Math.sin(a) * rr, y + h * 0.5, Math.cos(a) * rr - rad);
-      }
-      return normalizeGeometry(geo, true, true);
+      const w = num('w', 122), h = num('h', 90), curveDeg = num('curve', 68);
+      const sample = str('sample', 'mountains') as LithoSampleId;
+      return buildSampleLithophaneGeometry(sample, w, h, curveDeg);
     }
     case 'topper': {
       const w = num('w', 110);
@@ -1176,6 +1186,15 @@ export function getObjectGeometry(obj: SceneObject): THREE.BufferGeometry {
 export function invalidateBakedCache(id: string): void {
   for (const k of Array.from(geoCache.keys())) {
     if (k.startsWith(`baked:${id}:`)) {
+      geoCache.get(k)?.dispose();
+      geoCache.delete(k);
+    }
+  }
+}
+
+export function invalidateTextCache(): void {
+  for (const k of Array.from(geoCache.keys())) {
+    if (k.startsWith('text3d:')) {
       geoCache.get(k)?.dispose();
       geoCache.delete(k);
     }

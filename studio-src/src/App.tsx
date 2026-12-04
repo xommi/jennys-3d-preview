@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PRINTER_MAP } from './data/catalog';
 import { useStudioStore } from './store/useStudioStore';
 import { J3DStudioViewport, type HudState } from './engine/viewport';
-import { getObjectGeometry } from './engine/geometry';
+import { getObjectGeometry, invalidateTextCache } from './engine/geometry';
 import { warmOrbCache } from './engine/materials';
 import { requestPresetThumbnails, requestShapeThumbnails, subscribeThumbnails } from './engine/thumbnails';
 import { initManifold } from './engine/manifoldCad';
+import { subscribeFontLoaded } from './engine/textAndSvg';
+import { buildShareProjectUrl, parseShareProjectHash } from './engine/projectShare';
 import {
   computeAuditAndCosts,
   downloadBlob,
@@ -20,6 +22,8 @@ import { LeftRailAndDrawer } from './components/LeftRailAndDrawer';
 import { Inspector } from './components/Inspector';
 import { ViewportOverlays } from './components/BottomDock';
 import { ModalsAndContext, type ActiveModal } from './components/Modals';
+import { SketchPadModal } from './components/SketchPadModal';
+import { LithophaneModal } from './components/LithophaneModal';
 
 export const App: React.FC = () => {
   const store = useStudioStore();
@@ -42,6 +46,7 @@ export const App: React.FC = () => {
     slicerOpen,
     toolMode,
     sculpt,
+    stamp,
     slicer,
     lighting,
     frameTrigger,
@@ -55,6 +60,7 @@ export const App: React.FC = () => {
 
   const [orbs] = useState<Record<string, string>>(() => warmOrbCache());
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [fontRev, setFontRev] = useState(0);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [inquirySnap, setInquirySnap] = useState('');
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
@@ -86,14 +92,33 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Boot manifold-3d WASM CAD kernel & subscribe to yielding 3D PBR thumbnail studio
+  // Boot manifold-3d WASM CAD kernel, lazy font listener, shared URL hash & yielding 3D PBR thumbnail studio
   useEffect(() => {
     initManifold()
       .then(() => useStudioStore.getState().setWasmStatus('ready'))
       .catch(() => useStudioStore.getState().setWasmStatus('error'));
+
+    const shared = parseShareProjectHash(window.location.hash);
+    if (shared) {
+      useStudioStore.getState().loadSharedProject({
+        projectTitle: shared.t || 'Geteiltes Projekt',
+        plates: shared.pl,
+        activePlateId: shared.ap || shared.pl[0].id,
+        amsSlots: Array.isArray(shared.ams) ? shared.ams : useStudioStore.getState().amsSlots,
+        slicer: shared.sl,
+      });
+    }
+
+    const unsubFonts = subscribeFontLoaded(() => {
+      invalidateTextCache();
+      setFontRev((n) => n + 1);
+    });
     const unsub = subscribeThumbnails((snap) => setThumbs(snap));
     requestPresetThumbnails();
-    return unsub;
+    return () => {
+      unsub();
+      unsubFonts();
+    };
   }, []);
 
   // Lazily render 32 shape thumbnails only when opening the Formen workspace
@@ -117,6 +142,9 @@ export const App: React.FC = () => {
       },
       onSculptCommit: (id, positions, normals) => {
         useStudioStore.getState().commitSculpt(id, positions, normals);
+      },
+      onSurfaceStamp: (worldPt, worldNormal, hitObjId) => {
+        useStudioStore.getState().stampOnSurface(worldPt, worldNormal, hitObjId);
       },
       onContextMenu: (x, y, hitId) => {
         const st = useStudioStore.getState();
@@ -161,6 +189,7 @@ export const App: React.FC = () => {
       ortho,
       turntable,
       sculpt,
+      stampSizeMm: stamp.sizeMm,
       theme,
     });
     vpRef.current?.requestRender();
@@ -179,7 +208,9 @@ export const App: React.FC = () => {
     ortho,
     turntable,
     sculpt,
+    stamp.sizeMm,
     theme,
+    fontRev,
   ]);
 
   // Auto-frame camera when preset or plate switches
@@ -201,7 +232,8 @@ export const App: React.FC = () => {
   const { audit, costs } = useMemo(() => {
     const items = activePlate.objects.map((obj) => ({ obj, geo: getObjectGeometry(obj) }));
     return computeAuditAndCosts(items, amsSlots, slicer);
-  }, [activePlate.objects, amsSlots, slicer]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePlate.objects, amsSlots, slicer, fontRev]);
 
   const fileSlug = useCallback(() => {
     return (projectTitle || 'j3d-entwurf')
@@ -252,6 +284,33 @@ export const App: React.FC = () => {
     downloadBlob(store.exportProjectJson(), `${fileSlug()}.j3d.json`, 'application/json');
     store.notify('Projektdatei (.j3d.json v7) gespeichert');
   }, [fileSlug, store]);
+
+  const handleShareLink = useCallback(() => {
+    const st = useStudioStore.getState();
+    const res = buildShareProjectUrl({
+      projectTitle: st.projectTitle,
+      plates: st.plates,
+      activePlateId: st.activePlateId,
+      amsSlots: st.amsSlots,
+      slicer: st.slicer,
+    });
+    if (!res.ok) {
+      st.notify(res.reason);
+      return;
+    }
+    try {
+      window.history.replaceState(null, '', res.url);
+    } catch { /* ignore */ }
+    const suffix = res.skippedBaked > 0 ? ` (${res.skippedBaked} HD-Mesh übersprungen)` : '';
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(res.url)
+        .then(() => st.notify(`Projekt-Link kopiert${suffix}`))
+        .catch(() => st.notify(`Projekt-Link in Adresszeile bereit${suffix}`));
+    } else {
+      st.notify(`Projekt-Link in Adresszeile bereit${suffix}`);
+    }
+  }, []);
 
   const handleImportFile = useCallback(
     async (file: File) => {
@@ -314,6 +373,7 @@ export const App: React.FC = () => {
       else if (k === '4' && st.appMode === 'pro') st.setToolMode('sculpt');
       else if (k === '5' || k === 'm') st.setToolMode('measure');
       else if (k === '6') st.setToolMode('orbit');
+      else if (k === '7') st.setToolMode('stamp');
       else if (k === 'o') st.toggleOrtho();
       else if (k === 'b') st.alignSelected('bedZ');
       else if (k === 'c') st.alignSelected('centerXY');
@@ -347,12 +407,15 @@ export const App: React.FC = () => {
         onExportOBJ={handleExportOBJ}
         onExportPNG={handleExportPNG}
         onSaveProject={handleSaveProject}
+        onShareLink={handleShareLink}
         onImportFile={(f) => void handleImportFile(f)}
         onOpenInquiry={handleOpenInquiry}
         onOpenQueue={() => setActiveModal('queue')}
         onOpenHistory={() => setActiveModal('history')}
         onOpenShortcuts={() => setActiveModal('shortcuts')}
         onOpenSpotlight={() => setActiveModal('spotlight')}
+        onOpenSketch={() => setActiveModal('sketch')}
+        onOpenLitho={() => setActiveModal('litho')}
       />
 
       {/* Signature Left Vertical Icon Rail + Floating Multi-Pane Drawer + CAD Tree */}
@@ -364,6 +427,8 @@ export const App: React.FC = () => {
         onExportOBJ={handleExportOBJ}
         onOpenShortcuts={() => setActiveModal('shortcuts')}
         onOpenInquiry={handleOpenInquiry}
+        onOpenSketch={() => setActiveModal('sketch')}
+        onOpenLitho={() => setActiveModal('litho')}
       />
 
       {/* Floating Viewport Chrome: View Pill, Printer Chip, 3D ViewCube, Multi-Plates & Tool Capsule */}
@@ -383,6 +448,7 @@ export const App: React.FC = () => {
         costs={costs}
         onOpenInquiry={handleOpenInquiry}
         onExport3MF={handleExport3MF}
+        onOpenLitho={() => setActiveModal('litho')}
       />
 
       {/* Modals & Right-Click Context Menu */}
@@ -398,7 +464,14 @@ export const App: React.FC = () => {
         onExportSTL={handleExportSTL}
         onExportOBJ={handleExportOBJ}
         onExportPNG={handleExportPNG}
+        onOpenSketch={() => setActiveModal('sketch')}
+        onOpenLitho={() => setActiveModal('litho')}
+        onShareLink={handleShareLink}
       />
+
+      {/* Phase 4 Interactive 2D-CAD Sketcher / Lathe & Photo-Lithophane Studios */}
+      <SketchPadModal open={activeModal === 'sketch'} onClose={() => setActiveModal(null)} />
+      <LithophaneModal open={activeModal === 'litho'} onClose={() => setActiveModal(null)} />
 
       {/* Subtle Floating Toast / WASM Busy Banner */}
       <div className={`toast ${busyLabel || toastOpen ? 'is-open' : ''}`} id="toast" role="status" aria-live="polite">

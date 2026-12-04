@@ -9,11 +9,12 @@ import {
   Rotate3d,
   Ruler,
   Scale,
+  Stamp,
   X,
 } from 'lucide-react';
-import { PRINTER_MAP } from '../data/catalog';
+import { BUILTIN_SVGS, PRINTER_MAP } from '../data/catalog';
 import { useStudioStore } from '../store/useStudioStore';
-import type { AuditResult, CostBreakdown, SculptBrush, ShadeMode, ToolMode } from '../types';
+import type { AuditResult, CostBreakdown, SculptBrush, ShadeMode, StampMotifKind, ToolMode } from '../types';
 import type { HudState } from '../engine/viewport';
 import { ViewCube } from './ViewCube';
 
@@ -51,6 +52,7 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
     slicerOpen,
     lighting,
     sculpt,
+    stamp,
     busyLabel,
     setToolMode,
     setShadeMode,
@@ -62,6 +64,7 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
     toggleSlicerOpen,
     setLighting,
     setSculpt,
+    setStamp,
     setInspectorTab,
     selectPlate,
     addPlate,
@@ -81,15 +84,17 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
   const primary = activePlate.objects.find((o) => o.id === selectedIds[0]) || null;
 
   const showSculptSub = toolMode === 'sculpt';
+  const showStampSub = toolMode === 'stamp';
   const showMeasureSub = toolMode === 'measure';
-  const showSlicePop = slicerOpen && !showSculptSub && !showMeasureSub;
-  const showQuickBar = !!primary && !showSculptSub && !showMeasureSub && !showSlicePop;
+  const showSlicePop = slicerOpen && !showSculptSub && !showStampSub && !showMeasureSub;
+  const showQuickBar = !!primary && !showSculptSub && !showStampSub && !showMeasureSub && !showSlicePop;
 
   const toolItems: { id: ToolMode; label: string; icon: React.ReactNode; keyHint: string }[] = [
     { id: 'move', label: 'Bewegen', icon: <Move size={13} />, keyHint: '1' },
     { id: 'rotate', label: 'Drehen', icon: <Rotate3d size={13} />, keyHint: '2' },
     { id: 'scale', label: 'Größe', icon: <Scale size={13} />, keyHint: '3' },
     ...(appMode === 'pro' ? [{ id: 'sculpt' as ToolMode, label: 'Sculpt', icon: <Brush size={13} />, keyHint: '4' }] : []),
+    { id: 'stamp', label: 'Stempel', icon: <Stamp size={13} />, keyHint: '7' },
     { id: 'measure', label: 'Messen', icon: <Ruler size={13} />, keyHint: '5' },
     { id: 'orbit', label: 'Kamera', icon: <Camera size={13} />, keyHint: '6' },
   ];
@@ -236,6 +241,66 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
             </label>
             <button type="button" className={`qb-btn ${sculpt.symmetry === 'x' ? 'is-active' : ''}`} onClick={() => setSculpt({ symmetry: sculpt.symmetry === 'x' ? 'none' : 'x' })}>
               Sym X
+            </button>
+          </div>
+        )}
+
+        {showStampSub && (
+          <div className="quick-strip" id="subbar-stamp" style={{ height: 36, gap: 4, maxWidth: '100%' }}>
+            {([
+              ['svg', 'Motiv'],
+              ['number', 'Zahl 1–24'],
+              ['text', 'Text'],
+            ] as [StampMotifKind, string][]).map(([id, lbl]) => (
+              <button key={id} type="button" className={`qb-btn ${stamp.kind === id ? 'is-active' : ''}`} onClick={() => setStamp({ kind: id })}>
+                {lbl}
+              </button>
+            ))}
+            <span className="vp-sep" />
+            {stamp.kind === 'svg' && (
+              <select
+                className="vp-pill-sel"
+                aria-label="Stempel-Motiv"
+                value={stamp.svgId}
+                onChange={(e) => setStamp({ svgId: e.target.value })}
+              >
+                {BUILTIN_SVGS.map((m) => (
+                  <option key={m.id} value={m.id}>{m.name}</option>
+                ))}
+              </select>
+            )}
+            {stamp.kind === 'number' && (
+              <>
+                <input
+                  type="number"
+                  aria-label="Stempel-Zahl"
+                  min={1}
+                  max={99}
+                  value={stamp.numVal}
+                  onChange={(e) => setStamp({ numVal: Math.max(1, Math.min(99, Number(e.target.value) || 1)) })}
+                  style={{ width: 42, height: 22, borderRadius: 6, border: '1px solid var(--border-hi)', background: 'var(--surface)', color: 'var(--fg)', fontSize: 10.5, fontFamily: 'var(--font-mono)', textAlign: 'center' }}
+                />
+                <button type="button" className={`qb-btn ${stamp.autoInc ? 'is-active' : ''}`} title="Nach jedem Klick automatisch +1 zählen (ideal für Adventskalender 1–24)" onClick={() => setStamp({ autoInc: !stamp.autoInc })}>
+                  +1 Auto
+                </button>
+              </>
+            )}
+            {stamp.kind === 'text' && (
+              <input
+                type="text"
+                aria-label="Stempel-Text"
+                maxLength={12}
+                value={stamp.text}
+                onChange={(e) => setStamp({ text: e.target.value })}
+                style={{ width: 72, height: 22, borderRadius: 6, border: '1px solid var(--border-hi)', background: 'var(--surface)', color: 'var(--fg)', fontSize: 10.5, padding: '0 6px' }}
+              />
+            )}
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10, color: 'var(--muted)' }}>
+              Ø{stamp.sizeMm}
+              <input type="range" className="studio-range" style={{ width: 48 }} min={6} max={42} step={1} value={stamp.sizeMm} onChange={(e) => setStamp({ sizeMm: Number(e.target.value) })} />
+            </label>
+            <button type="button" className={`qb-btn ${stamp.asHole ? 'is-active' : ''}`} title="Als vertieftes Loch (Schnitt) statt erhabenes Relief stempeln" onClick={() => setStamp({ asHole: !stamp.asHole })}>
+              {stamp.asHole ? 'Loch' : 'Relief'}
             </button>
           </div>
         )}

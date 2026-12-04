@@ -703,6 +703,143 @@ export function buildPreset(presetId: string): { title: string; amsSlots?: strin
           makeObj({ name: 'Schrift „HAPPY“', kind: 'text3d', params: { text: 'HAPPY', font: 'optimer_bold', size: 22, depth: 4.8, bevel: 0.5, arcRadius: 0, standing: false }, filamentId: 'gold', amsSlot: 0, pos: [0, 0, 67], rot: [90, 0, 0] }),
         ],
       };
+    case 'lithophane-arc':
+      return {
+        title: 'Foto-Lithophan Bogen',
+        amsSlots: ['pearl', 'wood', 'gold', 'berry'],
+        objects: [
+          makeObj({
+            name: 'Lithophan-Bogen (Alpen)',
+            kind: 'lithophane',
+            params: { w: 122, h: 90, curve: 68, sample: 'mountains' },
+            filamentId: 'pearl',
+            amsSlot: 0,
+            pos: [0, 2, 7.6],
+            emissiveHex: '#ffe3b3',
+            emissiveIntensity: 0.08,
+            cadOps: [
+              { id: uid('op'), label: 'Foto-Höhenfeld 60×44', type: 'litho', detail: '0.9–3.4 mm' },
+              { id: uid('op'), label: 'Bogen-Krümmung', type: 'modifier', detail: '68°' },
+            ],
+          }),
+          makeObj({
+            name: 'LED-Holzsockel',
+            kind: 'roundedbox',
+            params: { w: 128, d: 52, h: 9, radius: 3.5 },
+            filamentId: 'wood',
+            amsSlot: 1,
+            pos: [0, 0, 0],
+          }),
+          makeObj({
+            name: 'Warm-LED Teelicht',
+            kind: 'cylinder',
+            params: { diameter: 36, topDiameter: 36, h: 12, segs: 36 },
+            filamentId: 'gold',
+            amsSlot: 2,
+            pos: [0, -14, 8.8],
+            emissiveHex: '#ffd180',
+            emissiveIntensity: 2.0,
+          }),
+        ],
+      };
+    case 'hingebox':
+      return {
+        title: 'Scharnier-Schatulle',
+        amsSlots: ['eucalyptus', 'gold', 'pearl', 'berry'],
+        objects: [
+          makeObj({
+            name: 'Schatulle Unterteil',
+            kind: 'giftbox',
+            params: { w: 112, d: 78, h: 36 },
+            filamentId: 'eucalyptus',
+            amsSlot: 0,
+            pos: [0, 0, 0],
+            cadOps: [{ id: uid('op'), label: 'Ausgehöhlt 3.2 mm', type: 'create', detail: '112×78' }],
+          }),
+          makeObj({
+            name: 'Klapp-Deckel (geöffnet)',
+            kind: 'roundedbox',
+            params: { w: 112, d: 78, h: 12, radius: 3.5 },
+            filamentId: 'pearl',
+            amsSlot: 2,
+            pos: [0, -44, 62],
+            rot: [-62, 0, 0],
+          }),
+          makeObj({
+            name: 'Scharnier-Hülse Links',
+            kind: 'cylinder',
+            params: { diameter: 9.5, topDiameter: 9.5, h: 22, segs: 28 },
+            filamentId: 'gold',
+            amsSlot: 1,
+            pos: [-32, -40, 34],
+            rot: [0, 90, 0],
+          }),
+          makeObj({
+            name: 'Scharnier-Hülse Rechts',
+            kind: 'cylinder',
+            params: { diameter: 9.5, topDiameter: 9.5, h: 22, segs: 28 },
+            filamentId: 'gold',
+            amsSlot: 1,
+            pos: [32, -40, 34],
+            rot: [0, 90, 0],
+          }),
+          makeObj({
+            name: 'Front-Verschluss Gold',
+            kind: 'roundedbox',
+            params: { w: 28, d: 7, h: 11, radius: 2.2 },
+            filamentId: 'gold',
+            amsSlot: 1,
+            pos: [0, 40, 22],
+          }),
+          makeObj({
+            name: 'Schmuck-Teiler',
+            kind: 'box',
+            params: { w: 2.8, d: 70, h: 24 },
+            filamentId: 'berry',
+            amsSlot: 3,
+            pos: [0, 0, 3.2],
+          }),
+        ],
+      };
+    case 'planetary': {
+      const sunZ = 12;
+      const planetZ = 10;
+      const mod = 3.0;
+      const orbitR = ((sunZ + planetZ) * mod) * 0.5 + 0.8;
+      const planets = [0, 120, 240].map((deg, idx) => {
+        const a = (deg * Math.PI) / 180;
+        return makeObj({
+          name: `Planetenrad ${idx + 1} (${planetZ} Z)`,
+          kind: 'gear',
+          params: { teeth: planetZ, module: mod, h: 15, bore: 9 },
+          filamentId: 'copper',
+          amsSlot: 1,
+          pos: [Number((Math.cos(a) * orbitR).toFixed(1)), Number((Math.sin(a) * orbitR).toFixed(1)), 0],
+          rot: [0, 0, deg + 18],
+        });
+      });
+      return {
+        title: 'Planetengetriebe 3D',
+        amsSlots: ['carbon', 'copper', 'gold', 'obsidian'],
+        objects: [
+          makeObj({ name: 'Hohlrad-Gehäuse Ø116', kind: 'tube', params: { diameter: 116, wall: 9, h: 16, segs: 64 }, filamentId: 'carbon', amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: `Sonnenrad (${sunZ} Z)`, kind: 'gear', params: { teeth: sunZ, module: mod, h: 17, bore: 12 }, filamentId: 'gold', amsSlot: 2, pos: [0, 0, 0] }),
+          ...planets,
+        ],
+      };
+    }
+    case 'gold-monogram':
+      return {
+        title: 'Atelier Gold-Siegel',
+        amsSlots: ['gold', 'magenta', 'pearl', 'obsidian'],
+        objects: [
+          makeObj({ name: 'Siegel-Platte (Gold Silk)', kind: 'cylinder', params: { diameter: 86, topDiameter: 82, h: 7.5, segs: 64 }, filamentId: 'gold', amsSlot: 0, pos: [0, 0, 0] }),
+          makeObj({ name: 'Plissee-Zierring', kind: 'tube', params: { diameter: 88, wall: 5.2, h: 10.2, segs: 64 }, filamentId: 'gold', amsSlot: 0, pos: [0, 0, 0], mods: { twist: 0, taper: 0, bulge: 0, bend: 0, flute: 1.6, ripple: 0, wave: 0, shear: 0, inflate: 0, noise: 0, bevel: 0.4, hollow: 0 } }),
+          makeObj({ name: 'Atelier-Inlay (Berry)', kind: 'cylinder', params: { diameter: 74, topDiameter: 74, h: 8.2, segs: 64 }, filamentId: 'magenta', amsSlot: 1, pos: [0, 0, 0] }),
+          makeObj({ name: 'Monogramm „J“', kind: 'text3d', params: { text: 'J', font: 'optimer_bold', size: 34, depth: 3.4, bevel: 0.55, arcRadius: 0, standing: false }, filamentId: 'pearl', amsSlot: 2, pos: [0, 0, 8.0] }),
+          makeObj({ name: 'Aufhänge-Öse', kind: 'eyelet', params: { diameter: 18, h: 6.5 }, filamentId: 'gold', amsSlot: 0, pos: [0, -47, 0] }),
+        ],
+      };
     case 'empty':
     default:
       return { title: 'Neuer Entwurf', objects: [] };

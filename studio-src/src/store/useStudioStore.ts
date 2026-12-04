@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import {
+  BUILTIN_SVGS,
   DEFAULT_AMS_SLOTS,
   FILAMENT_MAP,
   PRINTER_MAP,
@@ -10,6 +11,7 @@ import {
   defaultMods,
   type AppMode,
   type BuildPlate,
+  type CadOpRecord,
   type FilamentFinish,
   type HistoryEntry,
   type InspectorTab,
@@ -21,6 +23,7 @@ import {
   type SerializedMesh,
   type ShadeMode,
   type SlicerConfig,
+  type StampConfig,
   type ThemeMode,
   type ToolMode,
   type WorkspaceId,
@@ -146,8 +149,9 @@ export interface StudioState {
   busyLabel: string | null;
   frameTrigger: number;
 
-  // Sculpt
+  // Sculpt & 3D Surface Stamp
   sculpt: { brush: SculptBrush; radius: number; strength: number; symmetry: 'none' | 'x' };
+  stamp: StampConfig;
 
   // Slicer & Lighting
   slicer: SlicerConfig;
@@ -185,6 +189,7 @@ export interface StudioState {
   setLockRatio: (v: boolean) => void;
   setWasmStatus: (s: 'loading' | 'ready' | 'error') => void;
   setSculpt: (patch: Partial<StudioState['sculpt']>) => void;
+  setStamp: (patch: Partial<StampConfig>) => void;
   setSlicer: (patch: Partial<SlicerConfig>) => void;
   setLighting: (patch: Partial<LightingConfig>) => void;
   triggerAutoFrame: () => void;
@@ -219,6 +224,19 @@ export interface StudioState {
   addText3D: (opts: { text: string; font: string; size: number; depth: number; bevel: number; arcRadius: number; standing: boolean; filamentId?: string }) => string | null;
   addSvg3D: (opts: { name: string; svg: string; sizeMm: number; height: number; bevel: number; mode: 'solid' | 'frame' | 'cutter'; filamentId?: string }) => void;
   addImportedMesh: (name: string, mesh: SerializedMesh) => void;
+  addGeneratedMesh: (opts: {
+    name: string;
+    mesh: SerializedMesh;
+    filamentId?: string;
+    isHole?: boolean;
+    emissiveHex?: string | null;
+    emissiveIntensity?: number;
+    opType: CadOpRecord['type'];
+    opLabel: string;
+    opDetail?: string;
+  }) => void;
+  stampOnSurface: (worldPt: [number, number, number], worldNormal: [number, number, number], hitObjId: string) => void;
+  loadSharedProject: (data: { projectTitle: string; plates: BuildPlate[]; activePlateId: string; amsSlots: string[]; slicer?: SlicerConfig }) => void;
   clearActivePlate: () => void;
 
   // Object Editing
@@ -332,6 +350,17 @@ export const useStudioStore = create<StudioState>((set, get) => {
     frameTrigger: 1,
 
     sculpt: { brush: 'inflate', radius: 14, strength: 0.5, symmetry: 'none' },
+    stamp: {
+      kind: 'svg',
+      svgId: 'star',
+      numVal: 1,
+      autoInc: true,
+      text: 'J',
+      sizeMm: 18,
+      depthMm: 3.2,
+      asHole: false,
+      filamentId: 'gold',
+    },
 
     slicer: {
       printerId: 'x2d',
@@ -443,6 +472,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
     setLockRatio: (lockRatio) => set({ lockRatio }),
     setWasmStatus: (wasmStatus) => set({ wasmStatus }),
     setSculpt: (patch) => set((s) => ({ sculpt: { ...s.sculpt, ...patch } })),
+    setStamp: (patch) => set((s) => ({ stamp: { ...s.stamp, ...patch } })),
     setSlicer: (patch) => {
       const next = { ...get().slicer, ...patch };
       set({ slicer: next });
@@ -749,6 +779,125 @@ export const useStudioStore = create<StudioState>((set, get) => {
       get().pushHistory(`Import: ${name}`);
       get().triggerAutoFrame();
       get().notify(`${name} importiert (${Math.floor(mesh.positions.length / 9).toLocaleString('de-DE')} Dreiecke)`);
+    },
+
+    addGeneratedMesh: (opts) => {
+      const obj = makeObj({
+        name: opts.name,
+        kind: 'mesh-baked',
+        bakedMesh: opts.mesh,
+        filamentId: opts.filamentId || 'pearl',
+        isHole: !!opts.isHole,
+        emissiveHex: opts.emissiveHex ?? null,
+        emissiveIntensity: opts.emissiveIntensity ?? 0,
+        pos: [0, 0, 0],
+        cadOps: [{ id: uid('op'), label: opts.opLabel, type: opts.opType, detail: opts.opDetail }],
+      });
+      mutateActiveObjects((objs) => [...objs, obj]);
+      set({ selectedIds: [obj.id], rightOpen: true });
+      get().pushHistory(`+ ${opts.name}`);
+      get().triggerAutoFrame();
+      get().notify(`${opts.name} erstellt (${Math.floor(opts.mesh.positions.length / 9).toLocaleString('de-DE')} Tris)`);
+    },
+
+    stampOnSurface: (worldPt, worldNormal, hitObjId) => {
+      const st = get();
+      const cfg = st.stamp;
+      if (cfg.kind === 'text') {
+        const blocked = findBlockedBrand(cfg.text);
+        if (blocked) {
+          st.notify(`Markenschutz: „${blocked}“ blockiert`);
+          return;
+        }
+      }
+
+      // Compute right-handed upright orientation matrix aligning local +Y to worldNormal
+      const n = new THREE.Vector3(worldNormal[0], worldNormal[1], worldNormal[2]).normalize();
+      const refUp = Math.abs(n.y) > 0.92 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+      const right = new THREE.Vector3().crossVectors(refUp, n).normalize();
+      const up = new THREE.Vector3().crossVectors(n, right).normalize();
+      const basis = new THREE.Matrix4().makeBasis(right, n, up.clone().negate());
+      const euler = new THREE.Euler().setFromRotationMatrix(basis, 'YXZ');
+      const rot: [number, number, number] = [
+        Number(THREE.MathUtils.radToDeg(euler.x).toFixed(1)),
+        Number(THREE.MathUtils.radToDeg(euler.z).toFixed(1)),
+        Number(THREE.MathUtils.radToDeg(euler.y).toFixed(1)),
+      ];
+
+      const embed = cfg.asHole ? -Math.max(1.6, cfg.depthMm * 0.72) : -0.6;
+      const p = new THREE.Vector3(worldPt[0], worldPt[1], worldPt[2]).addScaledVector(n, embed);
+      // Convert Three.js Y-up (x, y, z) -> CAD Z-up [x, y_depth, z_height]
+      const pos: [number, number, number] = [
+        Number(p.x.toFixed(1)),
+        Number(p.z.toFixed(1)),
+        Number(p.y.toFixed(1)),
+      ];
+
+      const hostName = st.getActivePlate().objects.find((o) => o.id === hitObjId)?.name || 'Fläche';
+      let stamped: SceneObject;
+      if (cfg.kind === 'svg') {
+        const motif = BUILTIN_SVGS.find((m) => m.id === cfg.svgId) || BUILTIN_SVGS[1];
+        stamped = makeObj({
+          name: `Stempel: ${motif.name}`,
+          kind: 'svg3d',
+          svgSource: motif.svg,
+          params: { sizeMm: cfg.sizeMm, height: cfg.depthMm, bevel: cfg.asHole ? 0 : 0.35, mode: 'solid' },
+          filamentId: cfg.asHole ? 'magenta' : cfg.filamentId,
+          isHole: cfg.asHole,
+          pos,
+          rot,
+          cadOps: [{ id: uid('op'), label: `Stempel auf ${hostName.slice(0, 14)}`, type: 'stamp', detail: `Ø${cfg.sizeMm}` }],
+        });
+      } else {
+        const labelText = cfg.kind === 'number' ? String(cfg.numVal) : (cfg.text.trim() || 'J');
+        stamped = makeObj({
+          name: cfg.kind === 'number' ? `Zahl „${labelText}“` : `Stempel „${labelText}“`,
+          kind: 'text3d',
+          params: {
+            text: labelText,
+            font: 'helvetiker_bold',
+            size: Math.max(5, Math.round(cfg.sizeMm * 0.68)),
+            depth: cfg.depthMm,
+            bevel: cfg.asHole ? 0 : 0.3,
+            arcRadius: 0,
+            standing: false,
+          },
+          filamentId: cfg.asHole ? 'magenta' : cfg.filamentId,
+          isHole: cfg.asHole,
+          pos,
+          rot,
+          cadOps: [{ id: uid('op'), label: `Stempel „${labelText}“`, type: 'stamp', detail: cfg.asHole ? 'Loch' : 'Relief' }],
+        });
+      }
+
+      mutateActiveObjects((objs) => [...objs, stamped]);
+      if (cfg.kind === 'number' && cfg.autoInc) {
+        set((s) => ({
+          selectedIds: [stamped.id],
+          stamp: { ...s.stamp, numVal: s.stamp.numVal >= 99 ? 1 : s.stamp.numVal + 1 },
+        }));
+      } else {
+        set({ selectedIds: [stamped.id] });
+      }
+      get().pushHistory(`Stempel: ${stamped.name}`);
+      get().notify(`${stamped.name} auf Fläche gestempelt${cfg.asHole ? ' (als Loch)' : ''}`);
+    },
+
+    loadSharedProject: (data) => {
+      if (!Array.isArray(data.plates) || !data.plates.length) return;
+      const validActive = data.plates.find((p) => p.id === data.activePlateId)?.id || data.plates[0].id;
+      const firstObj = data.plates.find((p) => p.id === validActive)?.objects?.[0]?.id;
+      set({
+        projectTitle: data.projectTitle || 'Geteiltes Projekt',
+        plates: data.plates,
+        activePlateId: validActive,
+        amsSlots: data.amsSlots.length >= 4 ? data.amsSlots.slice(0, 4) : get().amsSlots,
+        slicer: data.slicer ? { ...get().slicer, ...data.slicer } : get().slicer,
+        selectedIds: firstObj ? [firstObj] : [],
+      });
+      get().pushHistory('Geteilten Link geladen');
+      get().triggerAutoFrame();
+      get().notify(`Geteiltes Projekt „${data.projectTitle}“ geladen`);
     },
 
     clearActivePlate: () => {

@@ -4,7 +4,7 @@ import { PRESET_DEFS, SHAPE_DEFS } from '../data/catalog';
 import { useStudioStore } from '../store/useStudioStore';
 import type { AuditResult, CostBreakdown } from '../types';
 
-export type ActiveModal = 'spotlight' | 'history' | 'shortcuts' | 'inquiry' | 'queue' | null;
+export type ActiveModal = 'spotlight' | 'history' | 'shortcuts' | 'inquiry' | 'queue' | 'sketch' | 'litho' | null;
 
 interface ModalsProps {
   activeModal: ActiveModal;
@@ -18,6 +18,9 @@ interface ModalsProps {
   onExportSTL: () => void;
   onExportOBJ: () => void;
   onExportPNG: (transparent: boolean) => void;
+  onOpenSketch: () => void;
+  onOpenLitho: () => void;
+  onShareLink: () => void;
 }
 
 export const ModalsAndContext: React.FC<ModalsProps> = ({
@@ -32,6 +35,9 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
   onExportSTL,
   onExportOBJ,
   onExportPNG,
+  onOpenSketch,
+  onOpenLitho,
+  onShareLink,
 }) => {
   const store = useStudioStore();
   const [cmdQ, setCmdQ] = useState('');
@@ -54,6 +60,10 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
 
   const commands = useMemo(
     () => [
+      { title: '2D-CAD-Skizzierer & Drehkörper (Lathe) öffnen', cat: 'STUDIO', run: onOpenSketch },
+      { title: 'Foto-Relief & 3D-Lithophan Studio öffnen', cat: 'FOTO', run: onOpenLitho },
+      { title: 'Auf-Fläche-Stempeln (Motive & Zahlen 1–24)', cat: 'TOOL', run: () => store.setToolMode('stamp') },
+      { title: 'Projekt-Link kopieren (URL teilen)', cat: 'TEILEN', run: onShareLink },
       ...PRESET_DEFS.map((p) => ({ title: `Vorlage laden: ${p.title}`, cat: 'VORLAGE', run: () => store.loadPreset(p.id) })),
       ...SHAPE_DEFS.map((s) => ({ title: `Form einfügen: ${s.name}`, cat: s.isHole ? 'LOCH' : 'FORM', run: () => store.addShape(s.kind, !!s.isHole) })),
       { title: 'Kunden-Modus (Maker Hybrid — Entwurf 3)', cat: 'MODUS', run: () => store.setAppMode('customer') },
@@ -83,7 +93,7 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
       { title: 'Studio-Foto (.PNG) speichern', cat: 'EXPORT', run: () => onExportPNG(false) },
       { title: 'Freigestelltes transparentes .PNG speichern', cat: 'EXPORT', run: () => onExportPNG(true) },
     ],
-    [store, onExport3MF, onExportSTL, onExportOBJ, onExportPNG],
+    [store, onExport3MF, onExportSTL, onExportOBJ, onExportPNG, onOpenSketch, onOpenLitho, onShareLink],
   );
 
   const cmdMatches = useMemo(() => {
@@ -103,6 +113,7 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
     ['Ortho / Perspektive', 'O'],
     ['Bewegen / Drehen / Größe', '1 / 2 / 3'],
     ['Sculpt / Messen / Kamera', '4 / 5 / 6'],
+    ['Auf-Fläche-Stempeln', '7'],
     ['Flach auf Boden (Z=0)', 'B'],
     ['Auf Bett zentrieren', 'C'],
     ['Spiegeln (X-Achse)', 'X'],

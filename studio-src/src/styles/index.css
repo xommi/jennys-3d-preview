@@ -1397,14 +1397,14 @@ input[type='range'].studio-range::-moz-range-thumb {
 .tool-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 30px;
-  padding: 0 10px;
+  padding: 0 7.5px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -1419,13 +1419,13 @@ input[type='range'].studio-range::-moz-range-thumb {
 .dock-status-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 999px;
   background: var(--surface);
   font-family: var(--font-mono);
-  font-size: 10.2px;
+  font-size: 9.8px;
   font-weight: 600;
   color: var(--fg);
   white-space: nowrap;
@@ -1716,6 +1716,119 @@ input[type='range'].studio-range::-moz-range-thumb {
   color: var(--ok);
 }
 
+/* ── Phase 4: 2D-CAD Sketcher & Photo-Lithophane Studio Modals ── */
+.modal-card--wide {
+  max-width: 860px;
+  max-height: 88vh;
+}
+.sketch-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 14px;
+  align-items: start;
+}
+.sketch-board-col,
+.sketch-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.sketch-side-col {
+  height: 100%;
+}
+.sketch-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sketch-svg-wrap {
+  border-radius: 13px;
+  border: 1px solid var(--border-hi);
+  background: var(--thumb-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.sketch-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--fg);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.sketch-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 11px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-card);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.litho-preview-box {
+  position: relative;
+  width: 100%;
+  min-height: 230px;
+  max-height: 270px;
+  border-radius: 13px;
+  border: 1px dashed var(--border-hi);
+  background: var(--thumb-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 14px;
+  transition: border-color 0.14s, background 0.14s;
+}
+.litho-preview-box:hover {
+  border-color: var(--accent);
+}
+.litho-preview-box.is-backlit {
+  background: radial-gradient(circle at center, #fff0cc 0%, #dfc08a 58%, #3c3226 100%);
+}
+.litho-preview-box img {
+  max-width: 100%;
+  max-height: 222px;
+  border-radius: 7px;
+  object-fit: contain;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+}
+.litho-preview-box img.is-coin {
+  width: 204px;
+  height: 204px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.litho-preview-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 9.6px;
+  font-weight: 600;
+  color: var(--fg);
+  opacity: 0.94;
+}
+.style-card.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.viewport-host[data-tool='stamp'] canvas {
+  cursor: crosshair;
+}
+
 /* ── Responsive 1280×800 Guarantee (Zero Overlap, Zero Clipping!) ── */
 @media (max-width: 1420px) {
   .stage-chip { display: none; }
@@ -1725,14 +1838,20 @@ input[type='range'].studio-range::-moz-range-thumb {
 @media (max-width: 1360px) {
   :root {
     --rail-w: 54px;
-    --left-w: 256px;
+    --left-w: 248px;
     --right-w: 250px;
   }
   .proj-input { width: 112px; }
   .ws-btn { padding: 0 7px; font-size: 10.4px; }
   .mode-btn { padding: 0 8px; font-size: 10.4px; }
-  .tool-btn { padding: 0 6.5px; gap: 3px; font-size: 10px; }
-  .qb-btn { padding: 0 6px; font-size: 9.8px; }
+  .capsule { padding: 4px 6px; gap: 1px; }
+  .capsule .vp-sep { margin: 0 2px; }
+  .tool-btn { padding: 0 6px; gap: 3.5px; font-size: 9.9px; }
+  .capsule .vp-pill-btn { padding: 0 6px; font-size: 9.9px; }
+  .dock-status-chip { display: none; }
+  .insp-footer-bar { font-size: 9.2px; white-space: nowrap; gap: 6px; }
+  .orb-btn span { font-size: 8.4px; }
+  .qb-btn { padding: 0 5.5px; font-size: 9.5px; }
   .viewcube-wrap { width: 64px; height: 64px; border-radius: 13px; }
   .viewcube-svg { width: 50px; height: 48px; }
   .plate-bar { display: none; }
@@ -1744,4 +1863,6 @@ input[type='range'].studio-range::-moz-range-thumb {
 }
 @media (max-width: 1024px) {
   .ws-bar, .viewcube-wrap, .proj-input, .back-shop { display: none; }
+  .sketch-layout { grid-template-columns: 1fr; }
 }
+

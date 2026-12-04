@@ -31,6 +31,7 @@ interface InspectorProps {
   costs: CostBreakdown;
   onOpenInquiry: () => void;
   onExport3MF: () => void;
+  onOpenLitho: () => void;
 }
 
 const RingGauge: React.FC<{ score: number }> = ({ score }) => {
@@ -64,7 +65,7 @@ const RingGauge: React.FC<{ score: number }> = ({ score }) => {
 };
 
 /* ── Parametric Live Sliders per Object Kind ── */
-const ParamSliders: React.FC<{ obj: SceneObject }> = ({ obj }) => {
+const ParamSliders: React.FC<{ obj: SceneObject; onOpenLitho: () => void }> = ({ obj, onOpenLitho }) => {
   const updateParam = useStudioStore((s) => s.updateParam);
   const p = obj.params || {};
   const n = (k: string, d: number) => (typeof p[k] === 'number' ? p[k] : Number(p[k] ?? d));
@@ -222,6 +223,25 @@ const ParamSliders: React.FC<{ obj: SceneObject }> = ({ obj }) => {
     case 'wreath':
       items.push(slider('Außen-Ø', 'diameter', 150, 248, 2), slider('Ringbreite', 'ringWidth', 26, 64, 2));
       break;
+    case 'lithophane':
+      items.push(
+        <div key="sample" className="num-box">
+          <label>Mustermotiv</label>
+          <select className="sel-in" value={str('sample', 'mountains')} onChange={(e) => updateParam('sample', e.target.value, true)}>
+            <option value="mountains">Winter-Alpen</option>
+            <option value="snowflake">Schneekristall</option>
+            <option value="botanical">Eukalyptus</option>
+            <option value="moon">Vollmond</option>
+          </select>
+        </div>,
+        slider('Breite', 'w', 64, 200, 2),
+        slider('Höhe', 'h', 52, 160, 2),
+        slider('Bogen-Winkel', 'curve', 0, 150, 4, '°'),
+        <button key="upload" type="button" className="btn btn--gold btn--sm btn--full" onClick={onOpenLitho}>
+          Eigenes Foto hochladen (.JPG / .PNG)
+        </button>,
+      );
+      break;
     default:
       break;
   }
@@ -238,7 +258,7 @@ const ParamSliders: React.FC<{ obj: SceneObject }> = ({ obj }) => {
   );
 };
 
-export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpenInquiry, onExport3MF }) => {
+export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpenInquiry, onExport3MF, onOpenLitho }) => {
   const store = useStudioStore();
   const {
     appMode,
@@ -471,7 +491,7 @@ export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpen
             )}
 
             {/* Per-Object Parameters */}
-            {primary && <ParamSliders obj={primary} />}
+            {primary && <ParamSliders obj={primary} onOpenLitho={onOpenLitho} />}
 
             {/* Exact Millimeter Size & Transform */}
             {primary && dims && (
@@ -485,15 +505,15 @@ export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpen
                   </div>
                   <div className="field-grid-3">
                     <div className="num-box">
-                      <label><span>B</span><span>X</span></label>
+                      <label><span>B</span><span style={{ opacity: 0.55 }}>(X)</span></label>
                       <input type="number" id="dim-w" className="num-in" key={`w-${primary.id}-${dims.w}`} defaultValue={dims.w} step={0.5} onBlur={(e) => applyExactDim(0, Number(e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter') applyExactDim(0, Number((e.target as HTMLInputElement).value)); }} />
                     </div>
                     <div className="num-box">
-                      <label><span>T</span><span>Y</span></label>
+                      <label><span>T</span><span style={{ opacity: 0.55 }}>(Y)</span></label>
                       <input type="number" id="dim-d" className="num-in" key={`d-${primary.id}-${dims.d}`} defaultValue={dims.d} step={0.5} onBlur={(e) => applyExactDim(1, Number(e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter') applyExactDim(1, Number((e.target as HTMLInputElement).value)); }} />
                     </div>
                     <div className="num-box">
-                      <label><span>H</span><span>Z</span></label>
+                      <label><span>H</span><span style={{ opacity: 0.55 }}>(Z)</span></label>
                       <input type="number" id="dim-h" className="num-in" key={`h-${primary.id}-${dims.h}`} defaultValue={dims.h} step={0.5} onBlur={(e) => applyExactDim(2, Number(e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter') applyExactDim(2, Number((e.target as HTMLInputElement).value)); }} />
                     </div>
                   </div>
@@ -701,7 +721,7 @@ export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpen
                   <RotateCcw size={10} /> Reset
                 </button>
               </div>
-              <div className="chip-bar">
+              <div className="field-grid-3" style={{ gap: 4 }}>
                 {([
                   ['silk', 'Seide'],
                   ['matte', 'Matt'],

@@ -4,36 +4,70 @@ import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import * as opentype from 'opentype.js';
+import type * as OpenTypeNS from 'opentype.js';
 import helvetikerBoldJson from 'three/examples/fonts/helvetiker_bold.typeface.json';
-import helvetikerRegJson from 'three/examples/fonts/helvetiker_regular.typeface.json';
-import optimerBoldJson from 'three/examples/fonts/optimer_bold.typeface.json';
-import gentilisBoldJson from 'three/examples/fonts/gentilis_bold.typeface.json';
-import droidMonoJson from 'three/examples/fonts/droid/droid_sans_mono_regular.typeface.json';
 
 const fontLoader = new FontLoader();
 const builtinFontCache = new Map<string, Font>();
-const customOpenTypeFonts = new Map<string, { label: string; font: opentype.OpenTypeFont }>();
+const pendingFonts = new Map<string, Promise<Font>>();
+const fontListeners = new Set<(fontId: string) => void>();
+const customOpenTypeFonts = new Map<string, { label: string; font: OpenTypeNS.OpenTypeFont }>();
 
-const FONT_DATA: Record<string, unknown> = {
-  helvetiker_bold: helvetikerBoldJson,
-  helvetiker_regular: helvetikerRegJson,
-  optimer_bold: optimerBoldJson,
-  gentilis_bold: gentilisBoldJson,
-  droid_sans_mono: droidMonoJson,
+// Keep only the compact 61 KB helvetiker_bold synchronous; lazy-load the other 4 fonts (~1 MB total!)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+builtinFontCache.set('helvetiker_bold', fontLoader.parse(helvetikerBoldJson as any));
+
+const LAZY_FONT_IMPORTERS: Record<string, () => Promise<{ default: unknown }>> = {
+  helvetiker_regular: () => import('three/examples/fonts/helvetiker_regular.typeface.json'),
+  optimer_bold: () => import('three/examples/fonts/optimer_bold.typeface.json'),
+  gentilis_bold: () => import('three/examples/fonts/gentilis_bold.typeface.json'),
+  droid_sans_mono: () => import('three/examples/fonts/droid/droid_sans_mono_regular.typeface.json'),
 };
 
-function getThreeFont(fontId: string): Font {
-  const key = FONT_DATA[fontId] ? fontId : 'helvetiker_bold';
-  const hit = builtinFontCache.get(key);
-  if (hit) return hit;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const parsed = fontLoader.parse(FONT_DATA[key] as any);
-  builtinFontCache.set(key, parsed);
-  return parsed;
+export function subscribeFontLoaded(fn: (fontId: string) => void): () => void {
+  fontListeners.add(fn);
+  return () => {
+    fontListeners.delete(fn);
+  };
 }
 
-export function registerCustomFont(filename: string, buffer: ArrayBuffer): { id: string; label: string } {
+export function ensureFontLoaded(fontId: string): Promise<Font> {
+  const hit = builtinFontCache.get(fontId);
+  if (hit) return Promise.resolve(hit);
+  const loader = LAZY_FONT_IMPORTERS[fontId];
+  if (!loader) return Promise.resolve(builtinFontCache.get('helvetiker_bold')!);
+  const inflight = pendingFonts.get(fontId);
+  if (inflight) return inflight;
+
+  const p = loader()
+    .then((mod) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const parsed = fontLoader.parse((mod.default || mod) as any);
+      builtinFontCache.set(fontId, parsed);
+      pendingFonts.delete(fontId);
+      fontListeners.forEach((cb) => cb(fontId));
+      return parsed;
+    })
+    .catch(() => {
+      pendingFonts.delete(fontId);
+      return builtinFontCache.get('helvetiker_bold')!;
+    });
+  pendingFonts.set(fontId, p);
+  return p;
+}
+
+function getThreeFont(fontId: string): Font {
+  const hit = builtinFontCache.get(fontId);
+  if (hit) return hit;
+  if (LAZY_FONT_IMPORTERS[fontId]) {
+    // Trigger async chunk fetch & notify listeners once ready
+    void ensureFontLoaded(fontId);
+  }
+  return builtinFontCache.get('helvetiker_bold')!;
+}
+
+export async function registerCustomFont(filename: string, buffer: ArrayBuffer): Promise<{ id: string; label: string }> {
+  const opentype = await import('opentype.js');
   const font = opentype.parse(buffer);
   const label =
     font.names?.fullName?.de ||
@@ -42,6 +76,7 @@ export function registerCustomFont(filename: string, buffer: ArrayBuffer): { id:
     filename.replace(/\.(ttf|otf|woff)$/i, '');
   const id = `custom_${Date.now().toString(36)}`;
   customOpenTypeFonts.set(id, { label, font });
+  fontListeners.forEach((cb) => cb(id));
   return { id, label };
 }
 
@@ -49,7 +84,7 @@ export function listCustomFonts(): { id: string; label: string }[] {
   return Array.from(customOpenTypeFonts.entries()).map(([id, v]) => ({ id, label: v.label }));
 }
 
-function shapesFromOpenType(otFont: opentype.OpenTypeFont, text: string, size: number): THREE.Shape[] {
+function shapesFromOpenType(otFont: OpenTypeNS.OpenTypeFont, text: string, size: number): THREE.Shape[] {
   const otPath = otFont.getPath(text, 0, 0, size);
   const sp = new THREE.ShapePath();
   for (const cmd of otPath.commands) {
@@ -83,7 +118,7 @@ export function buildText3DGeometry(opts: {
   standing: boolean;
 }): THREE.BufferGeometry {
   const cleanText = (opts.text || 'JENNY').trim().slice(0, 28) || 'JENNY';
-  const size = Math.max(5, Math.min(72, opts.size || 20));
+  const size = Math.max(4, Math.min(72, opts.size || 20));
   const depth = Math.max(0.8, Math.min(32, opts.depth || 5));
   const bevel = Math.min(depth * 0.28, Math.max(0, opts.bevel ?? 0.6));
 
@@ -152,7 +187,7 @@ export function buildText3DGeometry(opts: {
     niB.dispose();
     if (merged) return merged;
   } else {
-    // Lying flat facing UP (+Y) for plaques, lids, coasters, keychains
+    // Lying flat facing UP (+Y) for plaques, lids, coasters, keychains, surface stamps
     geo.rotateX(-Math.PI / 2);
   }
 
@@ -190,7 +225,7 @@ export function buildSvgGeometry(opts: {
   const span = Math.max(1e-3, maxX - minX, maxY - minY);
   const cx = (minX + maxX) * 0.5;
   const cy = (minY + maxY) * 0.5;
-  const scale = Math.max(10, opts.sizeMm) / span;
+  const scale = Math.max(6, opts.sizeMm) / span;
 
   const transformPts = (pts: THREE.Vector2[], inset = 0) =>
     pts.map((p) => {
@@ -203,7 +238,7 @@ export function buildSvgGeometry(opts: {
     });
 
   const parts: THREE.BufferGeometry[] = [];
-  const depth = Math.max(1, opts.height);
+  const depth = Math.max(0.8, opts.height);
   const bevel = Math.min(depth * 0.28, Math.max(0, opts.bevel));
 
   for (const s of shapes) {

@@ -10,14 +10,17 @@ import {
   FlipHorizontal,
   FlipVertical,
   HelpCircle,
+  Image as ImageIcon,
   LayoutGrid,
   Layers,
   Lock,
+  PenTool,
   Plus,
   Scissors,
   Search,
   Sliders,
   Sparkles,
+  Stamp,
   Sun,
   Trash2,
   Type,
@@ -35,7 +38,7 @@ import {
   STYLE_PRESETS,
 } from '../data/catalog';
 import { useStudioStore } from '../store/useStudioStore';
-import { listCustomFonts, registerCustomFont } from '../engine/textAndSvg';
+import { ensureFontLoaded, listCustomFonts, registerCustomFont } from '../engine/textAndSvg';
 import { findBlockedBrand } from '../engine/trademark';
 import type { ModifierStack, WorkspaceId } from '../types';
 
@@ -47,14 +50,16 @@ interface LeftProps {
   onExportOBJ: () => void;
   onOpenShortcuts: () => void;
   onOpenInquiry: () => void;
+  onOpenSketch: () => void;
+  onOpenLitho: () => void;
 }
 
 const RAIL_ITEMS: { id: WorkspaceId; label: string; icon: React.ReactNode; title: string; sub: string }[] = [
-  { id: 'design', label: 'Vorlagen', icon: <LayoutGrid size={18} strokeWidth={1.7} />, title: 'Produkt-Galerie', sub: '24 parametrische 3D-Baukästen' },
-  { id: 'shapes', label: 'Formen', icon: <Box size={18} strokeWidth={1.7} />, title: 'Formen & CAD', sub: '32 Grund-, Technik- & Loch-Teile' },
-  { id: 'text', label: 'Text/SVG', icon: <Type size={18} strokeWidth={1.7} />, title: '3D-Text & Vektor', sub: 'Echte Schriften, TTF & SVG-Import' },
-  { id: 'sculpt', label: 'Stylen', icon: <Brush size={18} strokeWidth={1.7} />, title: 'Stylen & Sculpt', sub: '10 Stile, 11 Deformer & 3D-Pinsel' },
-  { id: 'cad', label: 'CAD', icon: <Combine size={18} strokeWidth={1.7} />, title: 'Profi-CAD (WASM)', sub: 'Wasserdichte Booleans & Arrays' },
+  { id: 'design', label: 'Vorlagen', icon: <LayoutGrid size={18} strokeWidth={1.7} />, title: 'Produkt-Galerie', sub: `${PRESET_DEFS.length} parametrische 3D-Baukästen` },
+  { id: 'shapes', label: 'Formen', icon: <Box size={18} strokeWidth={1.7} />, title: 'Formen & CAD', sub: `${SHAPE_DEFS.length} Grund-, Technik- & Loch-Teile` },
+  { id: 'text', label: 'Text/SVG', icon: <Type size={18} strokeWidth={1.7} />, title: 'Text, Foto & 2D', sub: 'Schriften, SVG, Foto-Relief & Skizze' },
+  { id: 'sculpt', label: 'Stylen', icon: <Brush size={18} strokeWidth={1.7} />, title: 'Stylen & Sculpt', sub: '10 Stile, 11 Deformer, Pinsel & Stempel' },
+  { id: 'cad', label: 'CAD', icon: <Combine size={18} strokeWidth={1.7} />, title: 'Profi-CAD (WASM)', sub: 'Booleans, 2D-Skizzierer & Arrays' },
   { id: 'print', label: 'Platten', icon: <Layers size={18} strokeWidth={1.7} />, title: 'Platten & Licht', sub: 'Multi-Bett, HDRI & Studio-Render' },
 ];
 
@@ -66,6 +71,8 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
   onExportOBJ,
   onOpenShortcuts,
   onOpenInquiry,
+  onOpenSketch,
+  onOpenLitho,
 }) => {
   const store = useStudioStore();
   const {
@@ -372,9 +379,24 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
             </>
           )}
 
-          {/* ── PANE: TRUE 3D TEXT (FONTS + TTF UPLOAD) & SVG VECTOR IMPORT ── */}
+          {/* ── PANE: TRUE 3D TEXT (FONTS + TTF UPLOAD), PHOTO-LITHOPHANE, 2D SKETCH & SVG ── */}
           {workspace === 'text' && (
             <>
+              <div className="card-soft">
+                <span className="sec-lbl">Spezial-Werkzeuge (Phase 4)</span>
+                <div className="field-grid-2">
+                  <button type="button" id="btn-open-sketch" className="btn btn--gold btn--sm" onClick={onOpenSketch}>
+                    <PenTool size={12} /> 2D-Skizze / Lathe
+                  </button>
+                  <button type="button" id="btn-open-litho" className="btn btn--gold btn--sm" onClick={onOpenLitho}>
+                    <ImageIcon size={12} /> Foto-Lithophan
+                  </button>
+                </div>
+                <button type="button" id="btn-open-stamp" className="btn btn--sm btn--full" onClick={() => setToolMode('stamp')}>
+                  <Stamp size={12} /> Auf-Fläche-Stempeln (Zahlen 1–24 &amp; Motive)
+                </button>
+              </div>
+
               <div className="card-soft">
                 <span className="sec-lbl">Echte 3D-Typografie (Bézier)</span>
                 <input
@@ -395,7 +417,17 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
                   </div>
                 )}
                 <div className="field-grid-2">
-                  <select className="sel-in" id="text-font" value={txtFont} onChange={(e) => setTxtFont(e.target.value)} aria-label="Schriftart">
+                  <select
+                    className="sel-in"
+                    id="text-font"
+                    value={txtFont}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setTxtFont(next);
+                      void ensureFontLoaded(next);
+                    }}
+                    aria-label="Schriftart"
+                  >
                     {BUILTIN_FONTS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
                     {customFonts.map((f) => <option key={f.id} value={f.id}>Eigene: {f.label}</option>)}
                   </select>
@@ -411,7 +443,7 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
                       const f = e.target.files?.[0];
                       if (!f) return;
                       try {
-                        const reg = registerCustomFont(f.name, await f.arrayBuffer());
+                        const reg = await registerCustomFont(f.name, await f.arrayBuffer());
                         setCustomFonts(listCustomFonts());
                         setTxtFont(reg.id);
                         notify(`Schriftart „${reg.label}“ geladen`);
@@ -590,6 +622,15 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
           {/* ── PANE: REAL MANIFOLD-3D WASM CAD ── */}
           {workspace === 'cad' && (
             <>
+              <div className="field-grid-2">
+                <button type="button" className="btn btn--gold btn--sm" onClick={onOpenSketch}>
+                  <PenTool size={12} /> 2D-Skizzierer
+                </button>
+                <button type="button" className="btn btn--sm" onClick={onOpenLitho}>
+                  <ImageIcon size={12} /> Foto-Relief
+                </button>
+              </div>
+
               <div className="card-soft">
                 <div className="sec-lbl">
                   <span>Boolean CSG (Manifold)</span>

@@ -29,6 +29,7 @@ export interface ViewportCallbacks {
   onTransformStart: () => void;
   onTransformCommit: (id: string, pos: [number, number, number], rot: [number, number, number], scale: [number, number, number]) => void;
   onSculptCommit: (id: string, positions: number[], normals: number[]) => void;
+  onSurfaceStamp?: (worldPt: [number, number, number], worldNormal: [number, number, number], hitObjId: string) => void;
   onContextMenu: (x: number, y: number, hitId: string | null) => void;
   onHudUpdate: (hud: HudState) => void;
 }
@@ -90,6 +91,7 @@ export class J3DStudioViewport {
     strength: 0.45,
     symmetry: 'none',
   };
+  private stampRadius = 9;
   private lastPlateKey = '';
   private lastHudSig = '';
   private needsRender = true;
@@ -412,11 +414,13 @@ export class J3DStudioViewport {
     ortho: boolean;
     turntable: boolean;
     sculpt: { brush: SculptBrush; radius: number; strength: number; symmetry: 'none' | 'x' };
+    stampSizeMm?: number;
     theme: ThemeMode;
   }): void {
     this.toolMode = opts.toolMode;
     this.turntable = opts.turntable;
     this.sculptCfg = opts.sculpt;
+    if (opts.stampSizeMm) this.stampRadius = Math.max(3, opts.stampSizeMm * 0.5);
     this.selectedIds = new Set(opts.selectedIds);
     this.primaryId = opts.selectedIds[0] || null;
     this.host.dataset.tool = opts.toolMode;
@@ -544,7 +548,7 @@ export class J3DStudioViewport {
     (this.selBoxHelper.material as THREE.LineBasicMaterial).color.set(
       opts.theme === 'graphite' ? '#d4af6a' : '#c91872',
     );
-    if (opts.toolMode !== 'sculpt') this.hoverRing.visible = false;
+    if (opts.toolMode !== 'sculpt' && opts.toolMode !== 'stamp') this.hoverRing.visible = false;
     this.updateSelectionBox();
   }
 
@@ -839,6 +843,21 @@ export class J3DStudioViewport {
         this.needsRender = true;
       }
     }
+    if (this.toolMode === 'stamp') {
+      const hit = this.raycastModels(e.clientX, e.clientY);
+      if (hit && hit.face) {
+        const mesh = hit.object as THREE.Mesh;
+        const wn = hit.face.normal.clone().transformDirection(mesh.matrixWorld).normalize();
+        this.hoverRing.visible = true;
+        this.hoverRing.position.copy(hit.point).addScaledVector(wn, 0.7);
+        this.hoverRing.scale.setScalar(this.stampRadius);
+        this.hoverRing.lookAt(hit.point.clone().add(wn));
+        this.needsRender = true;
+      } else if (this.hoverRing.visible) {
+        this.hoverRing.visible = false;
+        this.needsRender = true;
+      }
+    }
   };
 
   private onPointerUp = (e: PointerEvent) => {
@@ -867,6 +886,18 @@ export class J3DStudioViewport {
     if (moved > 5) return;
 
     const hit = this.raycastModels(e.clientX, e.clientY);
+    if (this.toolMode === 'stamp') {
+      if (hit && hit.face && this.cb.onSurfaceStamp) {
+        const mesh = hit.object as THREE.Mesh;
+        const wn = hit.face.normal.clone().transformDirection(mesh.matrixWorld).normalize();
+        this.cb.onSurfaceStamp(
+          [hit.point.x, hit.point.y, hit.point.z],
+          [wn.x, wn.y, wn.z],
+          mesh.userData.objId as string,
+        );
+      }
+      return;
+    }
     if (hit) {
       this.cb.onSelect(hit.object.userData.objId as string, e.shiftKey);
     } else if (!e.shiftKey) {

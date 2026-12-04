@@ -510,6 +510,14 @@ export function buildMaterialForObject(
     envMapIntensity: finish === 'silk' || finish === 'metal' ? 1.35 : 0.95,
   };
 
+  if (obj.kind === 'lithophane' || (obj.bakedMesh?.colors && obj.bakedMesh.colors.length === obj.bakedMesh.positions.length)) {
+    params.vertexColors = true;
+    params.color = new THREE.Color('#ffffff');
+    params.roughness = obj.customRough ?? 0.52;
+    params.metalness = 0.0;
+    params.clearcoat = 0.14;
+  }
+
   if (obj.emissiveHex) {
     params.emissive = new THREE.Color(obj.emissiveHex);
     params.emissiveIntensity = obj.emissiveIntensity ?? 1.8;
@@ -549,14 +557,20 @@ export function buildMaterialForObject(
     params.metalness = obj.customMetal ?? 0.58;
     params.clearcoat = 0.78;
   } else if (finish === 'glass') {
+    params.color = new THREE.Color(obj.customHex || '#d7e1e8');
     params.transparent = true;
-    params.opacity = Math.min(alpha, 0.72);
-    params.roughness = obj.customRough ?? 0.24;
-    params.metalness = 0.02;
-    params.clearcoat = 0.95;
-    params.clearcoatRoughness = 0.08;
-    params.reflectivity = 0.9;
-    params.ior = 1.48;
+    params.opacity = Math.min(alpha, 0.80);
+    params.roughness = obj.customRough ?? 0.26;
+    params.metalness = 0.04;
+    params.clearcoat = 0.96;
+    params.clearcoatRoughness = 0.09;
+    params.sheen = 0.38;
+    params.sheenRoughness = 0.42;
+    params.sheenColor = new THREE.Color('#ffffff');
+    params.reflectivity = 0.92;
+    params.ior = 1.49;
+    params.envMapIntensity = 1.28;
+    params.side = THREE.FrontSide;
   } else if (showLayerLines) {
     params.bumpMap = getLayerLinesBump();
     params.bumpScale = 0.07;

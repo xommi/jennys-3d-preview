@@ -2,9 +2,22 @@ export type AppMode = 'customer' | 'pro';
 export type ThemeMode = 'hybrid' | 'daylight' | 'graphite';
 export type WorkspaceId = 'design' | 'shapes' | 'text' | 'sculpt' | 'cad' | 'print';
 export type InspectorTab = 'form' | 'material' | 'cad' | 'print';
-export type ToolMode = 'move' | 'rotate' | 'scale' | 'sculpt' | 'measure' | 'orbit';
+export type ToolMode = 'move' | 'rotate' | 'scale' | 'sculpt' | 'stamp' | 'measure' | 'orbit';
 export type ShadeMode = 'pbr' | 'clay' | 'xray' | 'zebra' | 'overhang';
 export type SculptBrush = 'inflate' | 'carve' | 'smooth' | 'flatten' | 'pinch';
+export type StampMotifKind = 'svg' | 'number' | 'text';
+
+export interface StampConfig {
+  kind: StampMotifKind;
+  svgId: string;
+  numVal: number;
+  autoInc: boolean;
+  text: string;
+  sizeMm: number;
+  depthMm: number;
+  asHole: boolean;
+  filamentId: string;
+}
 export type FilamentFinish = 'silk' | 'matte' | 'wood' | 'marble' | 'glitter' | 'carbon' | 'glass' | 'metal' | 'dual' | 'rainbow' | 'glow';
 
 export interface FilamentDef {
@@ -75,13 +88,14 @@ export type SceneObjectKind =
 export interface CadOpRecord {
   id: string;
   label: string;
-  type: 'create' | 'boolean-sub' | 'boolean-union' | 'boolean-inter' | 'plane-cut' | 'modifier' | 'sculpt' | 'bake' | 'fillet' | 'import';
+  type: 'create' | 'boolean-sub' | 'boolean-union' | 'boolean-inter' | 'plane-cut' | 'modifier' | 'sculpt' | 'bake' | 'fillet' | 'import' | 'sketch' | 'litho' | 'stamp';
   detail?: string;
 }
 
 export interface SerializedMesh {
   positions: number[];
   normals?: number[];
+  colors?: number[];
 }
 
 export interface SceneObject {

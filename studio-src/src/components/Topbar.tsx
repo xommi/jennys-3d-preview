@@ -10,11 +10,13 @@ import {
   Image as ImageIcon,
   Keyboard,
   Layers,
+  Link2,
   ListChecks,
   Maximize2,
   Minimize2,
   Moon,
   PanelRight,
+  PenTool,
   Redo2,
   Save,
   Search,
@@ -34,12 +36,15 @@ interface TopbarProps {
   onExportOBJ: () => void;
   onExportPNG: (transparent: boolean) => void;
   onSaveProject: () => void;
+  onShareLink: () => void;
   onImportFile: (file: File) => void;
   onOpenInquiry: () => void;
   onOpenQueue: () => void;
   onOpenHistory: () => void;
   onOpenShortcuts: () => void;
   onOpenSpotlight: () => void;
+  onOpenSketch: () => void;
+  onOpenLitho: () => void;
 }
 
 const WS_ITEMS: { id: WorkspaceId; label: string }[] = [
@@ -58,12 +63,15 @@ export const Topbar: React.FC<TopbarProps> = ({
   onExportOBJ,
   onExportPNG,
   onSaveProject,
+  onShareLink,
   onImportFile,
   onOpenInquiry,
   onOpenQueue,
   onOpenHistory,
   onOpenShortcuts,
   onOpenSpotlight,
+  onOpenSketch,
+  onOpenLitho,
 }) => {
   const {
     appMode,
@@ -162,6 +170,10 @@ export const Topbar: React.FC<TopbarProps> = ({
                 <span className="drop-item-l"><Save size={13} /> Projekt speichern (.j3d.json)</span>
                 <kbd>Strg+S</kbd>
               </button>
+              <button type="button" className="drop-item" id="fm-share" onClick={() => { setOpenMenu(null); onShareLink(); }}>
+                <span className="drop-item-l"><Link2 size={13} /> Projekt-Link kopieren (URL)</span>
+                <kbd>Teilen</kbd>
+              </button>
               <button type="button" className="drop-item" id="fm-import" onClick={() => { setOpenMenu(null); fileInRef.current?.click(); }}>
                 <span className="drop-item-l"><Upload size={13} /> Import (.STL / .OBJ / .SVG / .JSON)</span>
                 <kbd>Imp</kbd>
@@ -169,6 +181,15 @@ export const Topbar: React.FC<TopbarProps> = ({
               <button type="button" className="drop-item" id="fm-autosave" onClick={() => { setOpenMenu(null); restoreAutoSave(); }}>
                 <span className="drop-item-l"><FolderOpen size={13} /> Letzten Auto-Save laden</span>
                 <kbd>Lokal</kbd>
+              </button>
+              <div className="drop-sep" />
+              <button type="button" className="drop-item" id="fm-sketch" onClick={() => { setOpenMenu(null); onOpenSketch(); }}>
+                <span className="drop-item-l"><PenTool size={13} /> 2D-CAD-Skizzierer &amp; Lathe</span>
+                <kbd>2D</kbd>
+              </button>
+              <button type="button" className="drop-item" id="fm-litho" onClick={() => { setOpenMenu(null); onOpenLitho(); }}>
+                <span className="drop-item-l"><ImageIcon size={13} /> Foto-Relief / Lithophan Studio</span>
+                <kbd>Foto</kbd>
               </button>
               <div className="drop-sep" />
               <button type="button" className="drop-item" id="fm-history" onClick={() => { setOpenMenu(null); onOpenHistory(); }}>

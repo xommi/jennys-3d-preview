@@ -72,6 +72,10 @@ export const PRESET_DEFS: PresetDef[] = [
   { id: 'cutter', title: 'Keksausstecher', subtitle: 'Blume / Herz / Stern', category: 'gift', tags: 'keksausstecher ausstecher backen plätzchen küche', customerFeatured: true },
   { id: 'stamp', title: 'Atelier-Stempel', subtitle: 'Griff + erhabenes Motiv', category: 'gift', tags: 'stempel griff ton keramik keks motiv' },
   { id: 'topper', title: 'Torten-Topper 3D', subtitle: 'Schriftzug + Stäbe', category: 'gift', tags: 'torten topper kuchen geburtstag hochzeit' },
+  { id: 'lithophane-arc', title: 'Foto-Lithophan Bogen', subtitle: 'Eigenes Foto + LED-Sockel', category: 'gift', badge: 'FOTO', tags: 'foto lithophan relief bild lampe bogen led geschenk personalisiert', customerFeatured: true },
+  { id: 'hingebox', title: 'Scharnier-Schatulle', subtitle: 'Klapp-Box + Einsatz', category: 'home', badge: 'NEU', tags: 'scharnier box schatulle schmuck deckel klappbox print in place', customerFeatured: true },
+  { id: 'planetary', title: 'Planetengetriebe 3D', subtitle: 'Sonne + 3 Planeten + Ring', category: 'tech', badge: 'CAD', tags: 'planet getriebe zahnrad mechanik kugellager technik fidget' },
+  { id: 'gold-monogram', title: 'Atelier Gold-Siegel', subtitle: 'Medaillon 0,08 mm + Öse', category: 'gift', badge: 'GOLD', tags: 'gold siegel medaillon monogramm atelier anhänger logo', customerFeatured: true },
   { id: 'empty', title: 'Leere Bauplatte', subtitle: 'Frei von Grund auf', category: 'tech', tags: 'leer frei neu starten konstruktion' },
 ];
 
