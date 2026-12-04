@@ -70,9 +70,10 @@
     });
   }
 
-  /* Pure Dark Mode (Carbon Black + Liquid Silver + Champagne Gold + Magenta) */
-  document.documentElement.setAttribute('data-mode', 'dark');
-  window.JennysWinterFX?.setDark(true);
+  /* Respect saved Light (Champagner-Gold) / Dark (Nacht-Atelier) preference */
+  const initMode = (() => { try { return localStorage.getItem(MODE_KEY) || 'light'; } catch (_) { return 'light'; } })();
+  document.documentElement.setAttribute('data-mode', initMode);
+  window.JennysWinterFX?.setDark(initMode === 'dark');
 
   /* ==========================================================================
      Upgraded Seasonal Mode (🎄 Weihnacht · ✦ Silber & Gold · ○ Aus)

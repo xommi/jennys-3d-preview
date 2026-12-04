@@ -28,17 +28,18 @@
   ];
 
   const headerEl = document.getElementById('studio-header');
-  if (!headerEl) return;
+  const navRoot = document.getElementById('studio-nav-rail') || headerEl;
+  if (!headerEl && !navRoot) return;
 
-  const currentPage = headerEl.getAttribute('data-nav-page') || 'home';
+  const currentPage = (headerEl || navRoot).getAttribute('data-nav-page') || 'home';
 
   /* ---------- Dropdown Menus (Menu 09 DNA) ---------- */
   function closeAllDropdowns() {
-    headerEl.querySelectorAll('.sn-dd-pop.is-open').forEach((p) => p.classList.remove('is-open'));
-    headerEl.querySelectorAll('.sn-dd-btn[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    navRoot.querySelectorAll('.sn-dd-pop.is-open').forEach((p) => p.classList.remove('is-open'));
+    navRoot.querySelectorAll('.sn-dd-btn[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   }
 
-  headerEl.querySelectorAll('[data-sn-dd]').forEach((btn) => {
+  navRoot.querySelectorAll('[data-sn-dd]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const pop = document.getElementById(btn.getAttribute('data-sn-dd'));
@@ -53,7 +54,7 @@
   });
 
   /* Direct Category Filter Jump inside Dropdowns (on startseite.html / advent-und-3d-welt.html) */
-  headerEl.querySelectorAll('[data-sn-filter-home]').forEach((el) => {
+  navRoot.querySelectorAll('[data-sn-filter-home]').forEach((el) => {
     el.addEventListener('click', (e) => {
       const cat = el.getAttribute('data-sn-filter-home');
       const pill = document.querySelector(`#home-cat-pills [data-hcat="${cat}"]`);
@@ -65,7 +66,7 @@
       }
     });
   });
-  headerEl.querySelectorAll('[data-sn-filter-advent]').forEach((el) => {
+  navRoot.querySelectorAll('[data-sn-filter-advent]').forEach((el) => {
     el.addEventListener('click', (e) => {
       const cat = el.getAttribute('data-sn-filter-advent');
       const pill = document.querySelector(`#advent-cat-pills [data-acat="${cat}"]`);
@@ -115,12 +116,14 @@
             if (qvEl) {
               e.preventDefault();
               closeSearchResults();
+              document.getElementById('ph-search-modal')?.classList.remove('is-open');
               searchInp?.blur();
               qvEl.click();
               return;
             }
           }
           closeSearchResults();
+          document.getElementById('ph-search-modal')?.classList.remove('is-open');
         });
       });
     }
@@ -191,8 +194,10 @@
 
   /* Outside Click & Escape Cleanup */
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('#studio-header')) {
+    if (!e.target.closest('#studio-header') && !e.target.closest('#studio-nav-rail')) {
       closeAllDropdowns();
+    }
+    if (!e.target.closest('#studio-header') && !e.target.closest('#ph-search-modal')) {
       closeSearchResults();
     }
   });
@@ -202,7 +207,7 @@
       closeSearchResults();
       if (document.activeElement === searchInp) searchInp.blur();
     }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && searchInp) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && searchInp && !window.J3DOpenHeaderSearch) {
       e.preventDefault();
       searchInp.focus();
     }

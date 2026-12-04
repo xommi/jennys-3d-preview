@@ -1,23 +1,24 @@
 <!DOCTYPE html>
-<html lang="de" data-mode="dark" data-edition="v2" data-season="winter">
+<html lang="de" data-mode="light" data-edition="v2" data-season="winter">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jenny’s 3D Druckparadies — Premium 3D Design Studio &amp; Online-Atelier</title>
   <meta
     name="description"
-    content="Jenny's 3D Druckparadies: Skulpturale 3D-Objekte, Lichtdesign, personalisierte Geschenke mit Bodengravur und 0,08 mm Präzisionsdruck im Carbon-Dark Liquid-Glass Design mit Silber-, Gold- & Magenta-Akzenten."
+    content="Jenny's 3D Druckparadies: Skulpturale 3D-Objekte, Lichtdesign, personalisierte Geschenke mit Bodengravur und 0,08 mm Präzisionsdruck im Champagner-Gold & Carbon-Dark Liquid-Glass Design."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles/brand-tokens.css" />
   <link rel="stylesheet" href="./styles/websites.css" />
   <link rel="stylesheet" href="./styles/v2-liquid-couture.css" />
   <link rel="stylesheet" href="./styles/studio-2026.css" />
+  <link rel="stylesheet" href="./styles/panorama-header.css" />
 </head>
 <body>
   <!-- Upgraded 3-Layer Silver Snow Crystals & Gold Sparkles Canvas -->
@@ -28,130 +29,275 @@
     <div class="ambient-orb ambient-orb--magenta"></div>
   </div>
 
-  <!-- 1. Approved 3+9 Flagship Header: Dark Silver-Gold Promo + Live Clock (with Seconds) + Live Search + Dropdowns -->
-  <header class="studio-header" id="studio-header" data-nav-page="home">
-    <div class="sn-promo">
-      <div class="sn-promo-inner">
-        <span class="sn-promo-msg">❄ Advent-Special 2026 · Gratis-Bodengravur · Versandkostenfrei ab 120 € <span class="sn-promo-extra">· 100 % markenfreie Eigenentwürfe</span></span>
-        <div class="sn-promo-right">
-          <span class="sn-xmas-pill" id="sn-xmas-days">🎄 Advent 2026</span>
-          <span class="sn-clock-pill" id="sn-live-clock" aria-live="off">--.--.---- · --:--:--</span>
+  <!-- 1. Jenny’s Gold Atelier · Panorama-Header (0,08 mm Schichtlinien + Saison-Engine + Horizont-Welle) -->
+  <div id="headerOuterContainer" class="ph-outer">
+    <header id="atelierHeader" class="ph-header" data-nav-page="home">
+      <!-- Clipped Background Stage (Popover stays unclipped!) -->
+      <div id="headerClipStage" class="ph-clip" aria-hidden="true">
+        <div class="ph-bg-grad"></div>
+        <div class="ph-ribbing-gold"></div>
+        <div class="ph-ribbing-dark"></div>
+        <div class="ph-glow-l"></div>
+        <div class="ph-glow-r"></div>
+
+        <!-- Masked Central 3D-CAD & Auto-Seasonal Stage -->
+        <div class="ph-center-mask">
+          <svg class="ph-cad-svg ph-parallax-slow" viewBox="0 0 1520 190" preserveAspectRatio="none" fill="none">
+            <defs>
+              <pattern id="cadMmGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M 28 0 L 0 0 0 28" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.2" />
+              </pattern>
+            </defs>
+            <rect width="1520" height="190" fill="url(#cadMmGrid)" />
+            <path d="M120,136 C420,48 720,152 1020,66 C1210,18 1340,98 1440,54" stroke="currentColor" stroke-width="1" stroke-opacity="0.3" />
+            <path d="M120,112 C450,28 750,132 1040,48 C1230,8 1350,82 1440,38" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.22" />
+            <path d="M120,136 C420,48 720,152 1020,66 C1210,18 1340,98 1440,54" stroke="#fffdf7" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.86" class="ph-trace-white" />
+            <path d="M120,112 C450,28 750,132 1040,48 C1230,8 1350,82 1440,38" stroke="#ec4899" stroke-width="1.7" stroke-linecap="round" stroke-opacity="0.8" class="ph-trace-berry" />
+          </svg>
+
+          <!-- Rotating 3D Gyro-Vase Wireframe -->
+          <div class="ph-gyro-wrap ph-parallax-slow">
+            <svg viewBox="0 0 140 140" width="100%" height="100%" class="ph-gyro-spin" fill="none" stroke="currentColor" stroke-width="0.95">
+              <ellipse cx="70" cy="70" rx="54" ry="22" />
+              <ellipse cx="70" cy="70" rx="54" ry="22" transform="rotate(45 70 70)" />
+              <ellipse cx="70" cy="70" rx="54" ry="22" transform="rotate(90 70 70)" />
+              <ellipse cx="70" cy="70" rx="54" ry="22" transform="rotate(135 70 70)" />
+              <circle cx="70" cy="70" r="28" stroke-dasharray="3 3" />
+            </svg>
+          </div>
+
+          <!-- Isometric 0.08 mm CAD Cube -->
+          <div class="ph-cube-wrap ph-parallax-med">
+            <svg viewBox="0 0 150 130" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1">
+              <polygon points="75,14 122,40 122,90 75,116 28,90 28,40" stroke-dasharray="3 3" />
+              <polyline points="28,40 75,66 122,40" />
+              <line x1="75" y1="66" x2="75" y2="116" />
+              <line x1="18" y1="40" x2="18" y2="90" stroke="#c21863" />
+              <text x="0" y="68" fill="#c21863" font-size="9" font-family="JetBrains Mono, monospace" stroke="none">0.08</text>
+            </svg>
+          </div>
+
+          <!-- Dynamic Seasonal & Christmas Vector Mount -->
+          <div id="seasonalVectorMount" class="ph-season-mount"></div>
         </div>
+
+        <!-- Dual Flowing Horizon Wave Band (Gold in Light & Champagne-Gold in Dark!) -->
+        <div class="ph-waves">
+          <svg class="ph-wave-b" viewBox="0 0 2880 56" preserveAspectRatio="none" fill="none">
+            <path d="M0,28 C360,6 720,48 1080,24 C1440,4 1800,48 2160,24 C2520,6 2700,40 2880,28 L2880,56 L0,56 Z" class="ph-wave-back-fill" />
+          </svg>
+          <svg class="ph-wave-a" viewBox="0 0 2880 56" preserveAspectRatio="none" fill="none">
+            <defs>
+              <linearGradient id="horizonFillGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.78" />
+                <stop offset="100%" stop-color="#d49b35" stop-opacity="0.52" />
+              </linearGradient>
+              <linearGradient id="horizonFillDark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3dfab" stop-opacity="0.52" />
+                <stop offset="100%" stop-color="#9e762c" stop-opacity="0.34" />
+              </linearGradient>
+            </defs>
+            <path d="M0,22 C320,44 640,6 960,24 C1280,42 1600,8 1920,24 C2240,42 2560,10 2880,22 L2880,56 L0,56 Z" fill="url(#horizonFillGold)" class="ph-wave-front-light" />
+            <path d="M0,22 C320,44 640,6 960,24 C1280,42 1600,8 1920,24 C2240,42 2560,10 2880,22 L2880,56 L0,56 Z" fill="url(#horizonFillDark)" class="ph-wave-front-dark" />
+            <path d="M0,22 C320,44 640,6 960,24 C1280,42 1600,8 1920,24 C2240,42 2560,10 2880,22" stroke-width="1.8" class="ph-wave-crest" />
+          </svg>
+        </div>
+
+        <!-- High-DPI Seasonal Particle Canvas -->
+        <canvas id="seasonalParticleCanvas" class="ph-particles"></canvas>
+      </div>
+
+      <!-- Symmetric 2-Row Foreground Content -->
+      <div class="ph-inner" id="studio-header" data-nav-page="home">
+        <!-- Row 1: 60s Chrono Logo + Brand ↔ Free 3D Stage ↔ Actions -->
+        <div class="ph-row1">
+          <a href="./index.html" class="ph-brand">
+            <div class="ph-chrono">
+              <svg viewBox="0 0 72 72" class="ph-chrono-svg" aria-hidden="true">
+                <circle cx="36" cy="36" r="33" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.3 4.1" />
+                <circle id="logoChronoArc" cx="36" cy="36" r="33" fill="none" stroke="#c21863" stroke-width="2" stroke-linecap="round" stroke-dasharray="207.35" stroke-dashoffset="80" transform="rotate(-90 36 36)" class="ph-chrono-arc" />
+                <g id="logoChronoDot" transform="rotate(210 36 36)">
+                  <circle cx="36" cy="3" r="3" fill="#c21863" />
+                </g>
+              </svg>
+              <div class="ph-vase-badge">
+                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <circle cx="28" cy="17" r="2.4" fill="#eab308" />
+                  <ellipse cx="32" cy="52" rx="14" ry="3.4" fill="#94a3b8" opacity="0.55" />
+                  <path d="M16 24 C14 34, 17 47, 22 51 L42 51 C47 47, 50 34, 48 24 Z" fill="#f8fafc" />
+                  <path d="M21 24 C19 34, 21 45, 25 50" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" />
+                  <path d="M26 24 C25 34, 26 46, 28 50" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M32 24 L32 50" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" />
+                  <path d="M38 24 C39 34, 38 46, 36 50" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M43 24 C45 34, 43 45, 39 50" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" />
+                  <ellipse cx="32" cy="24" rx="16" ry="3.1" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.9" />
+                </svg>
+              </div>
+            </div>
+            <div class="ph-wordmark">
+              <strong>Jenny’s</strong>
+              <span>GOLD ATELIER · 0,08 MM</span>
+            </div>
+          </a>
+
+          <div class="ph-actions">
+            <button id="btnSearch" type="button" class="ph-ico-btn" title="Atelier durchsuchen (Strg+K)" aria-label="Suche öffnen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16.35" y2="16.35" /></svg>
+            </button>
+            <button id="btnParticlesToggle" type="button" class="ph-ico-btn ph-ico-btn--spin ph-ico-btn--hide-xs" title="Jahreseffekte / Schneefall umschalten" aria-label="Effekte umschalten">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21" /><line x1="4.2" y1="7.5" x2="19.8" y2="16.5" /><line x1="19.8" y1="7.5" x2="4.2" y2="16.5" /></svg>
+              <span id="particleDot" class="ph-particle-dot"></span>
+            </button>
+            <button id="btnThemeSwitch" type="button" class="ph-ico-btn ph-ico-btn--hide-xs" title="Champagner-Gold (Hell) / Nacht-Atelier (Dunkel)" aria-label="Designmodus wechseln">
+              <svg class="ph-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+              <svg class="ph-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+            </button>
+            <button id="open-cart-btn" type="button" class="ph-cart-btn ph-tnum" aria-label="Warenkorb öffnen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
+              <span>Korb · <span data-cart-count>1</span></span>
+            </button>
+            <button id="open-mobile-btn" type="button" class="ph-menu-btn" title="Menü öffnen" aria-label="Menü öffnen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Weather & Auto-Season Badge ↔ Date, KW & Live Seconds Clock Pill -->
+        <div class="ph-row2">
+          <div class="ph-telemetry">
+            <button id="weatherTriggerBtn" type="button" class="ph-weather-btn ph-tnum" title="Klicken zum Wetter-Wechsel · Hover für Details">
+              <span id="weatherMainSvg" class="ph-w-ico"></span>
+              <span id="weatherTempText" class="ph-w-temp">4°C</span>
+              <span class="ph-w-city">Erfurt</span>
+              <span class="ph-w-sep">·</span>
+              <span id="weatherCondText" class="ph-w-cond">Winterklar</span>
+            </button>
+
+            <button id="seasonPillBadge" type="button" class="ph-season-pill" title="Klicken, um Jahreszeiten-Effekte durchzuschalten (Auto, Weihnachten, Winter, Silvester, Frühling, Sommer, Herbst)">
+              <span class="ph-dot-live"></span>
+              <span id="seasonBadgeText">Weihnachtszeit · 28.11.–26.12.</span>
+            </button>
+
+            <!-- Hover Weather & Atelier Telemetry Popover -->
+            <div class="ph-popover" role="tooltip">
+              <div class="ph-popover-card">
+                <div class="ph-pop-head">
+                  <div>
+                    <div class="ph-pop-title">Atelier Erfurt · Thüringen</div>
+                    <div id="popWeatherSub" class="ph-pop-sub">Winterklar · Luftfeuchte 44%</div>
+                  </div>
+                  <div id="popTempLarge" class="ph-pop-temp ph-tnum">4°C</div>
+                </div>
+                <div class="ph-pop-grid">
+                  <div class="ph-pop-box">
+                    <div class="ph-pop-lbl">SAISON-MODUS</div>
+                    <div id="popSeasonName" class="ph-pop-val">28.11.–26.12. Aktiv</div>
+                  </div>
+                  <div class="ph-pop-box">
+                    <div class="ph-pop-lbl">BAMBU X2D</div>
+                    <div class="ph-pop-val ph-pop-val--ok">0,08 mm Bereit</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ph-time-grp ph-tnum">
+            <span id="screen2FullDate" class="ph-date">Freitag, 04. Dezember 2026</span>
+            <span class="ph-kw">
+              <span class="ph-dot-live"></span>
+              <span id="screen2KwLabel">KW 49</span>
+            </span>
+            <div class="ph-clock-pill">
+              <span id="screen2ClockPill">--:--:--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <!-- Sleek Sticky Compact Sub-Navigation Rail (holds all real site dropdowns without cluttering the 3D stage!) -->
+  <nav class="ph-nav-rail" id="studio-nav-rail" data-nav-page="home" aria-label="Hauptnavigation">
+    <div class="ph-nav-inner">
+      <div style="display:flex;align-items:center;min-width:0;">
+        <a href="./index.html" class="ph-nav-mini-brand">Jenny’s</a>
+        <div class="sn-nav-row">
+          <a href="./index.html" class="home-link is-active">Startseite</a>
+
+          <div class="sn-dd-wrap">
+            <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-designer" aria-expanded="false">✦ 3D-Designer ▾</button>
+            <div class="sn-dd-pop" id="dd-designer">
+              <a href="./3d-designer.html?preset=adventskranz" class="sn-dd-item"><strong>Adventskranz-Designer</strong><span>Ring, Welle, 4er-Balken &amp; 4× Steck-Segmente</span></a>
+              <a href="./3d-designer.html?preset=vase" class="sn-dd-item"><strong>Spiral-Vasen Studio</strong><span>Skulpturale Rillen, Twist &amp; Gold-Rand</span></a>
+              <a href="./3d-designer.html?preset=plakette" class="sn-dd-item"><strong>3D-Plakette &amp; Anhänger</strong><span>Echter 3D-Schriftzug mit Wunschtext</span></a>
+              <a href="./3d-designer.html?preset=leuchte" class="sn-dd-item"><strong>LED-Leuchte &amp; Foto-Lithophan</strong><span>Eigenes Foto als leuchtender 3D-Schirm</span></a>
+              <a href="./3d-designer.html?preset=frei&amp;mode=pro" class="sn-dd-item"><strong>Jenny Profi-CAD Software</strong><span>Freier 3D-Baukasten · STL/3MF · X2D Queue</span></a>
+            </div>
+          </div>
+
+          <div class="sn-dd-wrap">
+            <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-shop" aria-expanded="false">Online-Shop ▾</button>
+            <div class="sn-dd-pop" id="dd-shop">
+              <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="all"><strong>Alle Bestseller (6)</strong><span>Komplette Atelier-Vorschau</span></a>
+              <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Vasen"><strong>Vasen &amp; Skulpturen</strong><span>ab 89 € · 0,08 mm Spiraldruck</span></a>
+              <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Lichtobjekte"><strong>LED-Lichtobjekte</strong><span>Warmes 2700K Lichtspiel</span></a>
+              <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Kunstobjekte"><strong>Kunstobjekte &amp; Geschenke</strong><span>Limitierte Magenta- &amp; Gold-Editionen</span></a>
+              <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Carbon Edition"><strong>Carbon PA-CF Edition</strong><span>Tiefmatt &amp; hitzebeständig</span></a>
+            </div>
+          </div>
+
+          <div class="sn-dd-wrap">
+            <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-advent" aria-expanded="false">Advent &amp; 3D-Welt ▾</button>
+            <div class="sn-dd-pop" id="dd-advent">
+              <a href="./advent-und-3d-welt.html#advent-kollektion" class="sn-dd-item"><strong>Advent-Beispiele (6)</strong><span>LED-Kranz, 24er Kalender, Leuchttanne &amp; Sterne</span></a>
+              <a href="./advent-und-3d-welt.html#moeglichkeiten" class="sn-dd-item"><strong>Was 3D-Druck alles kann</strong><span>Wohnen, Alltag, Organizer &amp; Ersatzteile</span></a>
+              <a href="./advent-und-3d-welt.html#x2d-atelier" class="sn-dd-item"><strong>Bambu Lab X2D Berater</strong><span>Dual-Nozzle, 256 mm Bauraum &amp; 65 °C Kammer</span></a>
+              <a href="./advent-und-3d-welt.html#markenrecht" class="sn-dd-item"><strong>100 % Markenrechtsschutz</strong><span>Eigene Designs · Keine Fremdlogos</span></a>
+            </div>
+          </div>
+
+          <a href="#atelier-blick" class="home-link">Wie es entsteht</a>
+
+          <div class="sn-dd-wrap">
+            <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-custom" aria-expanded="false">Sonderanfertigung ▾</button>
+            <div class="sn-dd-pop is-right" id="dd-custom">
+              <a href="#sonderanfertigung" class="sn-dd-item"><strong>Wunschmaß &amp; Kleinserie</strong><span>Individuelle Farb- &amp; Gravur-Anfrage</span></a>
+              <a href="./advent-und-3d-welt.html#anfrage-check" class="sn-dd-item"><strong>Auftragsdruck &amp; Rechte-Check</strong><span>Eigene STL-Datei rechtssicher prüfen lassen</span></a>
+              <a href="./header-20.html" class="sn-dd-item"><strong>20 Moderne Header-Ideen 2026</strong><span>Liquid Glass, Gold, CoreXY &amp; Spatial</span></a>
+              <a href="./headertest.html" class="sn-dd-item"><strong>Signature Gold Editionen (A.01–A.12)</strong><span>WebGL2 3D-Juwel &amp; 30 Ideen</span></a>
+              <a href="./menue-ideen.html" class="sn-dd-item"><strong>Menü-Ideen Labor (12 Menüs)</strong><span>Klassisches Header-Vergleichslabor</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ph-nav-right">
+        <span class="sn-tier2-badge">✓ BAMBU LAB X2D · 100 % MARKENFREI</span>
+        <button id="btnShapeToggle" type="button" class="ph-shape-btn" title="Zwischen voller Panorama-Breite und abgerundeter Kapsel wechseln">Form: Breit</button>
+        <button id="ph-mini-cart-btn" type="button" class="ph-mini-cart ph-tnum">Korb · <span data-cart-count>1</span></button>
       </div>
     </div>
-    <div class="sn-glass-shell">
-      <div class="sn-tier1">
-        <a href="./index.html" class="home-brand">
-          <strong>Jenny’s</strong>
-          <span>3D Druckparadies</span>
-        </a>
+  </nav>
 
-        <div class="sn-search-wrap">
-          <span class="sn-search-ico" aria-hidden="true">🔍</span>
-          <input
-            type="search"
-            id="studio-live-search"
-            class="sn-search-input"
-            placeholder="Suche z. B. 3D-Designer, Adventskranz, Vase, Lithophan, X2D…"
-            aria-label="Produkte und Themen durchsuchen"
-            autocomplete="off"
-          />
-          <div class="sn-search-results" id="studio-search-results" role="listbox" aria-label="Suchtreffer"></div>
-        </div>
-
-        <div class="home-controls">
-          <button type="button" class="icon-pill season-pill is-winter" id="season-toggle-btn" title="Weihnachts-Design / Silber & Gold / Aus umschalten">🎄 Weihnacht</button>
-          <button type="button" class="icon-pill cart-pill" id="open-cart-btn">Korb (<span data-cart-count>1</span>)</button>
-          <button type="button" class="icon-pill mobile-menu-btn" id="open-mobile-btn" aria-label="Menü öffnen">☰</button>
-        </div>
+  <!-- Spotlight Live Search Modal (reuses #studio-live-search from studio-nav.js) -->
+  <div id="ph-search-modal" class="ph-sr-bg" role="dialog" aria-modal="true" aria-label="Atelier Schnellsuche">
+    <div class="ph-sr-box">
+      <div class="ph-sr-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16.35" y2="16.35" /></svg>
+        <input type="search" id="studio-live-search" placeholder="Suche z. B. 3D-Designer, Adventskranz, Vase, Carbon, X2D…" aria-label="Produkte und Themen durchsuchen" autocomplete="off" />
+        <button type="button" id="ph-sr-esc" class="ph-sr-esc">ESC</button>
       </div>
-
-      <div class="sn-tier2">
-        <div class="sn-tier2-inner">
-          <nav class="sn-nav-row" aria-label="Hauptnavigation">
-            <a href="./index.html" class="home-link is-active">Startseite</a>
-
-            <div class="sn-dd-wrap">
-              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-designer" aria-expanded="false">✦ 3D-Designer ▾</button>
-              <div class="sn-dd-pop" id="dd-designer">
-                <a href="./3d-designer.html?preset=adventskranz" class="sn-dd-item"><strong>🎄 Adventskranz-Designer</strong><span>Ring, Welle, 4er-Balken &amp; 4× Steck-Segmente</span></a>
-                <a href="./3d-designer.html?preset=vase" class="sn-dd-item"><strong>🏺 Spiral-Vasen Studio</strong><span>Skulpturale Rillen, Twist &amp; Gold-Rand</span></a>
-                <a href="./3d-designer.html?preset=plakette" class="sn-dd-item"><strong>🏷 3D-Plakette &amp; Anhänger</strong><span>Echter 3D-Schriftzug mit Wunschtext</span></a>
-                <a href="./3d-designer.html?preset=leuchte" class="sn-dd-item"><strong>💡 LED-Leuchte &amp; Foto-Lithophan</strong><span>Eigenes Foto als leuchtender 3D-Schirm</span></a>
-                <a href="./3d-designer.html?preset=frei&amp;mode=pro" class="sn-dd-item"><strong>🛠 Jenny Profi-CAD Software</strong><span>Freier 3D-Baukasten · STL/3MF · X2D Queue</span></a>
-              </div>
-            </div>
-
-            <div class="sn-dd-wrap">
-              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-shop" aria-expanded="false">Online-Shop ▾</button>
-              <div class="sn-dd-pop" id="dd-shop">
-                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="all"><strong>Alle Bestseller (6)</strong><span>Komplette Atelier-Vorschau</span></a>
-                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Vasen"><strong>Vasen &amp; Skulpturen</strong><span>ab 89 € · 0,08 mm Spiraldruck</span></a>
-                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Lichtobjekte"><strong>LED-Lichtobjekte</strong><span>Warmes 2700K Lichtspiel</span></a>
-                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Kunstobjekte"><strong>Kunstobjekte &amp; Geschenke</strong><span>Limitierte Magenta- &amp; Gold-Editionen</span></a>
-                <a href="./index.html#bestseller" class="sn-dd-item" data-sn-filter-home="Carbon Edition"><strong>Carbon PA-CF Edition</strong><span>Tiefmatt &amp; hitzebeständig</span></a>
-              </div>
-            </div>
-
-            <div class="sn-dd-wrap">
-              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-advent" aria-expanded="false">❄ Advent &amp; 3D-Welt ▾</button>
-              <div class="sn-dd-pop" id="dd-advent">
-                <a href="./advent-und-3d-welt.html#advent-kollektion" class="sn-dd-item"><strong>❄ Advent-Beispiele (6)</strong><span>LED-Kranz, 24er Kalender, Leuchttanne &amp; Sterne</span></a>
-                <a href="./advent-und-3d-welt.html#moeglichkeiten" class="sn-dd-item"><strong>Was 3D-Druck alles kann</strong><span>Wohnen, Alltag, Organizer &amp; Ersatzteile</span></a>
-                <a href="./advent-und-3d-welt.html#x2d-atelier" class="sn-dd-item"><strong>Bambu Lab X2D Berater</strong><span>Dual-Nozzle, 256 mm Bauraum &amp; 65 °C Kammer</span></a>
-                <a href="./advent-und-3d-welt.html#markenrecht" class="sn-dd-item"><strong>100 % Markenrechtsschutz</strong><span>Eigene Designs · Keine Fremdlogos</span></a>
-              </div>
-            </div>
-
-            <a href="#atelier-blick" class="home-link">Wie es entsteht</a>
-
-            <div class="sn-dd-wrap">
-              <button type="button" class="home-link sn-dd-btn" data-sn-dd="dd-custom" aria-expanded="false">Sonderanfertigung ▾</button>
-              <div class="sn-dd-pop is-right" id="dd-custom">
-                <a href="#sonderanfertigung" class="sn-dd-item"><strong>Wunschmaß &amp; Kleinserie</strong><span>Individuelle Farb- &amp; Gravur-Anfrage</span></a>
-                <a href="./advent-und-3d-welt.html#anfrage-check" class="sn-dd-item"><strong>Auftragsdruck &amp; Rechte-Check</strong><span>Eigene STL-Datei rechtssicher prüfen lassen</span></a>
-                <a href="./headertest.html" class="sn-dd-item"><strong>Headertest 2026 (4 Spatial Header)</strong><span>3D-CoreXY Drucker &amp; 30 Header-Ideen</span></a>
-                <a href="./menue-ideen.html" class="sn-dd-item"><strong>Menü-Ideen Labor (12 Menüs)</strong><span>Klassisches Header-Vergleichslabor</span></a>
-              </div>
-            </div>
-          </nav>
-
-          <span class="sn-tier2-badge">✓ BAMBU LAB X2D · J3D STUDIO · 100 % MARKENFREI</span>
-        </div>
+      <div class="ph-sr-chips">
+        <button type="button" class="ph-sr-chip" data-ph-q="3D-Designer">3D-Designer</button>
+        <button type="button" class="ph-sr-chip" data-ph-q="Advent">Advent</button>
+        <button type="button" class="ph-sr-chip" data-ph-q="Vase">Vasen</button>
+        <button type="button" class="ph-sr-chip" data-ph-q="LED">LED-Licht</button>
+        <button type="button" class="ph-sr-chip" data-ph-q="Carbon">Carbon PA-CF</button>
+        <button type="button" class="ph-sr-chip" data-ph-q="X2D">Bambu X2D</button>
       </div>
+      <div class="sn-search-results" id="studio-search-results" role="listbox" aria-label="Suchtreffer"></div>
     </div>
-  </header>
-
-  <!-- Delicate Boutique Liquid-Silver, Champagne-Gold & Magenta Christmas Fairy-Light Garland -->
-  <div class="xmas-garland" aria-hidden="true">
-    <svg viewBox="0 0 1440 30" preserveAspectRatio="xMidYMin slice">
-      <defs>
-        <filter id="xmasGlow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="2.8" result="blur" />
-          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
-      <path d="M0,2 Q120,24 240,4 T480,4 T720,4 T960,4 T1200,4 T1440,2" fill="none" stroke="rgba(212,222,238,0.52)" stroke-width="1.25" />
-      <g filter="url(#xmasGlow)">
-        <circle class="xmas-bulb b1" cx="72" cy="11" r="3.3" fill="#E6EEF9" />
-        <circle class="xmas-bulb b2" cx="152" cy="15" r="3.5" fill="#F44A98" />
-        <circle class="xmas-bulb b3" cx="240" cy="7" r="3" fill="#E9D4A2" />
-        <circle class="xmas-bulb b4" cx="330" cy="15" r="3.6" fill="#F4F8FF" />
-        <circle class="xmas-bulb b1" cx="410" cy="12" r="3.2" fill="#DFBE78" />
-        <circle class="xmas-bulb b2" cx="480" cy="7" r="3.3" fill="#F44A98" />
-        <circle class="xmas-bulb b3" cx="565" cy="15" r="3.6" fill="#E6EEF9" />
-        <circle class="xmas-bulb b4" cx="655" cy="13" r="3.1" fill="#E9D4A2" />
-        <circle class="xmas-bulb b1" cx="720" cy="7" r="3.5" fill="#F4F8FF" />
-        <circle class="xmas-bulb b2" cx="805" cy="15" r="3.4" fill="#F44A98" />
-        <circle class="xmas-bulb b3" cx="890" cy="13" r="3.1" fill="#E6EEF9" />
-        <circle class="xmas-bulb b4" cx="960" cy="7" r="3.4" fill="#DFBE78" />
-        <circle class="xmas-bulb b1" cx="1045" cy="15" r="3.5" fill="#F4F8FF" />
-        <circle class="xmas-bulb b2" cx="1130" cy="13" r="3.3" fill="#F44A98" />
-        <circle class="xmas-bulb b3" cx="1200" cy="7" r="3.3" fill="#E9D4A2" />
-        <circle class="xmas-bulb b4" cx="1290" cy="15" r="3.5" fill="#E6EEF9" />
-        <circle class="xmas-bulb b1" cx="1372" cy="11" r="3.2" fill="#F4F8FF" />
-      </g>
-    </svg>
   </div>
 
   <main id="top">
@@ -556,5 +702,6 @@
   <script src="./scripts/winter-snow-engine.js"></script>
   <script src="./scripts/studio-home.js"></script>
   <script src="./scripts/studio-nav.js"></script>
+  <script src="./scripts/panorama-header.js"></script>
 </body>
 </html>
