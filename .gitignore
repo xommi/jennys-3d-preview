@@ -1,0 +1,4 @@
+studio-src/node_modules/
+studio-src/.vite/
+*.log
+.DS_Store
