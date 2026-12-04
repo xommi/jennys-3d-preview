@@ -910,6 +910,54 @@ function buildMegaSpec(spec: MegaVariantSpec, title: string): { title: string; a
 
 /* ── Master Preset Builder (All 2.028 Presets + 10 Standalone Print Tests!) ── */
 export function buildPreset(presetId: string): { title: string; amsSlots?: string[]; objects: SceneObject[] } {
+  if (presetId === 'customer-plaque') {
+    return {
+      title: 'Meine Wunschtext-Plakette',
+      amsSlots: ['pearl', 'gold', 'berry', 'obsidian'],
+      objects: [
+        makeObj({
+          name: 'Grundplatte',
+          kind: 'roundedbox',
+          params: { w: 120, d: 44, h: 5, radius: 7 },
+          filamentId: 'pearl',
+          amsSlot: 0,
+          pos: [0, 0, 0],
+        }),
+        makeObj({
+          name: 'Wunschtext',
+          kind: 'text3d',
+          params: { text: 'DEIN NAME', font: 'helvetiker_bold', size: 12, depth: 2.6, bevel: 0.25, arcRadius: 0, standing: false },
+          filamentId: 'gold',
+          amsSlot: 1,
+          pos: [0, 0, 4.8],
+        }),
+      ],
+    };
+  }
+  if (presetId === 'customer-tag') {
+    return {
+      title: 'Mein Schlüsselanhänger',
+      amsSlots: ['pearl', 'berry', 'gold', 'obsidian'],
+      objects: [
+        makeObj({
+          name: 'Anhänger-Rohling',
+          kind: 'keychain',
+          params: { w: 78, d: 30, h: 4.6 },
+          filamentId: 'pearl',
+          amsSlot: 0,
+          pos: [0, 0, 0],
+        }),
+        makeObj({
+          name: 'Wunschtext',
+          kind: 'text3d',
+          params: { text: 'DEIN TEXT', font: 'helvetiker_bold', size: 7.8, depth: 2.2, bevel: 0.2, arcRadius: 0, standing: false },
+          filamentId: 'berry',
+          amsSlot: 1,
+          pos: [6, 0, 4.4],
+        }),
+      ],
+    };
+  }
   if (presetId in PRINT_TEST_MAP) {
     return buildPrintTestModel(presetId as PrintTestKind);
   }

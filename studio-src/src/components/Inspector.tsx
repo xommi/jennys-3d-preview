@@ -357,14 +357,20 @@ export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpen
         </div>
       )}
 
-      {/* 4 Clean Segmented Tabs: Form | Material | CAD | Druck */}
+      {/* Segmented Tabs: Admin gets Form|Material|Stylen|Druck, Customer gets clean Form|Material */}
       <div className="insp-tabs" role="tablist" aria-label="Inspektor-Bereiche">
-        {([
-          ['form', 'Form'],
-          ['material', 'Material'],
-          ['cad', 'Stylen'],
-          ['print', 'Druck'],
-        ] as const).map(([id, lbl]) => (
+        {(store.isAdmin
+          ? ([
+              ['form', 'Form'],
+              ['material', 'Material'],
+              ['cad', 'Stylen'],
+              ['print', 'Druck'],
+            ] as const)
+          : ([
+              ['form', 'Form'],
+              ['material', 'Farben'],
+            ] as const)
+        ).map(([id, lbl]) => (
           <button
             key={id}
             type="button"
@@ -384,7 +390,7 @@ export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpen
         {inspectorTab === 'form' && (
           <>
             {/* Signature Entwurf 3 Kunden-Modus Overview Card */}
-            {appMode === 'customer' && (
+            {appMode === 'customer' && store.isAdmin && (
               <div className="card-soft" style={{ alignItems: 'stretch' }}>
                 <RingGauge score={audit.score} />
                 <div className="num-box">
@@ -420,8 +426,43 @@ export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpen
               </div>
             )}
 
-            {/* 1-Click Print, BOM, Paint Tips & Print-Test Guide Button */}
-            {activePresetId && activePresetId !== 'empty' && (() => {
+            {/* Clean Customer Custom-Idea Card (zero internal printer / slicer secrets) */}
+            {!store.isAdmin && (
+              <div className="card-soft" style={{ alignItems: 'stretch', gap: 8 }}>
+                <span className="sec-lbl">Deine Wunsch-Farben (bis 4 Slots)</span>
+                <div className="ams-row">
+                  {amsSlots.map((fid, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`ams-slot ${primary?.amsSlot === idx ? 'is-active' : ''}`}
+                      title={`Farbe ${idx + 1}: ${FILAMENT_MAP[fid]?.name || fid}`}
+                      onClick={() => {
+                        if (primary) assignAmsSlotToSelected(idx);
+                        else setInspectorTab('material');
+                      }}
+                    >
+                      {orbs[fid] && <img src={orbs[fid]} alt={FILAMENT_MAP[fid]?.short || fid} />}
+                      <span>Farbe {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="cost-row cost-row--total" style={{ marginTop: 2 }}>
+                  <span>{activePlate.objects.length ? `${activePlate.objects.length} ${activePlate.objects.length === 1 ? 'Element' : 'Elemente'}` : 'Noch leer'}</span>
+                  <span>{activePlate.objects.length && costs.totalEur > 0 ? `Richtpreis ab ${costs.totalEur} €` : 'Unverbindlich'}</span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm btn--full"
+                  onClick={onOpenInquiry}
+                >
+                  Wunsch-Unikat anfragen
+                </button>
+              </div>
+            )}
+
+            {/* 1-Click Print, BOM, Paint Tips & Print-Test Guide Button (Admin / Inhaber only!) */}
+            {store.isAdmin && activePresetId && activePresetId !== 'empty' && (() => {
               const curDef = PRESET_BY_ID.get(activePresetId);
               if (!curDef) return null;
               const isTest = curDef.category === 'test';
@@ -956,16 +997,28 @@ export const Inspector: React.FC<InspectorProps> = ({ orbs, audit, costs, onOpen
         )}
       </div>
 
-      {/* Entwurf 2 Compact Live Printability Footer Bar */}
-      <div className="insp-footer-bar" title="Druckbarkeits-Check & Kalkulation öffnen" onClick={() => setInspectorTab('print')}>
-        <div className="score-line">
-          <i style={{ width: `${audit.score}%`, background: scoreColor }} />
+      {/* Entwurf 2 Compact Live Footer Bar */}
+      {store.isAdmin ? (
+        <div className="insp-footer-bar" title="Druckbarkeits-Check & Kalkulation öffnen" onClick={() => setInspectorTab('print')}>
+          <div className="score-line">
+            <i style={{ width: `${audit.score}%`, background: scoreColor }} />
+          </div>
+          <div className="score-meta">
+            <span style={{ color: scoreColor }}>{audit.score}% Druckbar</span>
+            <span>{costs.grams} g · {formatMinutes(costs.minutes)} · ab {costs.totalEur} €</span>
+          </div>
         </div>
-        <div className="score-meta">
-          <span style={{ color: scoreColor }}>{audit.score}% Druckbar</span>
-          <span>{costs.grams} g · {formatMinutes(costs.minutes)} · ab {costs.totalEur} €</span>
+      ) : (
+        <div className="insp-footer-bar" title="Unverbindliche Anfrage senden" onClick={onOpenInquiry}>
+          <div className="score-line">
+            <i style={{ width: activePlate.objects.length ? `${audit.score}%` : '100%', background: 'var(--accent)' }} />
+          </div>
+          <div className="score-meta">
+            <span>Eigenes Wunsch-Design</span>
+            <span>{activePlate.objects.length && costs.totalEur > 0 ? `ab ${costs.totalEur} €` : 'Anfragen'}</span>
+          </div>
         </div>
-      </div>
+      )}
     </aside>
   );
 };

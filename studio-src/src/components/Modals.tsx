@@ -24,6 +24,7 @@ interface ModalsProps {
   onShareLink: () => void;
   onOpenCatalog: (cat?: 'all' | 'test') => void;
   onOpenGuide: (presetId?: string) => void;
+  onOpenAdminAuth: () => void;
 }
 
 export const ModalsAndContext: React.FC<ModalsProps> = ({
@@ -43,6 +44,7 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
   onShareLink,
   onOpenCatalog,
   onOpenGuide,
+  onOpenAdminAuth,
 }) => {
   const store = useStudioStore();
   const [cmdQ, setCmdQ] = useState('');
@@ -63,22 +65,34 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
     }
   }, [activeModal]);
 
-  const commands = useMemo(
-    () => [
+  const commands = useMemo(() => {
+    const safeShapes = store.isAdmin ? SHAPE_DEFS : SHAPE_DEFS.filter((s) => !s.isHole);
+    const common = [
+      { title: 'Freie Bauplatte (Eigene Wunsch-Idee starten)', cat: 'START', run: () => store.loadPreset('empty') },
+      { title: 'Wunschtext-Plakette (Rohling)', cat: 'START', run: () => store.loadPreset('customer-plaque') },
+      { title: 'Schlüsselanhänger (Rohling)', cat: 'START', run: () => store.loadPreset('customer-tag') },
+      { title: '2D-Skizzierer & Drehkörper (Lathe) öffnen', cat: 'STUDIO', run: onOpenSketch },
+      { title: 'Foto-Relief & 3D-Lithophan Studio öffnen', cat: 'FOTO', run: onOpenLitho },
+      ...safeShapes.map((s) => ({ title: `Form einfügen: ${s.name}`, cat: s.isHole ? 'LOCH' : 'FORM', run: () => store.addShape(s.kind, !!s.isHole) })),
+      { title: 'Theme: Atelier Hell', cat: 'LOOK', run: () => store.setTheme('daylight') },
+      { title: 'Theme: Graphit Dunkel', cat: 'LOOK', run: () => store.setTheme('graphite') },
+      { title: 'Theme: Maker Hybrid', cat: 'LOOK', run: () => store.setTheme('hybrid') },
+      { title: '3D-Millimeter-Lineal (Messen)', cat: 'TOOL', run: () => store.setToolMode('measure') },
+      { title: 'Kamera: Orthografisch / Perspektive umschalten', cat: 'ANSICHT', run: () => store.toggleOrtho() },
+      { title: 'Zen-Fokusmodus ein-/ausschalten', cat: 'ANSICHT', run: () => store.toggleZen() },
+      { title: 'Vorschaubild (.PNG) speichern', cat: 'BILD', run: () => onExportPNG(false) },
+      { title: store.isAdmin ? 'Inhaber-Bereich verwalten / sperren' : 'Inhaber- & Admin-Login (Strg+Shift+A)', cat: 'ADMIN', run: onOpenAdminAuth },
+    ];
+    if (!store.isAdmin) return common;
+    return [
       { title: `Alle ${ALL_PRESETS.length.toLocaleString('de-DE')} Vorlagen durchsuchen (Groß-Katalog)`, cat: 'KATALOG', run: () => onOpenCatalog('all') },
       { title: '100 Drucktests & Kalibrier-Labor mit Anleitung öffnen', cat: 'TEST', run: () => onOpenCatalog('test') },
       { title: 'Druck-, Mal- & Test-Guide zur aktuellen Vorlage', cat: 'GUIDE', run: () => onOpenGuide(store.activePresetId) },
-      { title: '2D-CAD-Skizzierer & Drehkörper (Lathe) öffnen', cat: 'STUDIO', run: onOpenSketch },
-      { title: 'Foto-Relief & 3D-Lithophan Studio öffnen', cat: 'FOTO', run: onOpenLitho },
       { title: 'Auf-Fläche-Stempeln (Motive & Zahlen 1–24)', cat: 'TOOL', run: () => store.setToolMode('stamp') },
       { title: 'Projekt-Link kopieren (URL teilen)', cat: 'TEILEN', run: onShareLink },
       ...PRESET_DEFS.map((p) => ({ title: `Vorlage laden: ${p.title}`, cat: 'VORLAGE', run: () => store.loadPreset(p.id) })),
-      ...SHAPE_DEFS.map((s) => ({ title: `Form einfügen: ${s.name}`, cat: s.isHole ? 'LOCH' : 'FORM', run: () => store.addShape(s.kind, !!s.isHole) })),
-      { title: 'Kunden-Modus (Maker Hybrid — Entwurf 3)', cat: 'MODUS', run: () => store.setAppMode('customer') },
-      { title: 'Jenny PRO Workstation (Graphit PRO — Entwurf 2)', cat: 'MODUS', run: () => store.setAppMode('pro') },
-      { title: 'Theme: Atelier Hell (Entwurf 1)', cat: 'LOOK', run: () => store.setTheme('daylight') },
-      { title: 'Theme: Graphit PRO (Entwurf 2)', cat: 'LOOK', run: () => store.setTheme('graphite') },
-      { title: 'Theme: Maker Hybrid (Entwurf 3)', cat: 'LOOK', run: () => store.setTheme('hybrid') },
+      { title: 'Kunden-Modus (Maker Hybrid)', cat: 'MODUS', run: () => store.setAppMode('customer') },
+      { title: 'Jenny PRO Workstation (Graphit PRO)', cat: 'MODUS', run: () => store.setAppMode('pro') },
       { title: 'Boolean Ausschneiden (manifold-3d WASM)', cat: 'CAD', run: () => void store.runBoolean('subtract') },
       { title: 'Boolean Vereinen (manifold-3d WASM)', cat: 'CAD', run: () => void store.runBoolean('union') },
       { title: 'Gefäß / Box wasserdicht aushöhlen (WASM)', cat: 'CAD', run: () => void store.runHollow() },
@@ -87,27 +101,24 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
       { title: 'Neue Bauplatte hinzufügen', cat: 'PLATTEN', run: () => store.addPlate() },
       { title: 'Auto-Layout auf aktiver Platte', cat: 'PLATTEN', run: () => store.arrangeActivePlate() },
       { title: '3D-Pinsel (Sculpting)', cat: 'TOOL', run: () => store.setToolMode('sculpt') },
-      { title: '3D-Millimeter-Lineal (Messen)', cat: 'TOOL', run: () => store.setToolMode('measure') },
-      { title: 'Kamera: Orthografisch / Perspektive umschalten', cat: 'ANSICHT', run: () => store.toggleOrtho() },
       { title: 'Shader: Ton (ZBrush Clay)', cat: 'SHADER', run: () => store.setShadeMode('clay') },
       { title: 'Shader: Röntgen (X-Ray)', cat: 'SHADER', run: () => store.setShadeMode('xray') },
       { title: 'Shader: Zebra-Reflexionscheck', cat: 'SHADER', run: () => store.setShadeMode('zebra') },
       { title: 'Shader: Überhang-Analyse (>45°)', cat: 'SHADER', run: () => store.setShadeMode('overhang') },
       { title: 'Shader: PBR Studio Real', cat: 'SHADER', run: () => store.setShadeMode('pbr') },
-      { title: 'Zen-Fokusmodus ein-/ausschalten', cat: 'ANSICHT', run: () => store.toggleZen() },
-      { title: 'Mehrfarb-.3MF (Bambu Studio) exportieren', cat: 'EXPORT', run: onExport3MF },
+      { title: 'Mehrfarb-.3MF exportieren', cat: 'EXPORT', run: onExport3MF },
       { title: 'Binär-.STL exportieren', cat: 'EXPORT', run: onExportSTL },
       { title: 'Wavefront .OBJ exportieren', cat: 'EXPORT', run: onExportOBJ },
-      { title: 'Studio-Foto (.PNG) speichern', cat: 'EXPORT', run: () => onExportPNG(false) },
       { title: 'Freigestelltes transparentes .PNG speichern', cat: 'EXPORT', run: () => onExportPNG(true) },
-    ],
-    [store, onExport3MF, onExportSTL, onExportOBJ, onExportPNG, onOpenSketch, onOpenLitho, onShareLink, onOpenCatalog, onOpenGuide],
-  );
+      ...common,
+    ];
+  }, [store, onExport3MF, onExportSTL, onExportOBJ, onExportPNG, onOpenSketch, onOpenLitho, onShareLink, onOpenCatalog, onOpenGuide, onOpenAdminAuth]);
 
   const cmdMatches = useMemo(() => {
     const terms = cmdQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) return commands.slice(0, 14);
     const baseHits = commands.filter((c) => terms.every((t) => `${c.title} ${c.cat}`.toLowerCase().includes(t))).slice(0, 10);
+    if (!store.isAdmin) return baseHits;
     const extraNeeded = Math.max(0, 18 - baseHits.length);
     if (!extraNeeded) return baseHits;
     const megaHits: { title: string; cat: string; run: () => void }[] = [];
@@ -330,7 +341,7 @@ export const ModalsAndContext: React.FC<ModalsProps> = ({
       )}
 
       {/* Jenny Production Queue Modal */}
-      {activeModal === 'queue' && (
+      {activeModal === 'queue' && store.isAdmin && (
         <div className="modal-backdrop" id="modal-queue" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
           <div className="modal-card" style={{ maxWidth: 560 }}>
             <div className="modal-head">

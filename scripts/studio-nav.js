@@ -8,9 +8,9 @@
 
   /* Unified Live Search Catalog (Startseite Bestsellers + Advent & 3D-Welt) */
   const SEARCH_ITEMS = [
-    { id: 'j3d-designer-adv', name: '✦ 3D-Designer: Eigenen Adventskranz entwerfen', cat: 'J3D Studio · Live 3D', price: 'Kostenlos', img: './assets/advent-wreath.jpg', page: 'designer', url: './studio-pro/?preset=adventskranz' },
-    { id: 'j3d-designer-pro', name: '🛠 Jenny Profi-CAD Software (STL & Mehrfarb-.3MF)', cat: 'J3D Studio · Bambu Lab X2D', price: 'Studio', img: './assets/making-cad.jpg', page: 'designer', url: './studio-pro/?preset=frei&mode=pro' },
-    { id: 'j3d-designer-litho', name: '💡 Foto-Lithophan & Grafik-zu-3D Generator', cat: 'J3D Studio · Markenfrei', price: 'Live 3D', img: './assets/advent-tree-lantern.jpg', page: 'designer', url: './studio-pro/?preset=leuchte' },
+    { id: 'j3d-designer-frei', name: 'Wunsch-Studio: Eigene 3D-Idee frei gestalten', cat: 'J3D Studio · Sonderanfertigung', price: 'Auf Anfrage', img: './assets/making-cad.jpg', page: 'designer', url: './studio-pro/?preset=frei' },
+    { id: 'j3d-designer-plakette', name: '3D-Wunschtext, Plakette & Schlüsselanhänger', cat: 'J3D Studio · Personalisiert', price: 'Auf Anfrage', img: './assets/atelier-materials.jpg', page: 'designer', url: './studio-pro/?preset=plakette' },
+    { id: 'j3d-designer-litho', name: 'Eigenes Foto-Lithophan (Lichtbild anfragen)', cat: 'J3D Studio · Markenfrei', price: 'Auf Anfrage', img: './assets/advent-tree-lantern.jpg', page: 'designer', url: './studio-pro/?tool=litho' },
     { id: 'adv-kranz', name: 'Nordic Spiral Adventskranz (4-fach LED)', cat: 'Advent & Licht', price: '69,00 €', img: './assets/advent-wreath.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-kalender', name: 'Hexa-Pyramide Adventskalender (24 Boxen)', cat: 'Advent · Kalender & Tisch', price: '129,00 €', img: './assets/advent-calendar.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },
     { id: 'adv-tanne', name: 'Aurora Spiral-Leuchttanne (LED 2700K)', cat: 'Advent & Licht', price: '54,00 €', img: './assets/advent-tree-lantern.jpg', page: 'advent', url: './advent-und-3d-welt.html#advent-kollektion' },

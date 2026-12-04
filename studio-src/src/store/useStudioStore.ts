@@ -44,8 +44,14 @@ import {
   serializeObjectMesh,
 } from '../engine/manifoldCad';
 import { findBlockedBrand } from '../engine/trademark';
+import {
+  isAdminSessionActive,
+  isCustomerAllowedPreset,
+  lockAdminSession,
+} from '../engine/adminAuth';
 
-export const AUTOSAVE_KEY = 'j3d_studio_v7_autosave';
+export const AUTOSAVE_KEY = 'j3d_studio_v7_autosave_admin';
+export const AUTOSAVE_CUSTOMER_KEY = 'j3d_studio_v7_autosave_customer';
 const QUEUE_KEY = 'j3d_studio_v7_queue';
 
 function loadInitialQueue(): QueueJob[] {
@@ -75,6 +81,7 @@ function nowTime(): string {
 
 let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
 function scheduleAutoSave(state: {
+  isAdmin?: boolean;
   projectTitle: string;
   plates: BuildPlate[];
   activePlateId: string;
@@ -92,10 +99,11 @@ function scheduleAutoSave(state: {
             : o,
         ),
       }));
+      const targetKey = state.isAdmin ? AUTOSAVE_KEY : AUTOSAVE_CUSTOMER_KEY;
       localStorage.setItem(
-        AUTOSAVE_KEY,
+        targetKey,
         JSON.stringify({
-          version: 7,
+          version: 8,
           savedAt: nowTime(),
           projectTitle: state.projectTitle,
           plates: compactPlates,
@@ -108,13 +116,21 @@ function scheduleAutoSave(state: {
   }, 550);
 }
 
-const initialBuilt = buildPreset('adventshaus');
+const initialIsAdmin = isAdminSessionActive();
+const initialPresetId = initialIsAdmin ? 'adventshaus' : 'empty';
+const initialBuilt = initialIsAdmin
+  ? buildPreset('adventshaus')
+  : { title: 'Mein Wunsch-Design', amsSlots: ['pearl', 'gold', 'berry', 'obsidian'], objects: [] as SceneObject[] };
 const firstPlateId = 'plate_1';
 const initialPlates: BuildPlate[] = [
   { id: firstPlateId, name: 'Platte 1', objects: initialBuilt.objects },
 ];
 
 export interface StudioState {
+  // Admin / Inhaber IP-Protection Gate
+  isAdmin: boolean;
+  setAdminUnlocked: (unlocked: boolean) => void;
+
   // Core Mode & Theme (Kombi 3+2 + Entwurf 1 Hell!)
   appMode: AppMode;
   theme: ThemeMode;
@@ -292,12 +308,12 @@ export interface StudioState {
 function makeInitialHistory(): HistoryEntry {
   return {
     id: uid('h'),
-    label: 'Start: Nordic Adventshaus',
+    label: initialIsAdmin ? 'Start: Nordic Adventshaus' : 'Start: Freie Bauplatte',
     time: nowTime(),
     platesJson: JSON.stringify(initialPlates),
     activePlateId: firstPlateId,
     selectedIds: initialBuilt.objects[0] ? [initialBuilt.objects[0].id] : [],
-    amsSlots: [...DEFAULT_AMS_SLOTS],
+    amsSlots: initialBuilt.amsSlots ? [...initialBuilt.amsSlots] : [...DEFAULT_AMS_SLOTS],
   };
 }
 
@@ -309,6 +325,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
     const plates = st.plates.map((p) => (p.id === st.activePlateId ? { ...p, objects: fn(p.objects) } : p));
     set({ plates });
     scheduleAutoSave({
+      isAdmin: st.isAdmin,
       projectTitle: get().projectTitle,
       plates,
       activePlateId: st.activePlateId,
@@ -318,11 +335,45 @@ export const useStudioStore = create<StudioState>((set, get) => {
   };
 
   return {
+    isAdmin: initialIsAdmin,
+    setAdminUnlocked: (unlocked) => {
+      if (unlocked) {
+        set({ isAdmin: true });
+        get().notify('Inhaber-Bereich freigeschaltet (2.028 Vorlagen & PRO-CAD aktiv)');
+      } else {
+        lockAdminSession();
+        const st = get();
+        const mustClear = !isCustomerAllowedPreset(st.activePresetId);
+        const nextPlates: BuildPlate[] = mustClear
+          ? [{ id: firstPlateId, name: 'Platte 1', objects: [] }]
+          : [st.plates.find((p) => p.id === st.activePlateId) || st.plates[0]];
+        document.documentElement.dataset.theme = 'hybrid';
+        set({
+          isAdmin: false,
+          appMode: 'customer',
+          theme: 'hybrid',
+          workspace: st.workspace === 'cad' || st.workspace === 'sculpt' || st.workspace === 'print' ? 'design' : st.workspace,
+          inspectorTab: st.inspectorTab === 'cad' || st.inspectorTab === 'print' ? 'form' : st.inspectorTab,
+          toolMode: st.toolMode === 'sculpt' || st.toolMode === 'stamp' ? 'move' : st.toolMode,
+          shadeMode: st.shadeMode === 'xray' || st.shadeMode === 'zebra' || st.shadeMode === 'overhang' ? 'pbr' : st.shadeMode,
+          slicerOpen: false,
+          slicePct: 100,
+          activePresetId: mustClear ? 'empty' : st.activePresetId,
+          projectTitle: mustClear ? 'Mein Wunsch-Design' : st.projectTitle,
+          plates: nextPlates,
+          activePlateId: nextPlates[0].id,
+          selectedIds: [],
+        });
+        if (mustClear) get().triggerAutoFrame();
+        get().notify('Inhaber-Bereich gesperrt — Kunden-Ansicht aktiv');
+      }
+    },
+
     appMode: 'customer',
     theme: 'hybrid',
     workspace: 'design',
     inspectorTab: 'form',
-    activePresetId: 'adventshaus',
+    activePresetId: initialPresetId,
     projectTitle: initialBuilt.title,
     leftOpen: true,
     rightOpen: true,
@@ -331,7 +382,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
     plates: initialPlates,
     activePlateId: firstPlateId,
     selectedIds: initialBuilt.objects[0] ? [initialBuilt.objects[0].id] : [],
-    amsSlots: [...DEFAULT_AMS_SLOTS],
+    amsSlots: initialBuilt.amsSlots ? [...initialBuilt.amsSlots] : [...DEFAULT_AMS_SLOTS],
     recentColors: ['#9c714c', '#efeae2', '#a8335e', '#d3b277', '#789e90', '#1d6f5b', '#c91872'],
     lockRatio: true,
 
@@ -406,6 +457,10 @@ export const useStudioStore = create<StudioState>((set, get) => {
     },
 
     setAppMode: (mode) => {
+      if (mode === 'pro' && !get().isAdmin) {
+        get().notify('Jenny PRO ist nur für Admins / Inhaber freigeschaltet');
+        return;
+      }
       // Kombi 3+2 signature: Kunden-Modus = Maker Hybrid (Entwurf 3), Jenny PRO = Graphit PRO (Entwurf 2)!
       const nextTheme: ThemeMode = mode === 'pro' ? 'graphite' : 'hybrid';
       document.documentElement.dataset.theme = nextTheme;
@@ -426,6 +481,10 @@ export const useStudioStore = create<StudioState>((set, get) => {
     },
 
     setWorkspace: (ws) => {
+      if (!get().isAdmin && (ws === 'cad' || ws === 'sculpt' || ws === 'print')) {
+        get().notify('Dieser Bereich ist nur für Admins / Inhaber verfügbar');
+        return;
+      }
       const patch: Partial<StudioState> = { workspace: ws, leftOpen: true, zenMode: false };
       if (ws === 'sculpt') { patch.toolMode = 'sculpt'; patch.inspectorTab = 'cad'; }
       else if (ws === 'print') { patch.inspectorTab = 'print'; patch.toolMode = 'orbit'; }
@@ -435,7 +494,10 @@ export const useStudioStore = create<StudioState>((set, get) => {
       set(patch);
     },
 
-    setInspectorTab: (tab) => set({ inspectorTab: tab, rightOpen: true }),
+    setInspectorTab: (tab) => {
+      if (!get().isAdmin && (tab === 'cad' || tab === 'print')) return;
+      set({ inspectorTab: tab, rightOpen: true });
+    },
     setProjectTitle: (projectTitle) => {
       set({ projectTitle });
       scheduleAutoSave({ ...get(), projectTitle });
@@ -449,11 +511,18 @@ export const useStudioStore = create<StudioState>((set, get) => {
     },
 
     setToolMode: (toolMode) => {
+      if (!get().isAdmin && (toolMode === 'sculpt' || toolMode === 'stamp')) {
+        get().notify('Dieses Werkzeug ist nur für Admins / Inhaber verfügbar');
+        return;
+      }
       set({ toolMode });
       if (toolMode === 'sculpt') get().notify('3D-Pinsel aktiv — direkt über das Modell ziehen');
       else if (toolMode === 'measure') get().notify('3D-Lineal aktiv — 2 Punkte am Modell anklicken');
     },
-    setShadeMode: (shadeMode) => set({ shadeMode }),
+    setShadeMode: (shadeMode) => {
+      if (!get().isAdmin && (shadeMode === 'xray' || shadeMode === 'zebra' || shadeMode === 'overhang')) return;
+      set({ shadeMode });
+    },
     toggleWireframe: () => set((s) => ({ wireframe: !s.wireframe })),
     toggleTurntable: () => set((s) => ({ turntable: !s.turntable })),
     toggleOrtho: () => {
@@ -529,7 +598,8 @@ export const useStudioStore = create<StudioState>((set, get) => {
 
     restoreAutoSave: () => {
       try {
-        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        const key = get().isAdmin ? AUTOSAVE_KEY : AUTOSAVE_CUSTOMER_KEY;
+        const raw = localStorage.getItem(key);
         if (!raw) { get().notify('Kein lokaler Auto-Save gefunden'); return false; }
         const d = JSON.parse(raw);
         if (!Array.isArray(d.plates) || !d.plates.length) return false;
@@ -668,8 +738,12 @@ export const useStudioStore = create<StudioState>((set, get) => {
 
     // Presets & Add Objects
     loadPreset: (presetId) => {
-      const built = buildPreset(presetId);
       const st = get();
+      if (!st.isAdmin && !isCustomerAllowedPreset(presetId)) {
+        st.notify('Fertige Atelier-Designs sind nur für Admins / Inhaber im 3D-Studio verfügbar');
+        return;
+      }
+      const built = buildPreset(presetId);
       const plates = st.plates.map((p) => (p.id === st.activePlateId ? { ...p, objects: built.objects } : p));
       set({
         activePresetId: presetId,
@@ -682,7 +756,11 @@ export const useStudioStore = create<StudioState>((set, get) => {
       });
       get().pushHistory(`Vorlage: ${built.title}`);
       get().triggerAutoFrame();
-      get().notify(`${built.title} geladen (${built.objects.length} Teile)`);
+      get().notify(
+        built.objects.length
+          ? `${built.title} geladen (${built.objects.length} Teile)`
+          : `${built.title} — starte mit Grundformen, Text, Foto oder Skizze`,
+      );
     },
 
     rebuildAdvent: (patch) => {
@@ -884,6 +962,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
     },
 
     loadSharedProject: (data) => {
+      if (!get().isAdmin) return;
       if (!Array.isArray(data.plates) || !data.plates.length) return;
       const validActive = data.plates.find((p) => p.id === data.activePlateId)?.id || data.plates[0].id;
       const firstObj = data.plates.find((p) => p.id === validActive)?.objects?.[0]?.id;
@@ -1703,6 +1782,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
     },
 
     importProjectJson: (jsonStr) => {
+      if (!get().isAdmin) return;
       try {
         const d = JSON.parse(jsonStr);
         if (Array.isArray(d.plates) && d.plates.length) {

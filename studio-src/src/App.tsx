@@ -19,6 +19,7 @@ import {
   parseImportedMesh,
 } from './engine/exporters';
 import { findBlockedBrand } from './engine/trademark';
+import { isCustomerAllowedPreset } from './engine/adminAuth';
 import { Topbar } from './components/Topbar';
 import { LeftRailAndDrawer } from './components/LeftRailAndDrawer';
 import { Inspector } from './components/Inspector';
@@ -27,11 +28,13 @@ import { ModalsAndContext, type ActiveModal } from './components/Modals';
 import { SketchPadModal } from './components/SketchPadModal';
 import { LithophaneModal } from './components/LithophaneModal';
 import { PresetGuideModal, type GuideModalView } from './components/PresetGuideModal';
+import { AdminAuthModal } from './components/AdminAuthModal';
 import type { PresetCategory } from './types';
 
 export const App: React.FC = () => {
   const store = useStudioStore();
   const {
+    isAdmin,
     theme,
     workspace,
     leftOpen,
@@ -73,6 +76,11 @@ export const App: React.FC = () => {
     presetId: string;
     category: 'all' | 'top' | PresetCategory;
   }>({ open: false, view: 'browser', presetId: 'adventshaus', category: 'all' });
+  const [adminAuth, setAdminAuth] = useState<{ open: boolean; reason: string | null }>({
+    open: false,
+    reason: null,
+  });
+  const pendingAdminActionRef = useRef<(() => void) | null>(null);
   const [inquirySnap, setInquirySnap] = useState('');
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
   const [toastOpen, setToastOpen] = useState(false);
@@ -84,7 +92,45 @@ export const App: React.FC = () => {
     measureDelta: null,
   });
 
+  const openAdminAuth = useCallback((reason?: string | null, afterUnlock?: () => void) => {
+    setActiveModal(null);
+    setCatalogModal((m) => ({ ...m, open: false }));
+    pendingAdminActionRef.current = afterUnlock || null;
+    setAdminAuth({ open: true, reason: reason || null });
+  }, []);
+
+  const handleAdminUnlocked = useCallback(() => {
+    setAdminAuth({ open: false, reason: null });
+    requestPresetThumbnails();
+    const pending = pendingAdminActionRef.current;
+    pendingAdminActionRef.current = null;
+    if (pending) {
+      pending();
+    } else {
+      const st = useStudioStore.getState();
+      if (st.activePresetId === 'empty' && (st.plates.find((p) => p.id === st.activePlateId)?.objects.length ?? 0) === 0) {
+        st.loadPreset('adventshaus');
+      }
+    }
+  }, []);
+
   const openCatalog = useCallback((cat: 'all' | 'top' | PresetCategory = 'all') => {
+    if (!useStudioStore.getState().isAdmin) {
+      openAdminAuth(
+        'Der komplette Katalog mit 2.028 fertigen Atelier-Vorlagen und 100 Drucktests ist nur für Admins / Inhaber freigeschaltet.',
+        () => {
+          if (cat === 'test') requestTestThumbnails();
+          else if (cat === 'paint') requestPaintThumbnails();
+          setCatalogModal({
+            open: true,
+            view: 'browser',
+            presetId: useStudioStore.getState().activePresetId || 'adventshaus',
+            category: cat,
+          });
+        },
+      );
+      return;
+    }
     setActiveModal(null);
     if (cat === 'test') requestTestThumbnails();
     else if (cat === 'paint') requestPaintThumbnails();
@@ -94,9 +140,15 @@ export const App: React.FC = () => {
       presetId: useStudioStore.getState().activePresetId || 'adventshaus',
       category: cat,
     });
-  }, []);
+  }, [openAdminAuth]);
 
   const openGuide = useCallback((presetId?: string) => {
+    if (!useStudioStore.getState().isAdmin) {
+      openAdminAuth(
+        'Interne Druck-, Material-, Slicer- und Test-Anleitungen sind nur für Admins / Inhaber zugänglich.',
+      );
+      return;
+    }
     setActiveModal(null);
     const id = presetId || useStudioStore.getState().activePresetId || 'adventshaus';
     const def = PRESET_BY_ID.get(id);
@@ -108,7 +160,7 @@ export const App: React.FC = () => {
       presetId: id,
       category: prev.category,
     }));
-  }, []);
+  }, [openAdminAuth]);
 
   const activePlate = useMemo(
     () => plates.find((p) => p.id === activePlateId) || plates[0],
@@ -129,35 +181,52 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Boot manifold-3d WASM CAD kernel, lazy font listener, shared URL hash / deep links & yielding 3D PBR thumbnail studio
+  // Boot manifold-3d WASM CAD kernel, lazy font listener, guarded URL deep links & admin 3D PBR thumbnail studio
   useEffect(() => {
     initManifold()
       .then(() => useStudioStore.getState().setWasmStatus('ready'))
       .catch(() => useStudioStore.getState().setWasmStatus('error'));
 
+    const stBoot = useStudioStore.getState();
+    const authed = stBoot.isAdmin;
+
     const shared = parseShareProjectHash(window.location.hash);
     if (shared) {
-      useStudioStore.getState().loadSharedProject({
-        projectTitle: shared.t || 'Geteiltes Projekt',
-        plates: shared.pl,
-        activePlateId: shared.ap || shared.pl[0].id,
-        amsSlots: Array.isArray(shared.ams) ? shared.ams : useStudioStore.getState().amsSlots,
-        slicer: shared.sl,
-      });
+      if (authed) {
+        stBoot.loadSharedProject({
+          projectTitle: shared.t || 'Geteiltes Projekt',
+          plates: shared.pl,
+          activePlateId: shared.ap || shared.pl[0].id,
+          amsSlots: Array.isArray(shared.ams) ? shared.ams : stBoot.amsSlots,
+          slicer: shared.sl,
+        });
+      } else {
+        openAdminAuth(
+          'Geteilte 3D-Projektdateien sind nur für Admins / Inhaber zugänglich. Bitte melde dich an, um das Projekt zu öffnen.',
+          () => {
+            useStudioStore.getState().loadSharedProject({
+              projectTitle: shared.t || 'Geteiltes Projekt',
+              plates: shared.pl,
+              activePlateId: shared.ap || shared.pl[0].id,
+              amsSlots: Array.isArray(shared.ams) ? shared.ams : useStudioStore.getState().amsSlots,
+              slicer: shared.sl,
+            });
+          },
+        );
+      }
     } else if (window.location.search) {
       const qs = new URLSearchParams(window.location.search);
-      const st = useStudioStore.getState();
-      const rawMode = (qs.get('mode') || '').toLowerCase();
-      if (rawMode === 'pro') st.setAppMode('pro');
-      else if (rawMode === 'customer' || rawMode === 'kunde') st.setAppMode('customer');
-
       const rawTheme = (qs.get('theme') || '').toLowerCase();
       if (rawTheme === 'daylight' || rawTheme === 'graphite' || rawTheme === 'hybrid') {
-        st.setTheme(rawTheme);
+        stBoot.setTheme(rawTheme);
       }
 
+      const rawMode = (qs.get('mode') || '').toLowerCase();
+      const rawAdmin = (qs.get('admin') || qs.get('login') || '').toLowerCase();
       const rawPreset = (qs.get('preset') || '').toLowerCase().trim();
-      const PRESET_ALIASES: Record<string, string> = {
+      const rawTool = (qs.get('tool') || '').toLowerCase().trim();
+
+      const ADMIN_PRESET_ALIASES: Record<string, string> = {
         plakette: 'namesign',
         schild: 'namesign',
         leuchte: 'lithophane-arc',
@@ -177,24 +246,88 @@ export const App: React.FC = () => {
         test: 'a0001',
         wuerfel: 'a0002',
       };
-      const mapped = PRESET_ALIASES[rawPreset] || rawPreset;
-      if (mapped && mapped !== st.activePresetId && (PRESET_BY_ID.has(mapped) || mapped in PRINT_TEST_MAP)) {
-        st.loadPreset(mapped);
-      }
+      const CUSTOMER_PRESET_ALIASES: Record<string, string> = {
+        frei: 'empty',
+        leer: 'empty',
+        empty: 'empty',
+        plakette: 'customer-plaque',
+        schild: 'customer-plaque',
+        'customer-plaque': 'customer-plaque',
+        anhaenger: 'customer-tag',
+        'customer-tag': 'customer-tag',
+      };
 
-      const rawTool = (qs.get('tool') || '').toLowerCase();
-      if (rawTool === 'litho' || rawTool === 'foto') setActiveModal('litho');
-      else if (rawTool === 'sketch' || rawTool === 'lathe') setActiveModal('sketch');
-      else if (rawTool === 'tests' || rawTool === 'drucktest') {
-        requestTestThumbnails();
-        setCatalogModal({ open: true, view: 'browser', presetId: 'a0001', category: 'test' });
-      } else if (rawTool === 'catalog' || rawTool === 'katalog') {
-        requestTestThumbnails();
-        setCatalogModal({ open: true, view: 'browser', presetId: useStudioStore.getState().activePresetId, category: 'all' });
-      } else if (rawTool === 'guide' || rawTool === 'anleitung') {
-        setCatalogModal({ open: true, view: 'guide', presetId: useStudioStore.getState().activePresetId, category: 'all' });
-      } else if (rawTool === 'stamp' || rawTool === 'measure' || (rawTool === 'sculpt' && useStudioStore.getState().appMode === 'pro')) {
-        st.setToolMode(rawTool);
+      if (authed) {
+        if (rawMode === 'pro') stBoot.setAppMode('pro');
+        else if (rawMode === 'customer' || rawMode === 'kunde') stBoot.setAppMode('customer');
+
+        const mapped = ADMIN_PRESET_ALIASES[rawPreset] || rawPreset;
+        if (mapped && mapped !== stBoot.activePresetId && (PRESET_BY_ID.has(mapped) || mapped in PRINT_TEST_MAP || isCustomerAllowedPreset(mapped))) {
+          stBoot.loadPreset(mapped);
+        }
+
+        if (rawTool === 'litho' || rawTool === 'foto') setActiveModal('litho');
+        else if (rawTool === 'sketch' || rawTool === 'lathe') setActiveModal('sketch');
+        else if (rawTool === 'tests' || rawTool === 'drucktest') {
+          requestTestThumbnails();
+          setCatalogModal({ open: true, view: 'browser', presetId: 'a0001', category: 'test' });
+        } else if (rawTool === 'catalog' || rawTool === 'katalog') {
+          requestTestThumbnails();
+          setCatalogModal({ open: true, view: 'browser', presetId: useStudioStore.getState().activePresetId, category: 'all' });
+        } else if (rawTool === 'guide' || rawTool === 'anleitung') {
+          setCatalogModal({ open: true, view: 'guide', presetId: useStudioStore.getState().activePresetId, category: 'all' });
+        } else if (rawTool === 'stamp' || rawTool === 'measure' || (rawTool === 'sculpt' && useStudioStore.getState().appMode === 'pro')) {
+          stBoot.setToolMode(rawTool);
+        }
+        if (rawAdmin === '1' || rawAdmin === 'true') {
+          setAdminAuth({ open: true, reason: null });
+        }
+      } else {
+        // Customer-safe deep-link handling: NEVER expose finished shop presets or PRO tools!
+        const isExplicitAdminLink =
+          rawAdmin === '1' ||
+          rawAdmin === 'true' ||
+          rawMode === 'pro' ||
+          rawTool === 'tests' ||
+          rawTool === 'drucktest' ||
+          rawTool === 'catalog' ||
+          rawTool === 'katalog' ||
+          rawTool === 'guide' ||
+          rawTool === 'anleitung' ||
+          rawPreset === 'drucktest' ||
+          rawPreset === 'test' ||
+          rawPreset === 'wuerfel';
+        if (!isExplicitAdminLink && (rawPreset === 'leuchte' || rawPreset === 'lithophan' || rawPreset === 'lithophane' || rawTool === 'litho' || rawTool === 'foto')) {
+          setActiveModal('litho');
+        } else if (!isExplicitAdminLink && (rawTool === 'sketch' || rawTool === 'lathe')) {
+          setActiveModal('sketch');
+        } else if (!isExplicitAdminLink && rawTool === 'measure') {
+          stBoot.setToolMode('measure');
+        } else if (!isExplicitAdminLink && rawPreset && rawPreset in CUSTOMER_PRESET_ALIASES) {
+          const safeId = CUSTOMER_PRESET_ALIASES[rawPreset];
+          if (safeId !== stBoot.activePresetId) stBoot.loadPreset(safeId);
+        } else if (isExplicitAdminLink || rawPreset) {
+          const adminTargetPreset = ADMIN_PRESET_ALIASES[rawPreset] || rawPreset;
+          const reason = isExplicitAdminLink
+            ? 'Bitte mit dem Inhaber-Passcode anmelden, um das Profi-Studio, alle 2.028 Vorlagen oder die 100 Drucktests zu öffnen.'
+            : 'Fertige Atelier-Designs sind urheberrechtlich geschützt und nur für Inhaber / Admins im 3D-Studio bearbeitbar. Schließe dieses Fenster, um stattdessen dein eigenes Wunsch-Unikat frei zu entwerfen.';
+          openAdminAuth(reason, () => {
+            const st = useStudioStore.getState();
+            if (rawMode === 'pro') st.setAppMode('pro');
+            if (adminTargetPreset && (PRESET_BY_ID.has(adminTargetPreset) || adminTargetPreset in PRINT_TEST_MAP)) {
+              st.loadPreset(adminTargetPreset);
+            }
+            if (rawTool === 'tests' || rawTool === 'drucktest') {
+              requestTestThumbnails();
+              setCatalogModal({ open: true, view: 'browser', presetId: 'a0001', category: 'test' });
+            } else if (rawTool === 'catalog' || rawTool === 'katalog') {
+              requestTestThumbnails();
+              setCatalogModal({ open: true, view: 'browser', presetId: useStudioStore.getState().activePresetId, category: 'all' });
+            } else if (rawTool === 'guide' || rawTool === 'anleitung') {
+              setCatalogModal({ open: true, view: 'guide', presetId: useStudioStore.getState().activePresetId, category: 'all' });
+            }
+          });
+        }
       }
     }
 
@@ -203,12 +336,15 @@ export const App: React.FC = () => {
       setFontRev((n) => n + 1);
     });
     const unsub = subscribeThumbnails((snap) => setThumbs(snap));
-    requestPresetThumbnails();
+    // Only pre-render finished Atelier preset thumbnails when logged in as Admin / Inhaber!
+    if (authed) {
+      requestPresetThumbnails();
+    }
     return () => {
       unsub();
       unsubFonts();
     };
-  }, []);
+  }, [openAdminAuth]);
 
   // Lazily render 32 shape thumbnails only when opening the Formen workspace
   useEffect(() => {
@@ -332,21 +468,33 @@ export const App: React.FC = () => {
   }, [projectTitle]);
 
   const handleExportSTL = useCallback(() => {
+    if (!useStudioStore.getState().isAdmin) {
+      openAdminAuth('Der .STL-Druckdatei-Export ist ausschließlich für Admins / Inhaber freigeschaltet.');
+      return;
+    }
     const items = activePlate.objects.map((obj) => ({ obj, geo: getObjectGeometry(obj) }));
     const bytes = exportBinarySTL(items);
     downloadBlob(bytes as unknown as BlobPart, `${fileSlug()}.stl`, 'application/octet-stream');
     store.notify(`Binär-.STL gespeichert (${(bytes.length / 1024).toFixed(0)} KB)`);
-  }, [activePlate.objects, fileSlug, store]);
+  }, [activePlate.objects, fileSlug, store, openAdminAuth]);
 
   const handleExport3MF = useCallback(() => {
+    if (!useStudioStore.getState().isAdmin) {
+      openAdminAuth('Der .3MF-Druckdatei-Export ist ausschließlich für Admins / Inhaber freigeschaltet.');
+      return;
+    }
     const items = activePlate.objects.map((obj) => ({ obj, geo: getObjectGeometry(obj) }));
     const bytes = exportMultiColor3MF(items, amsSlots, projectTitle);
     downloadBlob(bytes as unknown as BlobPart, `${fileSlug()}-ams.3mf`, 'model/3mf');
     store.notify('Mehrfarb-.3MF für Slicer gespeichert');
-  }, [activePlate.objects, amsSlots, projectTitle, fileSlug, store]);
+  }, [activePlate.objects, amsSlots, projectTitle, fileSlug, store, openAdminAuth]);
 
   const handleLoadAndExport3MF = useCallback((presetId: string) => {
     const st = useStudioStore.getState();
+    if (!st.isAdmin) {
+      openAdminAuth('Der .3MF-Druckdatei-Export ist ausschließlich für Admins / Inhaber freigeschaltet.');
+      return;
+    }
     st.loadPreset(presetId);
     const next = useStudioStore.getState();
     const pl = next.plates.find((p) => p.id === next.activePlateId) || next.plates[0];
@@ -354,14 +502,18 @@ export const App: React.FC = () => {
     const bytes = exportMultiColor3MF(items, next.amsSlots, next.projectTitle);
     downloadBlob(bytes as unknown as BlobPart, `${fileSlug(next.projectTitle)}-ams.3mf`, 'model/3mf');
     next.notify(`${next.projectTitle} geladen & als .3MF gespeichert`);
-  }, [fileSlug]);
+  }, [fileSlug, openAdminAuth]);
 
   const handleExportOBJ = useCallback(() => {
+    if (!useStudioStore.getState().isAdmin) {
+      openAdminAuth('Der .OBJ-3D-Export ist ausschließlich für Admins / Inhaber freigeschaltet.');
+      return;
+    }
     const items = activePlate.objects.map((obj) => ({ obj, geo: getObjectGeometry(obj) }));
     const txt = exportWavefrontOBJ(items, projectTitle);
     downloadBlob(txt, `${fileSlug()}.obj`, 'text/plain;charset=utf-8');
     store.notify(`Wavefront .OBJ gespeichert (${(txt.length / 1024).toFixed(0)} KB)`);
-  }, [activePlate.objects, projectTitle, fileSlug, store]);
+  }, [activePlate.objects, projectTitle, fileSlug, store, openAdminAuth]);
 
   const handleExportPNG = useCallback(
     (transparent: boolean) => {
@@ -381,12 +533,20 @@ export const App: React.FC = () => {
   );
 
   const handleSaveProject = useCallback(() => {
+    if (!useStudioStore.getState().isAdmin) {
+      store.notify('Sende deine Idee über „Unikat anfragen“ oder speichere ein .PNG-Vorschaubild.');
+      return;
+    }
     downloadBlob(store.exportProjectJson(), `${fileSlug()}.j3d.json`, 'application/json');
-    store.notify('Projektdatei (.j3d.json v7) gespeichert');
+    store.notify('Projektdatei (.j3d.json v8) gespeichert');
   }, [fileSlug, store]);
 
   const handleShareLink = useCallback(() => {
     const st = useStudioStore.getState();
+    if (!st.isAdmin) {
+      openAdminAuth('Das Teilen von 3D-Projektdateien ist nur für Admins / Inhaber freigeschaltet.');
+      return;
+    }
     const res = buildShareProjectUrl({
       projectTitle: st.projectTitle,
       plates: st.plates,
@@ -410,10 +570,14 @@ export const App: React.FC = () => {
     } else {
       st.notify(`Projekt-Link in Adresszeile bereit${suffix}`);
     }
-  }, []);
+  }, [openAdminAuth]);
 
   const handleImportFile = useCallback(
     async (file: File) => {
+      if (!useStudioStore.getState().isAdmin) {
+        openAdminAuth('Der direkte 3D-Datei-Import (.STL/.OBJ/.JSON) ist nur für Admins / Inhaber freigeschaltet.');
+        return;
+      }
       const lower = file.name.toLowerCase();
       const blocked = findBlockedBrand(file.name);
       if (blocked) { store.notify(`Markenschutz: „${blocked}“ blockiert`); return; }
@@ -435,7 +599,7 @@ export const App: React.FC = () => {
         store.notify(`Import-Fehler: ${(err as Error).message}`);
       }
     },
-    [store],
+    [store, openAdminAuth],
   );
 
   const handleOpenInquiry = useCallback(() => {
@@ -449,16 +613,22 @@ export const App: React.FC = () => {
     const onKey = (e: KeyboardEvent) => {
       const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement as HTMLElement)?.tagName || '');
       const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'a') {
+        e.preventDefault();
+        openAdminAuth();
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); setCatalogModal((m) => ({ ...m, open: false })); setActiveModal('spotlight'); return; }
       if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); handleSaveProject(); return; }
       if (e.key === 'Escape') {
         setCtxMenu(null);
         setActiveModal(null);
         setCatalogModal((m) => ({ ...m, open: false }));
+        setAdminAuth({ open: false, reason: null });
         if (useStudioStore.getState().zenMode) useStudioStore.getState().toggleZen(false);
         return;
       }
-      if (inField || activeModal || catalogModal.open) return;
+      if (inField || activeModal || catalogModal.open || adminAuth.open) return;
       const st = useStudioStore.getState();
       if (e.key === 'Tab') { e.preventDefault(); st.toggleZen(); return; }
       if (e.key === '?') { e.preventDefault(); setActiveModal('shortcuts'); return; }
@@ -471,20 +641,20 @@ export const App: React.FC = () => {
       else if (k === '1' || k === 'w') st.setToolMode('move');
       else if (k === '2' || k === 'e') st.setToolMode('rotate');
       else if (k === '3' || k === 'r') st.setToolMode('scale');
-      else if (k === '4' && st.appMode === 'pro') st.setToolMode('sculpt');
+      else if (k === '4' && st.isAdmin && st.appMode === 'pro') st.setToolMode('sculpt');
       else if (k === '5' || k === 'm') st.setToolMode('measure');
       else if (k === '6') st.setToolMode('orbit');
-      else if (k === '7') st.setToolMode('stamp');
+      else if (k === '7' && st.isAdmin) st.setToolMode('stamp');
       else if (k === 'o') st.toggleOrtho();
       else if (k === 'b') st.alignSelected('bedZ');
       else if (k === 'c') st.alignSelected('centerXY');
       else if (k === 'x') st.mirrorSelected(0);
-      else if (k === 'h') st.toggleHoleSelected();
+      else if (k === 'h' && st.isAdmin) st.toggleHoleSelected();
       else if (k === 'l') st.toggleLockSelected();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeModal, catalogModal.open, handleSaveProject]);
+  }, [activeModal, catalogModal.open, adminAuth.open, handleSaveProject, openAdminAuth]);
 
   const shellCls = [
     'studio-shell',
@@ -511,14 +681,15 @@ export const App: React.FC = () => {
         onShareLink={handleShareLink}
         onImportFile={(f) => void handleImportFile(f)}
         onOpenInquiry={handleOpenInquiry}
-        onOpenQueue={() => setActiveModal('queue')}
-        onOpenHistory={() => setActiveModal('history')}
+        onOpenQueue={() => isAdmin && setActiveModal('queue')}
+        onOpenHistory={() => isAdmin && setActiveModal('history')}
         onOpenShortcuts={() => setActiveModal('shortcuts')}
         onOpenSpotlight={() => setActiveModal('spotlight')}
         onOpenSketch={() => setActiveModal('sketch')}
         onOpenLitho={() => setActiveModal('litho')}
         onOpenCatalog={(cat) => openCatalog(cat || 'all')}
         onOpenGuide={(id) => openGuide(id || activePresetId)}
+        onOpenAdminAuth={() => openAdminAuth()}
       />
 
       {/* Signature Left Vertical Icon Rail + Floating Multi-Pane Drawer + CAD Tree */}
@@ -534,6 +705,7 @@ export const App: React.FC = () => {
         onOpenLitho={() => setActiveModal('litho')}
         onOpenCatalog={openCatalog}
         onOpenGuide={(id) => openGuide(id)}
+        onOpenAdminAuth={() => openAdminAuth()}
       />
 
       {/* Floating Viewport Chrome: View Pill, Printer Chip, 3D ViewCube, Multi-Plates & Tool Capsule */}
@@ -546,7 +718,7 @@ export const App: React.FC = () => {
         onClearMeasure={() => vpRef.current?.clearMeasure()}
       />
 
-      {/* Right Floating 4-Tab PRO Inspector */}
+      {/* Right Floating Inspector */}
       <Inspector
         orbs={orbs}
         audit={audit}
@@ -575,21 +747,36 @@ export const App: React.FC = () => {
         onShareLink={handleShareLink}
         onOpenCatalog={(cat) => openCatalog(cat || 'all')}
         onOpenGuide={(id) => openGuide(id)}
+        onOpenAdminAuth={() => openAdminAuth()}
       />
 
       {/* Interactive 2D-CAD Sketcher / Lathe & Photo-Lithophane Studios */}
       <SketchPadModal open={activeModal === 'sketch'} onClose={() => setActiveModal(null)} />
       <LithophaneModal open={activeModal === 'litho'} onClose={() => setActiveModal(null)} />
 
-      {/* Full 2.028+ Preset Browser & Print / Paint / Print-Test Guide Modal */}
-      <PresetGuideModal
-        open={catalogModal.open}
-        initialView={catalogModal.view}
-        initialPresetId={catalogModal.presetId}
-        initialCategory={catalogModal.category}
-        thumbs={thumbs}
-        onClose={() => setCatalogModal((m) => ({ ...m, open: false }))}
-        onLoadAndExport3MF={handleLoadAndExport3MF}
+      {/* Full 2.028+ Preset Browser & Print / Paint / Print-Test Guide Modal (ADMIN / INHABER ONLY) */}
+      {isAdmin && (
+        <PresetGuideModal
+          open={catalogModal.open}
+          initialView={catalogModal.view}
+          initialPresetId={catalogModal.presetId}
+          initialCategory={catalogModal.category}
+          thumbs={thumbs}
+          onClose={() => setCatalogModal((m) => ({ ...m, open: false }))}
+          onLoadAndExport3MF={handleLoadAndExport3MF}
+        />
+      )}
+
+      {/* Admin / Inhaber Passcode Gate Modal */}
+      <AdminAuthModal
+        open={adminAuth.open}
+        reason={adminAuth.reason}
+        onClose={() => {
+          pendingAdminActionRef.current = null;
+          setAdminAuth({ open: false, reason: null });
+        }}
+        onUnlocked={handleAdminUnlocked}
+        onOpenCatalog={(cat) => openCatalog(cat)}
       />
 
       {/* Subtle Floating Toast / WASM Busy Banner */}

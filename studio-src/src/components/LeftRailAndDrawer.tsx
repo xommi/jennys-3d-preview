@@ -20,6 +20,7 @@ import {
   Plus,
   Scissors,
   Search,
+  ShieldCheck,
   Sliders,
   Sparkles,
   Stamp,
@@ -62,6 +63,7 @@ interface LeftProps {
   onOpenLitho: () => void;
   onOpenCatalog: (cat?: 'all' | 'top' | PresetCategory) => void;
   onOpenGuide: (presetId: string) => void;
+  onOpenAdminAuth: () => void;
 }
 
 const RAIL_ITEMS: { id: WorkspaceId; label: string; icon: React.ReactNode; title: string; sub: string }[] = [
@@ -85,9 +87,11 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
   onOpenLitho,
   onOpenCatalog,
   onOpenGuide,
+  onOpenAdminAuth,
 }) => {
   const store = useStudioStore();
   const {
+    isAdmin,
     appMode,
     workspace,
     leftOpen,
@@ -193,11 +197,12 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
   const filteredShapes = useMemo(() => {
     const q = shapeQuery.trim().toLowerCase();
     return SHAPE_DEFS.filter((s) => {
+      if (!isAdmin && s.isHole) return false;
       if (shapeCat !== 'all' && s.category !== shapeCat) return false;
       if (!q) return true;
       return `${s.name} ${s.kind} ${s.tags}`.toLowerCase().includes(q);
     });
-  }, [shapeQuery, shapeCat]);
+  }, [shapeQuery, shapeCat, isAdmin]);
 
   const filteredTree = useMemo(() => {
     const q = treeQuery.trim().toLowerCase();
@@ -229,23 +234,26 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
       {/* Signature Sleek Vertical Icon Rail (Entwurf 3!) */}
       <aside className="left-rail" aria-label="Werkzeug-Kategorien">
         {RAIL_ITEMS.map((item) => {
-          if (appMode === 'customer' && (item.id === 'cad' || item.id === 'sculpt')) return null;
+          if (!isAdmin && (item.id === 'cad' || item.id === 'sculpt' || item.id === 'print')) return null;
+          if (isAdmin && appMode === 'customer' && (item.id === 'cad' || item.id === 'sculpt')) return null;
+          const lbl = !isAdmin && item.id === 'design' ? 'Idee' : item.label;
+          const tip = !isAdmin && item.id === 'design' ? 'Eigenes Wunsch-Unikat starten' : item.title;
           return (
             <button
               key={item.id}
               type="button"
               data-rail={item.id}
               className={`rail-btn ${leftOpen && workspace === item.id ? 'is-active' : ''}`}
-              title={item.title}
+              title={tip}
               onClick={() => handleRailClick(item.id)}
             >
               {item.icon}
-              <span>{item.label}</span>
+              <span>{lbl}</span>
             </button>
           );
         })}
         <div className="rail-spacer" />
-        {appMode === 'customer' && (
+        {isAdmin && appMode === 'customer' && (
           <button
             type="button"
             className="rail-btn"
@@ -254,6 +262,17 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
           >
             <Sliders size={17} strokeWidth={1.7} />
             <span>PRO</span>
+          </button>
+        )}
+        {!isAdmin && (
+          <button
+            type="button"
+            className="rail-btn"
+            title="Inhaber- & Admin-Login"
+            onClick={onOpenAdminAuth}
+          >
+            <Lock size={16} strokeWidth={1.7} />
+            <span>Admin</span>
           </button>
         )}
         <button type="button" className="rail-btn" title="Tastenkürzel (?)" onClick={onOpenShortcuts}>
@@ -266,8 +285,14 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
       <section id="left-panel" className={`left-panel ${leftOpen ? '' : 'is-collapsed'}`} aria-label={railMeta.title}>
         <div className="panel-head">
           <div>
-            <h2>{railMeta.title}</h2>
-            <small>{railMeta.sub}</small>
+            <h2>{!isAdmin && workspace === 'design' ? 'Eigenes Wunsch-Unikat' : railMeta.title}</h2>
+            <small>
+              {!isAdmin && workspace === 'design'
+                ? 'Freie Idee gestalten & unverbindlich anfragen'
+                : !isAdmin && workspace === 'shapes'
+                  ? '3D-Grundformen für deine Idee'
+                  : railMeta.sub}
+            </small>
           </div>
           <button type="button" id="btn-close-left" className="btn btn--sm btn--icon btn--ghost" aria-label="Schließen" onClick={() => setLeftOpen(false)}>
             <X size={14} />
@@ -275,8 +300,121 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
         </div>
 
         <div className="panel-scroll">
-          {/* ── PANE: DESIGN (2.028 Original Parametric 3D Presets + Print Tests + Paint Guides!) ── */}
-          {workspace === 'design' && (
+          {/* ── PANE: CUSTOMER SAFE DESIGN STARTERS (Zero finished shop designs exposed!) ── */}
+          {workspace === 'design' && !isAdmin && (
+            <div id="customer-wish-panel" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="card-soft" style={{ gap: 6, borderColor: 'var(--accent-ring)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--fg)' }}>
+                  <ShieldCheck size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                  <span>Design- &amp; Urheberrechtsschutz</span>
+                </div>
+                <span style={{ fontSize: 10.5, lineHeight: 1.45, color: 'var(--muted)' }}>
+                  Unsere fertigen Atelier-Produkte sind im 3D-Studio geschützt und nur für Inhaber / Admins einsehbar. Hier gestaltest du deine eigene Wunsch-Idee und sendest sie direkt als Anfrage.
+                </span>
+              </div>
+
+              <span className="sec-lbl">So kannst du starten</span>
+
+              <button
+                type="button"
+                id="btn-cust-empty"
+                className={`cust-starter-card ${activePresetId === 'empty' ? 'is-active' : ''}`}
+                onClick={() => loadPreset('empty')}
+              >
+                <LayoutGrid size={16} />
+                <div>
+                  <strong>Leere Bauplatte (Frei)</strong>
+                  <small>Komplett eigene Form mit Grundkörpern bauen</small>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                id="btn-cust-plaque"
+                className={`cust-starter-card ${activePresetId === 'customer-plaque' ? 'is-active' : ''}`}
+                onClick={() => loadPreset('customer-plaque')}
+              >
+                <Type size={16} />
+                <div>
+                  <strong>Wunschtext-Plakette</strong>
+                  <small>Schlichter Rohling mit deinem eigenen Namen</small>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                id="btn-cust-tag"
+                className={`cust-starter-card ${activePresetId === 'customer-tag' ? 'is-active' : ''}`}
+                onClick={() => loadPreset('customer-tag')}
+              >
+                <Sparkles size={16} />
+                <div>
+                  <strong>Schlüsselanhänger-Rohling</strong>
+                  <small>Neutraler Anhänger mit Öse &amp; Wunschtext</small>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                id="btn-cust-litho"
+                className="cust-starter-card"
+                onClick={onOpenLitho}
+              >
+                <ImageIcon size={16} />
+                <div>
+                  <strong>Eigenes Foto-Lithophan</strong>
+                  <small>Dein Foto als leuchtendes 3D-Relief hochladen</small>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                id="btn-cust-sketch"
+                className="cust-starter-card"
+                onClick={onOpenSketch}
+              >
+                <PenTool size={16} />
+                <div>
+                  <strong>Eigene 2D-Skizze → 3D</strong>
+                  <small>Kontur zeichnen oder Drehkörper entwerfen</small>
+                </div>
+              </button>
+
+              <div className="field-grid-2" style={{ marginTop: 2 }}>
+                <button type="button" className="btn btn--sm" onClick={() => setWorkspace('shapes')}>
+                  <Box size={12} /> Grundformen
+                </button>
+                <button type="button" className="btn btn--sm" onClick={() => setWorkspace('text')}>
+                  <Type size={12} /> Text &amp; SVG
+                </button>
+              </div>
+
+              <div className="card-soft" style={{ gap: 6, marginTop: 4 }}>
+                <span style={{ fontSize: 10.5, color: 'var(--muted)', lineHeight: 1.4 }}>
+                  Suchst du unsere fertigen Vasen, Adventskalender oder Lichtobjekte?
+                </span>
+                <a
+                  href="../index.html#bestseller"
+                  className="btn btn--sm btn--full"
+                  style={{ textDecoration: 'none', textAlign: 'center' }}
+                >
+                  Fertige Kollektion im Shop ansehen
+                </a>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn--sm btn--ghost btn--full"
+                style={{ fontSize: 10, color: 'var(--muted)', marginTop: 2 }}
+                onClick={onOpenAdminAuth}
+              >
+                <Lock size={11} /> Inhaber / Admin? Vollzugriff entsperren
+              </button>
+            </div>
+          )}
+
+          {/* ── PANE: DESIGN (ADMIN ONLY — 2.028 Original Parametric 3D Presets + Print Tests + Paint Guides!) ── */}
+          {workspace === 'design' && isAdmin && (
             <>
               <div className="field-grid-2" style={{ gap: 5 }}>
                 <button type="button" id="btn-open-mega-catalog" className="btn btn--gold btn--sm" onClick={() => onOpenCatalog('all')}>
@@ -493,9 +631,11 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
                     <ImageIcon size={12} /> Foto-Lithophan
                   </button>
                 </div>
-                <button type="button" id="btn-open-stamp" className="btn btn--sm btn--full" onClick={() => setToolMode('stamp')}>
-                  <Stamp size={12} /> Auf-Fläche-Stempeln (Zahlen 1–24 &amp; Motive)
-                </button>
+                {isAdmin && (
+                  <button type="button" id="btn-open-stamp" className="btn btn--sm btn--full" onClick={() => setToolMode('stamp')}>
+                    <Stamp size={12} /> Auf-Fläche-Stempeln (Zahlen 1–24 &amp; Motive)
+                  </button>
+                )}
               </div>
 
               <div className="card-soft">
@@ -655,7 +795,7 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
           )}
 
           {/* ── PANE: SCULPT & LIVE DEFORMERS ── */}
-          {workspace === 'sculpt' && (
+          {workspace === 'sculpt' && isAdmin && (
             <>
               <div className="card-soft">
                 <span className="sec-lbl">Direktes 3D-Modellieren</span>
@@ -721,7 +861,7 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
           )}
 
           {/* ── PANE: REAL MANIFOLD-3D WASM CAD ── */}
-          {workspace === 'cad' && (
+          {workspace === 'cad' && isAdmin && (
             <>
               <div className="field-grid-2">
                 <button type="button" className="btn btn--gold btn--sm" onClick={onOpenSketch}>
@@ -808,7 +948,7 @@ export const LeftRailAndDrawer: React.FC<LeftProps> = ({
           )}
 
           {/* ── PANE: MULTI-BUILD-PLATES, STUDIO LIGHTING & RENDER ── */}
-          {workspace === 'print' && (
+          {workspace === 'print' && isAdmin && (
             <>
               <div className="card-soft">
                 <div className="sec-lbl">

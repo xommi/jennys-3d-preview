@@ -37,6 +37,7 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
 }) => {
   const store = useStudioStore();
   const {
+    isAdmin,
     appMode,
     plates,
     activePlateId,
@@ -83,18 +84,18 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
   const activePlate = plates.find((p) => p.id === activePlateId) || plates[0];
   const primary = activePlate.objects.find((o) => o.id === selectedIds[0]) || null;
 
-  const showSculptSub = toolMode === 'sculpt';
-  const showStampSub = toolMode === 'stamp';
+  const showSculptSub = isAdmin && toolMode === 'sculpt';
+  const showStampSub = isAdmin && toolMode === 'stamp';
   const showMeasureSub = toolMode === 'measure';
-  const showSlicePop = slicerOpen && !showSculptSub && !showStampSub && !showMeasureSub;
+  const showSlicePop = isAdmin && slicerOpen && !showSculptSub && !showStampSub && !showMeasureSub;
   const showQuickBar = !!primary && !showSculptSub && !showStampSub && !showMeasureSub && !showSlicePop;
 
   const toolItems: { id: ToolMode; label: string; icon: React.ReactNode; keyHint: string }[] = [
     { id: 'move', label: 'Bewegen', icon: <Move size={13} />, keyHint: '1' },
     { id: 'rotate', label: 'Drehen', icon: <Rotate3d size={13} />, keyHint: '2' },
     { id: 'scale', label: 'Größe', icon: <Scale size={13} />, keyHint: '3' },
-    ...(appMode === 'pro' ? [{ id: 'sculpt' as ToolMode, label: 'Sculpt', icon: <Brush size={13} />, keyHint: '4' }] : []),
-    { id: 'stamp', label: 'Stempel', icon: <Stamp size={13} />, keyHint: '7' },
+    ...(isAdmin && appMode === 'pro' ? [{ id: 'sculpt' as ToolMode, label: 'Sculpt', icon: <Brush size={13} />, keyHint: '4' }] : []),
+    ...(isAdmin ? [{ id: 'stamp' as ToolMode, label: 'Stempel', icon: <Stamp size={13} />, keyHint: '7' }] : []),
     { id: 'measure', label: 'Messen', icon: <Ruler size={13} />, keyHint: '5' },
     { id: 'orbit', label: 'Kamera', icon: <Camera size={13} />, keyHint: '6' },
   ];
@@ -113,18 +114,27 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
       )}
 
       {/* Top-Left Printer Build Volume Badge */}
-      <button
-        type="button"
-        id="stage-chip"
-        className="stage-chip"
-        title="Drucker & Druckbarkeits-Check öffnen"
-        onClick={() => setInspectorTab('print')}
-      >
-        <span className={`status-dot ${dotCls}`} />
-        <span id="stage-chip-txt">
-          {printer.short} · {printer.w === printer.d && printer.d === printer.h ? `${printer.w}³` : `${printer.w}×${printer.d}`}
-        </span>
-      </button>
+      {isAdmin ? (
+        <button
+          type="button"
+          id="stage-chip"
+          className="stage-chip"
+          title="Drucker & Druckbarkeits-Check öffnen"
+          onClick={() => setInspectorTab('print')}
+        >
+          <span className={`status-dot ${dotCls}`} />
+          <span id="stage-chip-txt">
+            {printer.short} · {printer.w === printer.d && printer.d === printer.h ? `${printer.w}³` : `${printer.w}×${printer.d}`}
+          </span>
+        </button>
+      ) : (
+        <div id="stage-chip" className="stage-chip" style={{ cursor: 'default' }}>
+          <span className={`status-dot ${dotCls}`} />
+          <span id="stage-chip-txt">
+            Max. {printer.w}×{printer.d}×{printer.h} mm
+          </span>
+        </div>
+      )}
 
       {/* Top Centered Sleek Viewport Pill */}
       <div className="vp-pill" id="vp-pill" role="toolbar" aria-label="Ansichts-Optionen">
@@ -147,9 +157,9 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
         >
           <option value="pbr">PBR Studio</option>
           <option value="clay">Ton (Clay)</option>
-          <option value="xray">Röntgen</option>
-          <option value="zebra">Zebra-Check</option>
-          <option value="overhang">Überhänge</option>
+          {isAdmin && <option value="xray">Röntgen</option>}
+          {isAdmin && <option value="zebra">Zebra-Check</option>}
+          {isAdmin && <option value="overhang">Überhänge</option>}
         </select>
 
         <span className="vp-sep" />
@@ -161,13 +171,15 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
         >
           Maße
         </button>
-        <button
-          type="button"
-          className={`vp-pill-btn ${wireframe ? 'is-active' : ''}`}
-          onClick={toggleWireframe}
-        >
-          Netz
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            className={`vp-pill-btn ${wireframe ? 'is-active' : ''}`}
+            onClick={toggleWireframe}
+          >
+            Netz
+          </button>
+        )}
         <button
           type="button"
           className={`vp-pill-btn ${turntable ? 'is-active' : ''}`}
@@ -200,22 +212,24 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
       {/* Top-Right Interactive Live 3D ViewCube */}
       <ViewCube camMatrix={hud.camMatrix} ortho={ortho} onSnap={onSnapCam} onToggleOrtho={toggleOrtho} />
 
-      {/* Bottom-Left Multi-Build-Plate Switcher Pill (Platte 1 | Platte 2 | + — Entwurf 1 & 2!) */}
-      <div className="plate-bar" id="plate-bar" aria-label="Bauplatten">
-        {plates.map((pl) => (
-          <button
-            key={pl.id}
-            type="button"
-            className={`plate-tab ${pl.id === activePlateId ? 'is-active' : ''}`}
-            onClick={() => selectPlate(pl.id)}
-          >
-            {pl.name}
+      {/* Bottom-Left Multi-Build-Plate Switcher Pill (Admin / Inhaber only) */}
+      {isAdmin && (
+        <div className="plate-bar" id="plate-bar" aria-label="Bauplatten">
+          {plates.map((pl) => (
+            <button
+              key={pl.id}
+              type="button"
+              className={`plate-tab ${pl.id === activePlateId ? 'is-active' : ''}`}
+              onClick={() => selectPlate(pl.id)}
+            >
+              {pl.name}
+            </button>
+          ))}
+          <button type="button" id="btn-add-plate" className="plate-add" title="Neue Bauplatte hinzufügen" aria-label="Neue Bauplatte" onClick={() => addPlate()}>
+            <Plus size={13} />
           </button>
-        ))}
-        <button type="button" id="btn-add-plate" className="plate-add" title="Neue Bauplatte hinzufügen" aria-label="Neue Bauplatte" onClick={() => addPlate()}>
-          <Plus size={13} />
-        </button>
-      </div>
+        </div>
+      )}
 
       {/* Bottom Centered Dock: Mutually Exclusive Upper Strip + Sleek Main Tool Capsule */}
       <div className="bottom-dock" id="bottom-dock">
@@ -360,25 +374,38 @@ export const ViewportOverlays: React.FC<OverlayProps> = ({
               <span>{t.label}</span>
             </button>
           ))}
-          <span className="vp-sep" />
-          <button
-            type="button"
-            id="btn-dock-slice"
-            className={`vp-pill-btn ${slicerOpen ? 'is-active' : ''}`}
-            title="Live Z-Schichten-Slicer öffnen"
-            onClick={toggleSlicerOpen}
-          >
-            Schichten
-          </button>
-          <button
-            type="button"
-            className="dock-status-chip"
-            title="Druckbarkeits-Check & Kalkulation öffnen"
-            onClick={() => setInspectorTab('print')}
-          >
-            <span className={`status-dot ${dotCls}`} />
-            <span>{printer.short} {audit.fitsBed ? 'OK' : 'GROSS'} · ab {costs.totalEur} €</span>
-          </button>
+          {isAdmin && (
+            <>
+              <span className="vp-sep" />
+              <button
+                type="button"
+                id="btn-dock-slice"
+                className={`vp-pill-btn ${slicerOpen ? 'is-active' : ''}`}
+                title="Live Z-Schichten-Slicer öffnen"
+                onClick={toggleSlicerOpen}
+              >
+                Schichten
+              </button>
+              <button
+                type="button"
+                className="dock-status-chip"
+                title="Druckbarkeits-Check & Kalkulation öffnen"
+                onClick={() => setInspectorTab('print')}
+              >
+                <span className={`status-dot ${dotCls}`} />
+                <span>{printer.short} {audit.fitsBed ? 'OK' : 'GROSS'} · ab {costs.totalEur} €</span>
+              </button>
+            </>
+          )}
+          {!isAdmin && costs.totalEur > 0 && (
+            <>
+              <span className="vp-sep" />
+              <span className="dock-status-chip" style={{ cursor: 'default' }}>
+                <span className={`status-dot ${dotCls}`} />
+                <span>{audit.fitsBed ? 'Passt' : 'Zu groß'} · ab {costs.totalEur} €</span>
+              </span>
+            </>
+          )}
         </div>
       </div>
     </div>
