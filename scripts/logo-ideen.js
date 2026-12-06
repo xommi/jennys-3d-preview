@@ -140,7 +140,7 @@
       file: 'monogram-j3d.webp + Trennlinie-3Schicht.svg',
       animNote: 'Filament → Wellen → J · 3 · D → Glanz → Claim',
       shortDesc: 'Komplett freigestellt ohne Oval: Alle 8 Original-Stufen inkl. goldener 3-Schicht-Trennlinie & eurem offiziellen Claim.',
-      desc: 'Eure komplette Marken-Choreografie modern für 2026 befreit — kein schwarzer 2011-Kasten mehr! Das freigestellte 3D-J3D baut sich in 6 Stufen samt Lichtreflex auf, danach gleiten „Jenny 3D-Druckatelier“, eure echte 3-Schicht-Trennlinie und „futuristisch • präzise • exklusiv • schichtbasiert“ ein.',
+      desc: 'Eure komplette Marken-Choreografie modern für 2026 befreit — kein schwarzer 2011-Kasten mehr! Das freigestellte 3D-J3D baut sich in 6 Stufen samt Lichtreflex auf, danach gleiten „Jenny 3D-Druckatelier“, eure echte 3-Schicht-Trennlinie und der offizielle Slogan „Jenny formt Zukunft – in 3D.“ ein.',
       doneMs: 2680,
       droptag: false,
       render: (uid) => `
@@ -152,7 +152,7 @@
           <span class="lg-03-col">
             <span class="lg-03-word">Jenny <b>3D-Druckatelier</b></span>
             ${renderOfficialDivider(uid)}
-            <span class="lg-03-claim">futuristisch <i>•</i> präzise <i>•</i> exklusiv <i>•</i> schichtbasiert</span>
+            <span class="lg-03-claim">Jenny formt Zukunft – <i>in 3D.</i></span>
           </span>
         </button>`
     },
