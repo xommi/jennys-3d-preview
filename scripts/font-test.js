@@ -610,6 +610,24 @@
     if (state.onlyBrand) hints.push('Aktive Projekt-Fonts');
     if (q) hints.push(`„${state.search.trim()}“`);
     filterHintEl.textContent = hints.length ? ` · Filter: ${hints.join(' · ')}` : '';
+    updateSelectAllBtn();
+  }
+
+  function updateSelectAllBtn() {
+    const btn = document.getElementById('ft-select-all-btn');
+    if (!btn) return;
+    const pool = state.filteredFamilies;
+    if (!pool.length) {
+      btn.hidden = true;
+      return;
+    }
+    btn.hidden = false;
+    const favSet = new Set(state.favs);
+    const allSel = pool.every((fam) => favSet.has(fam));
+    btn.classList.toggle('ft-btn--accent', allSel);
+    btn.textContent = allSel
+      ? `✓ Alle ${pool.length} ausgewählt`
+      : `Alle ${pool.length} ♥ auswählen`;
   }
 
   function syncGlobalPreviewText(newText) {
@@ -769,6 +787,7 @@
     onlyFavsBtn.setAttribute('aria-pressed', String(state.onlyFavs));
     const sub = document.getElementById('ft-drawer-sub');
     if (sub) sub.textContent = `${n} ${n === 1 ? 'Schrift' : 'Schriften'} gespeichert (lokal im Browser)`;
+    updateSelectAllBtn();
   }
 
   function toggleFav(family, forceAdd = false) {
@@ -1286,6 +1305,21 @@
       showToast('Aktives Pairing-Trio in Merkliste gespeichert ♥');
     });
 
+    document.getElementById('ft-pairing-apply-site')?.addEventListener('click', () => {
+      try {
+        localStorage.setItem(
+          'j3d_site_fonts_v1',
+          JSON.stringify({
+            head: state.pairing.head,
+            body: state.pairing.body,
+            engrave: state.pairing.print,
+          })
+        );
+        localStorage.setItem('j3d_selected_engrave_font_v1', state.pairing.print);
+      } catch (_) {}
+      showToast(`Aktiviert für Plattform: H1 ${state.pairing.head} · Text ${state.pairing.body} · Gravur ${state.pairing.print}`);
+    });
+
     document.getElementById('ft-pairing-presets').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-combo]');
       if (!btn) return;
@@ -1441,6 +1475,37 @@
       applyFilters();
     });
 
+    document.getElementById('ft-select-all-btn')?.addEventListener('click', () => {
+      const pool = state.filteredFamilies.length ? state.filteredFamilies : FONTS.map((f) => f.family);
+      const favSet = new Set(state.favs);
+      const allAlready = pool.every((fam) => favSet.has(fam));
+      if (allAlready) {
+        state.favs = state.favs.filter((fam) => !pool.includes(fam));
+      } else {
+        pool.forEach((fam) => {
+          if (!favSet.has(fam)) {
+            favSet.add(fam);
+            state.favs.push(fam);
+          }
+        });
+      }
+      cardRefs.forEach((ref, fam) => {
+        const isFav = state.favs.includes(fam);
+        ref.el.classList.toggle('is-fav', isFav);
+        ref.favBtn.classList.toggle('is-fav', isFav);
+        ref.favBtn.setAttribute('aria-pressed', String(isFav));
+      });
+      saveState();
+      syncFavCounters();
+      if (state.onlyFavs) applyFilters();
+      if (!document.getElementById('ft-drawer').hidden) renderFavDrawer();
+      showToast(
+        allAlready
+          ? `${pool.length} Schriften aus der Auswahl entfernt`
+          : `Alle ${pool.length} freien Schriften als Auswahl gemerkt ♥ (${state.favs.length} gesamt)`
+      );
+    });
+
     // Reset buttons
     document.getElementById('ft-reset-btn').addEventListener('click', resetAllFilters);
     document.getElementById('ft-empty-reset-btn').addEventListener('click', resetAllFilters);
@@ -1460,9 +1525,14 @@
         const fam = assignBtn.dataset.fam;
         state.pairing[role] = fam;
         saveState();
+        if (role === 'print') {
+          try {
+            localStorage.setItem('j3d_selected_engrave_font_v1', fam);
+          } catch (_) {}
+        }
         syncPairingUI();
-        const roleTxt = role === 'head' ? 'Headline (H1)' : role === 'body' ? 'Fließtext (Aa)' : '3D-Gravur';
-        showToast(`${fam} als ${roleTxt} im Live-Pairing aktiv`);
+        const roleTxt = role === 'head' ? 'Headline (H1)' : role === 'body' ? 'Fließtext (Aa)' : '3D- & Shop-Gravur';
+        showToast(`${fam} als ${roleTxt} aktiv`);
         return;
       }
       const detailBtn = e.target.closest('[data-open-detail]');

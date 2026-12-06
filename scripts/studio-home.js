@@ -187,12 +187,33 @@
           </div>
           <label style="display:block;font-size:0.76rem;font-weight:600;margin-bottom:0.35rem;">Kostenlose Bodengravur (optional):</label>
           <input type="text" id="qv-engrave" class="contact-field" maxlength="26" placeholder="z. B. Für Anna · 2026" />
+          <label style="display:block;font-size:0.74rem;font-weight:600;margin:0.65rem 0 0.3rem;">Gravur-Schriftart (150 freie Schriften):</label>
+          <div id="qv-engrave-font-host"></div>
         </div>
         <div style="display:flex;gap:0.6rem;padding-top:1rem;border-top:1px solid var(--border-line);">
           <button type="button" class="s-btn-primary" style="flex:1;" id="qv-add">In den Warenkorb</button>
         </div>
       </div>`;
     qvBackdrop.classList.add('is-open');
+    const qvEngraveIn = qvModal.querySelector('#qv-engrave');
+    const qvFontHost = qvModal.querySelector('#qv-engrave-font-host');
+    const ff = window.J3DFreeFonts;
+    let qvFontCtrl = null;
+    if (ff && qvFontHost) {
+      qvFontCtrl = ff.mountControl(qvFontHost, {
+        id: 'qv-engrave-font',
+        compact: true,
+        showMiniPreview: true,
+        value: ff.getSelectedEngraveFont(),
+        ariaLabel: 'Schriftart für Bodengravur wählen (150 freie Fonts)',
+        modalTitle: 'Gravur-Schriftart wählen (150 freie Fonts)',
+        getPreviewText: () => qvEngraveIn.value.trim() || 'Für Anna · 2026',
+        onChange: (font) => {
+          if (font) ff.setSelectedEngraveFont(font.family);
+        },
+      });
+      qvEngraveIn.addEventListener('input', () => qvFontCtrl?.refreshPreview());
+    }
     qvModal.querySelector('#qv-close').addEventListener('click', () => qvBackdrop.classList.remove('is-open'));
     qvModal.querySelectorAll('[data-qvf]').forEach((b) => b.addEventListener('click', () => {
       qvModal.querySelectorAll('[data-qvf]').forEach((x) => x.classList.remove('is-active'));
@@ -201,11 +222,13 @@
       qvModal.querySelector('#qv-fin-lbl').textContent = chosenFinish;
     }));
     qvModal.querySelector('#qv-add').addEventListener('click', () => {
-      const grav = qvModal.querySelector('#qv-engrave').value.trim();
+      const grav = qvEngraveIn.value.trim();
+      const chosenFont = qvFontCtrl ? qvFontCtrl.getValue() : '';
+      const gravMeta = grav ? ` · „${grav}“${chosenFont ? ` (${chosenFont})` : ''}` : '';
       addToCart({
-        id: `${p.id}-${chosenFinish}-${grav}`,
+        id: `${p.id}-${chosenFinish}-${grav}-${chosenFont}`,
         name: p.name,
-        finish: `${chosenFinish}${grav ? ` · „${grav}“` : ''}`,
+        finish: `${chosenFinish}${gravMeta}`,
         price: p.price,
         img: p.img,
       });
@@ -309,10 +332,50 @@
     });
   });
 
-  // Live Engraving
-  document.getElementById('home-engrave-in')?.addEventListener('input', (e) => {
-    document.getElementById('home-engrave-out').textContent = e.target.value.trim() || 'Jenny’s · Edition 2026';
+  // Live Engraving + 150 Free Fonts Selector
+  const homeEngraveIn = document.getElementById('home-engrave-in');
+  const homeEngraveOut = document.getElementById('home-engrave-out');
+  const homeEngraveFontHost = document.getElementById('home-engrave-font-host');
+  let homeEngraveFontCtrl = null;
+
+  function applyHomeEngraveFont(font) {
+    if (!homeEngraveOut || !font || !window.J3DFreeFonts) return;
+    window.J3DFreeFonts.loadFont(font.family, true);
+    homeEngraveOut.style.fontFamily = window.J3DFreeFonts.fontStack(font);
+    homeEngraveOut.style.textTransform = font.allCaps ? 'uppercase' : 'none';
+  }
+
+  homeEngraveIn?.addEventListener('input', (e) => {
+    if (homeEngraveOut) homeEngraveOut.textContent = e.target.value.trim() || 'Jenny’s · Edition 2026';
   });
+
+  if (window.J3DFreeFonts && homeEngraveFontHost) {
+    const startFam = window.J3DFreeFonts.getSelectedEngraveFont();
+    homeEngraveFontCtrl = window.J3DFreeFonts.mountControl(homeEngraveFontHost, {
+      id: 'home-engrave-font',
+      compact: true,
+      value: startFam,
+      ariaLabel: 'Schriftart für Live-Bodengravur wählen (150 freie Fonts)',
+      modalTitle: 'Alle 150 freien Gravur-Schriften',
+      getPreviewText: () => homeEngraveIn?.value.trim() || 'Jenny’s · Edition 2026',
+      onChange: (font) => {
+        if (!font) return;
+        window.J3DFreeFonts.setSelectedEngraveFont(font.family);
+        applyHomeEngraveFont(font);
+      },
+    });
+    const initFont = window.J3DFreeFonts.findFont(startFam);
+    if (initFont) applyHomeEngraveFont(initFont);
+
+    window.addEventListener('j3d-font-changed', (ev) => {
+      const fam = ev.detail?.family || ev.detail?.engrave;
+      if (fam && homeEngraveFontCtrl && homeEngraveFontCtrl.getValue() !== fam) {
+        homeEngraveFontCtrl.setValue(fam, true);
+        const f = window.J3DFreeFonts.findFont(fam);
+        if (f) applyHomeEngraveFont(f);
+      }
+    });
+  }
 
   // 5-Color Atelier Matrix
   const MAT_DATA = {
@@ -332,11 +395,47 @@
     document.getElementById('mat-detail-text').innerHTML = desc;
   }));
 
-  // Quick Inquiry Form & Legal Notice Buttons
+  // Quick Inquiry Form + Optional 150 Free Fonts Selector & Admin CMS sync
+  let homeInqFontCtrl = null;
+  const homeInqFontHost = document.getElementById('home-inq-font-host');
+  if (window.J3DFreeFonts && homeInqFontHost) {
+    homeInqFontCtrl = window.J3DFreeFonts.mountControl(homeInqFontHost, {
+      id: 'home-inq-font',
+      compact: true,
+      allowEmpty: true,
+      emptyLabel: '— Optional: Wunsch-Schriftart (150 freie Fonts) —',
+      ariaLabel: 'Optionale Wunsch-Schriftart aus 150 freien Fonts wählen',
+      modalTitle: 'Wunsch-Schriftart für Projekt wählen (150 freie Fonts)',
+      getPreviewText: () => {
+        const idea = document.querySelector('#home-quick-inquiry input[type="text"]')?.value.trim();
+        return idea ? idea.slice(0, 28) : (homeEngraveIn?.value.trim() || 'Jenny’s 3D Druckparadies');
+      },
+    });
+  }
+
   document.getElementById('home-quick-inquiry')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const email = e.target.querySelector('input[type="email"]')?.value.trim() || 'Anfrage';
+    const idea = e.target.querySelector('input[type="text"]')?.value.trim() || '';
+    const font = homeInqFontCtrl ? homeInqFontCtrl.getFont() : null;
+    try {
+      const key = 'j3d_cms_requests_v1';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      list.unshift({
+        id: 'req-' + Date.now(),
+        name: email,
+        item: idea.slice(0, 140),
+        note: font ? `Schrift: ${font.family} (FREE · ${font.lic})` : 'Ohne Schriftvorgabe',
+        status: 'Neu',
+        date: new Date().toLocaleDateString('de-DE'),
+      });
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch {}
     e.target.reset();
-    showToast('Vielen Dank! Deine Projektidee wurde ans Atelier übermittelt.');
+    if (homeInqFontCtrl) homeInqFontCtrl.setValue('', true);
+    showToast(font
+      ? `Vielen Dank! Projektidee inkl. Schrift „${font.family}“ (FREE) vorgemerkt.`
+      : 'Vielen Dank! Deine Projektidee wurde ans Atelier übermittelt.');
   });
   document.querySelectorAll('[data-legal-note]').forEach((b) => b.addEventListener('click', () => {
     showToast(`${b.getAttribute('data-legal-note')} wird in Schritt 5 (Kontakt & Rechtliches) ergänzt.`);

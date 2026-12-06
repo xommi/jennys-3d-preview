@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="./styles/advent-3d.css" />
   <link rel="preload" as="image" href="./assets/branding/monogram-j3d.webp" type="image/webp" />
   <link rel="stylesheet" href="./styles/panorama-header.css" />
+  <link rel="stylesheet" href="./styles/free-font-picker.css" />
 </head>
 <body>
   <canvas id="home-fx-canvas" aria-hidden="true"></canvas>
@@ -677,6 +678,7 @@
                 <option value="ersatzteil">Ersatzteil / Carbon PA-CF / Eigene STL</option>
               </select>
               <input type="text" required class="contact-field" placeholder="Deine Idee &amp; Wunschfarbe (z. B. Adventskranz Pearl &amp; Gold)" aria-label="Projektidee" />
+              <div id="advent-inq-font-host"></div>
               <label class="legal-check-row">
                 <input type="checkbox" id="ip-confirm-check" required />
                 <span>Ich bestätige, dass meine Wunschidee bzw. Datei frei von fremden Markenlogos, geschützten Figuren oder Urheberrechten Dritter ist.</span>
@@ -784,6 +786,8 @@
 
   <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
 
+  <script src="./scripts/font-test-data.js"></script>
+  <script src="./scripts/free-font-picker.js"></script>
   <script src="./scripts/winter-snow-engine.js"></script>
   <script src="./scripts/advent-3d.js"></script>
   <script src="./scripts/studio-nav.js"></script>

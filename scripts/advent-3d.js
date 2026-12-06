@@ -410,6 +410,24 @@
   }));
   renderAdvisor('advent');
 
+  /* Optional 150 Free Fonts selector inside Advent inquiry form */
+  let advFontCtrl = null;
+  const advFontHost = document.getElementById('advent-inq-font-host');
+  if (window.J3DFreeFonts && advFontHost) {
+    advFontCtrl = window.J3DFreeFonts.mountControl(advFontHost, {
+      id: 'advent-inq-font',
+      compact: true,
+      allowEmpty: true,
+      emptyLabel: '— Optional: Wunsch-Schriftart (150 freie Fonts) —',
+      ariaLabel: 'Optionale Wunsch-Schriftart aus 150 freien Fonts wählen',
+      modalTitle: 'Wunsch-Schriftart für Anfrage wählen (150 freie Fonts)',
+      getPreviewText: () => {
+        const idea = document.querySelector('#advent-inquiry-form input[type="text"]')?.value.trim();
+        return idea ? idea.slice(0, 28) : 'Frohe Weihnachten 2026';
+      },
+    });
+  }
+
   /* Inquiry Form with Mandatory IP / Trademark Confirmation */
   document.getElementById('advent-inquiry-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -418,8 +436,28 @@
       showToast('Bitte bestätige zuerst den Marken- & Urheberrechts-Hinweis.');
       return;
     }
+    const email = e.target.querySelector('input[type="email"]')?.value.trim() || 'Anfrage';
+    const catTxt = e.target.querySelector('select')?.selectedOptions?.[0]?.textContent?.trim() || 'Advent & 3D';
+    const idea = e.target.querySelector('input[type="text"]')?.value.trim() || '';
+    const font = advFontCtrl ? advFontCtrl.getFont() : null;
+    try {
+      const key = 'j3d_cms_requests_v1';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      list.unshift({
+        id: 'req-' + Date.now(),
+        name: email,
+        item: `${catTxt}: ${idea}`.slice(0, 140),
+        note: font ? `Schrift: ${font.family} (FREE · ${font.lic})` : 'Ohne Schriftvorgabe',
+        status: 'Neu',
+        date: new Date().toLocaleDateString('de-DE'),
+      });
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch {}
     e.target.reset();
-    showToast('✓ Deine markenrechtsgeprüfte 3D-Anfrage wurde ans Atelier gesendet!');
+    if (advFontCtrl) advFontCtrl.setValue('', true);
+    showToast(font
+      ? `✓ Anfrage inkl. Schrift „${font.family}“ (FREE) vorgemerkt!`
+      : '✓ Deine markenrechtsgeprüfte 3D-Anfrage wurde ans Atelier gesendet!');
   });
 
   /* Cart, Lightbox, Mobile Menu & Keyboard */

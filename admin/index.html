@@ -11,6 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="../styles/free-font-picker.css" />
     <style>
       :root {
         color-scheme: dark;
@@ -780,11 +781,52 @@
                   </div>
                 </div>
                 <div class="list-row">
+                  <div><strong>150 freie Kleingewerbe-Fonts (Testseite)</strong><small><code>font-test.html</code> — Alle 150 kostenlosen Schriften (SIL OFL 1.1 / Apache 2.0 / Ubuntu 1.0)</small></div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="pill pill--ok">150 FREE</span>
+                    <a href="../font-test.html" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Öffnen</a>
+                  </div>
+                </div>
+                <div class="list-row">
                   <div><strong>Alter 3D-Designer-Link (Kunden-Ansicht)</strong><small><code>/studio-pro/</code> &amp; <code>/3d-designer.html</code> — zeigt „Bald neu“-Sperrseite</small></div>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span class="pill pill--closed">GESPERRT</span>
                     <a href="../studio-pro/" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Prüfen</a>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2>Plattform-Typografie (alle 150 freien Schriften)</h2>
+                  <p>Wähle aus allen 150 kostenlos &amp; gewerblich nutzbaren Schriften für Website-Überschriften, Fließtext &amp; Standard-Gravur (alle ÄÖÜäöüß€ geprüft).</p>
+                </div>
+                <a href="../font-test.html" target="_blank" rel="noopener noreferrer" class="btn btn--sm btn--gold">Font-Labor ↗</a>
+              </div>
+              <div class="list-stack" style="gap:12px;">
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--gold);">Website-Überschriften (H1 / H2)</label>
+                  <div id="cms-font-head-host"></div>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--gold);">Fließtext &amp; Shop-UI</label>
+                  <div id="cms-font-body-host"></div>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--gold);">Standard-Schriftart für Bodengravur &amp; 3D-Anfragen</label>
+                  <div id="cms-font-engrave-host"></div>
+                </div>
+                <div id="cms-font-preview" style="padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);display:grid;gap:6px;">
+                  <div id="cms-fp-h" style="font-size:1.55rem;line-height:1.12;">Jenny formt Zukunft – in 3D.</div>
+                  <div id="cms-fp-b" style="font-size:0.86rem;color:var(--muted);">Skulpturale Wohnobjekte, Lichtdesign &amp; personalisierte Geschenke · 29,90 € · ÄÖÜ äöü ß.</div>
+                  <div id="cms-fp-e" style="font-size:1.05rem;color:#e7d4a8;padding-top:4px;border-top:1px dashed var(--border);">Gravur-Vorschau: Für Anna · 2026</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" id="btn-cms-fonts-save" class="btn btn--primary">Speichern &amp; auf Website aktivieren</button>
+                  <button type="button" id="btn-cms-fonts-reset" class="btn btn--ghost">Atelier-Standard wiederherstellen</button>
+                  <span id="cms-fonts-saved" class="ok-box hidden" style="padding:5px 10px;font-size:12px;">Schriften aktiviert!</span>
                 </div>
               </div>
             </div>
@@ -1353,6 +1395,101 @@
         });
 
         setScreen(isAuthed());
+      })();
+    </script>
+    <script src="../scripts/font-test-data.js"></script>
+    <script src="../scripts/free-font-picker.js"></script>
+    <script>
+      (() => {
+        const ff = window.J3DFreeFonts;
+        const headHost = document.getElementById('cms-font-head-host');
+        const bodyHost = document.getElementById('cms-font-body-host');
+        const engrHost = document.getElementById('cms-font-engrave-host');
+        if (!ff || !headHost || !bodyHost || !engrHost) return;
+
+        const cur = ff.getSiteFonts();
+        const fpH = document.getElementById('cms-fp-h');
+        const fpB = document.getElementById('cms-fp-b');
+        const fpE = document.getElementById('cms-fp-e');
+        const savedBox = document.getElementById('cms-fonts-saved');
+
+        let selHead = cur.head;
+        let selBody = cur.body;
+        let selEngr = ff.getSelectedEngraveFont();
+
+        function updatePreview() {
+          const fh = ff.findFont(selHead);
+          const fb = ff.findFont(selBody);
+          const fe = ff.findFont(selEngr);
+          if (fh && fpH) {
+            ff.loadFont(fh.family, true);
+            fpH.style.fontFamily = ff.fontStack(fh);
+          }
+          if (fb && fpB) {
+            ff.loadFont(fb.family, true);
+            fpB.style.fontFamily = ff.fontStack(fb);
+          }
+          if (fe && fpE) {
+            ff.loadFont(fe.family, true);
+            fpE.style.fontFamily = ff.fontStack(fe);
+            fpE.textContent = `Gravur-Vorschau (${fe.family}): Für Anna · 2026`;
+          }
+        }
+
+        const cHead = ff.mountControl(headHost, {
+          id: 'cms-font-head',
+          compact: true,
+          adminTheme: true,
+          value: selHead,
+          previewText: 'Jenny formt Zukunft – in 3D.',
+          modalTitle: 'Headline-Schrift wählen (150 freie Fonts)',
+          onChange: (f) => { if (f) { selHead = f.family; updatePreview(); } },
+        });
+        const cBody = ff.mountControl(bodyHost, {
+          id: 'cms-font-body',
+          compact: true,
+          adminTheme: true,
+          value: selBody,
+          previewText: 'Skulpturale Wohnobjekte · 29,90 €',
+          modalTitle: 'Fließtext-Schrift wählen (150 freie Fonts)',
+          onChange: (f) => { if (f) { selBody = f.family; updatePreview(); } },
+        });
+        const cEngr = ff.mountControl(engrHost, {
+          id: 'cms-font-engrave',
+          compact: true,
+          adminTheme: true,
+          value: selEngr,
+          previewText: 'Für Anna · 2026',
+          modalTitle: 'Standard-Gravurschrift wählen (150 freie Fonts)',
+          onChange: (f) => { if (f) { selEngr = f.family; updatePreview(); } },
+        });
+
+        updatePreview();
+
+        document.getElementById('btn-cms-fonts-save')?.addEventListener('click', () => {
+          ff.setSiteFonts({ head: selHead, body: selBody, engrave: selEngr });
+          if (savedBox) {
+            savedBox.textContent = `Aktiviert: ${selHead} · ${selBody} · Gravur ${selEngr}`;
+            savedBox.classList.remove('hidden');
+            setTimeout(() => savedBox.classList.add('hidden'), 3200);
+          }
+        });
+
+        document.getElementById('btn-cms-fonts-reset')?.addEventListener('click', () => {
+          ff.resetSiteFonts();
+          selHead = ff.DEFAULTS.head;
+          selBody = ff.DEFAULTS.body;
+          selEngr = ff.DEFAULTS.engrave;
+          cHead?.setValue(selHead, true);
+          cBody?.setValue(selBody, true);
+          cEngr?.setValue(selEngr, true);
+          updatePreview();
+          if (savedBox) {
+            savedBox.textContent = 'Atelier-Standard wiederhergestellt.';
+            savedBox.classList.remove('hidden');
+            setTimeout(() => savedBox.classList.add('hidden'), 2600);
+          }
+        });
       })();
     </script>
   </body>

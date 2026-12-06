@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="./styles/studio-2026.css" />
   <link rel="preload" as="image" href="./assets/branding/monogram-j3d.webp" type="image/webp" />
   <link rel="stylesheet" href="./styles/panorama-header.css" />
+  <link rel="stylesheet" href="./styles/free-font-picker.css" />
 </head>
 <body>
   <!-- Upgraded 3-Layer Silver Snow Crystals & Gold Sparkles Canvas -->
@@ -528,9 +529,13 @@
             </div>
 
             <div style="display:grid;gap:0.65rem;padding-top:0.8rem;border-top:1px solid var(--border-line);">
-              <span style="font-size:0.78rem;font-weight:600;">Gratis Bodengravur direkt ausprobieren:</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                <span style="font-size:0.78rem;font-weight:600;">Gratis Bodengravur direkt ausprobieren:</span>
+                <a href="./font-test.html" style="font-size:0.71rem;color:var(--text-gold);font-weight:600;text-decoration:none;">Alle 150 Fonts im Labor →</a>
+              </div>
               <div class="engrave-plaque" id="home-engrave-out" style="min-height:82px;font-size:1.35rem;padding:0.8rem;">Jenny’s · Edition 2026</div>
               <input type="text" id="home-engrave-in" class="contact-field" maxlength="30" value="Jenny’s · Edition 2026" aria-label="Wunschgravur testen" placeholder="Name, Datum oder Gruß eingeben…" />
+              <div id="home-engrave-font-host"></div>
             </div>
           </div>
         </div>
@@ -607,6 +612,7 @@
             <form id="home-quick-inquiry" style="display:grid;gap:0.6rem;">
               <input type="email" required class="contact-field" placeholder="deine@email.de" aria-label="E-Mail-Adresse" />
               <input type="text" required class="contact-field" placeholder="Kurze Idee (z. B. 10 Vasen in Pearl & Gold)" aria-label="Projektidee" />
+              <div id="home-inq-font-host"></div>
               <button type="submit" class="s-btn-primary" style="width:100%;">Unverbindlich anfragen →</button>
             </form>
           </div>
@@ -738,6 +744,8 @@
   <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
 
   <script src="./scripts/designs-v2-data.js"></script>
+  <script src="./scripts/font-test-data.js"></script>
+  <script src="./scripts/free-font-picker.js"></script>
   <script src="./scripts/winter-snow-engine.js"></script>
   <script src="./scripts/studio-home.js"></script>
   <script src="./scripts/studio-nav.js"></script>
