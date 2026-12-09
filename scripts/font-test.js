@@ -1,16 +1,22 @@
 /* ==========================================================================
-   Jenny’s 3D Druckparadies — 150 Kleingewerbe-Fonts Controller
-   Pure Vanilla JS · Smart Batched Google Fonts Loader · 0 Dependencies
+   Jenny’s 3D Druckparadies — 1.367+ Freie Kleingewerbe-Fonts Controller
+   Pure Vanilla JS · Incremental 60er-Rendering · Batched Google Fonts Loader
    ========================================================================== */
 (() => {
   'use strict';
 
-  const FONTS = Array.isArray(window.J3D_FONTS_150) ? window.J3D_FONTS_150 : [];
+  const FONTS = Array.isArray(window.J3D_FONTS_ALL)
+    ? window.J3D_FONTS_ALL
+    : Array.isArray(window.J3D_FONTS_150)
+    ? window.J3D_FONTS_150
+    : [];
   const CATEGORIES = Array.isArray(window.J3D_FONT_CATEGORIES) ? window.J3D_FONT_CATEGORIES : [];
   const PAIRINGS = Array.isArray(window.J3D_FONT_PAIRINGS) ? window.J3D_FONT_PAIRINGS : [];
 
   const STORAGE_KEY = 'j3d_font_test_v1';
   const DEFAULT_TEXT = 'Jenny’s 3D Druckparadies';
+  const PAGE_SIZE = 60;
+  const DRAWER_PAGE = 40;
 
   const USE_LABELS = {
     web: 'Website & Shop',
@@ -21,9 +27,9 @@
   };
 
   const PRINT3D_META = {
-    top:    { badge: '3D: Top',       cls: 'ft-tag--top',    rank: 1, title: 'Sehr gut mit 0,4 mm Düse druckbar — kräftige, gleichmäßige Striche' },
-    good:   { badge: '3D: Gut',       cls: 'ft-tag--good',   rank: 2, title: 'Gut druckbar ab ca. 14–20 mm Versalhöhe oder im Bold-Schnitt' },
-    relief: { badge: 'Web / Relief',  cls: 'ft-tag--relief', rank: 3, title: 'Feine Haarlinien — ideal für Web, Drucksachen & große Reliefs (≥ 20 mm) oder 0,2 mm Düse' },
+    top:    { badge: '3D: Top',      cls: 'ft-tag--top',    rank: 1, title: 'Sehr gut mit 0,4 mm Düse druckbar — kräftige, gleichmäßige Striche' },
+    good:   { badge: '3D: Gut',      cls: 'ft-tag--good',   rank: 2, title: 'Gut druckbar ab ca. 14–20 mm Versalhöhe oder im Bold-Schnitt' },
+    relief: { badge: 'Web / Relief', cls: 'ft-tag--relief', rank: 3, title: 'Feine Haarlinien — ideal für Web, Drucksachen & große Reliefs (≥ 20 mm) oder 0,2 mm Düse' },
   };
 
   const FILAMENT_META = {
@@ -34,12 +40,15 @@
     carbon:  { name: 'Carbon Black Matt',      base: 'pearl',  desc: 'tiefmattes PA-CF / PLA auf Pearl-White-Platte' },
   };
 
+  const fmtNum = (n) => Number(n).toLocaleString('de-DE');
   const byFamily = new Map(FONTS.map((f) => [f.family, f]));
-  const cardRefs = new Map(); // family -> { el, specimen, umlauts, favBtn, btnH, btnB, btnP, hint }
+  const cardRefs = new Map(); // currently mounted cards: family -> refs
 
   // =========================================================================
   // Persistent State
   // =========================================================================
+  const htmlDefaultMode = document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+
   const state = {
     text: DEFAULT_TEXT,
     search: '',
@@ -58,7 +67,8 @@
     umlauts: true,
     onlyFavs: false,
     onlyBrand: false,
-    mode: 'light',
+    onlyCurated: false,
+    mode: htmlDefaultMode,
     pairingOpen: false,
     pairing: {
       head: 'Cormorant Garamond',
@@ -66,7 +76,10 @@
       print: 'Montserrat',
     },
     favs: [],
+    filteredList: FONTS.slice(),
     filteredFamilies: FONTS.map((f) => f.family),
+    renderedCount: 0,
+    drawerLimit: DRAWER_PAGE,
     modalFamily: null,
   };
 
@@ -94,7 +107,6 @@
       /* ignore storage errors */
     }
 
-    // Parse optional URL hash (#fav=Montserrat,Lora&h=...&b=...&p=...)
     const hash = (window.location.hash || '').replace(/^#/, '');
     if (hash && (hash.includes('fav=') || hash.includes('h='))) {
       const params = new URLSearchParams(hash);
@@ -115,7 +127,7 @@
       if (p && byFamily.has(p)) state.pairing.print = p;
       if (imported > 0) {
         saveState();
-        setTimeout(() => showToast(`${imported} geteilte Favoriten aus dem Link geladen`), 350);
+        setTimeout(() => showToast(`${fmtNum(imported)} geteilte Favoriten aus dem Link geladen`), 350);
       }
     }
   }
@@ -216,7 +228,7 @@
     el.textContent = msg;
     el.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2500);
+    toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2700);
   }
 
   async function copyText(text, successMsg) {
@@ -259,7 +271,6 @@
   const ready = new Set();
   const pendingQueue = [];
   let flushTimer = null;
-  let loadAllActive = false;
 
   const loadFillEl = document.getElementById('ft-load-fill');
   const loadLabelEl = document.getElementById('ft-load-label');
@@ -268,12 +279,9 @@
   function updateLoadProgress() {
     const count = ready.size;
     const total = FONTS.length;
-    if (loadFillEl) loadFillEl.style.width = `${Math.round((count / Math.max(1, total)) * 100)}%`;
+    if (loadFillEl) loadFillEl.style.width = `${Math.min(100, Math.round((count / Math.max(1, total)) * 100))}%`;
     if (loadLabelEl) {
-      loadLabelEl.textContent = count >= total ? `${total} / ${total} ✓` : `${count} / ${total}`;
-    }
-    if (loadAllBtn && count >= total) {
-      loadAllBtn.title = 'Alle 150 Google Fonts sind geladen';
+      loadLabelEl.textContent = count >= total ? `${fmtNum(total)} / ${fmtNum(total)} ✓` : `${fmtNum(count)} / ${fmtNum(total)}`;
     }
   }
 
@@ -322,7 +330,6 @@
 
     link.onload = finalize;
     link.onerror = () => {
-      // Offline / blocked fallback: make sure cards stay fully legible
       families.forEach((fam) => markFamilyReady(fam));
     };
     document.head.appendChild(link);
@@ -331,22 +338,20 @@
   function flushFontQueue() {
     flushTimer = null;
     if (!pendingQueue.length) return;
-    const batch = pendingQueue.splice(0, 12);
+    const batch = pendingQueue.splice(0, 14);
     loadBatch(batch);
     if (pendingQueue.length) {
       flushTimer = setTimeout(flushFontQueue, 110);
     }
   }
 
-  function preloadAllFonts() {
-    if (ready.size >= FONTS.length) {
-      showToast('Alle 150 Schriften sind bereits geladen');
+  function preloadVisibleBatch() {
+    const remaining = state.filteredFamilies.filter((fam) => !requested.has(fam)).slice(0, 120);
+    if (!remaining.length) {
+      showToast('Alle sichtbaren Schriften dieser Ansicht sind bereits geladen ✓');
       return;
     }
-    if (loadAllActive) return;
-    loadAllActive = true;
-    showToast('Lade alle 150 Fonts gestaffelt im Hintergrund…');
-    const remaining = FONTS.map((f) => f.family).filter((fam) => !requested.has(fam));
+    showToast(`Lade nächste ${remaining.length} Google Fonts im Hintergrund…`);
     remaining.forEach((fam) => {
       requested.add(fam);
       pendingQueue.push(fam);
@@ -354,24 +359,24 @@
     flushFontQueue();
   }
 
-  let observer = null;
-  function initObserver() {
-    if (!('IntersectionObserver' in window)) {
-      preloadAllFonts();
-      return;
+  let cardObserver = null;
+  let moreObserver = null;
+
+  function initObservers() {
+    if ('IntersectionObserver' in window) {
+      cardObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const fam = entry.target.dataset.family;
+              if (fam) enqueueFont(fam);
+              cardObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '420px 0px' }
+      );
     }
-    observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const fam = entry.target.dataset.family;
-            if (fam) enqueueFont(fam);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: '420px 0px' }
-    );
   }
 
   // =========================================================================
@@ -381,6 +386,7 @@
   const emptyEl = document.getElementById('ft-empty');
   const catTabsEl = document.getElementById('ft-cat-tabs');
   const visibleCountEl = document.getElementById('ft-visible-count');
+  const totalCountEl = document.getElementById('ft-total-count');
   const filterHintEl = document.getElementById('ft-active-filter-hint');
   const previewInput = document.getElementById('ft-preview-input');
   const searchInput = document.getElementById('ft-search-input');
@@ -399,24 +405,73 @@
   const onlyFavsBtn = document.getElementById('ft-only-favs-btn');
   const onlyFavsN = document.getElementById('ft-only-favs-n');
   const filterBrandBtn = document.getElementById('ft-filter-brand-btn');
+  const filterCuratedBtn = document.getElementById('ft-filter-curated-btn');
   const favCountBadge = document.getElementById('ft-fav-count');
   const filamentBar = document.getElementById('ft-filament-bar');
   const filamentNameEl = document.getElementById('ft-filament-name');
+
+  // Create incremental load-more footer under #ft-grid
+  const loadMoreWrap = document.createElement('div');
+  loadMoreWrap.id = 'ft-load-more-wrap';
+  loadMoreWrap.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:0.65rem;flex-wrap:wrap;margin-top:1.5rem;';
+  loadMoreWrap.hidden = true;
+  loadMoreWrap.innerHTML = `
+    <span class="ft-mono" id="ft-rendered-status" style="font-size:0.75rem;color:var(--text-muted);"></span>
+    <button type="button" class="ft-btn ft-btn--primary" id="ft-more-120-btn">+120 weitere laden</button>
+    <button type="button" class="ft-btn ft-btn--ghost" id="ft-more-all-btn">Alle laden</button>
+  `;
+  gridEl.insertAdjacentElement('afterend', loadMoreWrap);
+
+  const renderedStatusEl = loadMoreWrap.querySelector('#ft-rendered-status');
+  const more120Btn = loadMoreWrap.querySelector('#ft-more-120-btn');
+  const moreAllBtn = loadMoreWrap.querySelector('#ft-more-all-btn');
+
+  if ('IntersectionObserver' in window) {
+    moreObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting && state.renderedCount < state.filteredList.length) {
+            appendNextCards(PAGE_SIZE);
+          }
+        });
+      },
+      { rootMargin: '550px 0px' }
+    );
+  }
 
   // =========================================================================
   // Stats & Category Tabs
   // =========================================================================
   function renderStats() {
+    const total = FONTS.length;
     const licOfl = FONTS.filter((f) => f.lic === 'SIL OFL 1.1').length;
     const licApache = FONTS.filter((f) => f.lic === 'Apache 2.0').length;
     const licUbu = FONTS.filter((f) => f.lic === 'Ubuntu 1.0').length;
     const top3d = FONTS.filter((f) => f.print3d === 'top').length;
+
     const statTotal = document.getElementById('ft-stat-total');
     const statLic = document.getElementById('ft-stat-lic');
+    const statUml = document.getElementById('ft-stat-uml');
     const stat3d = document.getElementById('ft-stat-3d');
-    if (statTotal) statTotal.textContent = String(FONTS.length);
-    if (statLic) statLic.textContent = `${licOfl} · ${licApache} · ${licUbu}`;
-    if (stat3d) stat3d.textContent = String(top3d);
+    if (statTotal) statTotal.textContent = fmtNum(total);
+    if (statLic) statLic.textContent = `${fmtNum(licOfl)} · ${licApache} · ${licUbu}`;
+    if (statUml) statUml.textContent = `${fmtNum(total)} / ${fmtNum(total)}`;
+    if (stat3d) stat3d.textContent = fmtNum(top3d);
+    if (totalCountEl) totalCountEl.textContent = fmtNum(total);
+
+    // Update license dropdown counts dynamically
+    if (licSelect) {
+      const map = {
+        all: `Lizenz: Alle Free (${fmtNum(total)})`,
+        'SIL OFL 1.1': `SIL OFL 1.1 (${fmtNum(licOfl)})`,
+        'Apache 2.0': `Apache 2.0 (${licApache})`,
+        'Ubuntu 1.0': `Ubuntu 1.0 (${licUbu})`,
+      };
+      Array.from(licSelect.options).forEach((o) => {
+        if (map[o.value]) o.textContent = map[o.value];
+      });
+    }
+    updateLoadProgress();
   }
 
   function renderCategoryTabs() {
@@ -428,108 +483,153 @@
       const active = state.cat === c.id;
       return `<button type="button" class="ft-tab${active ? ' is-active' : ''}" role="tab" aria-selected="${active}" data-cat="${esc(c.id)}">
         <span>${esc(c.label)}</span>
-        <span class="ft-tab__count">${counts[c.id] || 0}</span>
+        <span class="ft-tab__count">${fmtNum(counts[c.id] || 0)}</span>
       </button>`;
     }).join('');
   }
 
   // =========================================================================
-  // Create All 150 Cards Once (Fast Filter/Sort & 120fps CSS Variable Tuning)
+  // Incremental Card Factory (Super fast for 1.367+ Fonts!)
   // =========================================================================
-  function buildCards() {
+  function createCardElement(font) {
+    const p3 = PRINT3D_META[font.print3d] || PRINT3D_META.good;
+    const numStr = `#${String(font.id).padStart(4, '0')}`;
+    const isFav = state.favs.includes(font.family);
+    const shortLic = font.lic === 'SIL OFL 1.1' ? 'OFL 1.1' : font.lic;
+    const metaBits = [
+      `${font.weights.length} ${font.weights.length === 1 ? 'Schnitt' : 'Schnitte'}`,
+      font.italics.length ? 'Kursiv' : null,
+      font.variable ? 'Variable' : null,
+      font.connected ? 'Verbunden' : null,
+      font.allCaps ? 'Versalien' : null,
+      `ab ${font.minMm} mm`,
+    ].filter(Boolean);
+
+    const card = document.createElement('article');
+    card.className = `ft-card${isFav ? ' is-fav' : ''}${font.activeIn ? ' is-active-brand' : ''}`;
+    card.dataset.family = font.family;
+    card.dataset.loaded = ready.has(font.family) ? 'true' : 'false';
+
+    card.innerHTML = `
+      <div class="ft-card__top">
+        <div class="ft-card__title-group">
+          <div class="ft-card__num-row">
+            <span class="ft-card__num">${numStr}</span>
+            <span class="ft-tag ft-tag--lic" title="Geprüfte kostenlose Open-Source-Lizenz: ${esc(font.lic)}">FREE · ${esc(shortLic)}</span>
+            <span class="ft-tag ${p3.cls}" title="${esc(p3.title)}">${esc(p3.badge)}</span>
+            ${font.activeIn ? `<span class="ft-tag ft-tag--brand" title="Bereits im Projekt eingesetzt">${esc(font.activeIn)}</span>` : font.curated ? '<span class="ft-tag ft-tag--top" title="Handverlesene Atelier-Top-150-Auswahl">★ Top 150</span>' : ''}
+          </div>
+          <h3 class="ft-card__name">
+            <button type="button" class="ft-card__name-btn" data-open-detail="${esc(font.family)}">${esc(font.family)}</button>
+          </h3>
+          <div class="ft-card__designer" title="Designer / Foundry: ${esc(font.designer)}">${esc(font.designer)}</div>
+        </div>
+        <div class="ft-card__top-right">
+          <button type="button" class="ft-fav-btn${isFav ? ' is-fav' : ''}" data-fav="${esc(font.family)}" aria-pressed="${isFav}" aria-label="${esc(font.family)} ${isFav ? 'aus Merkliste entfernen' : 'merken'}" title="In Merkliste speichern">♥</button>
+        </div>
+      </div>
+
+      <div class="ft-card__stage">
+        <span class="ft-card__loading-hint">lädt…</span>
+        <div
+          class="ft-card__specimen${state.view === 'relief' ? ' ft-extrude' : ''}"
+          ${state.view === 'relief' ? `data-filament="${esc(state.filament)}"` : ''}
+          contenteditable="true"
+          spellcheck="false"
+          aria-label="Live-Vorschau für ${esc(font.family)}"
+        ></div>
+        <div class="ft-card__umlauts">ÄÖÜ äöü ß · 14,90 € · 0,08 mm · 0123456789</div>
+      </div>
+
+      <p class="ft-card__note">${esc(font.note)}</p>
+
+      <div class="ft-card__foot">
+        <div class="ft-card__meta">${esc(metaBits.join(' · '))}</div>
+        <div class="ft-card__actions">
+          <button type="button" class="ft-act${state.pairing.head === font.family ? ' is-assigned' : ''}" data-assign-role="head" data-fam="${esc(font.family)}" title="Als Website-Headline ins Live-Pairing setzen">H1</button>
+          <button type="button" class="ft-act${state.pairing.body === font.family ? ' is-assigned' : ''}" data-assign-role="body" data-fam="${esc(font.family)}" title="Als Fließtext ins Live-Pairing setzen">Aa</button>
+          <button type="button" class="ft-act${state.pairing.print === font.family ? ' is-assigned' : ''}" data-assign-role="print" data-fam="${esc(font.family)}" title="Als 3D-Gravur / Anhänger-Schrift testen">3D</button>
+          <button type="button" class="ft-act ft-act--detail" data-open-detail="${esc(font.family)}">Details</button>
+        </div>
+      </div>
+    `;
+
+    const specimen = card.querySelector('.ft-card__specimen');
+    const umlauts = card.querySelector('.ft-card__umlauts');
+    const stack = fontStack(font);
+    const displayTxt = state.text.trim() ? state.text : DEFAULT_TEXT;
+    specimen.style.fontFamily = stack;
+    specimen.style.fontWeight = String(nearestWeight(font.weights, state.weight));
+    specimen.textContent = displayTxt;
+    umlauts.style.fontFamily = stack;
+    umlauts.style.fontWeight = String(nearestWeight(font.weights, 400));
+
+    cardRefs.set(font.family, {
+      el: card,
+      specimen,
+      umlauts,
+      favBtn: card.querySelector('.ft-fav-btn'),
+      btnH: card.querySelector('[data-assign-role="head"]'),
+      btnB: card.querySelector('[data-assign-role="body"]'),
+      btnP: card.querySelector('[data-assign-role="print"]'),
+    });
+
+    return card;
+  }
+
+  function updateLoadMoreUI() {
+    const shown = state.renderedCount;
+    const total = state.filteredList.length;
+    if (shown >= total || total === 0) {
+      loadMoreWrap.hidden = true;
+      if (moreObserver) moreObserver.unobserve(loadMoreWrap);
+      return;
+    }
+    const rem = total - shown;
+    loadMoreWrap.hidden = false;
+    renderedStatusEl.textContent = `Angezeigt: ${fmtNum(shown)} von ${fmtNum(total)} Treffern`;
+    more120Btn.textContent = `+${Math.min(120, rem)} weitere laden`;
+    moreAllBtn.textContent = `Alle ${fmtNum(total)} anzeigen`;
+    if (moreObserver) moreObserver.observe(loadMoreWrap);
+  }
+
+  function appendNextCards(count) {
+    const start = state.renderedCount;
+    const end = Math.min(state.filteredList.length, start + count);
+    if (start >= end) {
+      updateLoadMoreUI();
+      return;
+    }
     const frag = document.createDocumentFragment();
-    FONTS.forEach((font) => {
-      const p3 = PRINT3D_META[font.print3d] || PRINT3D_META.good;
-      const numStr = `#${String(font.id).padStart(3, '0')}`;
-      const isFav = state.favs.includes(font.family);
-      const shortLic = font.lic === 'SIL OFL 1.1' ? 'OFL 1.1' : font.lic;
-      const metaBits = [
-        `${font.weights.length} ${font.weights.length === 1 ? 'Schnitt' : 'Schnitte'}`,
-        font.italics.length ? 'Kursiv' : null,
-        font.variable ? 'Variable' : null,
-        font.connected ? 'Verbunden' : null,
-        font.allCaps ? 'Versalien' : null,
-        `ab ${font.minMm} mm`,
-      ].filter(Boolean);
-
-      const card = document.createElement('article');
-      card.className = `ft-card${isFav ? ' is-fav' : ''}${font.activeIn ? ' is-active-brand' : ''}`;
-      card.dataset.family = font.family;
-      card.dataset.loaded = 'false';
-
-      card.innerHTML = `
-        <div class="ft-card__top">
-          <div class="ft-card__title-group">
-            <div class="ft-card__num-row">
-              <span class="ft-card__num">${numStr}</span>
-              <span class="ft-tag ft-tag--lic" title="Geprüfte Open-Source-Lizenz: ${esc(font.lic)}">${esc(shortLic)}</span>
-              <span class="ft-tag ${p3.cls}" title="${esc(p3.title)}">${esc(p3.badge)}</span>
-              ${font.activeIn ? `<span class="ft-tag ft-tag--brand" title="Bereits im Projekt eingesetzt">${esc(font.activeIn)}</span>` : ''}
-            </div>
-            <h3 class="ft-card__name">
-              <button type="button" class="ft-card__name-btn" data-open-detail="${esc(font.family)}">${esc(font.family)}</button>
-            </h3>
-            <div class="ft-card__designer" title="Designer / Foundry: ${esc(font.designer)}">${esc(font.designer)}</div>
-          </div>
-          <div class="ft-card__top-right">
-            <button type="button" class="ft-fav-btn${isFav ? ' is-fav' : ''}" data-fav="${esc(font.family)}" aria-pressed="${isFav}" aria-label="${esc(font.family)} ${isFav ? 'aus Merkliste entfernen' : 'merken'}" title="In Merkliste speichern">♥</button>
-          </div>
-        </div>
-
-        <div class="ft-card__stage">
-          <span class="ft-card__loading-hint">lädt…</span>
-          <div
-            class="ft-card__specimen"
-            contenteditable="true"
-            spellcheck="false"
-            aria-label="Live-Vorschau für ${esc(font.family)}"
-          ></div>
-          <div class="ft-card__umlauts">ÄÖÜ äöü ß · 14,90 € · 0,08 mm · 0123456789</div>
-        </div>
-
-        <p class="ft-card__note">${esc(font.note)}</p>
-
-        <div class="ft-card__foot">
-          <div class="ft-card__meta">${esc(metaBits.join(' · '))}</div>
-          <div class="ft-card__actions">
-            <button type="button" class="ft-act" data-assign-role="head" data-fam="${esc(font.family)}" title="Als Website-Headline ins Live-Pairing setzen">H1</button>
-            <button type="button" class="ft-act" data-assign-role="body" data-fam="${esc(font.family)}" title="Als Fließtext ins Live-Pairing setzen">Aa</button>
-            <button type="button" class="ft-act" data-assign-role="print" data-fam="${esc(font.family)}" title="Als 3D-Gravur / Anhänger-Schrift testen">3D</button>
-            <button type="button" class="ft-act ft-act--detail" data-open-detail="${esc(font.family)}">Details</button>
-          </div>
-        </div>
-      `;
-
-      const specimen = card.querySelector('.ft-card__specimen');
-      const umlauts = card.querySelector('.ft-card__umlauts');
-      const stack = fontStack(font);
-      specimen.style.fontFamily = stack;
-      specimen.style.fontWeight = String(nearestWeight(font.weights, state.weight));
-      specimen.textContent = state.text;
-      umlauts.style.fontFamily = stack;
-      umlauts.style.fontWeight = String(nearestWeight(font.weights, 400));
-
-      cardRefs.set(font.family, {
-        el: card,
-        specimen,
-        umlauts,
-        favBtn: card.querySelector('.ft-fav-btn'),
-        btnH: card.querySelector('[data-assign-role="head"]'),
-        btnB: card.querySelector('[data-assign-role="body"]'),
-        btnP: card.querySelector('[data-assign-role="print"]'),
-      });
-
+    for (let i = start; i < end; i++) {
+      const f = state.filteredList[i];
+      const card = createCardElement(f);
       frag.appendChild(card);
-    });
-
-    gridEl.appendChild(frag);
-    FONTS.forEach((f, idx) => {
-      if (idx < 18) {
+      if (i < start + 14) {
         enqueueFont(f.family, true);
-      } else if (observer) {
-        observer.observe(cardRefs.get(f.family).el);
+      } else if (cardObserver) {
+        cardObserver.observe(card);
+      } else {
+        enqueueFont(f.family, false);
       }
-    });
+    }
+    gridEl.appendChild(frag);
+    state.renderedCount = end;
+    updateLoadMoreUI();
+  }
+
+  function resetAndRenderGrid() {
+    if (cardObserver) cardObserver.disconnect();
+    if (moreObserver) moreObserver.unobserve(loadMoreWrap);
+    cardRefs.clear();
+    gridEl.innerHTML = '';
+    state.renderedCount = 0;
+    emptyEl.hidden = state.filteredList.length > 0;
+    if (state.filteredList.length > 0) {
+      appendNextCards(PAGE_SIZE);
+    } else {
+      loadMoreWrap.hidden = true;
+    }
   }
 
   // =========================================================================
@@ -537,12 +637,15 @@
   // =========================================================================
   function applyFilters() {
     const q = state.search.trim().toLowerCase();
+    const favSet = state.onlyFavs ? new Set(state.favs) : null;
+
     const list = FONTS.filter((f) => {
       if (state.cat !== 'all' && f.cat !== state.cat) return false;
       if (state.use !== 'all' && !f.uses.includes(state.use)) return false;
       if (state.lic !== 'all' && f.lic !== state.lic) return false;
-      if (state.onlyFavs && !state.favs.includes(f.family)) return false;
+      if (favSet && !favSet.has(f.family)) return false;
       if (state.onlyBrand && !f.activeIn) return false;
+      if (state.onlyCurated && !f.curated) return false;
       if (state.print3d === 'connected' && !f.connected) return false;
       if (['top', 'good', 'relief'].includes(state.print3d) && f.print3d !== state.print3d) return false;
       if (q) {
@@ -552,7 +655,6 @@
       return true;
     });
 
-    // Sort
     list.sort((a, b) => {
       switch (state.sort) {
         case 'az':
@@ -574,31 +676,12 @@
       }
     });
 
-    const visibleSet = new Set(list.map((f) => f.family));
+    state.filteredList = list;
     state.filteredFamilies = list.map((f) => f.family);
+    visibleCountEl.textContent = fmtNum(list.length);
 
-    // Toggle hidden without destroying nodes, and apply CSS order for fast re-sort
-    FONTS.forEach((f) => {
-      const ref = cardRefs.get(f.family);
-      if (!visibleSet.has(f.family)) {
-        ref.el.hidden = true;
-      } else {
-        ref.el.hidden = false;
-      }
-    });
-
-    list.forEach((f, idx) => {
-      const ref = cardRefs.get(f.family);
-      ref.el.style.order = String(idx);
-      // Immediately enqueue first 12 visible after filter change so user sees live fonts right away
-      if (idx < 12) enqueueFont(f.family, true);
-    });
-
-    visibleCountEl.textContent = String(list.length);
-    emptyEl.hidden = list.length > 0;
-
-    // Active filter hint text
     const hints = [];
+    if (state.onlyCurated) hints.push('★ Top 150 Kuratiert');
     if (state.cat !== 'all') {
       const catObj = CATEGORIES.find((c) => c.id === state.cat);
       if (catObj) hints.push(catObj.short);
@@ -610,6 +693,8 @@
     if (state.onlyBrand) hints.push('Aktive Projekt-Fonts');
     if (q) hints.push(`„${state.search.trim()}“`);
     filterHintEl.textContent = hints.length ? ` · Filter: ${hints.join(' · ')}` : '';
+
+    resetAndRenderGrid();
     updateSelectAllBtn();
   }
 
@@ -626,8 +711,8 @@
     const allSel = pool.every((fam) => favSet.has(fam));
     btn.classList.toggle('ft-btn--accent', allSel);
     btn.textContent = allSel
-      ? `✓ Alle ${pool.length} ausgewählt`
-      : `Alle ${pool.length} ♥ auswählen`;
+      ? `✓ Alle ${fmtNum(pool.length)} ausgewählt`
+      : `Alle ${fmtNum(pool.length)} ♥ auswählen`;
   }
 
   function syncGlobalPreviewText(newText) {
@@ -639,9 +724,9 @@
   }
 
   function syncWeights() {
-    FONTS.forEach((f) => {
-      const ref = cardRefs.get(f.family);
-      ref.specimen.style.fontWeight = String(nearestWeight(f.weights, state.weight));
+    cardRefs.forEach((ref, fam) => {
+      const f = byFamily.get(fam);
+      if (f) ref.specimen.style.fontWeight = String(nearestWeight(f.weights, state.weight));
     });
   }
 
@@ -750,14 +835,12 @@
       dBadge.textContent = `${p3.badge.replace('3D: ', '')} · ab ${pFont.minMm} mm`;
     }
 
-    // Highlight active preset chip if exact match
     document.querySelectorAll('[data-combo]').forEach((btn) => {
       const c = PAIRINGS.find((x) => x.id === btn.dataset.combo);
       const match = c && c.head === hFont.family && c.body === bFont.family && c.print === pFont.family;
       btn.classList.toggle('is-active', Boolean(match));
     });
 
-    // Update H1/Aa/3D assignment highlights on cards
     cardRefs.forEach((ref, fam) => {
       ref.btnH.classList.toggle('is-assigned', fam === hFont.family);
       ref.btnB.classList.toggle('is-assigned', fam === bFont.family);
@@ -777,16 +860,16 @@
   }
 
   // =========================================================================
-  // Favorites / Merkliste Drawer & Exports
+  // Favorites / Merkliste Drawer (paginated for instant open even at 1.367!)
   // =========================================================================
   function syncFavCounters() {
     const n = state.favs.length;
-    favCountBadge.textContent = String(n);
-    onlyFavsN.textContent = String(n);
+    favCountBadge.textContent = fmtNum(n);
+    onlyFavsN.textContent = fmtNum(n);
     onlyFavsBtn.classList.toggle('ft-btn--accent', state.onlyFavs);
     onlyFavsBtn.setAttribute('aria-pressed', String(state.onlyFavs));
     const sub = document.getElementById('ft-drawer-sub');
-    if (sub) sub.textContent = `${n} ${n === 1 ? 'Schrift' : 'Schriften'} gespeichert (lokal im Browser)`;
+    if (sub) sub.textContent = `${fmtNum(n)} ${n === 1 ? 'Schrift' : 'Schriften'} gespeichert (lokal im Browser)`;
     updateSelectAllBtn();
   }
 
@@ -827,23 +910,24 @@
         <div style="text-align:center;padding:2.5rem 1rem;color:var(--text-muted);font-size:0.86rem;">
           <p style="font-size:1.5rem;margin:0 0 0.4rem;">♡</p>
           <strong style="color:var(--text-main);display:block;margin-bottom:0.35rem;">Deine Merkliste ist noch leer</strong>
-          Klicke bei deinen Lieblings-Schriften auf <strong>♥</strong>, um sie hier direkt untereinander zu vergleichen und als Lizenz-CSV, JSON, CSS oder Chat-Wunschliste zu exportieren.
+          Klicke bei deinen Lieblings-Schriften auf <strong>♥</strong> (oder auf „Alle ${fmtNum(FONTS.length)} ♥ auswählen“), um sie hier zu vergleichen und als Lizenz-CSV, JSON, CSS oder Chat-Wunschliste zu exportieren.
         </div>`;
       return;
     }
     const sample = state.text.trim() || DEFAULT_TEXT;
-    body.innerHTML = state.favs
+    const slice = state.favs.slice(0, state.drawerLimit);
+    const itemsHtml = slice
       .map((fam) => {
         const f = byFamily.get(fam);
         if (!f) return '';
-        enqueueFont(f.family, true);
+        enqueueFont(f.family, false);
         const p3 = PRINT3D_META[f.print3d];
         return `
           <div class="ft-fav-item">
             <div class="ft-fav-item__top">
               <div>
                 <strong style="font-size:0.88rem;">${esc(f.family)}</strong>
-                <span class="ft-tag ft-tag--lic" style="margin-left:0.3rem;">${esc(f.lic)}</span>
+                <span class="ft-tag ft-tag--lic" style="margin-left:0.3rem;">FREE · ${esc(f.lic)}</span>
                 <span class="ft-tag ${p3.cls}" style="margin-left:0.2rem;">${esc(p3.badge)}</span>
               </div>
               <div style="display:flex;gap:0.25rem;">
@@ -859,9 +943,21 @@
           </div>`;
       })
       .join('');
+
+    const moreHtml =
+      state.favs.length > slice.length
+        ? `<div style="text-align:center;padding:0.4rem 0;">
+            <button type="button" class="ft-btn ft-btn--sm" id="ft-drawer-more">
+              +50 weitere anzeigen (${fmtNum(state.favs.length - slice.length)} weitere gespeichert — Exporte unten enthalten immer alle ${fmtNum(state.favs.length)}!)
+            </button>
+          </div>`
+        : '';
+
+    body.innerHTML = itemsHtml + moreHtml;
   }
 
   function openDrawer() {
+    state.drawerLimit = DRAWER_PAGE;
     renderFavDrawer();
     document.getElementById('ft-drawer-bg').hidden = false;
     document.getElementById('ft-drawer').hidden = false;
@@ -888,7 +984,7 @@
 
   function exportPromptText() {
     const list = getExportFonts();
-    const srcLabel = state.favs.length ? `meine ${list.length} gemerkten Favoriten` : 'mein aktuelles Live-Pairing-Trio';
+    const srcLabel = state.favs.length ? `meine ${fmtNum(list.length)} gemerkten Favoriten` : 'mein aktuelles Live-Pairing-Trio';
     const lines = [
       `Bitte integriere ${srcLabel} DSGVO-konform lokal (.woff2 für Website / .ttf für J3D Studio PRO) in unsere Plattform (Jenny’s 3D Druckparadies):`,
       '',
@@ -899,18 +995,26 @@
           `${i + 1}. ${f.family} (${f.lic}, ${PRINT3D_META[f.print3d].badge}, ab ${f.minMm} mm) — ${googleFontsSpecimenUrl(f.family)}`
       ),
     ];
-    copyText(lines.join('\n'), `Wunschliste (${list.length} Fonts) in die Zwischenablage kopiert!`);
+    copyText(lines.join('\n'), `Wunschliste (${fmtNum(list.length)} Fonts) in die Zwischenablage kopiert!`);
   }
 
   function exportShareLink() {
     const params = new URLSearchParams();
-    if (state.favs.length) params.set('fav', state.favs.join(','));
+    if (state.favs.length) {
+      const shareList = state.favs.slice(0, 80);
+      params.set('fav', shareList.join(','));
+    }
     params.set('h', state.pairing.head);
     params.set('b', state.pairing.body);
     params.set('p', state.pairing.print);
     const url = `${window.location.origin}${window.location.pathname}#${params.toString()}`;
     window.history.replaceState(null, '', `#${params.toString()}`);
-    copyText(url, 'Auswahl-Link kopiert — einfach weiterschicken!');
+    copyText(
+      url,
+      state.favs.length > 80
+        ? 'Auswahl-Link kopiert (erste 80 Favoriten + Pairing; für alle bitte CSV/JSON nutzen)'
+        : 'Auswahl-Link kopiert — einfach weiterschicken!'
+    );
   }
 
   function exportCsv() {
@@ -932,11 +1036,12 @@
       gwfhUrl(f),
       githubLicenseUrl(f),
     ]);
-    // UTF-8 BOM for clean umlauts in Microsoft Excel
     const csv = '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(';')).join('\r\n');
-    const fname = state.favs.length ? `jennys-3d-fonts-favoriten-${list.length}.csv` : 'jennys-3d-150-kleingewerbe-fonts-lizenzen.csv';
+    const fname = state.favs.length
+      ? `jennys-3d-fonts-auswahl-${list.length}.csv`
+      : `jennys-3d-${FONTS.length}-kleingewerbe-fonts-lizenzen.csv`;
     downloadFile(fname, csv, 'text/csv;charset=utf-8');
-    showToast(`CSV heruntergeladen (${list.length} Fonts inkl. Lizenz-Links)`);
+    showToast(`CSV heruntergeladen (${fmtNum(list.length)} Fonts inkl. Lizenz-Links)`);
   }
 
   function exportJson() {
@@ -944,8 +1049,9 @@
     const payload = {
       platform: "Jenny's 3D Druckparadies",
       exportedAt: new Date().toISOString(),
+      totalCatalogSize: FONTS.length,
       pairing: state.pairing,
-      note: 'Open-Source-Schriften für kommerzielle Kleingewerbe-Nutzung. Für Live-Websites DSGVO-konform lokal als .woff2 hosten.',
+      note: 'Open-Source-Schriften für kommerzielle Kleingewerbe-Nutzung (Website, Shop, Logo & 3D-Druck). Für Live-Websites DSGVO-konform lokal als .woff2 hosten.',
       fonts: list.map((f) => ({
         family: f.family,
         category: f.cat,
@@ -962,7 +1068,7 @@
       })),
     };
     downloadFile(`jennys-3d-font-auswahl-${list.length}.json`, JSON.stringify(payload, null, 2), 'application/json');
-    showToast(`JSON exportiert (${list.length} Fonts)`);
+    showToast(`JSON exportiert (${fmtNum(list.length)} Fonts)`);
   }
 
   function buildFontFaceSnippet(font) {
@@ -989,7 +1095,7 @@
       '',
     ].join('\n');
     downloadFile('jennys-3d-fonts-selfhost.css', css, 'text/css;charset=utf-8');
-    showToast(`CSS @font-face Vorlage heruntergeladen (${list.length} Fonts)`);
+    showToast(`CSS @font-face Vorlage heruntergeladen (${fmtNum(list.length)} Fonts)`);
   }
 
   // =========================================================================
@@ -1014,8 +1120,8 @@
     const stack = fontStack(font);
     const sample = state.text.trim() || DEFAULT_TEXT;
 
-    document.getElementById('ft-modal-title').textContent = `${font.family} (#${String(font.id).padStart(3, '0')})`;
-    document.getElementById('ft-modal-sub').textContent = `${catObj ? catObj.label : font.cat} · Designer: ${font.designer} · Lizenz: ${font.lic}`;
+    document.getElementById('ft-modal-title').textContent = `${font.family} (#${String(font.id).padStart(4, '0')})`;
+    document.getElementById('ft-modal-sub').textContent = `${catObj ? catObj.label : font.cat} · Designer: ${font.designer} · Lizenz: FREE (${font.lic})`;
     updateModalFavBtn(family);
 
     const weightsRows = [
@@ -1034,7 +1140,7 @@
 
     const extraTip = font.connected
       ? '<li><strong>Cake-Topper-Vorteil:</strong> Verbundene Buchstaben — im CAD ggf. leichte Überlappung &amp; 2–3&nbsp;mm Tiefe geben (Stäbe/Stege ansetzen).</li>'
-      : font.family.includes('Stencil') || font.family === 'Black Ops One'
+      : font.family.toLowerCase().includes('stencil') || font.family === 'Black Ops One'
       ? '<li><strong>Schablonen-Vorteil:</strong> Integrierte Stege — beim Ausschneiden fallen keine Innenflächen (O, A, B, D, P, R) heraus!</li>'
       : '<li><strong>Slicer-Tipp (Bambu Studio):</strong> Wandgenerator auf <em>Arachne</em> stellen für saubere Spitzen und Rundungen.</li>';
 
@@ -1044,12 +1150,12 @@
     body.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;justify-content:space-between;">
         <div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">
-          <span class="ft-tag ft-tag--lic">${esc(font.lic)}</span>
+          <span class="ft-tag ft-tag--lic">FREE · ${esc(font.lic)}</span>
           <span class="ft-tag ${p3.cls}">${esc(p3.badge)} · ab ${font.minMm} mm</span>
           ${font.variable ? '<span class="ft-tag ft-tag--lic">Variable Font</span>' : ''}
           ${font.connected ? '<span class="ft-tag ft-tag--top">Verbunden (Topper)</span>' : ''}
           ${font.allCaps ? '<span class="ft-tag ft-tag--lic">Nur Versalien</span>' : ''}
-          ${font.activeIn ? `<span class="ft-tag ft-tag--brand">${esc(font.activeIn)}</span>` : ''}
+          ${font.activeIn ? `<span class="ft-tag ft-tag--brand">${esc(font.activeIn)}</span>` : font.curated ? '<span class="ft-tag ft-tag--top">★ Top 150</span>' : ''}
           <span class="ft-tag ft-tag--lic">✓ ÄÖÜäöüß€ geprüft</span>
         </div>
         <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
@@ -1162,15 +1268,17 @@
       </div>
     `;
 
-    // Wire modal-internal actions
     body.querySelectorAll('[data-modal-assign]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const role = btn.dataset.modalAssign;
         state.pairing[role] = font.family;
         saveState();
+        if (role === 'print') {
+          try { localStorage.setItem('j3d_selected_engrave_font_v1', font.family); } catch (_) {}
+        }
         syncPairingUI();
         setPairingOpen(true);
-        const roleTxt = role === 'head' ? 'Headline (H1)' : role === 'body' ? 'Fließtext (Aa)' : '3D-Gravur';
+        const roleTxt = role === 'head' ? 'Headline (H1)' : role === 'body' ? 'Fließtext (Aa)' : '3D- & Shop-Gravur';
         showToast(`${font.family} als ${roleTxt} gesetzt`);
       });
     });
@@ -1237,6 +1345,7 @@
     state.sort = 'curated';
     state.onlyFavs = false;
     state.onlyBrand = false;
+    state.onlyCurated = false;
     state.weight = 'auto';
     state.caps = false;
     state.italic = false;
@@ -1255,7 +1364,8 @@
     trackVal.textContent = '0.00';
     capsBtn.classList.remove('is-active');
     italicBtn.classList.remove('is-active');
-    filterBrandBtn.classList.remove('ft-btn--accent');
+    filterBrandBtn?.classList.remove('ft-btn--accent');
+    filterCuratedBtn?.classList.remove('ft-btn--accent');
 
     document.documentElement.style.setProperty('--ft-size', '32px');
     document.documentElement.style.setProperty('--ft-track', '0em');
@@ -1263,27 +1373,25 @@
     document.documentElement.style.setProperty('--ft-style', 'normal');
 
     renderCategoryTabs();
-    syncWeights();
     syncFavCounters();
     applyFilters();
-    showToast('Alle Filter zurückgesetzt — 150 Fonts sichtbar');
+    showToast(`Alle Filter zurückgesetzt — ${fmtNum(FONTS.length)} freie Fonts sichtbar`);
   }
 
   // =========================================================================
   // Event Binding
   // =========================================================================
   function bindEvents() {
-    // Load all 150
-    loadAllBtn.addEventListener('click', preloadAllFonts);
+    loadAllBtn.addEventListener('click', preloadVisibleBatch);
+    more120Btn.addEventListener('click', () => appendNextCards(120));
+    moreAllBtn.addEventListener('click', () => appendNextCards(state.filteredList.length));
 
-    // Light/Dark toggle
     document.getElementById('ft-mode-btn').addEventListener('click', () => {
       state.mode = state.mode === 'dark' ? 'light' : 'dark';
       syncMode();
       saveState();
     });
 
-    // Hero shortcuts
     document.getElementById('ft-hero-pairing-btn').addEventListener('click', () => {
       setPairingOpen(true);
       document.getElementById('ft-pairing').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1295,7 +1403,6 @@
       document.getElementById('font-galerie').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    // Pairing panel
     document.getElementById('ft-pairing-toggle').addEventListener('click', () => {
       setPairingOpen(!state.pairingOpen);
     });
@@ -1331,7 +1438,6 @@
       showToast(`Combo „${combo.label}“ geladen`);
     });
 
-    // Filament swatches (both pairing + grid bar stay synced)
     const handleSwatch = (e) => {
       const btn = e.target.closest('.ft-swatch[data-fil]');
       if (!btn) return;
@@ -1342,7 +1448,6 @@
     document.getElementById('ft-pairing-swatches').addEventListener('click', handleSwatch);
     document.getElementById('ft-grid-swatches').addEventListener('click', handleSwatch);
 
-    // Live preview text + preset chips
     previewInput.addEventListener('input', () => {
       syncGlobalPreviewText(previewInput.value);
       document.querySelectorAll('#ft-text-presets .ft-chip').forEach((c) => {
@@ -1364,7 +1469,6 @@
       const txt = chip.dataset.preset;
       previewInput.value = txt;
       syncGlobalPreviewText(txt);
-      // Adjust comfortable reading size for long paragraph preset
       if (txt.length > 60 && state.size > 22) {
         state.size = 18;
         sizeRange.value = '18';
@@ -1381,7 +1485,6 @@
       document.querySelectorAll('#ft-text-presets .ft-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
     });
 
-    // Search (debounced lightly)
     let searchTimer = null;
     searchInput.addEventListener('input', () => {
       clearTimeout(searchTimer);
@@ -1391,7 +1494,6 @@
       }, 90);
     });
 
-    // Mobile filter collapse toggle
     const mobBtn = document.getElementById('ft-mobile-filter-btn');
     const ctrl = document.getElementById('ft-controls');
     mobBtn.addEventListener('click', () => {
@@ -1400,7 +1502,6 @@
       mobBtn.textContent = open ? 'Filter ▲' : 'Filter ▾';
     });
 
-    // Category tabs
     catTabsEl.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-cat]');
       if (!tab) return;
@@ -1409,7 +1510,6 @@
       applyFilters();
     });
 
-    // Sliders (CSS variables = instant 120fps)
     sizeRange.addEventListener('input', () => {
       state.size = Number(sizeRange.value);
       sizeVal.textContent = `${state.size} px`;
@@ -1424,7 +1524,6 @@
       document.documentElement.style.setProperty('--ft-track', `${em}em`);
     });
 
-    // Weight & toggles
     weightSelect.addEventListener('change', () => {
       state.weight = weightSelect.value;
       syncWeights();
@@ -1448,13 +1547,11 @@
       gridEl.dataset.umlauts = String(state.umlauts);
     });
 
-    // Dropdown filters
     useSelect.addEventListener('change', () => { state.use = useSelect.value; applyFilters(); });
     p3dSelect.addEventListener('change', () => { state.print3d = p3dSelect.value; applyFilters(); });
     licSelect.addEventListener('change', () => { state.lic = licSelect.value; applyFilters(); });
     sortSelect.addEventListener('change', () => { state.sort = sortSelect.value; applyFilters(); });
 
-    // View mode switch
     document.querySelectorAll('[data-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.view = btn.dataset.view;
@@ -1462,16 +1559,21 @@
       });
     });
 
-    // Only Favorites & Only Active Brand Fonts
     onlyFavsBtn.addEventListener('click', () => {
       state.onlyFavs = !state.onlyFavs;
       syncFavCounters();
       applyFilters();
     });
 
-    filterBrandBtn.addEventListener('click', () => {
+    filterBrandBtn?.addEventListener('click', () => {
       state.onlyBrand = !state.onlyBrand;
       filterBrandBtn.classList.toggle('ft-btn--accent', state.onlyBrand);
+      applyFilters();
+    });
+
+    filterCuratedBtn?.addEventListener('click', () => {
+      state.onlyCurated = !state.onlyCurated;
+      filterCuratedBtn.classList.toggle('ft-btn--accent', state.onlyCurated);
       applyFilters();
     });
 
@@ -1480,7 +1582,8 @@
       const favSet = new Set(state.favs);
       const allAlready = pool.every((fam) => favSet.has(fam));
       if (allAlready) {
-        state.favs = state.favs.filter((fam) => !pool.includes(fam));
+        const dropSet = new Set(pool);
+        state.favs = state.favs.filter((fam) => !dropSet.has(fam));
       } else {
         pool.forEach((fam) => {
           if (!favSet.has(fam)) {
@@ -1489,8 +1592,9 @@
           }
         });
       }
+      const nextFavSet = new Set(state.favs);
       cardRefs.forEach((ref, fam) => {
-        const isFav = state.favs.includes(fam);
+        const isFav = nextFavSet.has(fam);
         ref.el.classList.toggle('is-fav', isFav);
         ref.favBtn.classList.toggle('is-fav', isFav);
         ref.favBtn.setAttribute('aria-pressed', String(isFav));
@@ -1501,16 +1605,14 @@
       if (!document.getElementById('ft-drawer').hidden) renderFavDrawer();
       showToast(
         allAlready
-          ? `${pool.length} Schriften aus der Auswahl entfernt`
-          : `Alle ${pool.length} freien Schriften als Auswahl gemerkt ♥ (${state.favs.length} gesamt)`
+          ? `${fmtNum(pool.length)} Schriften aus der Auswahl entfernt`
+          : `Alle ${fmtNum(pool.length)} freien Schriften als Auswahl gemerkt ♥ (${fmtNum(state.favs.length)} gesamt)`
       );
     });
 
-    // Reset buttons
     document.getElementById('ft-reset-btn').addEventListener('click', resetAllFilters);
     document.getElementById('ft-empty-reset-btn').addEventListener('click', resetAllFilters);
 
-    // Delegated card actions (single listener for all 150 cards!)
     gridEl.addEventListener('click', (e) => {
       const favBtn = e.target.closest('[data-fav]');
       if (favBtn) {
@@ -1526,9 +1628,7 @@
         state.pairing[role] = fam;
         saveState();
         if (role === 'print') {
-          try {
-            localStorage.setItem('j3d_selected_engrave_font_v1', fam);
-          } catch (_) {}
+          try { localStorage.setItem('j3d_selected_engrave_font_v1', fam); } catch (_) {}
         }
         syncPairingUI();
         const roleTxt = role === 'head' ? 'Headline (H1)' : role === 'body' ? 'Fließtext (Aa)' : '3D- & Shop-Gravur';
@@ -1541,16 +1641,30 @@
       }
     });
 
-    // Drawer events
     document.getElementById('ft-open-favs-btn').addEventListener('click', openDrawer);
     document.getElementById('ft-drawer-close').addEventListener('click', closeDrawer);
     document.getElementById('ft-drawer-bg').addEventListener('click', closeDrawer);
     document.getElementById('ft-fav-clear-btn').addEventListener('click', () => {
       if (!state.favs.length) return;
-      [...state.favs].forEach((fam) => toggleFav(fam, false));
+      state.favs = [];
+      cardRefs.forEach((ref) => {
+        ref.el.classList.remove('is-fav');
+        ref.favBtn.classList.remove('is-fav');
+        ref.favBtn.setAttribute('aria-pressed', 'false');
+      });
+      saveState();
+      syncFavCounters();
+      if (state.onlyFavs) applyFilters();
+      renderFavDrawer();
       showToast('Merkliste geleert');
     });
+
     document.getElementById('ft-drawer-body').addEventListener('click', (e) => {
+      if (e.target.closest('#ft-drawer-more')) {
+        state.drawerLimit += 50;
+        renderFavDrawer();
+        return;
+      }
       const rem = e.target.closest('[data-fav-remove]');
       if (rem) {
         toggleFav(rem.dataset.favRemove);
@@ -1563,14 +1677,12 @@
       }
     });
 
-    // Export actions
     document.getElementById('ft-exp-prompt').addEventListener('click', exportPromptText);
     document.getElementById('ft-exp-share').addEventListener('click', exportShareLink);
     document.getElementById('ft-exp-csv').addEventListener('click', exportCsv);
     document.getElementById('ft-exp-json').addEventListener('click', exportJson);
     document.getElementById('ft-exp-css').addEventListener('click', exportCss);
 
-    // Modal events
     document.getElementById('ft-modal-close').addEventListener('click', closeDetailModal);
     document.getElementById('ft-modal-bg').addEventListener('click', (e) => {
       if (e.target.id === 'ft-modal-bg') closeDetailModal();
@@ -1583,7 +1695,6 @@
       showToast(added ? `${state.modalFamily} gemerkt ♥` : `${state.modalFamily} entfernt`);
     });
 
-    // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!document.getElementById('ft-modal-bg').hidden) closeDetailModal();
@@ -1597,7 +1708,6 @@
       }
     });
 
-    // Back-to-top button & compact sticky controls bar while browsing
     const toTop = document.getElementById('ft-totop');
     const ctrlWrap = document.querySelector('.ft-controls-wrap');
     window.addEventListener(
@@ -1628,9 +1738,8 @@
     renderStats();
     renderCategoryTabs();
     renderPairingPresets();
-    initObserver();
-    buildCards();
-    setPairingOpen(false); // Start compact so font specimens appear directly above the fold
+    initObservers();
+    setPairingOpen(false);
     syncFilamentSwatches();
     syncPairingUI();
     syncFavCounters();

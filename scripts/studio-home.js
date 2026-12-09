@@ -187,7 +187,7 @@
           </div>
           <label style="display:block;font-size:0.76rem;font-weight:600;margin-bottom:0.35rem;">Kostenlose Bodengravur (optional):</label>
           <input type="text" id="qv-engrave" class="contact-field" maxlength="26" placeholder="z. B. Für Anna · 2026" />
-          <label style="display:block;font-size:0.74rem;font-weight:600;margin:0.65rem 0 0.3rem;">Gravur-Schriftart (150 freie Schriften):</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;margin:0.65rem 0 0.3rem;">Gravur-Schriftart (1.367 freie Schriften):</label>
           <div id="qv-engrave-font-host"></div>
         </div>
         <div style="display:flex;gap:0.6rem;padding-top:1rem;border-top:1px solid var(--border-line);">
@@ -205,8 +205,8 @@
         compact: true,
         showMiniPreview: true,
         value: ff.getSelectedEngraveFont(),
-        ariaLabel: 'Schriftart für Bodengravur wählen (150 freie Fonts)',
-        modalTitle: 'Gravur-Schriftart wählen (150 freie Fonts)',
+        ariaLabel: 'Schriftart für Bodengravur wählen (1.367 freie Fonts)',
+        modalTitle: 'Gravur-Schriftart wählen (1.367 freie Fonts)',
         getPreviewText: () => qvEngraveIn.value.trim() || 'Für Anna · 2026',
         onChange: (font) => {
           if (font) ff.setSelectedEngraveFont(font.family);
@@ -355,8 +355,8 @@
       id: 'home-engrave-font',
       compact: true,
       value: startFam,
-      ariaLabel: 'Schriftart für Live-Bodengravur wählen (150 freie Fonts)',
-      modalTitle: 'Alle 150 freien Gravur-Schriften',
+      ariaLabel: 'Schriftart für Live-Bodengravur wählen (1.367 freie Fonts)',
+      modalTitle: 'Alle 1.367 freien Gravur-Schriften',
       getPreviewText: () => homeEngraveIn?.value.trim() || 'Jenny’s · Edition 2026',
       onChange: (font) => {
         if (!font) return;
@@ -403,9 +403,9 @@
       id: 'home-inq-font',
       compact: true,
       allowEmpty: true,
-      emptyLabel: '— Optional: Wunsch-Schriftart (150 freie Fonts) —',
-      ariaLabel: 'Optionale Wunsch-Schriftart aus 150 freien Fonts wählen',
-      modalTitle: 'Wunsch-Schriftart für Projekt wählen (150 freie Fonts)',
+      emptyLabel: '— Optional: Wunsch-Schriftart (1.367 freie Fonts) —',
+      ariaLabel: 'Optionale Wunsch-Schriftart aus 1.367 freien Fonts wählen',
+      modalTitle: 'Wunsch-Schriftart für Projekt wählen (1.367 freie Fonts)',
       getPreviewText: () => {
         const idea = document.querySelector('#home-quick-inquiry input[type="text"]')?.value.trim();
         return idea ? idea.slice(0, 28) : (homeEngraveIn?.value.trim() || 'Jenny’s 3D Druckparadies');

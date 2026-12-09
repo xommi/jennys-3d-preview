@@ -418,9 +418,9 @@
       id: 'advent-inq-font',
       compact: true,
       allowEmpty: true,
-      emptyLabel: '— Optional: Wunsch-Schriftart (150 freie Fonts) —',
-      ariaLabel: 'Optionale Wunsch-Schriftart aus 150 freien Fonts wählen',
-      modalTitle: 'Wunsch-Schriftart für Anfrage wählen (150 freie Fonts)',
+      emptyLabel: '— Optional: Wunsch-Schriftart (1.367 freie Fonts) —',
+      ariaLabel: 'Optionale Wunsch-Schriftart aus 1.367 freien Fonts wählen',
+      modalTitle: 'Wunsch-Schriftart für Anfrage wählen (1.367 freie Fonts)',
       getPreviewText: () => {
         const idea = document.querySelector('#advent-inquiry-form input[type="text"]')?.value.trim();
         return idea ? idea.slice(0, 28) : 'Frohe Weihnachten 2026';

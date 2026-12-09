@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Jenny’s 3D Druckparadies — Shared 150 Free Commercial Fonts Picker
-   Single Source of Truth: window.J3D_FONTS_150 (from scripts/font-test-data.js)
-   Alle 150 Fonts: 100 % FREE für Kleingewerbe (SIL OFL 1.1 / Apache 2.0 / Ubuntu 1.0)
+   Jenny’s 3D Druckparadies — Shared 1.367+ Free Commercial Fonts Picker
+   Single Source of Truth: window.J3D_FONTS_ALL / window.J3D_FONTS_150
+   Alle 1.367 Fonts: 100 % FREE für Kleingewerbe (SIL OFL 1.1 / Apache 2.0 / Ubuntu 1.0)
    & 100 % ÄÖÜäöüß€ geprüft.
    ========================================================================== */
 (() => {
@@ -10,6 +10,7 @@
   const KEY_ENGRAVE = 'j3d_selected_engrave_font_v1';
   const KEY_SITE = 'j3d_site_fonts_v1';
   const KEY_TEST_STATE = 'j3d_font_test_v1';
+  const MODAL_PAGE = 48;
 
   const DEFAULTS = {
     head: 'Cormorant Garamond',
@@ -28,13 +29,21 @@
   };
 
   const CAT_ORDER = ['sans', 'serif', 'display', 'script', 'rounded', 'mono', 'slab'];
+  const fmtNum = (n) => Number(n).toLocaleString('de-DE');
 
   function getFonts() {
+    if (Array.isArray(window.J3D_FONTS_ALL)) return window.J3D_FONTS_ALL;
     return Array.isArray(window.J3D_FONTS_150) ? window.J3D_FONTS_150 : [];
   }
 
+  let _familyMap = null;
   function findFont(family) {
-    return getFonts().find((f) => f.family === family) || null;
+    if (!family) return null;
+    const fonts = getFonts();
+    if (!_familyMap || _familyMap.size !== fonts.length) {
+      _familyMap = new Map(fonts.map((f) => [f.family, f]));
+    }
+    return _familyMap.get(family) || null;
   }
 
   function esc(str) {
@@ -198,13 +207,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     Populate native <select> with ALL 150 free fonts grouped by category
+     Populate native <select> with ALL 1.367+ free fonts grouped by category
      ------------------------------------------------------------------------ */
   function populateSelect(selectEl, selectedFamily, opts = {}) {
     if (!selectEl) return;
     const fonts = getFonts();
+    const totalStr = fmtNum(fonts.length);
     const allowEmpty = Boolean(opts.allowEmpty);
-    const emptyLabel = opts.emptyLabel || '— Optional: Wunsch-Schrift wählen (150 freie Fonts) —';
+    const emptyLabel = opts.emptyLabel || `— Optional: Wunsch-Schrift wählen (${totalStr} freie Fonts) —`;
 
     const frag = document.createDocumentFragment();
     if (allowEmpty) {
@@ -218,12 +228,12 @@
       const list = fonts.filter((f) => f.cat === catId);
       if (!list.length) return;
       const og = document.createElement('optgroup');
-      og.label = `${CAT_LABELS[catId] || catId} (${list.length} · FREE)`;
+      og.label = `${CAT_LABELS[catId] || catId} (${fmtNum(list.length)} · FREE)`;
       list.forEach((f) => {
         const o = document.createElement('option');
         o.value = f.family;
         const p3 = f.print3d === 'top' ? ' · ★ Top 3D' : '';
-        o.textContent = `${String(f.id).padStart(3, '0')} · ${f.family} (FREE · ${shortLic(f.lic)}${p3})`;
+        o.textContent = `${String(f.id).padStart(4, '0')} · ${f.family} (FREE · ${shortLic(f.lic)}${p3})`;
         if (f.family === selectedFamily) o.selected = true;
         og.appendChild(o);
       });
@@ -240,11 +250,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     Visual 150-Free-Fonts Picker Modal (lazy singleton)
+     Visual 1.367+ Free Fonts Picker Modal (paginated + infinite scroll!)
      ------------------------------------------------------------------------ */
   let modalEl = null;
   let modalObserver = null;
   let currentCallback = null;
+  let modalFiltered = [];
+  let modalRendered = 0;
+
   let modalState = {
     activeFamily: '',
     previewText: 'Jenny’s · Edition 2026',
@@ -254,13 +267,13 @@
   };
 
   function getFontTestHref() {
-    // Works both from root (./font-test.html) and /admin/ (../font-test.html)
     return window.location.pathname.includes('/admin') ? '../font-test.html' : './font-test.html';
   }
 
   function ensureModal() {
     if (modalEl) return modalEl;
     const fonts = getFonts();
+    const totalStr = fmtNum(fonts.length);
     const oflN = fonts.filter((f) => f.lic === 'SIL OFL 1.1').length;
     const apN = fonts.filter((f) => f.lic === 'Apache 2.0').length;
     const ubN = fonts.filter((f) => f.lic === 'Ubuntu 1.0').length;
@@ -277,7 +290,7 @@
       <div class="ffp-dialog">
         <div class="ffp-head">
           <div>
-            <h2 id="ffp-modal-title">Alle ${fonts.length} freien Schriften auswählen</h2>
+            <h2 id="ffp-modal-title">Alle ${totalStr} freien Schriften auswählen</h2>
             <p id="ffp-modal-sub">100&nbsp;% kostenlos &amp; gewerblich nutzbar (SIL OFL 1.1, Apache 2.0, Ubuntu 1.0) · Alle ÄÖÜäöüß€ geprüft</p>
           </div>
           <button type="button" class="ffp-close" id="ffp-modal-close" aria-label="Schriften-Auswahl schließen">✕</button>
@@ -285,24 +298,28 @@
 
         <div class="ffp-toolbar">
           <div class="ffp-inputs">
-            <input type="search" id="ffp-search" class="ffp-input" placeholder="Schrift suchen (z. B. Pacifico, Hochzeit, Rund, Stencil)…" aria-label="150 freie Schriften durchsuchen" autocomplete="off" />
+            <input type="search" id="ffp-search" class="ffp-input" placeholder="Schrift suchen (z. B. Pacifico, Hochzeit, Rund, Stencil)…" aria-label="Alle ${totalStr} freien Schriften durchsuchen" autocomplete="off" />
             <input type="text" id="ffp-sample-in" class="ffp-input" placeholder="Eigenen Vorschautext testen…" aria-label="Vorschautext für Schriften" autocomplete="off" />
             <select id="ffp-lic-filter" class="ffp-lic-select" aria-label="Nach kostenloser Lizenz filtern">
-              <option value="all">Alle Free-Lizenzen (${fonts.length})</option>
-              <option value="SIL OFL 1.1">FREE · SIL OFL 1.1 (${oflN})</option>
+              <option value="all">Alle Free-Lizenzen (${totalStr})</option>
+              <option value="SIL OFL 1.1">FREE · SIL OFL 1.1 (${fmtNum(oflN)})</option>
               <option value="Apache 2.0">FREE · Apache 2.0 (${apN})</option>
               <option value="Ubuntu 1.0">FREE · Ubuntu 1.0 (${ubN})</option>
             </select>
           </div>
           <div class="ffp-cats" id="ffp-cats" role="tablist" aria-label="Schriftkategorien"></div>
           <div class="ffp-status-row">
-            <span id="ffp-count-label">Zeige ${fonts.length} von ${fonts.length} freien Schriften</span>
-            <a href="${esc(getFontTestHref())}" target="_blank" rel="noopener">Großes 150-Font-Labor öffnen ↗</a>
+            <span id="ffp-count-label">Zeige ${totalStr} von ${totalStr} freien Schriften</span>
+            <a href="${esc(getFontTestHref())}" target="_blank" rel="noopener">Großes ${totalStr}-Font-Labor öffnen ↗</a>
           </div>
         </div>
 
         <div class="ffp-body" id="ffp-body">
           <div class="ffp-grid" id="ffp-grid"></div>
+          <div id="ffp-more-bar" style="display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem;" hidden>
+            <button type="button" class="ffp-browse-btn" id="ffp-more-btn">+60 weitere laden</button>
+            <button type="button" class="ffp-cat-btn" id="ffp-more-all-btn">Alle anzeigen</button>
+          </div>
         </div>
       </div>
     `;
@@ -310,6 +327,7 @@
     document.body.appendChild(wrap);
     modalEl = wrap;
 
+    const bodyEl = wrap.querySelector('#ffp-body');
     if ('IntersectionObserver' in window) {
       modalObserver = new IntersectionObserver(
         (entries) => {
@@ -321,14 +339,26 @@
             }
           });
         },
-        { root: wrap.querySelector('#ffp-body'), rootMargin: '260px 0px' }
+        { root: bodyEl, rootMargin: '260px 0px' }
       );
     }
+
+    bodyEl.addEventListener(
+      'scroll',
+      () => {
+        if (modalRendered < modalFiltered.length && bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 280) {
+          appendModalCards(MODAL_PAGE);
+        }
+      },
+      { passive: true }
+    );
 
     wrap.addEventListener('click', (e) => {
       if (e.target === wrap) closePickerModal();
     });
     wrap.querySelector('#ffp-modal-close').addEventListener('click', closePickerModal);
+    wrap.querySelector('#ffp-more-btn').addEventListener('click', () => appendModalCards(60));
+    wrap.querySelector('#ffp-more-all-btn').addEventListener('click', () => appendModalCards(modalFiltered.length));
 
     let sTimer = null;
     wrap.querySelector('#ffp-search').addEventListener('input', (e) => {
@@ -387,13 +417,15 @@
     const fonts = getFonts();
     const favs = getFavoriteSet();
     const topN = fonts.filter((f) => f.print3d === 'top').length;
+    const curN = fonts.filter((f) => f.curated).length;
     const defs = [
-      { id: 'all', label: `Alle (${fonts.length})` },
-      { id: 'top', label: `★ Top 3D (${topN})` },
-      ...(favs.size ? [{ id: 'favs', label: `♥ Gemerkt (${favs.size})` }] : []),
+      { id: 'all', label: `Alle (${fmtNum(fonts.length)})` },
+      ...(curN ? [{ id: 'curated', label: `★ Top ${curN}` }] : []),
+      { id: 'top', label: `Top 3D (${fmtNum(topN)})` },
+      ...(favs.size ? [{ id: 'favs', label: `♥ Gemerkt (${fmtNum(favs.size)})` }] : []),
       ...CAT_ORDER.map((id) => ({
         id,
-        label: `${CAT_LABELS[id].split(' ')[0]} (${fonts.filter((f) => f.cat === id).length})`,
+        label: `${CAT_LABELS[id].split(' ')[0]} (${fmtNum(fonts.filter((f) => f.cat === id).length)})`,
       })),
     ];
     modalEl.querySelector('#ffp-cats').innerHTML = defs
@@ -404,15 +436,82 @@
       .join('');
   }
 
+  function buildModalCardHtml(f, sample) {
+    const isSel = f.family === modalState.activeFamily;
+    const p3Tag =
+      f.print3d === 'top'
+        ? `<span class="ffp-pill ffp-pill--top">Top 3D</span>`
+        : `<span class="ffp-pill ffp-pill--soft">ab ${f.minMm} mm</span>`;
+    const w = Array.isArray(f.weights) && f.weights.includes(400) ? 400 : (f.weights?.[0] || 400);
+    return `
+      <button type="button" class="ffp-card${isSel ? ' is-selected' : ''}" data-ffp-fam="${esc(f.family)}">
+        <div class="ffp-card__top">
+          <span class="ffp-card__title"><span class="ffp-card__num">#${String(f.id).padStart(4, '0')}</span>${isSel ? '✓ ' : ''}${esc(f.family)}</span>
+          ${p3Tag}
+        </div>
+        <div class="ffp-card__sample" style="font-family:${esc(fontStack(f))};font-weight:${w};${f.allCaps ? 'text-transform:uppercase;' : ''}">${esc(sample)}</div>
+        <div class="ffp-card__foot">
+          <span class="ffp-pill ffp-pill--free">FREE · ${esc(shortLic(f.lic))}</span>
+          <span>${f.connected ? 'Verbunden · ' : ''}ab ${f.minMm} mm</span>
+        </div>
+      </button>`;
+  }
+
+  function updateModalMoreBar() {
+    if (!modalEl) return;
+    const bar = modalEl.querySelector('#ffp-more-bar');
+    const btn = modalEl.querySelector('#ffp-more-btn');
+    const allBtn = modalEl.querySelector('#ffp-more-all-btn');
+    const rem = modalFiltered.length - modalRendered;
+    if (rem <= 0) {
+      bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    btn.textContent = `+${Math.min(60, rem)} weitere zeigen (${fmtNum(rem)} übrig)`;
+    allBtn.textContent = `Alle ${fmtNum(modalFiltered.length)} zeigen`;
+  }
+
+  function appendModalCards(count) {
+    if (!modalEl) return;
+    const grid = modalEl.querySelector('#ffp-grid');
+    const start = modalRendered;
+    const end = Math.min(modalFiltered.length, start + count);
+    if (start >= end) {
+      updateModalMoreBar();
+      return;
+    }
+    const sample = modalState.previewText.trim() || 'Jenny’s · ÄÖÜß';
+    const tmp = document.createElement('div');
+    let html = '';
+    for (let i = start; i < end; i++) {
+      html += buildModalCardHtml(modalFiltered[i], sample);
+    }
+    tmp.innerHTML = html;
+    const frag = document.createDocumentFragment();
+    const addedCards = Array.from(tmp.children);
+    addedCards.forEach((el, idx) => {
+      frag.appendChild(el);
+      const fam = el.getAttribute('data-ffp-fam');
+      if (idx < 15) loadFont(fam, true);
+      else if (modalObserver) modalObserver.observe(el);
+      else loadFont(fam, false);
+    });
+    grid.appendChild(frag);
+    modalRendered = end;
+    updateModalMoreBar();
+  }
+
   function renderModalGrid() {
     if (!modalEl) return;
     const fonts = getFonts();
     const favs = getFavoriteSet();
     const q = modalState.query.trim().toLowerCase();
-    const list = fonts.filter((f) => {
+    modalFiltered = fonts.filter((f) => {
+      if (modalState.cat === 'curated' && !f.curated) return false;
       if (modalState.cat === 'top' && f.print3d !== 'top') return false;
       if (modalState.cat === 'favs' && !favs.has(f.family)) return false;
-      if (!['all', 'top', 'favs'].includes(modalState.cat) && f.cat !== modalState.cat) return false;
+      if (!['all', 'curated', 'top', 'favs'].includes(modalState.cat) && f.cat !== modalState.cat) return false;
       if (modalState.lic !== 'all' && f.lic !== modalState.lic) return false;
       if (q) {
         const hay = `${f.family} ${f.designer} ${f.cat} ${f.lic} ${f.note}`.toLowerCase();
@@ -422,50 +521,26 @@
     });
 
     modalEl.querySelector('#ffp-count-label').textContent =
-      `Zeige ${list.length} von ${fonts.length} freien Schriften · Alle 100 % kostenlos (gewerblich nutzbar)`;
+      `Zeige ${fmtNum(modalFiltered.length)} von ${fmtNum(fonts.length)} freien Schriften · Alle 100 % kostenlos (gewerblich nutzbar)`;
 
     const grid = modalEl.querySelector('#ffp-grid');
     if (modalObserver) modalObserver.disconnect();
+    grid.innerHTML = '';
+    modalRendered = 0;
 
-    if (!list.length) {
+    if (!modalFiltered.length) {
       grid.innerHTML = `<div class="ffp-empty" style="grid-column:1/-1;">Keine freie Schriftart passt zu dieser Suche.</div>`;
+      modalEl.querySelector('#ffp-more-bar').hidden = true;
       return;
     }
 
-    const sample = modalState.previewText.trim() || 'Jenny’s · ÄÖÜß';
-    grid.innerHTML = list
-      .map((f) => {
-        const isSel = f.family === modalState.activeFamily;
-        const p3Tag =
-          f.print3d === 'top'
-            ? `<span class="ffp-pill ffp-pill--top">Top 3D</span>`
-            : `<span class="ffp-pill ffp-pill--soft">ab ${f.minMm} mm</span>`;
-        const w = Array.isArray(f.weights) && f.weights.includes(400) ? 400 : (f.weights?.[0] || 400);
-        return `
-          <button type="button" class="ffp-card${isSel ? ' is-selected' : ''}" data-ffp-fam="${esc(f.family)}">
-            <div class="ffp-card__top">
-              <span class="ffp-card__title"><span class="ffp-card__num">#${String(f.id).padStart(3, '0')}</span>${isSel ? '✓ ' : ''}${esc(f.family)}</span>
-              ${p3Tag}
-            </div>
-            <div class="ffp-card__sample" style="font-family:${esc(fontStack(f))};font-weight:${w};${f.allCaps ? 'text-transform:uppercase;' : ''}">${esc(sample)}</div>
-            <div class="ffp-card__foot">
-              <span class="ffp-pill ffp-pill--free">FREE · ${esc(shortLic(f.lic))}</span>
-              <span>${f.connected ? 'Verbunden · ' : ''}ab ${f.minMm} mm</span>
-            </div>
-          </button>`;
-      })
-      .join('');
-
-    const cards = grid.querySelectorAll('[data-ffp-fam]');
-    cards.forEach((el, idx) => {
-      const fam = el.getAttribute('data-ffp-fam');
-      if (idx < 15) loadFont(fam, true);
-      else if (modalObserver) modalObserver.observe(el);
-    });
+    appendModalCards(MODAL_PAGE);
+    modalEl.querySelector('#ffp-body').scrollTop = 0;
   }
 
   function openPickerModal(opts = {}) {
     const el = ensureModal();
+    const totalStr = fmtNum(getFonts().length);
     if (opts.adminTheme) el.classList.add('ffp-theme-admin');
     else el.classList.remove('ffp-theme-admin');
 
@@ -476,7 +551,7 @@
     modalState.lic = 'all';
     currentCallback = opts.onSelect || null;
 
-    if (opts.title) el.querySelector('#ffp-modal-title').textContent = opts.title;
+    el.querySelector('#ffp-modal-title').textContent = opts.title || `Alle ${totalStr} freien Schriften auswählen`;
     if (opts.subtitle) el.querySelector('#ffp-modal-sub').textContent = opts.subtitle;
 
     el.querySelector('#ffp-search').value = '';
@@ -486,7 +561,6 @@
     renderModalCats();
     renderModalGrid();
     el.hidden = false;
-    el.querySelector('#ffp-body').scrollTop = 0;
     setTimeout(() => el.querySelector('#ffp-search')?.focus(), 40);
   }
 
@@ -497,10 +571,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     Mount a Compact Reusable Control (<select> + "Alle 150" Modal Button)
+     Mount a Compact Reusable Control (<select> + "Alle 1.367" Modal Button)
      ------------------------------------------------------------------------ */
   function mountControl(containerEl, opts = {}) {
-    if (!containerEl || !getFonts().length) return null;
+    const fonts = getFonts();
+    if (!containerEl || !fonts.length) return null;
+    const totalStr = fmtNum(fonts.length);
     const allowEmpty = Boolean(opts.allowEmpty);
     const showMiniPreview = Boolean(opts.showMiniPreview);
     const idPrefix = opts.id || `ffp-${Math.random().toString(36).slice(2, 8)}`;
@@ -510,9 +586,9 @@
     containerEl.innerHTML = `
       <div class="ffp-control${compact ? ' ffp-control--compact' : ''}${opts.adminTheme ? ' ffp-theme-admin' : ''}">
         <div class="ffp-row">
-          <select id="${esc(idPrefix)}" class="ffp-select" aria-label="${esc(opts.ariaLabel || 'Schriftart aus 150 freien Fonts wählen')}"></select>
-          <button type="button" class="ffp-browse-btn" id="${esc(idPrefix)}-btn" title="Alle 150 kostenlosen Schriften mit Live-Vorschau durchsuchen">
-            Aa · Alle 150
+          <select id="${esc(idPrefix)}" class="ffp-select" aria-label="${esc(opts.ariaLabel || `Schriftart aus ${totalStr} freien Fonts wählen`)}"></select>
+          <button type="button" class="ffp-browse-btn" id="${esc(idPrefix)}-btn" title="Alle ${totalStr} kostenlosen Schriften mit Live-Vorschau durchsuchen">
+            Aa · Alle ${totalStr}
           </button>
         </div>
         ${showMiniPreview ? `<div class="ffp-mini-preview" id="${esc(idPrefix)}-prev"></div>` : ''}
@@ -549,7 +625,7 @@
           prev.textContent = sampleTxt;
         }
       } else {
-        meta.innerHTML = `<span class="ffp-meta__badges"><span class="ffp-pill ffp-pill--free">150 FREE Fonts</span><span>OFL 1.1 · Apache 2.0 · Ubuntu 1.0</span></span>`;
+        meta.innerHTML = `<span class="ffp-meta__badges"><span class="ffp-pill ffp-pill--free">${totalStr} FREE Fonts</span><span>OFL 1.1 · Apache 2.0 · Ubuntu 1.0</span></span>`;
         if (prev) prev.hidden = true;
       }
     }
@@ -566,7 +642,7 @@
       openPickerModal({
         activeFamily: current,
         previewText: pTxt,
-        title: opts.modalTitle || `Alle ${getFonts().length} freien Schriften auswählen`,
+        title: opts.modalTitle || `Alle ${totalStr} freien Schriften auswählen`,
         subtitle: opts.modalSubtitle || '100 % kostenlos & gewerblich nutzbar (SIL OFL 1.1 / Apache 2.0 / Ubuntu 1.0) · ÄÖÜäöüß€ geprüft',
         adminTheme: Boolean(opts.adminTheme),
         onSelect: (font) => {
@@ -587,9 +663,6 @@
     };
   }
 
-  /* ------------------------------------------------------------------------
-     Auto-apply saved site typography (if customized in /admin/ or font-test)
-     ------------------------------------------------------------------------ */
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => applySavedSiteFonts());
   } else {
